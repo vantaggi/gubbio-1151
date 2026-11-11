@@ -132,6 +132,7 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D106 | 2026-11-03 | Piano | Piano come grafo dei pezzi con dipendenze e risorse esclusive (`produzione.yaml` + `piano.py`) per sapere cosa si può fare in parallelo | Cioti | G | valida |
 | D107 | 2026-11-04 | Processo | I thread lavorano insieme: custode visivo (standard grafico) e custode di trama e nomi (grafo a 0 errori) approvano prima di ogni fusione | Cioti | G | valida |
 | D108 | 2026-11-06 | Metodo | Metodo di lavoro per la serie (`docs/metodo/`): registro delle decisioni, lezioni imparate e percorso da zero, aggiornati a ogni decisione o rifacimento e controllati da un test | Cioti | G | valida |
+| D112 | 2026-11-11 | Processo | `CLAUDE.md` nella radice del repo: ogni sessione di Claude parte leggendo il ruolo, le regole GBA, le prove prima di fondere e le regole del progetto, con rimando ai documenti completi | Cioti | G | valida |
 
 ## 8. Rilascio
 
