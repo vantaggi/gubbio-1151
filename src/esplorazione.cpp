@@ -1362,7 +1362,7 @@ void Esplorazione::_crea_cartello(int varco)
 {
 #ifdef GUBBIO_PRESTAZIONI
     bn::timer t;
-    int tempi[4];
+    int tempi[2];
     auto segna = [&](int k) { tempi[k] = t.elapsed_ticks() * 100 / bn::timers::ticks_per_frame(); t.restart(); };
 #else
     auto segna = [](int) {};
@@ -1389,25 +1389,51 @@ void Esplorazione::_crea_cartello(int varco)
     segna(0);
     _cartello_fondo.emplace(r.x0, r.y0, w, h, _aiuti_palette());
     _cartello_fondo->rett(0, 0, w - 1, h - 1, pannello::LEGNO);
-    _cartello_fondo->bordo(0, 0, w - 1, h - 1, pannello::PIOMBO);
-    _cartello_fondo->bordo(2, 2, w - 3, h - 3, pannello::LEGNO_LUCE);
     segna(1);
-    aiuti::Punto c = _centri[varco];
-    aiuti::Verso verso = aiuti::verso_di(c.x - _e.x, c.y - _e.y);
-    _cartello_fondo->disegno_da([verso](int x, int y) { return aiuti::pixel_freccia(verso, x, y); }, 5, (h - 8) / 2);
-    segna(2);
 #ifdef GUBBIO_PRESTAZIONI
-    BN_LOG("PREST cartello misure ", tempi[0], " fondo ", tempi[1], " freccia ", tempi[2]);
+    BN_LOG("PREST cartello misure ", tempi[0], " fondo ", tempi[1]);
 #endif
-    // le due righe si scrivono nei due frame seguenti, una per frame (ognuna costa quasi mezzo frame): tutto
-    // insieme il cartello faceva perdere un frame avvicinandosi al varco. Il cartello e' ancora fuori schermo.
+    // il resto si disegna nei frame seguenti, un pezzo per frame (_scrivi_cartello): tutto insieme il
+    // cartello faceva perdere un frame avvicinandosi al varco. Il cartello e' ancora fuori schermo.
+    aiuti::Punto c = _centri[varco];
+    _cartello_verso = aiuti::verso_di(c.x - _e.x, c.y - _e.y);
     _cartello_dove = dove;
     _cartello_oltre = k;
-    _cartello_scrivi = due ? 2 : 1;
+    _cartello_scrivi = due ? 5 : 3;
     _cartello_x = r.x0;
     _cartello_y = r.y0;
     _cartello_k = aiuti::FRAME_ENTRATA_CARTELLO;
     _cartello_esce = false;
+}
+
+// Un pezzo del cartello a frame: i bordi con la freccia, poi di ogni riga gli sprite e le lettere.
+void Esplorazione::_scrivi_cartello()
+{
+    int pezzo = _cartello_scrivi--;
+
+    if(pezzo == (_cartello_oltre >= 0 ? 5 : 3))
+    {
+        int w = _cartello_fondo->larghezza();
+        int h = _cartello_fondo->altezza();
+        aiuti::Verso verso = _cartello_verso;
+        _cartello_fondo->bordo(0, 0, w - 1, h - 1, pannello::PIOMBO);
+        _cartello_fondo->bordo(2, 2, w - 3, h - 3, pannello::LEGNO_LUCE);
+        _cartello_fondo->disegno_da([verso](int x, int y) { return aiuti::pixel_freccia(verso, x, y); }, 5, (h - 8) / 2);
+    }
+    else if(pezzo & 1)
+    {
+        (_oltre ? _oltre : _cartello)->rivela_tutto();
+    }
+    else if(! _cartello)
+    {
+        _cartello.emplace(testo::Contesto::AREA, _cartello_x + 16, _cartello_y + 4, pannello::CHIARO, _aiuti_palette());
+        _cartello->mostra(_cartello_dove);
+    }
+    else
+    {
+        _oltre.emplace(testo::Contesto::AREA, _cartello_x + 16, _cartello_y + 14, pannello::PIETRA, _aiuti_palette());
+        _oltre->mostra(cartelli::CARTELLO[_cartello_oltre].oltre);
+    }
 }
 
 // A2: il cartello sale dal bordo di 8 px a vblank (scende dall'alto se sta in alto); allontanandosi esce allo stesso
@@ -1421,17 +1447,7 @@ void Esplorazione::_anima_cartello()
 
     if(_cartello_scrivi > 0)
     {
-        if(! _cartello)
-        {
-            _mostra_aiuto(_cartello, testo::Contesto::AREA, _cartello_x + 16, _cartello_y + 4, pannello::CHIARO, _cartello_dove);
-        }
-        else
-        {
-            _mostra_aiuto(_oltre, testo::Contesto::AREA, _cartello_x + 16, _cartello_y + 14, pannello::PIETRA,
-                          cartelli::CARTELLO[_cartello_oltre].oltre);
-        }
-
-        --_cartello_scrivi;
+        _scrivi_cartello();
     }
 
     bool in_alto = _cartello_y < aiuti::SCHERMO_A / 2;

@@ -229,7 +229,8 @@ private:
     int _cartello_y = 0;
     int _cartello_k = -1;           // il passo dell'entrata o dell'uscita (A2), -1 nessun cartello
     bool _cartello_esce = false;
-    int _cartello_scrivi = 0;       // le righe del cartello ancora da scrivere (una per frame)
+    int _cartello_scrivi = 0;       // i pezzi del cartello ancora da disegnare (bordi, righe), uno per frame
+    aiuti::Verso _cartello_verso = aiuti::Verso::GIU;
     testi::TestoId _cartello_dove = testi::TestoId(0);
     int _cartello_oltre = -1;
     int _varco_cartello = -1;       // il varco del cartello a schermo, -1 nessuno
@@ -313,6 +314,7 @@ private:
     void _scrivi_promemoria();
     void _anima_promemoria();
     void _crea_cartello(int varco);
+    void _scrivi_cartello();
     void _anima_cartello();
 };
 

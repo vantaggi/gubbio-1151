@@ -30,6 +30,10 @@ Impuntamenti / schermi saltati a schermo acceso, stessi copioni e stessi semi:
 | salti d'area e battaglie, scimmia, 11 minuti | 13 | 420 / 1162 | 45 / 85 |
 | titolo, slot e menu, scimmia, 11 minuti | 15 | 182 / 1011 | 99 / 212 |
 
+Nella partita intera sulla ROM vera (`tools/partita_intera.py`, righe PERSI) i frame persi camminando scendono da 35 a
+2 seguendo la storia e da 182 a 15 visitando tutto; quelli rimasti cadono tutti subito dopo un cambio d'area, a schermo
+nero.
+
 Quello che resta e' quasi tutto l'apertura della pausa e il cambio di pagina: da 1 a 3 frame su un'immagine ferma,
 una volta sola. La camminata automatica (modo 1) ne perde 45, tutti nel codice della prova (il Navigatore), che nel
 gioco non c'e'.
@@ -43,13 +47,13 @@ L'audio non salta quando si perde un frame: Butano fa andare avanti il mixer nel
 - **Testi uguali riscritti.** `VistaTesto::scrivi(id)` non ridisegna se il testo e il colore sono gia' quelli.
 - **Riquadri, barre e celle della mappa** riempiti a parole invece che a pixel o a celle.
 - **Due lavori pesanti nello stesso frame**: il fondale e il testo del narratore ai tagli delle cutscene, la lista e la
-  scheda delle mosse, il riquadro e il testo del promemoria di Select. Ora stanno in frame diversi.
+  scheda delle mosse, il riquadro e il testo del promemoria di Select e dei cartelli ai varchi. Ora stanno in frame diversi.
 - **La griglia intera letta al volo** per trovare i varchi (promemoria): si usano i centri gia' calcolati.
 
 ## Le regole
 
 - Un pannello con del testo, creato mentre si cammina, si costruisce un pezzo per frame quando e' ancora fuori
-  schermo (`Esplorazione::_scrivi_promemoria`, `_anima_cartello`).
+  schermo (`Esplorazione::_scrivi_promemoria`, `_scrivi_cartello`).
 - Per un testo che puo' restare uguale si usa `VistaTesto::scrivi`, non `mostra` piu' `rivela_tutto`.
 - Le prove con `impuntamenti` in `tests/mgba/prove.json` (storia, cutscene, battaglie, prologo, `frame_folla`,
   `frame_varchi`) falliscono se torna uno scatto. Il numero si puo' solo abbassare.
