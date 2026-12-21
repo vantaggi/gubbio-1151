@@ -426,7 +426,7 @@ consegna si rileggono i testi nell'ordine vero del gioco, non in quello dei file
 ## L21 · I difetti che le schermate non mostrano
 
 **Cosa è successo.** A ogni stacco delle cutscene il quadro restava nero per 1-3 fotogrammi: si aspettava un
-frame fra il rilascio dei piani vecchi e il caricamento dei nuovi (D117). Dieci giri di controllo grafico non
+frame fra il rilascio dei piani vecchi e il caricamento dei nuovi (D118). Dieci giri di controllo grafico non
 lo avevano visto, perché guardavano una schermata per inquadratura.
 
 **Quanto è costato.** Uno sfarfallio in tutte le cutscene per sette settimane; una revisione apposta per trovarlo.

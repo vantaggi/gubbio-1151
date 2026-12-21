@@ -8,6 +8,7 @@
 #include "bn_sprite_tiles_ptr.h"
 #include "bn_vector.h"
 
+#include "aritmetica.h"
 #include "stile/cornice.h"
 #include "testo.h"
 
@@ -28,6 +29,8 @@ public:
                const bn::sprite_palette_ptr& palette);
 
     void mostra(testo::TestoId id);
+    // Il testo intero, subito. Se e' gia' a schermo uguale non lo ridisegna (docs/regole_sviluppo_gba.md, 4.A.1).
+    void scrivi(testo::TestoId id);
     void avanza();          // un passo della macchina da scrivere
     void rivela_tutto();
     void nascondi();
@@ -48,6 +51,7 @@ private:
     testo::Contesto _contesto;
     int _sprite_per_riga;
     int _inchiostro;
+    int _inchiostro_mostrato = 0;   // quello del testo a schermo (scrivi)
     int _x;
     int _y;
     bn::sprite_palette_ptr _palette;
@@ -149,12 +153,12 @@ struct TileRiquadro
 
     if(bordo_y)
     {
-        return { GUBBIO_VOCE(stile::LATO_ORIZZONTALE, (cx - 1) % 3), false, false };
+        return { GUBBIO_VOCE(stile::LATO_ORIZZONTALE, (resto<3, 64>(cx - 1))), false, false };
     }
 
     if(bordo_x)
     {
-        return { GUBBIO_VOCE(stile::LATO_VERTICALE, (cy - 1) % 3), false, false };
+        return { GUBBIO_VOCE(stile::LATO_VERTICALE, (resto<3, 64>(cy - 1))), false, false };
     }
 
     return { stile::TILE_CENTRO, false, false };
@@ -204,7 +208,8 @@ private:
     bn::regular_bg_map_ptr _mappa;
     bn::regular_bg_ptr _bg;
 
-    void _cella(int tx, int ty, TileRiquadro t);
+    template<typename Tile>
+    void _riempi(int tx, int ty, int colonne, int righe, Tile tile);
 };
 
 // Il riquadro del dialogo composto a 9-slice con i tile della cornice, come stile.componi_cornice.

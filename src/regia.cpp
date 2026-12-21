@@ -199,19 +199,19 @@ bool recita_cutscene(int cutscene, const bn::sprite_palette_ptr& palette_testo, 
 
         while(avanti)
         {
+            // Allo stacco i piani nuovi, la battuta il frame dopo: insieme costavano piu' di un frame, e un frame a
+            // vuoto in mezzo faceva lampeggiare il nero.
             if(l.stacco())
             {
                 piani.carica(l.inquadratura());
             }
-
-            if(l.battuta() != battuta)
+            else if(l.battuta() != battuta)
             {
                 battuta = l.battuta();
 
                 if(battuta >= 0)
                 {
-                    narratore.mostra(GUBBIO_VOCE(BATTUTA, battuta));
-                    narratore.rivela_tutto();
+                    narratore.scrivi(GUBBIO_VOCE(BATTUTA, battuta));
                 }
                 else
                 {

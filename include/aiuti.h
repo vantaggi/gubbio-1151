@@ -153,8 +153,9 @@ struct Punto
 }
 
 // Fra i varchi dell'area che portano all'area 'verso', il piu' vicino al punto (x, y) in pixel dell'area; a
-// parita' vince quello che viene prima. -1 se nessuno.
-[[nodiscard]] constexpr int varco_piu_vicino(const mondo::Area& a, int verso, int x, int y)
+// parita' vince quello che viene prima. -1 se nessuno. centro(k) da' il centro del varco k.
+template<typename Centro>
+[[nodiscard]] constexpr int varco_piu_vicino_da(const mondo::Area& a, int verso, int x, int y, Centro centro)
 {
     int scelto = -1;
     int migliore = 0;
@@ -166,7 +167,7 @@ struct Punto
             continue;
         }
 
-        Punto c = centro_del_varco(a, k);
+        Punto c = centro(k);
         int d = (c.x - x) * (c.x - x) + (c.y - y) * (c.y - y);
 
         if(c.x >= 0 && (scelto < 0 || d < migliore))
@@ -179,12 +180,25 @@ struct Punto
     return scelto;
 }
 
+[[nodiscard]] constexpr int varco_piu_vicino(const mondo::Area& a, int verso, int x, int y)
+{
+    return varco_piu_vicino_da(a, verso, x, y, [&a](int k) { return centro_del_varco(a, k); });
+}
+
 // Il varco dell'area del giocatore verso la meta: fra quelli che portano alla prossima area della strada piu'
 // breve, il piu' vicino al giocatore. -1 se si e' gia' nella meta o non c'e' strada.
 [[nodiscard]] constexpr int varco_verso_la_meta(const mondo::Esploratore& e, int meta)
 {
     int verso = prossima_area(int(e.area), meta);
     return verso < 0 ? -1 : varco_piu_vicino(mondo::area(e.area), verso, e.x, e.y);
+}
+
+// Lo stesso coi centri gia' cercati: centro_del_varco scorre tutta la griglia (oltre un frame in una big map).
+[[nodiscard]] constexpr int varco_verso_la_meta(const mondo::Esploratore& e, int meta, const Punto* centri)
+{
+    int verso = prossima_area(int(e.area), meta);
+    return verso < 0 ? -1 : varco_piu_vicino_da(mondo::area(e.area), verso, e.x, e.y,
+                                                [centri](int k) { return centri[k]; });
 }
 
 // --- I riquadri degli aiuti (mockup 09 e 12, animazioni A2 e A3) ------------------------------------------

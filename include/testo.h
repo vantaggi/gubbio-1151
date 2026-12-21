@@ -122,6 +122,53 @@ constexpr int spostamento_pixel(int x_nello_sprite)
     return (x_nello_sprite % 8) * 4;
 }
 
+// Un byte di pixel (bit 7 = il piu' a sinistra) in una parola a 4bpp con 1 in ogni pixel acceso: per l'inchiostro
+// basta moltiplicare. Cosi' una riga di glifo si scrive con una o due parole invece che pixel per pixel (il testo
+// pixel per pixel costava piu' di un frame a schermata: docs/prestazioni.md).
+struct Nibble
+{
+    uint32_t parola[256];
+};
+
+consteval Nibble nibble_accesi()
+{
+    Nibble n{};
+
+    for(int b = 0; b < 256; ++b)
+    {
+        for(int c = 0; c < 8; ++c)
+        {
+            if(b & (0x80 >> c))
+            {
+                n.parola[b] |= uint32_t(1) << (4 * c);
+            }
+        }
+    }
+
+    return n;
+}
+
+inline constexpr Nibble NIBBLE = nibble_accesi();
+
+// Nessun glifo ha pixel accesi oltre la sua larghezza: le righe del font si possono usare intere.
+consteval bool glifi_senza_avanzi()
+{
+    for(const stile::Glifo& g : stile::FONT)
+    {
+        for(int riga : g.righe)
+        {
+            if(g.larghezza > 8 || (riga & (0xFF >> g.larghezza)))
+            {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+static_assert(glifi_senza_avanzi(), "un glifo ha pixel oltre la sua larghezza");
+
 }
 
 #endif

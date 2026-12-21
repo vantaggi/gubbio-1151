@@ -21,6 +21,7 @@
 #include <mgba/flags.h>
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
+#include <mgba/internal/arm/arm.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,6 +39,8 @@ static char da_fotografare[512];
 static long crollato = -1;            // il frame dell'assert, -1 nessuno
 static long ultimo_log;               // il frame dell'ultima riga del gioco
 
+static void scrivi_campioni(const char* riga);
+
 static void logga(struct mLogger* l, int cat, enum mLogLevel lv, const char* f, va_list a)
 {
     (void) l;
@@ -50,6 +53,7 @@ static void logga(struct mLogger* l, int cat, enum mLogLevel lv, const char* f, 
     else
         fprintf(stderr, "[%ld] MGBA %s: %s\n", frame_n, mLogCategoryName(cat), ultimo);
     ultimo_log = frame_n;
+    if(debug) scrivi_campioni(ultimo);
     if(crollato < 0 && strstr(ultimo, "ASSERT scattato"))
         crollato = frame_n;
     if(cerca && strstr(ultimo, cerca))
@@ -93,12 +97,64 @@ static int tasti(const char* s)
     return k;
 }
 
+// Con BANCO_PROFILO nell'ambiente (tools/frame_persi.py): a ogni frame video dove sta la CPU (PC, LR e gli
+// indirizzi di ritorno sullo stack). Quando il gioco scrive "FRAME persi", i campioni dei frame saltati dicono
+// chi li ha mangiati; "nero" dice se lo schermo era tutto di un colore (il salto non si vede).
+#define CAMPIONI 64
+static int profilo;
+static struct { long frame; uint32_t pc[26]; int n; int nero; } campioni[CAMPIONI];
+
+static void campiona(void)
+{
+    struct ARMCore* cpu = core->cpu;
+    int i = (int) (frame_n % CAMPIONI), n = 0;
+    campioni[i].frame = frame_n;
+    int utente = cpu->privilegeMode == MODE_SYSTEM || cpu->privilegeMode == MODE_USER;
+    uint32_t sp = utente ? (uint32_t) cpu->gprs[13] : (uint32_t) cpu->bankedRegisters[0][0];
+    if(utente)
+    {
+        campioni[i].pc[n++] = (uint32_t) cpu->gprs[15];
+        campioni[i].pc[n++] = (uint32_t) cpu->gprs[14];
+    }
+    for(uint32_t a = sp & ~3u; a >= 0x03000000 && a < 0x03007F00 && n < 26; a += 4)
+    {
+        uint32_t v = core->rawRead32(core, a, -1);
+        if((v & 1) && v >= 0x08000100 && v < 0x08200000)
+        {
+            uint32_t bl = core->rawRead16(core, (v & ~1u) - 2, -1);     // il ritorno segue una BL (o BX) Thumb
+            if((bl & 0xF800) == 0xF800 || (bl & 0xFF87) == 0x4780 || (bl & 0xFF80) == 0x4700)
+                campioni[i].pc[n++] = v;
+        }
+    }
+    campioni[i].n = n;
+    int nero = 1;
+    for(unsigned p = 1; p < W * H && nero; ++p)
+        nero = buf[p] == buf[0];
+    campioni[i].nero = nero;
+}
+
+static void scrivi_campioni(const char* riga)
+{
+    int persi = 0;
+    if(!profilo || sscanf(riga, "FRAME persi %d", &persi) != 1) return;
+    // la riga arriva alla fine del frame DOPO quello lungo: i saltati sono i "persi" prima di quello
+    for(long f = frame_n - persi - 1; f < frame_n; ++f)
+    {
+        int i = (int) ((f % CAMPIONI + CAMPIONI) % CAMPIONI);
+        if(f < 0 || campioni[i].frame != f) continue;
+        fprintf(stderr, "[%ld] CAMPIONE %ld nero %d", frame_n, f, campioni[i].nero);
+        for(int j = 0; j < campioni[i].n; ++j) fprintf(stderr, " %x", campioni[i].pc[j]);
+        fputc('\n', stderr);
+    }
+}
+
 static void corri(int k, int n)
 {
     core->setKeys(core, k);
     for(int i = 0; i < n; ++i, ++frame_n)
     {
         core->runFrame(core);
+        if(profilo) campiona();
         if(da_fotografare[0]) { foto(da_fotografare); da_fotografare[0] = 0; }
         if(crollato >= 0 && frame_n - crollato >= 30)
         {
@@ -146,7 +202,7 @@ static void scimmia(uint32_t seme, long n)
         else if(r < 88) { corri(B, 2); corri(0, 8); }
         else if(r < 91) { corri(START, 2); corri(0, 10); }
         else if(r < 93) { corri(SELECT, 2); corri(0, 10); }
-        else if(r < 94) { corri(L, 4); corri(L | SELECT, 2); corri(0, 10); }   // il pannello di debug
+        else if(r < 94) { corri(L, 4); corri(profilo ? L : L | SELECT, 2); corri(0, 10); }   // il pannello di debug (non col profilo: costa lui)
         else if(r < 96) { corri(caso(2) ? L : R, 2); corri(0, 8); }
         else corri(0, 10 + caso(50));
         if(frame_n - ultimo_log > 20000)
@@ -161,6 +217,7 @@ static void scimmia(uint32_t seme, long n)
 int main(int argc, char** argv)
 {
     if(argc < 3) { fprintf(stderr, "uso: banco ROM COPIONE\n"); return 2; }
+    profilo = getenv("BANCO_PROFILO") != NULL;
     mLogSetDefaultLogger(&logger);
     core = mCoreFind(argv[1]);
     core->init(core);

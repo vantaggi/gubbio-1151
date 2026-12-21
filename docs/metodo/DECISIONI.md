@@ -48,6 +48,7 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D030 | 2026-11-05 | Codice | Budget hardware dichiarati e misurati: 128 strati di ordinamento degli sprite, palette degli sprite liberate prima di battaglie e cutscene, picchi nelle prove mGBA | Claude | G | valida |
 | D031 | 2026-11-05 | Prove | Nella cartella `rom/` resta solo la ROM dell'ultima fusione; le vecchie si cancellano | Cioti | G | valida |
 | D032 | 2026-11-06 | Prove | Caccia ai crash soprattutto con prove automatiche in cloud: ogni assert finisce nel log con la foto della schermata, `-DGUBBIO_LIMITI` misura ogni risorsa a tetto fisso e la prova fallisce sopra il 90%, il giocatore scimmia (tasti a caso con seme) gioca gioco vero, titolo con slot e salti per tutti i varchi con battaglie; una prova della rete con un assert voluto (`docs/caccia_ai_crash.md`); a Cioti una sessione breve e mirata | Claude, ok Cioti | G | valida |
+| D117 | 2026-12-21 | Prestazioni | Gli impuntamenti si contano in automatico: le prove con `impuntamenti` (`-DGUBBIO_FRAME`) falliscono se torna un frame perso nella storia, nelle cutscene, nelle battaglie, nel prologo, nella folla o ai varchi; colpevoli con `tools/frame_persi.py`, regole in `docs/prestazioni.md`. In IWRAM solo la routine che disegna le lettere | Claude | G | valida |
 
 ## 3. Stile grafico
 
@@ -120,9 +121,9 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D095 | 2026-11-05 | Battaglia | Schermata delle mosse con scheda (effetto, danno, costo) e anteprima sul bersaglio, sul modello dei giochi del genere | Claude | G | valida |
 | D096 | 2026-11-04 | Menù | Pausa a 6 voci (Diario, Mappa, Bisaccia, Compagni, Salva, Opzioni), mappa con segnalini, promemoria dell'obiettivo, negozio, «libro» della città com'è oggi | Claude, ok Cioti | G | valida |
 | D097 | 2026-11-01 | Salvataggio | Due slot con CRC e versione del formato; una versione vecchia si rifiuta pulita | Claude | G | valida |
-| D117 | 2026-12-21 | Cutscene | Stacchi senza fotogrammi neri; i colpi mostrano prima com'era e poi il danno, le figure entrano in quadro, le inquadrature dello stesso luogo sono una carrellata sola coi colori che passano dal giorno alla notte (effetti dei copioni di regia) | Claude | G | valida |
-| D118 | 2026-12-21 | Battaglia | L'animazione dice la verità sulle regole: l'attacco fisico di chi usa il fuoco è una bastonata, le fiamme si vedono solo nella mossa di fuoco; chi attacca resta intero nello schermo con l'ombra sotto i piedi | Claude | G | valida |
-| D119 | 2026-12-21 | Mondo | Chi esce da un edificio si ritrova davanti alla sua porta, a 6-10 caselle: il generatore rifiuta un arrivo più lontano (Palazzo dei Consoli e basilica erano a 17 e 23) | Claude | G | valida |
+| D118 | 2026-12-21 | Cutscene | Stacchi senza fotogrammi neri; i colpi mostrano prima com'era e poi il danno, le figure entrano in quadro, le inquadrature dello stesso luogo sono una carrellata sola coi colori che passano dal giorno alla notte (effetti dei copioni di regia) | Claude | G | valida |
+| D119 | 2026-12-21 | Battaglia | L'animazione dice la verità sulle regole: l'attacco fisico di chi usa il fuoco è una bastonata, le fiamme si vedono solo nella mossa di fuoco; chi attacca resta intero nello schermo con l'ombra sotto i piedi | Claude | G | valida |
+| D120 | 2026-12-21 | Mondo | Chi esce da un edificio si ritrova davanti alla sua porta, a 6-10 caselle: il generatore rifiuta un arrivo più lontano (Palazzo dei Consoli e basilica erano a 17 e 23) | Claude | G | valida |
 
 ## 7. Modo di lavorare
 

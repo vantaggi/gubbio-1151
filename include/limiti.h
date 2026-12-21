@@ -14,6 +14,8 @@
 //    "LIMITI picco NOME USO su TOT (P%)" a ogni nuovo picco: le prove (tests/mgba/prove.json) falliscono quando
 //    una risorsa si avvicina al tetto, prima che il gioco si fermi. -DGUBBIO_PALETTE da' le righe "PALETTE" di
 //    sempre (le stesse misure delle palette, nel formato delle prove vecchie).
+//
+// 3. Con -DGUBBIO_FRAME (solo per le prove, docs/prestazioni.md): "FRAME persi N area A" a ogni frame arrivato tardi.
 namespace gubbio::limiti
 {
 
