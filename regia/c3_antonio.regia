@@ -2,6 +2,6 @@
 # vermiglio del nome; le due righe le dice il narratore (testi/regia.testi). Poi lo stacco sulla luce:
 # il protagonista vero, a colori, davanti allo stesso bagliore (pezzo SAG: Cioti voleva vedere i protagonisti).
 cutscene C3A | Presentazione di Antonio
-inquadratura 3.5 | ritratto_antonio | 0
+inquadratura 3.5 | ritratto_antonio_sfondo ritratto_antonio_ombra | 0 | entra
 narratore R_C3_ANTONIO
-inquadratura 2 | ritratto_antonio_sfondo ritratto_antonio_luce | 0
+inquadratura 2 | ritratto_antonio_sfondo ritratto_antonio_luce | 0 | lampo

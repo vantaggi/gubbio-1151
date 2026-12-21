@@ -19,7 +19,7 @@ fattore 0.73
 spawn 0 24 44
 spawn 1 30 55
 spawn 2 30 9
-spawn 3 54 32
+spawn 3 30 45
 uscita A monte_ingino 1
 uscita B bottaccione 2
 # Il portale della Basilica porta dentro (navate, altare con l'urna, i tre ceri).

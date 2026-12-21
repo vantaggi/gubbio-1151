@@ -465,9 +465,13 @@ def giorgio(nome_posa, k=1):
     return f
 
 
-def antonio(nome_posa, k=1):
+def antonio(nome_posa, k=1, fiamma=None):
     """Antonio, eremita: il saio bruno col cappuccio, la barba bianca lunga, il bastone a tau col
-    campanello; nel colpo e nel potere la fiamma in mano."""
+    campanello. Nel colpo mena una bastonata (l'Attacco e' fisico), nel potere ha la fiamma in mano; con
+    fiamma=True ce l'ha anche nel colpo (la presentazione C3, tools/pittore_c3.py)."""
+    if fiamma is None:
+        fiamma = nome_posa != "colpo"
+    bastonata = nome_posa == "colpo" and not fiamma
     SAIO = M("saio", ("legno e cuoio", 0), ("legno e cuoio", 1), ("legno e cuoio", 2))
     BIANCO = M("bianco", ("neutri", 3), ("neutri", 4), ("pietra calcarea", 5))
     FUOCO = M("fuoco", ("vermiglio comunale", 2), ("oro e bronzo", 2), ("oro e bronzo", 3))
@@ -492,14 +496,22 @@ def antonio(nome_posa, k=1):
     occhio(f, s)
     f.dettaglio_rett(tx + 0.6, ty - 1.6, 3, 1, ("bianco", 1))        # le sopracciglia bianche
     # il tau: un'asta col traverso e il campanello
-    x0 = mb[0] - 1
-    f.parte_nuova("tau", "saio").linea(x0, s.piedi - 1, x0, mb[1] - 10, 1)
-    f.parte_nuova("tau_t", "saio").rett(x0 - 2, mb[1] - 11, 5, 1)
-    f.dettaglio(x0, mb[1] - 11, "bastone")
-    f.dettaglio_linea(x0, s.piedi - 1, x0, mb[1] - 9, "bastone")
-    f.parte_nuova("campanello", "fuoco").rett(x0 + 2, mb[1] - 10, 2, 2)
+    if bastonata:
+        # il tau calato in avanti: dalla spalla oltre la mano, il traverso in punta
+        (bx, by), (px, py) = dalla_mano(s, 7, dietro=12, angolo=20)
+        f.parte_nuova("tau", "saio").linea(bx, by, px, py, 1)
+        f.parte_nuova("tau_t", "saio").linea(px - 1, py - 3, px + 1, py + 2, 1)
+        f.dettaglio_linea(bx, by, px, py, "bastone")
+        f.dettaglio_linea(px - 1, py - 3, px + 1, py + 2, "bastone")
+    else:
+        x0 = mb[0] - 1
+        f.parte_nuova("tau", "saio").linea(x0, s.piedi - 1, x0, mb[1] - 10, 1)
+        f.parte_nuova("tau_t", "saio").rett(x0 - 2, mb[1] - 11, 5, 1)
+        f.dettaglio(x0, mb[1] - 11, "bastone")
+        f.dettaglio_linea(x0, s.piedi - 1, x0, mb[1] - 9, "bastone")
+        f.parte_nuova("campanello", "fuoco").rett(x0 + 2, mb[1] - 10, 2, 2)
     braccio_a(f, s, "saio", "pelle")
-    if s.posa.braccio in ("avanti", "alto"):
+    if s.posa.braccio in ("avanti", "alto") and fiamma:
         hx, hy = s.mano_a
         f.parte_nuova("fiamma", "fuoco").poligono([(hx - 2, hy - 1), (hx + 2.5, hy - 1), (hx + 1.5, hy - 5),
                                                   (hx + 0.5, hy - 8), (hx - 1, hy - 4)])

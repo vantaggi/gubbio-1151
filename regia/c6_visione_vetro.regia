@@ -7,5 +7,5 @@ cutscene C6 | La visione nel vetro
 inquadratura 3 | vetrata | 0
 inquadratura 3.5 | c6_vetro_scuro vetrata | 0 | dissolvi
 inquadratura 8 | c6_cielo c6_parete c6_sentiero c6_fanti | 16
-inquadratura 3 | c6_corrado | 0 | colpo
+inquadratura 3 | c6_corrado_alza c6_corrado | 0 | colpo
 inquadratura 2.5 | c6_vetro_scuro | 0

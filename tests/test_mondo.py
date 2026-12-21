@@ -269,6 +269,11 @@ class Mondo(unittest.TestCase):
                 return
         self.fail("nessuna area adatta alla prova")
 
+    def test_negativa_spawn_lontano_dalla_porta(self):
+        """Chi esce dalla sala dei Consoli non si ritrova in mezzo alla piazza (era a 17 tile dalla porta)."""
+        with self.assertRaisesRegex(G.ErroreMondo, "dalla porta 'E', al massimo"):
+            G.genera(sorgenti_con("piazza_grande.area", con_spawn(4, (34, 30))), PALETTE)
+
     def test_negativa_spawn_vicino_alla_propria_uscita(self):
         """(c) L'arrivo da via dei Consoli a 5 tile dal varco B, da cui si entra."""
         xy = cella_che("largo_bargello", lambda a, x, y: G.distanza_dal_varco(a, (x, y), "B") == 5

@@ -96,11 +96,16 @@ def monte(momento):
     t.trapezio(bx + 9, by - 12, by - 8, 4, 20, COTTO)
     t.rett(bx + 18, by - 16, 4, 17, PIETRA_C)
     t.rett(bx + 18, by - 18, 4, 2, COTTO)
+    t.rett(bx, by - 8, 14, 1, PIETRA_M)                          # l'ombra della gronda, il portale, le finestre
+    t.rett(bx + 3, by - 4, 3, 5, CONTORNO)
+    t.rett(bx + 8, by - 5, 2, 3, CONTORNO)
+    t.rett(bx + 11, by - 5, 2, 3, CONTORNO)
+    t.rett(bx + 19, by - 13, 2, 4, CONTORNO)                     # la cella campanaria
     t.rett(cima - 2, 10, 10, 6, PIETRA_M)
     for k in range(0, 10, 3):
         t.rett(cima - 2 + k, 8, 2, 2, PIETRA_M)
     if momento == "notte":
-        t.rett(bx + 6, by - 5, 2, 2, ORO)
+        t.rett(bx + 8, by - 5, 2, 3, ORO)
     return t, PALETTE_PANORAMA, momento == "notte"
 
 
@@ -142,7 +147,9 @@ def monumenti_dalla_valle():
 def finestra(t, x, y, tipo, notte, r):
     """Una finestra di tipo diverso: feritoia, quadrata, alta, ad arco o bifora. Di notte qualcuna e'
     accesa (l'oro, che non si trasforma)."""
-    c = ORO if notte and r.random() < 0.3 else CONTORNO
+    # quali si accendono lo dice la posizione, non 'r': la citta' di notte deve restare casa per casa quella del
+    # giorno, perche' in C1 la sera scende sulla stessa inquadratura
+    c = ORO if notte and random.Random(x * 977 + y).random() < 0.3 else CONTORNO
     if tipo == "feritoia":
         t.rett(x, y, 1, 3, c)
     elif tipo == "quadrata":

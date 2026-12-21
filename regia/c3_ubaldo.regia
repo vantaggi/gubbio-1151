@@ -2,6 +2,6 @@
 # vermiglio del nome; le due righe le dice il narratore (testi/regia.testi). Poi lo stacco sulla luce:
 # il protagonista vero, a colori, davanti allo stesso bagliore (pezzo SAG: Cioti voleva vedere i protagonisti).
 cutscene C3U | Presentazione di Ubaldo
-inquadratura 3.5 | ritratto_ubaldo | 0
+inquadratura 3.5 | ritratto_ubaldo_sfondo ritratto_ubaldo_ombra | 0 | entra
 narratore R_C3_UBALDO
-inquadratura 2 | ritratto_ubaldo_sfondo ritratto_ubaldo_luce | 0
+inquadratura 2 | ritratto_ubaldo_sfondo ritratto_ubaldo_luce | 0 | lampo

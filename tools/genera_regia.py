@@ -13,6 +13,10 @@ Un copione di regia:
 - "inquadratura SECONDI | piani dal piu' lontano al piu' vicino (fino a 4) | px/s del primo piano":
   uno stacco netto la separa dalla precedente; i piani scorrono a 1/4, 1/2, 3/4 e 1 della velocita'
   del primo piano (il piu' vicino), che e' quella data (~12 px/s nella proposta approvata).
+- in coda all'inquadratura, dopo un'altra barra, gli effetti (include/regia_logica.h): "dissolvi" (l'ultimo piano
+  sfuma su quello dietro), "colpo" (lampo e scossa a 0,5 s; con piu' piani l'ultimo compare col colpo), "colpo
+  cade" (il penultimo cade fino al colpo), "entra" (l'ultimo piano scivola in quadro), "lampo" (apre col lampo),
+  "segue" (continua lo scorrimento dell'inquadratura prima, che intanto sfuma verso i suoi colori).
 - "narratore ID": una battuta del NARRATORE nelle bande nere (contesto NARRATORE di testi.h: al
   massimo 2 righe da 224 px), nell'ordine; le battute di un'inquadratura si dividono il suo tempo.
 
@@ -23,6 +27,7 @@ I piani sono dipinti qui, proceduralmente, con la palette bloccata della Guida d
     python tools/genera_regia.py            # controlla che l'header sia aggiornato
     python tools/genera_regia.py --scrivi   # lo riscrive
 """
+import collections
 import glob
 import os
 import re
@@ -49,7 +54,12 @@ TILE_MAX_PER_PIANO = 600
 BLOCCO = 2048
 VRAM_BLOCCHI = 32
 MAPPA_BLOCCHI = (W // 8) * (H // 8) * 2 // BLOCCO
+QUADRO = 112                     # le righe che si vedono fra le bande
 ORIZZONTE = 104                  # nel quadro (240x112 fra le bande) l'orizzonte sta qui, in pixel di mappa
+
+
+# gli effetti che un'inquadratura puo' avere, soli o insieme
+EFFETTI = ((), ("dissolvi",), ("colpo",), ("colpo", "cade"), ("entra",), ("lampo",), ("segue",))
 
 
 class ErroreRegia(Exception):
@@ -140,16 +150,24 @@ def leggi(nome, testo):
             c["codice"], c["titolo"] = codice.strip(), titolo.strip()
         elif riga.startswith("inquadratura "):
             parti = [p.strip() for p in riga[len("inquadratura "):].split("|")]
-            if len(parti) not in (3, 4) or parti[3:] not in ([], ["dissolvi"], ["colpo"]):
-                raise ErroreRegia(f"{dove}: 'inquadratura SECONDI | piani | px/s [| dissolvi | colpo]'")
+            effetti = tuple(parti[3].split()) if len(parti) == 4 else ()
+            if len(parti) not in (3, 4) or effetti not in EFFETTI:
+                raise ErroreRegia(f"{dove}: 'inquadratura SECONDI | piani | px/s [| effetti]', effetti fra "
+                                  + ", ".join(" ".join(e) for e in EFFETTI if e))
             secondi, piani, velocita = float(parti[0]), parti[1].split(), int(parti[2])
-            dissolvi, colpo = parti[3:] == ["dissolvi"], parti[3:] == ["colpo"]
+            dissolvi, colpo = "dissolvi" in effetti, "colpo" in effetti
             if not 1 <= len(piani) <= PIANI_MAX:
                 raise ErroreRegia(f"{dove}: da 1 a {PIANI_MAX} piani, non {len(piani)}")
             if colpo and secondi * FRAME_PER_SECONDO < 60:
                 raise ErroreRegia(f"{dove}: un'inquadratura col colpo dura almeno 1 s (il colpo cade a 0,5 s)")
             if dissolvi and len(piani) < 2:
                 raise ErroreRegia(f"{dove}: 'dissolvi' sfuma il primo piano su quello dietro: servono 2 piani")
+            if "entra" in effetti and len(piani) < 2:
+                raise ErroreRegia(f"{dove}: 'entra' muove l'ultimo piano davanti agli altri: servono 2 piani")
+            if "cade" in effetti and len(piani) < 3:
+                raise ErroreRegia(f"{dove}: 'cade' vuole il fondo, chi cade e com'e' dopo: servono 3 piani")
+            if "segue" in effetti and (not c["inquadrature"] or len(c["inquadrature"][-1]["piani"]) != len(piani)):
+                raise ErroreRegia(f"{dove}: 'segue' continua l'inquadratura prima, con lo stesso numero di piani")
             for p in piani:
                 nome, momento = nome_e_momento(p)
                 if nome not in PIANI:
@@ -157,7 +175,7 @@ def leggi(nome, testo):
                 if momento not in PP.MOMENTI:
                     raise ErroreRegia(f"{dove}: momento '{momento}' sconosciuto ({', '.join(PP.MOMENTI)})")
             c["inquadrature"].append({"frame": int(round(secondi * FRAME_PER_SECONDO)), "piani": piani,
-                                      "velocita": velocita, "dissolvi": dissolvi, "colpo": colpo, "battute": [], "dove": dove})
+                                      "velocita": velocita, "dissolvi": dissolvi, "colpo": colpo, "effetti": effetti, "battute": [], "dove": dove})
         elif riga.startswith("narratore "):
             if not c["inquadrature"]:
                 raise ErroreRegia(f"{dove}: una battuta prima della prima inquadratura")
@@ -228,6 +246,18 @@ def controlla_vram(cutscene, dipinti):
                                   f"il massimo e' {VRAM_BLOCCHI}")
 
 
+def colori_della_sera(prima, dopo, palette_stile):
+    """Verso che colori sfuma un piano prima di un "segue": per ogni voce della sua palette, il colore che il
+    piano di dopo ha piu' spesso negli stessi pixel (il cielo del giorno e della notte usano voci diverse)."""
+    (tp, pal_p, notte_p), (td, pal_d, notte_d) = (PIANI[n](m) for n, m in map(nome_e_momento, (prima, dopo)))
+    conta = [collections.Counter() for _ in range(16)]
+    for riga_p, riga_d in zip(tp.px[:QUADRO], td.px[:QUADRO]):
+        for a, b in zip(riga_p, riga_d):
+            conta[a][b] += 1
+    return [colore_del_piano(palette_stile, pal_d[conta[i].most_common(1)[0][0] if conta[i] else i], notte_d)
+            for i in range(16)]
+
+
 def id_c(piano):
     return piano.upper().replace(":", "_")
 
@@ -265,17 +295,31 @@ def genera(sorgenti, palette_stile):
     out += ["};", "", "struct Inquadratura", "{", "    int8_t piani[PIANI_PER_INQUADRATURA];   // dal piu' lontano, -1 vuoto",
             "    uint16_t frame;", "    uint8_t velocita;                        // px/s del primo piano", "    uint16_t prima_battuta;",
             "    uint8_t battute;", "    bool dissolvi;                           // il primo piano sfuma su quello dietro",
-            "    bool colpo;                              // a 0,5 s scossa e lampo", "};", "", "struct Cutscene", "{", "    const char* codice;", "    uint16_t prima_inquadratura;",
+            "    bool colpo;                              // a 0,5 s scossa e lampo",
+            "    bool cade;                               // il penultimo piano cade fino al colpo",
+            "    bool entra;                              // l'ultimo piano scivola in quadro",
+            "    bool lampo;                              // si apre col lampo, senza scossa",
+            "    bool segue;                              // continua lo scorrimento dell'inquadratura prima",
+            "    int8_t sera;                             // i colori verso cui sfuma (in SERA), -1 nessuno", "};", "", "struct Cutscene", "{", "    const char* codice;", "    uint16_t prima_inquadratura;",
             "    uint8_t inquadrature;", "    uint16_t frame;", "};", ""]
-    battute, inquadrature, righe_c = [], [], []
+    battute, inquadrature, righe_c, sere = [], [], [], []
     for c in cutscene:
         prima = len(inquadrature)
-        for i in c["inquadrature"]:
+        for i, dopo in zip(c["inquadrature"], c["inquadrature"][1:] + [None]):
             piani = [str(usati.index(p)) for p in i["piani"]] + ["-1"] * (PIANI_MAX - len(i["piani"]))
-            inquadrature.append(f"    {{ {{ {', '.join(piani)} }}, {i['frame']}, {i['velocita']}, {len(battute)}, {len(i['battute'])}, {'true' if i['dissolvi'] else 'false'}, {'true' if i['colpo'] else 'false'} }},")
+            sera = -1
+            if dopo and "segue" in dopo["effetti"]:
+                sera = len(sere)
+                sere.append([colori_della_sera(p, d, palette_stile) for p, d in zip(i["piani"], dopo["piani"])])
+            inquadrature.append(f"    {{ {{ {', '.join(piani)} }}, {i['frame']}, {i['velocita']}, {len(battute)}, {len(i['battute'])}, {', '.join('true' if e in i['effetti'] else 'false' for e in ('dissolvi', 'colpo', 'cade', 'entra', 'lampo', 'segue'))}, {sera} }},")
             battute += [f"    testi::TestoId::{b}," for b in i["battute"]]
         totale = sum(i["frame"] for i in c["inquadrature"])
         righe_c.append(f"    {{ \"{c['codice']}\", {prima}, {len(c['inquadrature'])}, {totale} }},  // {c['titolo']}")
+    out += ["// i colori verso cui sfumano i piani prima di un'inquadratura che \"segue\"",
+            f"inline constexpr uint16_t SERA[{max(1, len(sere))}][PIANI_PER_INQUADRATURA][16] = {{"]
+    for s in sere:
+        out += ["    {"] + ["        { " + ", ".join(f"0x{v:04X}" for v in p) + " }," for p in s] + ["    },"]
+    out += ["};", ""]
     out += [f"inline constexpr int BATTUTE = {len(battute)};", "inline constexpr testi::TestoId BATTUTA[BATTUTE > 0 ? BATTUTE : 1] = {"]
     out += battute or ["    testi::TestoId(0),"]
     out += ["};", "", f"inline constexpr int INQUADRATURE = {len(inquadrature)};", "inline constexpr Inquadratura INQUADRATURA[INQUADRATURE] = {"]

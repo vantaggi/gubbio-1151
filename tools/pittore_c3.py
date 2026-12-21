@@ -267,9 +267,12 @@ def sagoma_dalla_luce(chi):
     return figura, accesi
 
 
-def ritratto(chi, disegno):
+def ritratto(chi, disegno, solo_ombra=False):
+    """La sagoma davanti al bagliore; con solo_ombra, la sagoma sola sul suo piano trasparente (entra
+    scivolando davanti a sfondo_luce)."""
     t = Tela(W, H)
-    bagliore(t)
+    if not solo_ombra:
+        bagliore(t)
     accesi = {}
     if chi in POSA_LUCE:
         figura, accesi = sagoma_dalla_luce(chi)
@@ -284,7 +287,8 @@ def ritratto(chi, disegno):
         t.punto(x, y, c)
     if chi == "corrado":
         t.rett(150, 18, 10, 2, 5)                            # la feritoia dell'elmo, accesa dal bagliore
-    cartiglio(t, NOMI[chi])
+    if not solo_ombra:
+        cartiglio(t, NOMI[chi])
     return t
 
 
@@ -368,7 +372,7 @@ def figura_luce(chi):
     """La figura a colori sul suo piano trasparente, coi piedi sul terreno della sagoma e il centro
     sul bagliore; torna (tela, palette)."""
     import sagome_battaglia as SB
-    f = getattr(SB, chi)(POSA_LUCE[chi], SCALA_LUCE)
+    f = getattr(SB, chi)(POSA_LUCE[chi], SCALA_LUCE, **({"fiamma": True} if chi == "antonio" else {}))
     px = [list(reversed(r)) for r in f.pixel()]           # a sinistra, come la sagoma
     piedi = max(y for y, r in enumerate(px) if any(r))
     largo = [x for r in px for x, c in enumerate(r) if c]
@@ -395,3 +399,12 @@ PITTORI = {"ritratto_ubaldo": ritratto_ubaldo, "ritratto_giorgio": ritratto_gior
            "ritratto_antonio": ritratto_antonio, "ritratto_corrado": ritratto_corrado}
 for _chi in ("ubaldo", "giorgio", "antonio"):
     PITTORI.update(luce(_chi))
+
+
+def _ombra(chi, disegno):
+    return lambda momento: (ritratto(chi, disegno, solo_ombra=True), PALETTE_RITRATTO, False)
+
+
+for _chi, _disegno in (("ubaldo", ubaldo), ("giorgio", giorgio), ("antonio", antonio), ("corrado", corrado)):
+    PITTORI[f"ritratto_{_chi}_ombra"] = _ombra(_chi, _disegno)
+PITTORI["ritratto_corrado_sfondo"] = lambda momento: (sfondo_luce("corrado"), PALETTE_RITRATTO, False)

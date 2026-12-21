@@ -78,7 +78,9 @@ namespace
     public:
         void carica(const Inquadratura& q)
         {
-            // stacco netto: via i piani vecchi, prima di caricare i nuovi
+            // stacco netto: via i piani vecchi e subito i nuovi, nello stesso frame. In mezzo niente
+            // bn::core::update(): lascerebbe il quadro nero per qualche frame a ogni stacco. Butano rende
+            // da solo la VRAM dei vecchi se ai nuovi serve, e chi resta (stessi tile) non si ricarica.
             for(int k = 0; k < PIANI_PER_INQUADRATURA; ++k)
             {
                 _bg[k].reset();
@@ -86,8 +88,8 @@ namespace
                 _palette[k].reset();
             }
 
-            bn::core::update();
             _quanti = 0;
+            _sera_fatta = 0;
 
             for(int k = 0; k < PIANI_PER_INQUADRATURA && q.piani[k] >= 0; ++k)
             {
@@ -112,8 +114,9 @@ namespace
         {
             for(int k = 0; k < _quanti; ++k)
             {
-                _bg[k]->set_x(MAPPA_X - l.scorrimento(k, _quanti) + l.scossa());
-                _bg[k]->set_y(MAPPA_Y + l.scossa() / 2);
+                _bg[k]->set_x(MAPPA_X - l.scorrimento(k, _quanti) + l.entrata(k, _quanti) + l.scossa());
+                _bg[k]->set_y(MAPPA_Y + l.caduta(k, _quanti) + l.scossa() / 2);
+                _bg[k]->set_visible(l.visibile(k, _quanti));
 
                 // i fanti: le gambe della posa che non c'e' prendono il colore della terra
                 if(_passo[k])
@@ -131,7 +134,38 @@ namespace
             }
         }
 
+        // I colori vanno a poco a poco verso quelli dell'inquadratura che segue (il giorno che si fa notte).
+        void sera(const Lettore& l)
+        {
+            int passo = l.sera();
+
+            if(passo == _sera_fatta)
+            {
+                return;
+            }
+
+            _sera_fatta = passo;
+
+            for(int k = 0; k < _quanti; ++k)
+            {
+                bn::color c[16];
+
+                for(int i = 0; i < 16; ++i)
+                {
+                    c[i] = misto(bn::color(_colori[k][i]), bn::color(GUBBIO_VOCE(SERA, l.inquadratura().sera)[k][i]), passo);
+                }
+
+                _palette[k]->set_colors(bn::bg_palette_item(bn::span<const bn::color>(c), bn::bpp_mode::BPP_4));
+            }
+        }
+
     private:
+        [[nodiscard]] static bn::color misto(bn::color a, bn::color b, int passo)
+        {
+            auto canale = [passo](int x, int y) { return (x * (PASSI_SERA - passo) + y * passo) / PASSI_SERA; };
+            return bn::color(canale(a.red(), b.red()), canale(a.green(), b.green()), canale(a.blue(), b.blue()));
+        }
+
         bn::optional<bn::bg_palette_ptr> _palette[PIANI_PER_INQUADRATURA];
         bool _notte[PIANI_PER_INQUADRATURA] = {};
         bool _passo[PIANI_PER_INQUADRATURA] = {};
@@ -139,6 +173,7 @@ namespace
         bn::optional<bn::regular_bg_tiles_ptr> _tiles[PIANI_PER_INQUADRATURA];
         bn::optional<bn::regular_bg_ptr> _bg[PIANI_PER_INQUADRATURA];
         int _quanti = 0;
+        int _sera_fatta = 0;
     };
 }
 
@@ -164,14 +199,19 @@ bool recita_cutscene(int cutscene, const bn::sprite_palette_ptr& palette_testo, 
 
         while(avanti)
         {
-            if(l.battuta() != battuta)
+            // Allo stacco i piani nuovi, la battuta il frame dopo: insieme costavano piu' di un frame, e un frame a
+            // vuoto in mezzo faceva lampeggiare il nero.
+            if(l.stacco())
+            {
+                piani.carica(l.inquadratura());
+            }
+            else if(l.battuta() != battuta)
             {
                 battuta = l.battuta();
 
                 if(battuta >= 0)
                 {
-                    narratore.mostra(GUBBIO_VOCE(BATTUTA, battuta));
-                    narratore.rivela_tutto();
+                    narratore.scrivi(GUBBIO_VOCE(BATTUTA, battuta));
                 }
                 else
                 {
@@ -179,14 +219,8 @@ bool recita_cutscene(int cutscene, const bn::sprite_palette_ptr& palette_testo, 
                 }
             }
 
-            // dopo la battuta: carica() fa passare un frame a vuoto, e il testo si disegna in quello di prima. Insieme,
-            // allo stacco, la battuta e i piani nuovi costavano piu' di un frame.
-            if(l.stacco())
-            {
-                piani.carica(l.inquadratura());
-            }
-
             piani.scorri(l, l.frame_totale());
+            piani.sera(l);
             // nell'inquadratura che dissolve il primo piano resta pieno per un terzo, poi sfuma
             if(l.inquadratura().dissolvi)
             {
@@ -194,8 +228,8 @@ bool recita_cutscene(int cutscene, const bn::sprite_palette_ptr& palette_testo, 
             }
             bn::fixed buio = bn::fixed(l.buio()) / FRAME_DISSOLVENZA;
 
-            // il colpo suona quando il lampo parte
-            if(l.lampo() && ! lampo_prima)
+            // il colpo suona quando il lampo parte (il lampo di un'apertura e' muto)
+            if(l.lampo() && ! lampo_prima && l.inquadratura().colpo)
             {
                 audio::effetto(colonna::Effetto::COLPO);
             }

@@ -266,6 +266,65 @@ void VistaTesto::rivela_tutto()
     _rivelati = _testo->glifi;
 }
 
+void VistaTesto::contorna(int inchiostro)
+{
+    constexpr int A = 16;
+    constexpr int C = testi::LARGHEZZA_SPRITE / 8;
+    constexpr int SPRITE = 4;       // 256 byte di stack
+    BN_ASSERT(completo() && _tiles.size() <= SPRITE, "VistaTesto: si contorna un testo corto gia' rivelato: ", _tiles.size());
+
+    // ogni riga di pixel di uno sprite e' una parola, come in VistaNumero (bit 31 = il pixel piu' a sinistra)
+    uint32_t acceso[SPRITE][A] = {};
+
+    for(int k = 0; k < _tiles.size(); ++k)
+    {
+        const bn::tile* tile = _tiles[k].vram()->data();
+
+        for(int y = 0; y < A; ++y)
+        {
+            uint32_t riga = 0;
+
+            for(int c = 0; c < C; ++c)
+            {
+                uint32_t parola = tile[(y / 8) * C + c].data[y % 8];
+
+                for(int x = 0; x < 8; ++x, parola >>= 4)
+                {
+                    riga = riga << 1 | uint32_t((parola & 15) != 0);
+                }
+            }
+
+            acceso[k][y] = riga;
+        }
+    }
+
+    for(int k = 0; k < _tiles.size(); ++k)
+    {
+        // il contorno passa nello sprite accanto della stessa riga di testo
+        bool sinistra = k > 0 && _sprite[k - 1].y() == _sprite[k].y();
+        bool destra = k + 1 < _tiles.size() && _sprite[k + 1].y() == _sprite[k].y();
+        uint32_t largo[A];
+
+        for(int y = 0; y < A; ++y)
+        {
+            uint32_t m = acceso[k][y];
+            largo[y] = m | m << 1 | m >> 1 | (sinistra ? acceso[k - 1][y] << 31 : 0) | (destra ? acceso[k + 1][y] >> 31 : 0);
+        }
+
+        bn::tile* tile = _tiles[k].vram()->data();
+
+        for(int y = 0; y < A; ++y)
+        {
+            uint32_t bordo = (largo[y] | (y > 0 ? largo[y - 1] : 0) | (y + 1 < A ? largo[y + 1] : 0)) & ~acceso[k][y];
+
+            for(int c = 0; c < C; ++c)
+            {
+                tile[(y / 8) * C + c].data[y % 8] |= testo::NIBBLE.parola[(bordo >> (24 - 8 * c)) & 0xFF] * uint32_t(inchiostro);
+            }
+        }
+    }
+}
+
 void VistaTesto::nascondi()
 {
     _pulisci();

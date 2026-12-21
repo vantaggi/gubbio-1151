@@ -422,3 +422,20 @@ consegna si rileggono i testi nell'ordine vero del gioco, non in quello dei file
 
 **Dove vive ora.** `battaglie_fra_le_battute()` in `include/storia_logica.h` (non compila),
 `BattaglieAlLoroPosto` in `tests/test_storia_v2.py`, la fase della storia in `PERCORSO_DA_ZERO.md`.
+
+## L21 · I difetti che le schermate non mostrano
+
+**Cosa è successo.** A ogni stacco delle cutscene il quadro restava nero per 1-3 fotogrammi: si aspettava un
+frame fra il rilascio dei piani vecchi e il caricamento dei nuovi (D118). Dieci giri di controllo grafico non
+lo avevano visto, perché guardavano una schermata per inquadratura.
+
+**Quanto è costato.** Uno sfarfallio in tutte le cutscene per sette settimane; una revisione apposta per trovarlo.
+
+**Perché.** Il controllo era su immagini ferme, scelte nei momenti buoni; il movimento lo giudicava solo chi gioca.
+
+**Cosa si doveva decidere prima.** Che un'animazione si controlla registrando tutti i fotogrammi.
+
+**Regola nuova.** Cutscene e battaglie si registrano a ogni frame sul banco e uno script cerca i fotogrammi neri e
+quelli che non somigliano né al precedente né al successivo; le tavole ferme servono dopo, per il disegno.
+
+**Dove vive ora.** `tools/controlla_filmato.py`.

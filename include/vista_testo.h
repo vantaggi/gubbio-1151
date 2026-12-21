@@ -34,6 +34,9 @@ public:
     void avanza();          // un passo della macchina da scrivere
     void rivela_tutto();
     void nascondi();
+    // Un contorno di 1 px intorno al testo gia' rivelato: si legge su ogni fondale (come in
+    // VistaNumero). Solo per testi corti (4 sprite: una parola).
+    void contorna(int inchiostro);
     // Sposta il testo gia' mostrato (le entrate dei riquadri degli aiuti, A2 e A3); vale anche per i prossimi.
     void sposta(int x, int y);
     [[nodiscard]] bool completo() const;

@@ -5,5 +5,5 @@
 cutscene C7S | Gli Stradoni del Monte
 inquadratura 6 | cielo:alba c7_monte c7_fronde | 10
 narratore R_C7S_00
-inquadratura 5 | c7_cappella | 0
+inquadratura 5 | cielo:alba c7_cappella | 0
 narratore R_C7S_01
