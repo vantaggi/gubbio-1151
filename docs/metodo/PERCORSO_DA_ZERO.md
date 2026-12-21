@@ -122,7 +122,7 @@ Si parte dal modello di repo (vedi [GENERICO_E_SPECIFICO.md](GENERICO_E_SPECIFIC
   EWRAM, CPU per frame) con contatori nel pannello di debug e prove di picco in mGBA (D030, L06).
 - Giro corto delle prove e parallelo (D027, L14); prove negative e niente skip (D025); oracoli che
   guardano lo schermo e non solo i log (D026).
-- Animazioni e cutscene registrate fotogramma per fotogramma e controllate da uno script (L20, D113).
+- Animazioni e cutscene registrate fotogramma per fotogramma e controllate da uno script (L21, D117).
 - Generatori: testi e font, storia, regia, mondo, stile, audio; salvataggio con versione e CRC (D097).
 - Test dei nomi coerenti e dei crediti dal primo giorno (D076, L13).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cerca nei filmati del banco i difetti che una schermata ferma non mostra (lezione L20): i fotogrammi neri
+"""Cerca nei filmati del banco i difetti che una schermata ferma non mostra (lezione L21): i fotogrammi neri
 nel mezzo di una scena e gli sfarfallii di un fotogramma solo.
 
     echo "foto_ogni 1 13500 f" > /tmp/copione.txt
