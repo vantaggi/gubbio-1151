@@ -210,7 +210,7 @@ class Tabelle(unittest.TestCase):
 
     def test_le_scene_del_copione(self):
         self.assertEqual(len(SCENE), 20)
-        self.assertEqual(sum(len(s["battute"]) for s in SCENE), 235)       # MTUT: le 4 righe dei comandi in A1-01; B-01 e A1-06: un obiettivo in piu'
+        self.assertEqual(sum(len(s["battute"]) for s in SCENE), 239)       # 21 dic 2026: revisione della storia, +5
         self.assertEqual(len(NPC), 14 + 26 + 25)            # NPC d'ambiente (con Fra' Matteo), amici (con Milia e Michelino), mestieri (VIVA, INTC)
 
     def test_ogni_bandiera_scritta_e_letta(self):

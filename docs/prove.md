@@ -55,7 +55,7 @@ alla scena pronta (una scena che capita lungo la strada giusta non e' un problem
 scena salva dal menu, spegne, riprende con Continua e confronta lo stato byte per byte; lo rifa' dopo il
 finale. `PERSI` conta i frame persi camminando, con area e posizione.
 
-Si lancia prima di dare una ROM a qualcuno (D114). Attenzione: `--foto` e i log raccontano la trama.
+Si lancia prima di dare una ROM a qualcuno (D116). Attenzione: `--foto` e i log raccontano la trama.
 
 ## `tools/prove_mgba.py`: le prove nel gioco vero
 

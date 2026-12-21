@@ -1,4 +1,4 @@
-"""D113: nella ROM per chi gioca non ci sono i comandi di sviluppo.
+"""D115: nella ROM per chi gioca non ci sono i comandi di sviluppo.
 
 In src/main.cpp ogni tasto tenuto all'avvio e il pannello di debug passano dalla costante SVILUPPO, vera
 solo nelle ROM di prova (GUBBIO_AVVIO diverso da 0) o con -DGUBBIO_SVILUPPO.

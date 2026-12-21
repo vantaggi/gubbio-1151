@@ -32,8 +32,8 @@ STORIA_H = leggi("include", "storia.h")
 
 class Tabella(unittest.TestCase):
 
-    def test_undici_della_cronaca_e_tre_degli_incarichi(self):
-        self.assertEqual(sum(1 for r in RIGHE if r["quest"] < 0), 11)   # B-01: la gola fino al Condotto; A1-06: gli Stradoni
+    def test_dodici_della_cronaca_e_tre_degli_incarichi(self):
+        self.assertEqual(sum(1 for r in RIGHE if r["quest"] < 0), 12)   # con il borgo (A1-05b) e gli Stradoni (A1-06)
         self.assertEqual(sorted(r["quest"] for r in RIGHE if r["quest"] >= 0), [0, 1, 2])
         self.assertIn(f"inline constexpr int OBIETTIVI = {len(RIGHE)};", STORIA_H)
 
@@ -45,11 +45,13 @@ class Tabella(unittest.TestCase):
     def test_meta_dalla_scena_che_segue(self):
         codici = [s["codice"] for s in SCENE]
         mete = {SCENE[r["scena"]]["codice"]: r["area"] for r in RIGHE if r["quest"] < 0}
-        # scritte a mano: A1-01 (la scena dopo e' via dei Consoli, facoltativa; poi si passa da San Martino, A1-03), A1-05 (il borgo, facoltativo)
+        # scritte a mano: A1-01 (la scena dopo e' via dei Consoli, facoltativa), A1-05, A1-05b, A1-06
         self.assertEqual(mete["A1-01"], "SAN_MARTINO")
-        self.assertEqual(mete["A1-05"], "DUOMO_DUCALE")
+        self.assertEqual(mete["A1-05"], "SANT_ANDREA")      # prima il borgo (D1), poi il monte
+        self.assertEqual(mete["A1-05b"], "DUOMO_DUCALE")
+        self.assertEqual(mete["A1-06"], "MONTE_INGINO")
         # le altre: il Luogo (AREE) della prima scena dopo con un'area
-        for codice in ("A1-03", "A1-04", "A1-06", "A1-07", "A1-09", "B-04", "B-05"):
+        for codice in ("A1-03", "A1-04", "A1-07", "A1-09", "B-04", "B-05"):
             dopo = next(c for c in codici[codici.index(codice) + 1:] if GS.AREE[c])
             self.assertEqual(mete[codice], GS.AREE[dopo], codice)
 
@@ -63,7 +65,7 @@ class Tabella(unittest.TestCase):
         for testo in (leggi("testi", "copione.testi"), leggi("include", "testi.h"), STORIA_H):
             self.assertNotIn("(area:", testo)
         frasi = [r["frase"] for r in RIGHE]
-        self.assertIn("Dalla postierla di San Martino raggiungi il Teatro Romano.", frasi)
+        self.assertIn("Esci dalle mura da San Martino e trova Antonio al Teatro Romano.", frasi)
 
     def test_verifica_copione_misura_senza_annotazione(self):
         p = os.path.join(RADICE, "copione", "01_atto_I.md")

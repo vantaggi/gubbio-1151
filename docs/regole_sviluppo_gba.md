@@ -37,7 +37,7 @@ aggiunge anche al `BUDGET` di `tools/controlla_divisioni.py`.
   `constexpr`.
 - **Scene**: un frame fra la sospensione dell'esplorazione e il prologo, come gia' prima di ogni battaglia.
 - **Pannello di debug** con L+Select, nelle ROM di prova e con `make USERFLAGS=-DGUBBIO_SVILUPPO`; non nella ROM per
-  chi gioca (D113).
+  chi gioca (D115).
 
 ---
 
