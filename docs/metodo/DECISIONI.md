@@ -105,6 +105,8 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D081 | 2026-11-04 | Testi | Revisione dei testi con test di redazione (tipografia, anacronismi lessicali, nomi all'italiana, convenzioni sugli oggetti) | Cioti | G | valida |
 | D082 | 2026-11-04 | Scene | Disposizione fissa del trio in ogni scena: Ubaldo al centro, Giorgio a destra, Antonio a sinistra | Cioti | S | valida |
 | D083 | 2026-11-05 | Tono | Il siparietto comico fra i tre protagonisti è un punto di forza da mantenere | Cioti | S | valida |
+| D113 | 2026-12-21 | Storia | Le battute scritte dopo una battaglia si dicono solo a battaglia vinta, e il giocatore resta dov'è avvenuto lo scontro; una scena che combatte dopo l'ultima battuta non compila | Claude | G | valida |
+| D114 | 2026-12-21 | Storia | Ogni promessa di una battuta (un oggetto, un'abilità, un comando, un nome mai spiegato) si controlla contro il gioco leggendo i testi nell'ordine di chi gioca per la prima volta | Claude | G | valida |
 
 ## 6. Cutscene, musica, sistemi di gioco
 

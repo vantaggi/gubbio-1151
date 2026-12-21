@@ -151,9 +151,12 @@ ALL_INGRESSO = {"A1-07": "C7S"}
 BATTAGLIE = {"A1-04": 0, "A1-07": 1, "B-04": 2, "A1-08": 3, "B-03": 4}
 # Le battaglie a meta' scena: prima della battuta k (nell'ordine della scena) si combatte, poi la scena va avanti.
 # In B-03 i Guerrieri della Roccia si battono dopo l'ascolto, prima del ragazzo eugubino (la regia del dilemma D2:
-# «il gruppo esce dall'arco. Battaglia breve con i due Guerrieri»). Le altre scene combattono alla fine.
-BATTAGLIA_A_META = {"B-03": 8}
-# La bandiera (64-127) che una battaglia a meta' scena accende quando e' vinta: non si rigioca.
+# «il gruppo esce dall'arco. Battaglia breve con i due Guerrieri»). Nelle altre dove il copione dice «Dopo la
+# vittoria» (o «Al termine»): fino al 21 dicembre 2026 si combatteva dopo l'ultima battuta, e chi giocava leggeva
+# l'esito dello scontro prima di combatterlo (tests/test_storia_v2.py, BattaglieAlLoroPosto, controlla i numeri).
+BATTAGLIA_A_META = {"A1-04": 7, "A1-07": 6, "A1-08": 20, "B-03": 8, "B-04": 7}
+# La bandiera (64-127) che una battaglia a meta' scena accende quando e' vinta: non si rigioca. Serve solo dove la
+# legge il gioco; le altre battaglie hanno gia' la loro bandiera della storia, accesa alla fine della scena.
 VINTA_A_META = {"B-03": "GUERRIERI_VINTI"}
 
 PARLANTI = {"UBALDO": "Ubaldo", "GIORGIO": "Giorgio", "ANTONIO": "Antonio", "GUIDO": "Console Guido",
@@ -1196,10 +1199,10 @@ def header(scene, npc, posti, quest=None, posti_quest=None, posti_raccolte=None,
         if s["codice"] not in BATTAGLIE or not 0 < k < len(s["battute"]):
             raise ValueError(f"battaglia a meta' di {s['codice']}:{k}: scena senza battaglia o battuta che non c'e'")
         prima = sum(len(t["battute"]) for t in scene[:scene.index(s)])
-        a_meta.append(f"    {{ {codici.index(s['codice'])}, {prima + k}, {TUTTE.index(VINTA_A_META[s['codice']])} }},  "
+        a_meta.append(f"    {{ {codici.index(s['codice'])}, {prima + k}, {TUTTE.index(VINTA_A_META[s['codice']]) if s['codice'] in VINTA_A_META else 'NESSUNA_BANDIERA'} }},  "
                       f"// {s['codice']} prima della battuta {k}")
     out += ["// Le battaglie a meta' scena: la battaglia della scena si combatte prima della battuta (indice in BATTUTA),",
-            "// non alla fine; vinta, accende la bandiera (64-127) e non si rigioca. B-03: dopo l'ascolto, prima del ragazzo.",
+            "// non alla fine: le battute di dopo la vittoria si dicono dopo. Vinta, accende la bandiera (64-127) se ne ha una.",
             "struct BattagliaAMeta", "{", "    int8_t scena;                 // indice in SCENA", "    uint16_t battuta;",
             "    uint8_t vinta;", "};", "",
             f"inline constexpr int BATTAGLIE_A_META = {len(a_meta)};",

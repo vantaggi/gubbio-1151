@@ -347,8 +347,9 @@ constexpr void all_ingresso(GameState& p, int area)
     return trovato;
 }
 
-// Dopo aver caricato uno slot: l'area dove si riprende e quelle delle scene fatte sono viste; senza
-// obiettivo (un salvataggio v3 aggiornato) l'obiettivo si ricava dalle scene. Non cambia nulla in uno
+// Dopo aver caricato uno slot: l'area dove si riprende e quelle delle scene fatte sono viste;
+// l'obiettivo si ricava sempre dalle scene fatte: il numero salvato vale solo per la ROM che l'ha scritto (il 21
+// dicembre 2026 gli obiettivi sono passati da 10 a 12). Non cambia nulla in uno
 // stato gia' coerente: ricaricare due volte da' lo stesso stato.
 constexpr void dopo_il_caricamento(GameState& p)
 {
@@ -362,10 +363,7 @@ constexpr void dopo_il_caricamento(GameState& p)
         }
     }
 
-    if(p.obiettivo == NESSUN_OBIETTIVO)
-    {
-        p.obiettivo = ricava_obiettivo(p);
-    }
+    p.obiettivo = ricava_obiettivo(p);
 }
 
 static_assert(SCENE <= 32, "le scene fatte stanno in 4 byte di GameState");
@@ -439,10 +437,11 @@ static_assert(int(Bandiera::CONTEGGIO) <= 64, "le bandiere della storia stanno i
 [[nodiscard]] constexpr bool battaglia_da_combattere(const GameState& p, int k)
 {
     int i = a_meta_della_scena(k);
-    return SCENA[k].battaglia >= 0 && (i < 0 || ! accesa(p, int(BATTAGLIA_A_META[i].vinta)));
+    return SCENA[k].battaglia >= 0 && (i < 0 || BATTAGLIA_A_META[i].vinta == NESSUNA_BANDIERA ||
+                                       ! accesa(p, int(BATTAGLIA_A_META[i].vinta)));
 }
 
-// La battaglia a meta' della scena k vinta: la sua bandiera si accende. Nulla per le altre scene.
+// La battaglia a meta' della scena k vinta: la sua bandiera, se ne ha una, si accende. Nulla per le altre scene.
 constexpr void vinta_a_meta(GameState& p, int k)
 {
     int i = a_meta_della_scena(k);
@@ -457,11 +456,25 @@ constexpr void vinta_a_meta(GameState& p, int k)
 // (INNESCO), e Storia::aggiorna lo riconosce perche' il suo incontro sta oltre progressione::SCONTRI.
 static_assert(battaglia::INCONTRO_GUERRIERI >= progressione::SCONTRI && battaglia::INCONTRO_FORNACE >= progressione::SCONTRI &&
               battaglia::INCONTRO_INFILTRATO >= progressione::SCONTRI, "un incontro di F10 si scambia per uno sulla mappa");
-static_assert(SCENA[BATTAGLIA_A_META[0].scena].battaglia == battaglia::INCONTRO_GUERRIERI &&
-              BATTAGLIA_A_META[0].battuta > SCENA[BATTAGLIA_A_META[0].scena].prima_battuta &&
-              BATTAGLIA_A_META[0].battuta < SCENA[BATTAGLIA_A_META[0].scena].prima_battuta +
-                                              SCENA[BATTAGLIA_A_META[0].scena].battute,
-              "B-03: i Guerrieri della Roccia a meta' scena");
+
+// Ogni battaglia di una scena sta fra due battute: prima le parole che la aprono, dopo quelle della vittoria. Una
+// battaglia dopo l'ultima battuta vorrebbe dire leggere com'e' finita prima di combatterla.
+[[nodiscard]] constexpr bool battaglie_fra_le_battute()
+{
+    for(int k = 0; k < SCENE; ++k)
+    {
+        int b = battuta_della_battaglia(k);
+
+        if(SCENA[k].battaglia >= 0 && (b <= SCENA[k].prima_battuta || b >= SCENA[k].prima_battuta + SCENA[k].battute))
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static_assert(battaglie_fra_le_battute(), "una scena racconta la battaglia prima di combatterla");
 
 // La scena finita (battute lette, battaglia vinta): accende le sue bandiere e si segna fatta. Una battaglia a
 // meta' scena e' vinta anche nel giro senza camminare (gioca_tutta), dove le battaglie si danno per vinte.

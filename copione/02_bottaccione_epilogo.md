@@ -27,7 +27,7 @@ Nella v1 il Bottaccione chiude l'Atto I invece di aprire l'Atto II, come deciso 
 Regia: la gola si stringe. Sulla parete calcarea corre una sottile striscia scura. Prima delle battute, la presentazione del luogo: la cutscene C7B «La gola del Bottaccione» (`regia/c7b_bottaccione.regia`), solo la prima volta.
 
 - ANTONIO (calmo): Guarda la roccia, ragazzo. Quella striscia nera.
-- ANTONIO (calmo): Berto il tagliapietre dice che lì la terra non dorme.
+- ANTONIO (calmo): Berto il tagliapietre dice che lì la pietra non tiene.
 - GIORGIO (calmo): Berto dice un sacco di cose.
 
 Se `INDIZIO_ROCCIA`, al posto della battuta di Giorgio:
@@ -84,13 +84,13 @@ Regia: due Guerrieri della Roccia di Spoleto stanno di guardia vicino a un fuoco
 
 Se `RICCIARDO_ASCOLTATO`:
 
-- UBALDO (preoccupato): E quel ragazzo parla come noi. Ricciardo l'avrebbe sentito subito.
+- UBALDO (preoccupato): E il più giovane parla come noi. Ricciardo l'avrebbe sentito subito.
 
 ### Il ragazzo eugubino (dilemma D2)
 
 Regia: il gruppo esce dall'arco. Battaglia breve con i due Guerrieri. Alla fine il più giovane è a terra, ferito a una gamba; l'altro è fuggito verso il condotto. Se il giocatore si è fatto vedere prima e la scena di ascolto è saltata, questa parte si gioca lo stesso dopo la battaglia.
 
-- RAGAZZO: Non uccidetemi. Sono di San Martino, come voi. Ero servo dei Valmarcola.
+- RAGAZZO: Non uccidetemi! Sono di Gubbio anch'io. Ci cacciarono coi Valmarcola, ero un bambino.
 - GIORGIO (deciso): Un eugubino con Spoleto. Viene in città e risponde ai consoli.
 - ANTONIO (calmo): Oppure torna dai suoi con le parole del vescovo. Gli esuli ascoltano un esule.
 - SCELTA: Portalo in città / Lascialo andare
@@ -125,7 +125,7 @@ Regia: Corrado, il doppio di un uomo, batte il martello sulla pietra del condott
 - GIORGIO (deciso): Io non sono un prete.
 - CORRADO: Allora morirai da cavaliere. Fa più rumore.
 - UBALDO (deciso): Corrado di Spoleto. Posa il martello e torna a casa con le tue gambe.
-- CORRADO: Questa corazza l'ha battuta il patto del Grifo, vescovo. Nessuna lama la apre.
+- CORRADO: Questa corazza è stregata, vescovo. Nessuna lama la apre.
 
 Se `RUFINO_ASCOLTATO`:
 
@@ -149,7 +149,7 @@ Una per evento, la prima volta che succede, dentro la battaglia e non nel dialog
 
 ### Dopo la vittoria
 
-Regia: la corazza di Corrado fuma, le piastre colano come cera. Lui arretra fino al bordo del condotto.
+Regia (si recita solo a duello vinto): la corazza di Corrado fuma, le piastre colano come cera. Lui arretra fino al bordo del condotto.
 
 - CORRADO: Il ferro... si piega?
 - CORRADO: Non è finita, vescovo. Spoleto ha altre forge, e Monaldo altri martelli.
@@ -158,9 +158,9 @@ Regia: la corazza di Corrado fuma, le piastre colano come cera. Lui arretra fino
 Regia: Corrado si lascia cadere nel vuoto. Sotto, un tonfo nell'acqua del Camignano. Silenzio. Poi solo il rumore della crepa.
 
 - GIORGIO (preoccupato): È caduto... L'ho lasciato andare.
-- UBALDO (calmo): No, Giorgio. Hai difeso l'acqua. Il resto non è tuo.
+- UBALDO (calmo): No, Giorgio. Hai difeso l'acqua. Il resto non tocca a te.
 - UBALDO (preoccupato): I nostri esuli... Undici anni, e non li ho mai cercati.
-- ANTONIO (calmo): La crepa, piuttosto. Fatevi da parte.
+- ANTONIO (preoccupato): E qualcuno, in città, gli ha dato il disegno. Ma prima la crepa: fatevi da parte.
 
 Regia: Antonio raccoglie il martello abbandonato, lo scalda tra le mani finché il ferro diventa rosso, e lo preme nella crepa. Il vapore sale. L'acqua smette di uscire.
 
@@ -170,7 +170,7 @@ Regia: Antonio raccoglie il martello abbandonato, lo scalda tra le mani finché 
 - SISTEMA: Il condotto è salvo.
 - OBIETTIVO: Rientra in città da Porta Metauro.
 
-> Nota v2. Se Q-SM01 è consegnata o c'è `RUFINO_ASCOLTATO`, Corrado entra in battaglia con uno scudo in meno: chi sa che il Patto è solo ferro a strati lo colpisce meglio. Il copione legge `RUFINO_ASCOLTATO` nella battuta di Giorgio qui sopra; lo scudo in meno è del codice della battaglia (`docs/bandiere_da_fare.md`).
+> Nota v2. Se Q-SM01 è consegnata o c'è `RUFINO_ASCOLTATO`, Corrado entra in battaglia con uno scudo in meno: chi sa che il ferro stregato è solo ferro a strati lo colpisce meglio. Il copione legge `RUFINO_ASCOLTATO` nella battuta di Giorgio qui sopra; lo scudo in meno è del codice della battaglia (`docs/bandiere_da_fare.md`).
 
 > Nota. Corrado non muore: nella v1 è l'ultimo boss, ma la Sez. 11 (beat 6) lo rivuole in un duello al passo. Così resta disponibile per un aggiornamento.
 
@@ -198,8 +198,8 @@ Regia: la porta si apre. Si entra in San Martino.
 
 Se `ESULE_PRIGIONIERO`, appena dentro:
 
-- FOLLA: Uno di loro! Con la gamba rotta! Alla corda, alla corda!
-- UBALDO (deciso): Lo giudicheranno i consoli, alla luce. Andate a dormire.
+- FOLLA: Guardate l'insegna: è uno di Spoleto! Alla corda, alla corda!
+- UBALDO (deciso): Lo giudicheranno i consoli, alla luce del giorno. Andate a dormire.
 - CECCO: Lo tengo io alla postierla, monsignore. Nessuno lo tocca.
 
 - UBALDO (calmo): Manca poco all'alba. Se avete promesso qualcosa a qualcuno, è il momento di mantenerlo.
@@ -243,13 +243,13 @@ Se «Giustizia agli esuli» (`GIUSTIZIA_OFFERTA`):
 - UBALDO (calmo): Tornino i Valmarcola, e un giudizio giusto decida delle terre contese.
 - ARALDO: Monaldo non vende la vittoria, vescovo. E non la compra con le scuse.
 - ARALDO: Allora Monaldo verrà a prenderle.
-- CIACCIO: Giustizia agli esuli? E a me chi la rende, monsignore?
+- CIACCIO: Giustizia agli esuli? E la mia vigna bruciata, monsignore, chi me la rende?
 
 Se «Le chiavi restano»:
 
 - UBALDO (calmo): Le chiavi restano dove sono.
 - ARALDO: Allora Monaldo verrà a prenderle. Del resto, il vostro console scriveva altro.
-- GUIDO (preoccupato): Io... Non ora, araldo.
+- GUIDO (preoccupato): Ho scritto per paura, monsignore, e ve ne parlerò. Ma le chiavi non gliele do.
 
 Poi, per tutti:
 
@@ -263,7 +263,8 @@ Regia: Ubaldo alza il pastorale verso la torre. Sul Palazzo dei Consoli il drapp
 Regia: l'araldo esce al galoppo. Il Campanone continua.
 
 - GIORGIO (calmo): E adesso, padre?
-- UBALDO (calmo): Adesso cominciano, Giorgio. Ma ci hanno visti in piedi.
+- UBALDO (calmo): Adesso comincia l'assedio, Giorgio. E c'è chi ci ha traditi, qui dentro.
+- UBALDO (deciso): Ma stamattina la città era in piedi, tutta. E l'hanno vista.
 
 Se `GIUSTIZIA_OFFERTA`:
 
@@ -291,7 +292,7 @@ Poi, per tutti:
 
 Regia: non si risale alla Basilica: finita E-01 la scena parte da sola, a schermo intero come il prologo. La stessa inquadratura di P-01. Un solo vetro ha preso colore e figure: un gigante di ferro sopra gli archi di un acquedotto, e sotto tre uomini con un cero ciascuno. Gli altri vetri restano chiari.
 
-- NARRATORE: Così passò la terza alba, e Gubbio non aprì le porte.
+- NARRATORE: Così passò la terza alba. L'acqua era salva, e Gubbio non aprì le porte.
 - NARRATORE: Un vetro ha preso il suo colore. Gli altri aspettano ancora la loro storia.
 
 Regia: titoli di coda sulla destra (crediti storici, fonti CC0 e CC BY dal registro dei crediti, musiche, strumenti). Poi la schermata finale.

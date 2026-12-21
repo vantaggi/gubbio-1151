@@ -22,7 +22,7 @@ namespace aritmetica_dettaglio
 
     // il primo spostamento s per cui (x * ceil(2^s / D)) >> s == x / D per ogni x in [0, MAX), senza che il
     // prodotto esca dai 31 bit
-    consteval Reciproco reciproco(int d, int max)
+    constexpr Reciproco reciproco(int d, int max)
     {
         for(int s = 0; s < 31; ++s)
         {

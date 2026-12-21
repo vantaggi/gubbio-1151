@@ -92,7 +92,8 @@ Ordine fisso (L03): ricerca → prompt della storia → Bibbia → scaletta → 
 4. **Guida di scrittura** prima delle battute: nome a schermo per tutti, battute concrete, niente
    riferimenti non spiegati (D080, L10); convenzioni di redazione con test (D081).
 5. **Copione** in Markdown, unica sorgente dei testi (D073). Le copie fuori dal repo si rigenerano (L13).
-6. Il **motore della storia** si scrive solo ora, per il tipo di scelte che la Bibbia chiede (L03).
+6. Il **motore della storia** si scrive solo ora, per il tipo di scelte che la Bibbia chiede (L03), con la
+   battaglia al suo posto fra le battute (D113, L20). Prima di ogni consegna si rileggono i testi nell'ordine del gioco (D114).
 
 **Cancello:** grafo a 0 errori, verifica del copione a 0 errori, un campione di battute letto dal
 committente.
