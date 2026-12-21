@@ -39,13 +39,13 @@ Regia: si controlla Ubaldo per pochi passi fino al console Guido (cinematica 1 d
 Regia: tamburi lontani. Un cavaliere entra in piazza: sul petto e sul drappo della lancia, il grifo bianco di Perugia su rosso. Sopra di lui, sulla torre, sventola il monte bianco di Gubbio sullo stesso rosso. È la cinematica 1: le ombre delle truppe avanzano nelle valli, l'araldo getta la pergamena insanguinata ai piedi di Ubaldo.
 
 - ARALDO: Popolo di Gubbio! Parla Monaldo, signore di Perugia e delle undici città.
-- ARALDO: Aprite le porte e consegnate le chiavi del Cassero.
+- ARALDO: Aprite le porte e consegnate le chiavi della città.
 - ARALDO: Avete tre albe. Alla terza, se le porte saranno ancora chiuse, non resterà pietra su pietra.
 - ARALDO: E Monaldo parla anche per chi avete cacciato dalle vostre torri.
 
 Regia: il colpo del pastorale sulla pietra interrompe i tamburi. Silenzio.
 
-- UBALDO (deciso): Gubbio non piega la schiena davanti al ferro corrotto.
+- UBALDO (deciso): Gubbio non piega la schiena davanti a chi la minaccia.
 - UBALDO (deciso): Riferisci al tuo padrone che la pietra di questo monte è saldata con la fede, non con la paura.
 - UBALDO (deciso): Prima che parli la spada, parlerà il cielo.
 - ARALDO: Il cielo, vescovo? Il cielo non ha mai fermato un esercito. Tre albe.
@@ -54,6 +54,8 @@ Regia: l'araldo esce. Giorgio scatta verso le scale.
 
 - GIORGIO (deciso): Lasciatemelo inseguire, padre! Un araldo in meno è una bugia in meno.
 - UBALDO (calmo): Un araldo si rispetta, Giorgio. Anche quando porta parole sporche.
+- GIORGIO (preoccupato): Ma chi avremmo cacciato, padre?
+- UBALDO (preoccupato): I Valmarcola, undici anni fa. Una famiglia di Gubbio. Ne riparleremo.
 - GUIDO (preoccupato): Il grano basta per una settimana. Le mura che avete rifatto voi reggeranno, ma la fame no.
 - UBALDO (calmo): Non contare le lance dei perugini, Guido. Conta la fede di chi abita queste pietre.
 - UBALDO (deciso): Sprangate le porte. Per tre giorni, quante sono le albe che ci ha dato, la città digiuni e taccia.
@@ -67,7 +69,7 @@ Regia: l'araldo esce. Giorgio scatta verso le scale.
 - SISTEMA: Con la croce cammini; tieni premuto B per correre.
 - SISTEMA: Start apre la pausa: da lì si salva la partita.
 - SISTEMA: Select ricorda l'obiettivo e indica il varco da prendere.
-- OBIETTIVO: Raggiungi il Teatro Romano, fuori dalle mura di San Martino. (area: TEATRO_ROMANO)
+- OBIETTIVO: Esci dalle mura da San Martino e trova Antonio al Teatro Romano. (area: SAN_MARTINO)
 
 > Nota (MTUT, 4 nov 2026). Le quattro righe dei comandi stanno qui, alla fine di A1-01, e non nel prologo: P-01 e P-02 sono la cutscene C1, che recita solo il narratore nelle bande, e qui il giocatore prende Ubaldo per la prima volta. La riga sulla prima pausa (L e R fra le pagine) arriva col menù di pausa nuovo (MPA): oggi la pausa non ha pagine.
 
@@ -101,13 +103,13 @@ Regia: si ferma il controllo per due battute, poi si riparte. Nessuna cinematica
 Regia: Cecco il Balestriere sta di guardia alla postierla. È il personaggio che spiega la battaglia. Le sue battute di tutorial vanno lette con il sistema dello Shield Break del prototipo.
 
 - CECCO: Monsignore, fuori ci sono pattuglie perugine. Al vespro chiudo, con voi o senza.
-- UBALDO (calmo): Ci basta meno del vespro, Cecco.
+- UBALDO (calmo): Saremo di ritorno prima, Cecco.
 - CECCO: Allora ascolta, cavaliere. Un cavaliere senza mira è solo un bersaglio di latta.
 - CECCO: Ogni nemico porta i suoi scudi. Colpiscilo con ciò che teme e li spezzi uno a uno.
 - CECCO: A scudi rotti barcolla e perde il turno. È lì che devi piantare la punta della lancia.
 - GIORGIO (deciso): Ho capito. Colpire forte.
 - CECCO: Colpire giusto. Il forte viene dopo.
-- OBIETTIVO: Esci dalla postierla e trova Antonio.
+- OBIETTIVO: Esci dalla postierla e trova Antonio al Teatro Romano.
 
 ---
 
@@ -127,11 +129,11 @@ Regia: Antonio, curvo sotto una fascina, è circondato da tre Fanti di Perugia. 
 - FANTE: Prendetelo!
 - GIORGIO (deciso): Giù le mani dall'eremita!
 
-Regia: transizione di battaglia. Durante lo scontro compaiono le battute di tutorial, una alla volta, al primo turno utile.
+Regia: le tre righe di tutorial, poi la battaglia. Le battute sotto «Dopo la vittoria» si dicono solo a battaglia vinta (README, «Battaglie dentro le scene»).
 
-- SISTEMA: Scegli Attacca e poi il bersaglio. Ogni colpo giusto toglie uno scudo.
+- SISTEMA: Scegli Attacco e poi il bersaglio. Ogni colpo giusto toglie uno scudo.
 - SISTEMA: A zero scudi il nemico barcolla e perde il turno.
-- SISTEMA: Antonio combatte con voi, ma per ora non ascolta ordini.
+- SISTEMA: Antonio combatte al vostro fianco: scegli tu anche i suoi colpi.
 
 Dopo la vittoria:
 
@@ -146,7 +148,7 @@ Dopo la vittoria:
 - ANTONIO (calmo): Hai sempre avuto la lingua più affilata della verga.
 - ANTONIO (deciso): Va bene, vescovo. Fino al monte. Poi vedremo.
 - SISTEMA: Antonio si unisce al gruppo.
-- OBIETTIVO: Torna in città prima che chiudano la postierla.
+- OBIETTIVO: Torna in Piazza Grande prima che chiudano le porte.
 
 > Se la quest «Il ferro del Monte Calvo» entra nella v1, le fornaci occupate stanno qui al Teatro Romano: vedi il file delle quest.
 
@@ -174,8 +176,8 @@ Regia: la postierla si chiude alle spalle del gruppo con un tonfo (si sente anch
 - SISTEMA: Ubaldo digiuna: fino al ritorno in città non può usare il cibo.
 - GUIDO (calmo): La strada del monte passa dal Duomo. Che Dio vi accompagni.
 - UBALDO (calmo): Prima, Porta Romana. Poi il monte.
-- SISTEMA: Prima di salire puoi girare la città.
-- OBIETTIVO: Sali al Monte Ingino passando dal Duomo. (area: DUOMO_DUCALE)
+- SISTEMA: Prima di salire puoi girare la città e aiutare chi ha bisogno.
+- OBIETTIVO: Vai a Porta Romana, in Sant'Andrea. Poi salirai al monte. (area: SANT_ANDREA)
 
 Regia: da qui i Quartieri sono aperti e i datori di quest parlano. Il gioco non spinge: l'obiettivo resta in alto finché il giocatore non entra negli Stradoni.
 
@@ -193,7 +195,7 @@ Regia: la porta è socchiusa. Fuori, la gente del borgo con fagotti e carretti. 
 
 - ANDREUCCIO: Settanta bocche fuori dalla porta, monsignore. Le facciamo entrare o no?
 - LAURETTA: Ho fatto il conto. Con il borgo dentro, il grano dura un giorno in meno per tutti.
-- FAZIO: L'argano l'ho fatto io. Si apre e si richiude in un fiato, ma va deciso adesso.
+- FAZIO: Col mio argano la porta si apre e si richiude in un fiato. Ma va deciso adesso.
 - GIORGIO (deciso): Restino fuori. Li difende la milizia, e al ritorno li difendo io.
 - ANTONIO (calmo): Io ci ho vissuto vent'anni, fuori da una porta. Non lo consiglio.
 - SCELTA: Apri al borgo / Tieni chiusa la porta
@@ -201,7 +203,7 @@ Regia: la porta è socchiusa. Fuori, la gente del borgo con fagotti e carretti. 
 Se «Apri al borgo» (`BORGO_DENTRO`):
 
 - UBALDO (deciso): Aprite. Nessuno resta fuori, stanotte. Il grano lo divideremo.
-- ANDREUCCIO: Dentro, svelti! Lauretta, conta tu. Io resto fuori per ultimo.
+- ANDREUCCIO: Dentro, svelti! Lauretta, conta tu. Io resto di guardia qui fuori.
 - SISTEMA: Il borgo è dentro le mura. Il venditore delle Logge avrà meno da vendere.
 
 Se «Tieni chiusa la porta» (`BORGO_FUORI`):
@@ -209,6 +211,10 @@ Se «Tieni chiusa la porta» (`BORGO_FUORI`):
 - UBALDO (preoccupato): Restate nel borgo. La milizia vi guarda, e Dio con lei.
 - LAURETTA: Allora sette giorni di grano, dentro. E per noi, quello che c'è.
 - ANTONIO (calmo): Sette giorni. Te li ricorderò, vescovo.
+
+Poi, per tutti:
+
+- OBIETTIVO: Sali al Monte Ingino passando dal Duomo. (area: DUOMO_DUCALE)
 
 Regia: la porta si chiude. Da qui le battute degli NPC del borgo cambiano con la bandiera (vedi `05_npc_amici.md`).
 
@@ -227,7 +233,8 @@ Regia: un canonico del Duomo sta sul varco. Il dialogo parte quando il giocatore
 - CANONICO: Monsignore, il capitolo pregherà con voi. Anche il palazzo del vescovo tace, stasera.
 - CANONICO: Lassù il sentiero è lungo, e dicono che nei boschi ci siano occhi che non sono di Gubbio.
 - UBALDO (calmo): Allora vuol dire che ci stanno guardando salire. Bene: che vedano.
-- SISTEMA: Da qui la città non si vede più. Salva prima di partire.
+- SISTEMA: Qui si lascia la città. Salva prima di partire.
+- OBIETTIVO: Sali per gli Stradoni fino alla Basilica. (area: MONTE_INGINO)
 
 ---
 
@@ -269,7 +276,7 @@ Regia: l'ultima spia è a terra, senza fiato, appoggiata a un tronco.
 - SPIA: Ridete pure. Pregate, pregate sul vostro monte.
 - SPIA: Mentre voi siete in ginocchio, qualcuno sta già bevendo la vostra acqua.
 - GIORGIO (deciso): Cosa vuol dire? Parla!
-- SPIA: Vuol dire che tre albe sono tante. Per voi, troppe.
+- SPIA: Vuol dire che alla terza alba, da bere, non avrete più niente.
 - ANTONIO (calmo): Lascialo, ragazzo. Ha detto tutto quello che sa, e anche un po' di più.
 - UBALDO (preoccupato): Lo legheremo e lo porteremo su. Nessuno muore sul mio monte, nemmeno lui.
 - OBIETTIVO: Raggiungi la Basilica in vetta.
@@ -296,14 +303,14 @@ Regia: la navata è buia. In fondo, la vetrata grande con i vetri ancora chiari.
 - GIORGIO (preoccupato): E chi la scrive?
 - UBALDO (calmo): Chi resta in piedi, Giorgio.
 
-### Il digiuno (passano due notti)
+### Il digiuno (passano tre notti)
 
-Regia: dissolvenze. Tre ceri spenti sull'altare. Etichette «Prima notte», «Seconda notte». Fuori, il vento.
+Regia: dissolvenze. Tre ceri spenti sull'altare. Etichette «Prima notte», «Terza notte». Fuori, il vento. (Fino al 21 dicembre 2026 la seconda etichetta era «Seconda notte»: visione, discesa e rientro stanno nella stessa notte, che in B-05 è quella prima della terza alba, quindi mancava un giorno.)
 
 - AREA: Prima notte.
 - GIORGIO (preoccupato): Padre... da quassù si vedono i loro fuochi. Cosa possono tre uomini contro undici eserciti?
 - ANTONIO (calmo): La fiamma più piccola consuma la foresta più fitta, ragazzo. Stringi quella lancia e taci.
-- AREA: Seconda notte.
+- AREA: Terza notte.
 - UBALDO (calmo): Signore, non ti chiedo di vincere per noi. Ti chiedo di non farci cedere.
 
 ### Il risveglio dei Ceri (cinematica 2, Sez. 34B)
@@ -316,7 +323,6 @@ Regia: tre pilastri di legno e luce si alzano dall'altare, ruotano e si ergono. 
 - SISTEMA: Il Cero della fiamma si accende sopra Antonio. Il suo fuoco si alza fino alle volte.
 - GIORGIO (preoccupato): Padre... cos'è questo peso? Non è l'armatura.
 - UBALDO (calmo): È la città, Giorgio. Adesso la porti anche tu.
-- SISTEMA: Nuove abilità: Giudizio della Verga, Bastione Azzurro, Fuoco di Antonio.
 
 > Decisione di Cioti (1 novembre 2026). Colori delle camicie (giallo, azzurro, nero), fazzoletti rossi e corporazioni (muratori, merciai, contadini) sono della Festa dei Ceri di oggi e dei ceraioli, non dei personaggi: nel copione non compaiono. I tre si riconoscono dagli attributi: Ubaldo dalla mitra e dalla verga, Giorgio da armatura e lancia, Antonio dal saio e dal fuoco.
 
@@ -328,7 +334,7 @@ Regia: i ceri tremano. Dalle ombre delle colonne escono tre figure senza volto. 
 - SPETTRO: Li salvi, eremita, e domani ti chiuderanno di nuovo la porta.
 - SPETTRO: Hai ordinato la fame a una città intera. Quanti bambini piangono stanotte, vescovo?
 
-Regia: battaglia contro gli Spettri del Dubbio. Battute di tutorial al primo turno utile:
+Regia: le due righe di tutorial, poi la battaglia contro gli Spettri del Dubbio.
 
 - SISTEMA: Proteggersi a vicenda dà Fervore. Con Bastione Azzurro Giorgio para per gli altri.
 - SISTEMA: Gli Spettri temono la Fede: usa Giudizio della Verga.
@@ -339,6 +345,7 @@ Dopo la vittoria, ognuno risponde al proprio spettro mentre svanisce:
 - ANTONIO (calmo): Forse la chiuderanno. Ma stanotte è aperta, e io sono dentro.
 - UBALDO (preoccupato): Piangono, sì. E io piango con loro.
 - UBALDO (deciso): Ma non piangeranno in catene.
+- SISTEMA: La luce dei Ceri resta con voi: ora cominciate ogni battaglia con più Fervore.
 
 ---
 
@@ -362,12 +369,12 @@ Regia: uno dei vetri chiari si scurisce e mostra un'immagine che si muove: uomin
 
 - UBALDO (preoccupato): Il Bottaccione... Salgono dalla gola, dietro il monte.
 - ANTONIO (preoccupato): Vogliono il condotto. Se lo tagliano, la città beve fango in due giorni.
-- ANTONIO (deciso): E se arrivano a Porta Metauro, la aprono da dentro. Altro che tre albe.
+- ANTONIO (deciso): E lungo il condotto si entra in città: aprono Porta Metauro da dentro.
 - GIORGIO (deciso): Allora scendiamo. Adesso.
 - UBALDO (calmo): Adesso. Ma insieme, Giorgio.
 - GIORGIO (calmo): Insieme.
 - UBALDO (calmo): Il digiuno non finisce perché scendiamo. Lo portiamo con noi.
-- SISTEMA: La spia resta legata in sacrestia. Puoi salvare davanti all'altare.
+- SISTEMA: La spia resta legata in sacrestia. Salva prima di scendere.
 - OBIETTIVO: Scendi per la Strada del Bottaccione, dietro il monte.
 
 > Nota v2. Decisione n. 3 del README riaperta e approvata da Cioti (3 nov 2026): per chi indaga in città la vetrata conferma il piano invece di rivelarlo; per chi non indaga funziona come prima.

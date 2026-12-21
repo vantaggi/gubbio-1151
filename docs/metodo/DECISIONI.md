@@ -106,6 +106,8 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D081 | 2026-11-04 | Testi | Revisione dei testi con test di redazione (tipografia, anacronismi lessicali, nomi all'italiana, convenzioni sugli oggetti) | Cioti | G | valida |
 | D082 | 2026-11-04 | Scene | Disposizione fissa del trio in ogni scena: Ubaldo al centro, Giorgio a destra, Antonio a sinistra | Cioti | S | valida |
 | D083 | 2026-11-05 | Tono | Il siparietto comico fra i tre protagonisti è un punto di forza da mantenere | Cioti | S | valida |
+| D113 | 2026-12-21 | Storia | Le battute scritte dopo una battaglia si dicono solo a battaglia vinta, e il giocatore resta dov'è avvenuto lo scontro; una scena che combatte dopo l'ultima battuta non compila | Claude | G | valida |
+| D114 | 2026-12-21 | Storia | Ogni promessa di una battuta (un oggetto, un'abilità, un comando, un nome mai spiegato) si controlla contro il gioco leggendo i testi nell'ordine di chi gioca per la prima volta | Claude | G | valida |
 
 ## 6. Cutscene, musica, sistemi di gioco
 
@@ -134,6 +136,8 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D107 | 2026-11-04 | Processo | I thread lavorano insieme: custode visivo (standard grafico) e custode di trama e nomi (grafo a 0 errori) approvano prima di ogni fusione | Cioti | G | valida |
 | D108 | 2026-11-06 | Metodo | Metodo di lavoro per la serie (`docs/metodo/`): registro delle decisioni, lezioni imparate e percorso da zero, aggiornati a ogni decisione o rifacimento e controllati da un test | Cioti | G | valida |
 | D112 | 2026-11-11 | Processo | `CLAUDE.md` nella radice del repo: ogni sessione di Claude parte leggendo il ruolo, le regole GBA, le prove prima di fondere e le regole del progetto, con rimando ai documenti completi | Cioti | G | valida |
+| D115 | 2026-12-21 | Codice | I comandi di sviluppo (pannello L+Select, L/R/Select tenuti all'accensione) solo nelle ROM di prova e con `-DGUBBIO_SVILUPPO`: nella ROM per chi gioca non ci sono. Precisa D029, che resta valida | Claude | G | valida |
+| D116 | 2026-12-21 | Prove | Prima di dare una ROM a qualcuno la si finisce davvero: `tools/partita_intera.py` gioca la ROM vera coi soli tasti, con scelte diverse, spegnendo e riprendendo a ogni scena, e per orientarsi usa solo gli aiuti del gioco | Claude | G | valida |
 
 ## 8. Rilascio
 

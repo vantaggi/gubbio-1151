@@ -42,6 +42,21 @@ Nessun test si salta: un modulo o gira intero o non gira.
 
 Il giro corto e' per lavorare. **Prima di una fusione** si lancia `--tutte` (o la CI).
 
+## `tools/partita_intera.py`: finire la ROM
+
+    python3 tools/partita_intera.py                  # tutte le partite (circa 8 min, 3 alla volta)
+    python3 tools/partita_intera.py prime tutto      # quelle nominate
+
+Un giocatore automatico (`tools/giocatore.cpp`, libmgba) gioca la ROM vera, quella del modo 0, da Nuova
+partita ai titoli di coda **coi soli tasti**: legge la memoria per sapere dove si trova, non la scrive mai.
+Le partite cambiano voci dei menu, incarichi, bravura in battaglia e seme. Per andare avanti segue la
+freccia di Select, come chi gioca la prima volta: le righe `GUIDA:` sono i punti dove la freccia non porta
+alla scena pronta (una scena che capita lungo la strada giusta non e' un problema). Con `salva=1` dopo ogni
+scena salva dal menu, spegne, riprende con Continua e confronta lo stato byte per byte; lo rifa' dopo il
+finale. `PERSI` conta i frame persi camminando, con area e posizione.
+
+Si lancia prima di dare una ROM a qualcuno (D116). Attenzione: `--foto` e i log raccontano la trama.
+
 ## `tools/prove_mgba.py`: le prove nel gioco vero
 
 Le prove di `tests/mgba/prove.json` compilano la ROM col modo `GUBBIO_AVVIO` voluto (e altri flag), la

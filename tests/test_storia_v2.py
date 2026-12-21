@@ -53,6 +53,34 @@ def vale(g, accese, scelta):
     raise AssertionError(tipo)
 
 
+class BattaglieAlLoroPosto(unittest.TestCase):
+    """Ogni battaglia di una scena si combatte dove dice il copione: le battute di dopo la vittoria vengono dopo.
+    Fino al 21 dicembre 2026 solo B-03 lo faceva: nelle altre si leggeva l'esito e poi si combatteva."""
+
+    PRIMA_DI_DOPO = {"A1-04": "Dopo la vittoria:", "A1-07": "Al termine:", "A1-08": "Dopo la vittoria, ognuno",
+                     "B-03": "### Il ragazzo eugubino", "B-04": "### Dopo la vittoria"}
+
+    def sbagliate(self, numeri):
+        """Le scene con una battaglia in cui il numero non e' la prima battuta dopo la riga di regia dello scontro."""
+        pagine = "".join(open(os.path.join(RADICE, "copione", f), encoding="utf-8").read()
+                         for f in ("01_atto_I.md", "02_bottaccione_epilogo.md"))
+        errori = []
+        for codice in GS.BATTAGLIE:
+            scena = pagine.split(f"\n## {codice} ·")[1].split("\n## ")[0]
+            attesa = re.search(r"^- [A-Z' ]+(?: \(\w+\))?: (.+)$", scena.split(self.PRIMA_DI_DOPO[codice])[1], re.M).group(1)
+            k = numeri.get(codice)
+            if k is None or PER_CODICE[codice]["battute"][k]["frase"] != attesa:
+                errori.append(codice)
+        return errori
+
+    def test_le_battute_della_vittoria_vengono_dopo(self):
+        self.assertEqual(self.sbagliate(GS.BATTAGLIA_A_META), [])
+
+    def test_negativa(self):
+        self.assertEqual(self.sbagliate({**GS.BATTAGLIA_A_META, "A1-04": 6}), ["A1-04"])
+        self.assertEqual(self.sbagliate({"B-03": 8}), [c for c in GS.BATTAGLIE if c != "B-03"])
+
+
 class Scelte(unittest.TestCase):
 
     def test_quattro_dilemmi_con_le_loro_bandiere(self):

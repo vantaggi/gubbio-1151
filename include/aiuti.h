@@ -520,7 +520,7 @@ enum class Ritirata : uint8_t
 
 [[nodiscard]] constexpr Ritirata ritirata_della_scena(int k)
 {
-    if(a_meta_della_scena(k) >= 0)
+    if(a_meta_della_scena(k) >= 0 && cella_dell_innesco(k) >= 0)
     {
         return Ritirata::ARCO;
     }

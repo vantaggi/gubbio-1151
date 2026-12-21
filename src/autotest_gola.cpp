@@ -417,10 +417,13 @@ namespace
     }
 
     static_assert(battaglia_dopo_l_ascolto(), "la battaglia di B-03 non sta fra l'ascolto e il ragazzo");
-    // Negativa: le altre scene con battaglia combattono alla fine (dopo l'ultima battuta).
-    static_assert(battuta_della_battaglia(B04) == SCENA[B04].prima_battuta + SCENA[B04].battute &&
-                  a_meta_della_scena(B04) < 0 && a_meta_della_scena(scena("A1-04")) < 0,
-                  "negativa: un'altra scena combatte a meta'");
+    // Il duello: Corrado si presenta prima, «il ferro si piega» e la crepa vengono dopo la vittoria. La bandiera
+    // delle battaglie a meta' e' solo dei Guerrieri; una scena senza battaglia non ne ha una a meta'.
+    static_assert(BATTUTA[battuta_della_battaglia(B04)].parlante == testi::TestoId::PARLANTE_CORRADO &&
+                  BATTUTA[battuta_della_battaglia(B04) - 1].parlante == testi::TestoId::PARLANTE_ANTONIO,
+                  "il duello di B-04 non sta fra la sfida e la resa di Corrado");
+    static_assert(BATTAGLIA_A_META[a_meta_della_scena(B04)].vinta == NESSUNA_BANDIERA &&
+                  a_meta_della_scena(scena("B-02")) < 0, "negativa: una battaglia a meta' di troppo");
 
     // Da combattere prima, non dopo la vittoria; il giro senza camminare (chiudi_scena) la da' per vinta.
     consteval bool una_volta_sola()
@@ -430,7 +433,7 @@ namespace
         vinta_a_meta(p, B03);
         bool dopo_vinta = ! battaglia_da_combattere(p, B03) && accesa(p, int(GUERRIERI_VINTI));
         GameState q = dopo("B-02");
-        vinta_a_meta(q, B04);       // nulla: B-04 non ha una battaglia a meta'
+        vinta_a_meta(q, B04);       // nulla: la battaglia di B-04 non ha una bandiera sua
         bool altre = q.quest[(GUERRIERI_VINTI - 64) / 8] == dopo("B-02").quest[(GUERRIERI_VINTI - 64) / 8] &&
                      battaglia_da_combattere(q, B04);
         return prima && dopo_vinta && altre && accesa(dopo("B-03"), int(GUERRIERI_VINTI)) &&
