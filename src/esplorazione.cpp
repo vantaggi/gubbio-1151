@@ -1028,6 +1028,7 @@ void Esplorazione::aggiorna()
 
         if(_dissolvenza == 0)
         {
+            _nascondi_aiuti();      // il cartello del varco resta nell'area da cui si esce
             _carica_fondale();
             _dissolvenza = -PASSI_DISSOLVENZA;
         }

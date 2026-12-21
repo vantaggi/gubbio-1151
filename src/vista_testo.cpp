@@ -197,6 +197,57 @@ void VistaTesto::rivela_tutto()
     }
 }
 
+void VistaTesto::contorna(int inchiostro)
+{
+    constexpr int A = 16;
+    constexpr int SPRITE = 4;       // 256 byte di stack
+    BN_ASSERT(completo() && _tiles.size() <= SPRITE, "VistaTesto: si contorna un testo corto gia' rivelato: ", _tiles.size());
+
+    // per ogni sprite una maschera di 32 bit a riga (il bit 0 e' il pixel a sinistra)
+    uint32_t acceso[SPRITE][A] = {};
+
+    for(int k = 0; k < _tiles.size(); ++k)
+    {
+        bn::span<bn::tile> vram = *_tiles[k].vram();
+
+        for(int y = 0; y < A; ++y)
+        {
+            for(int x = 0; x < testi::LARGHEZZA_SPRITE; ++x)
+            {
+                int parola = testo::parola_pixel(x, y);
+                acceso[k][y] |= uint32_t(((vram[parola / 8].data[parola % 8] >> testo::spostamento_pixel(x)) & 15) != 0) << x;
+            }
+        }
+    }
+
+    for(int k = 0; k < _tiles.size(); ++k)
+    {
+        // gli sprite vicini nella stessa riga di testo
+        bool sinistra = k > 0 && _sprite[k - 1].y() == _sprite[k].y();
+        bool destra = k + 1 < _tiles.size() && _sprite[k + 1].y() == _sprite[k].y();
+        uint32_t largo[A];
+
+        for(int y = 0; y < A; ++y)
+        {
+            uint32_t m = acceso[k][y];
+            largo[y] = m | m << 1 | m >> 1 | (sinistra ? acceso[k - 1][y] >> 31 : 0) | (destra ? acceso[k + 1][y] << 31 : 0);
+        }
+
+        for(int y = 0; y < A; ++y)
+        {
+            uint32_t bordo = (largo[y] | (y > 0 ? largo[y - 1] : 0) | (y + 1 < A ? largo[y + 1] : 0)) & ~acceso[k][y];
+
+            for(int x = 0; bordo; ++x, bordo >>= 1)
+            {
+                if(bordo & 1)
+                {
+                    accendi_pixel(_tiles[k], x, y, inchiostro);
+                }
+            }
+        }
+    }
+}
+
 void VistaTesto::nascondi()
 {
     _pulisci();

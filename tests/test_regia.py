@@ -233,6 +233,34 @@ class Panorami(unittest.TestCase):
         with self.assertRaisesRegex(GR.ErroreRegia, "dissolvi"):
             GR.leggi("strano.regia", "cutscene C9 | x\ninquadratura 2 | vetrata vetrata_storia | 0 | sfuma\n")
 
+    def test_negativa_effetti_senza_i_loro_piani(self):
+        """'entra' vuole un fondo, 'cade' il fondo, chi cade e com'e' dopo, 'segue' un'inquadratura prima con gli
+        stessi piani."""
+        for effetto, piani, errore in (("entra", "vetrata", "servono 2 piani"),
+                                       ("colpo cade", "c5_altare c5_cocci", "servono 3 piani"),
+                                       ("segue", "vetrata", "continua l'inquadratura prima")):
+            with self.assertRaisesRegex(GR.ErroreRegia, errore):
+                GR.leggi("x.regia", f"cutscene C9 | x\ninquadratura 2 | {piani} | 0 | {effetto}\n")
+        with self.assertRaisesRegex(GR.ErroreRegia, "continua l'inquadratura prima"):
+            GR.leggi("x.regia", "cutscene C9 | x\ninquadratura 2 | vetrata | 0\n"
+                                "inquadratura 2 | vetrata vetrata_storia | 0 | segue\n")
+
+    def test_gubbio_e_una_carrellata_sola(self):
+        """Dal giorno al fuoco della Fede la citta' non salta: le ultime tre inquadrature di C1 si seguono e la
+        citta' di notte e' la stessa casa per casa (cambiano solo le finestre accese: meno del 2% dei pixel)."""
+        c1 = GR.leggi(*next((n, t) for n, t in GR.sorgenti_del_repo() if "c1_" in n))["inquadrature"]
+        self.assertEqual([i["effetti"] for i in c1[-3:]], [(), ("segue",), ("segue",)])
+        self.assertLess(self.pixel_cambiati("gubbio"), 0.02)
+        self.assertLess(self.pixel_cambiati("monte"), 0.02)
+
+    def pixel_cambiati(self, piano, altro=None):
+        a, b = GR.PP.PITTORI[piano]("giorno")[0], GR.PP.PITTORI[altro or piano]("notte")[0]
+        righe = GR.QUADRO
+        return sum(p != q for r, s in zip(a.px[:righe], b.px[:righe]) for p, q in zip(r, s)) / (righe * GR.W)
+
+    def test_negativa_un_altra_citta_non_e_la_stessa(self):
+        self.assertGreater(self.pixel_cambiati("gubbio", "monte"), 0.02)
+
     def test_negativa_c1_senza_una_battuta(self):
         n, t = next((n, t) for n, t in GR.sorgenti_del_repo() if "c1_" in n)
         corto = GR.leggi(n, t.replace("narratore R_P_02_04\n", ""))
@@ -447,10 +475,12 @@ class C3(unittest.TestCase):
             # i protagonisti (pezzo SAG): dopo la sagoma lo stacco sulla figura a colori; Corrado resta in ombra
             self.assertEqual(len(q), 1 if chi == "corrado" else 2, codice)
             self.assertTrue(180 <= q[0]["frame"] <= 240, codice)                     # 3-4 s
-            self.assertEqual(q[0]["piani"], [f"ritratto_{chi}"])
+            self.assertEqual(q[0]["piani"], [f"ritratto_{chi}_sfondo", f"ritratto_{chi}_ombra"])
+            self.assertEqual(q[0]["effetti"], ("entra",), codice)
             self.assertEqual(q[0]["battute"], [f"R_C3_{chi.upper()}"])
             if chi != "corrado":
                 self.assertEqual(q[1]["piani"], [f"ritratto_{chi}_sfondo", f"ritratto_{chi}_luce"])
+                self.assertEqual(q[1]["effetti"], ("lampo",), codice)
                 self.assertEqual(q[1]["battute"], [])
                 self.assertTrue(90 <= q[1]["frame"] <= 180, codice)
 

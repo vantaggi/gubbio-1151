@@ -146,9 +146,14 @@ def c6_fanti(m):
     return t, PALETTE_VISIONE_FANTI, True
 
 
-def c6_corrado(m):
-    """Il primo piano nel vetro: il gigante di ferro col martello sull'arco dell'acquedotto; il colpo
-    del motore (lampo e scossa a 0,5 s) e' il martello che cade, le crepe ci sono gia'."""
+def c6_corrado_alza(m):
+    """Prima del colpo: lo stesso quadro, il martello alzato sopra la testa e l'arco ancora intero."""
+    return c6_corrado(m, colpito=False)
+
+
+def c6_corrado(m, colpito=True):
+    """Il primo piano nel vetro: il gigante di ferro col martello sull'arco dell'acquedotto. Compare col
+    colpo del motore (lampo e scossa a 0,5 s), con le crepe e le schegge; prima si vede c6_corrado_alza."""
     t = Tela(W, H, VI_NOTTE)
     for y in range(QUADRO):
         for x in range(W):
@@ -163,7 +168,7 @@ def c6_corrado(m):
             if (x + 0.5 - 176) ** 2 + (y + 0.5 - 70) ** 2 > 400:
                 t.punto(x, y, VI_ROCCIA)
     t.rett(156, 30, 1, 82, VI_ROCCIA_S)
-    for k, (dx, dy) in enumerate(((0, 0), (-4, 5), (3, 9), (-2, 14), (5, 18))):    # le crepe
+    for k, (dx, dy) in enumerate(((0, 0), (-4, 5), (3, 9), (-2, 14), (5, 18)) if colpito else ()):    # le crepe
         t.linea(146 + dx, 32 + dy, 148 + dx + (k % 2) * 4, 38 + dy, VI_PIOMBO)
     poligono(t, [(70, 112), (74, 64), (86, 50), (112, 50), (122, 64), (126, 112)], VI_FERRO_S)
     poligono(t, [(98, 50), (112, 50), (122, 64), (126, 112), (108, 112)], VI_FERRO)
@@ -171,12 +176,17 @@ def c6_corrado(m):
     t.ellisse(94, 36, 5, 5, VI_FERRO_C)
     t.rett(90, 40, 16, 3, VI_PIOMBO)                                              # la feritoia
     poligono(t, [(80, 72), (76, 100), (98, 106), (100, 74)], VI_ROSSO)            # lo scudo
-    t.linea(118, 58, 138, 40, VI_FERRO, 5)                                        # il braccio
-    poligono(t, [(130, 24), (148, 28), (144, 48), (126, 44)], VI_FERRO)           # il martello
-    poligono(t, [(130, 24), (148, 28), (147, 32), (129, 29)], VI_FERRO_C)
-    for d in range(3, 12, 2):                                                     # le schegge
-        for a in (-0.9, -0.4, 0.1, 0.6, 1.1):
-            t.punto(150 + d * math.cos(a), 36 + d * math.sin(a), VI_ORO)
+    if colpito:
+        t.linea(118, 58, 138, 40, VI_FERRO, 5)                                    # il braccio
+        poligono(t, [(130, 24), (148, 28), (144, 48), (126, 44)], VI_FERRO)       # il martello
+        poligono(t, [(130, 24), (148, 28), (147, 32), (129, 29)], VI_FERRO_C)
+        for d in range(3, 12, 2):                                                 # le schegge
+            for a in (-0.9, -0.4, 0.1, 0.6, 1.1):
+                t.punto(150 + d * math.cos(a), 36 + d * math.sin(a), VI_ORO)
+    else:
+        t.linea(116, 58, 121, 18, VI_FERRO, 5)
+        poligono(t, [(108, 6), (128, 2), (132, 18), (112, 23)], VI_FERRO)
+        poligono(t, [(108, 6), (128, 2), (129, 6), (109, 10)], VI_FERRO_C)
     piombi(t, VI_PIOMBO, (16, 15), sfasa=2)
     luce_ai_pannelli(t, VI_PIOMBO, CHIARO_DEL_VETRO, SCURO_DEL_VETRO)
     return t, PALETTE_VISIONE, True
@@ -185,4 +195,5 @@ def c6_corrado(m):
 # la fila in ferro sale: le gambe nei colori 13 e 14 si scambiano (src/regia.cpp)
 CON_PASSO = {"c6_fanti"}
 PITTORI = {"c6_vetro_scuro": c6_vetro_scuro, "c6_cielo": c6_cielo, "c6_parete": c6_parete,
-           "c6_sentiero": c6_sentiero, "c6_fanti": c6_fanti, "c6_corrado": c6_corrado}
+           "c6_sentiero": c6_sentiero, "c6_fanti": c6_fanti, "c6_corrado": c6_corrado,
+           "c6_corrado_alza": c6_corrado_alza}

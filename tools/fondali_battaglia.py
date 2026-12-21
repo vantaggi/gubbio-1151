@@ -14,6 +14,7 @@ il pannello e' uguale in ogni scontro.
 
     python tools/fondali_battaglia.py tavola.png      # la tavola dei cinque fondali (serve Pillow)
 """
+import math
 import os
 import random
 import sys
@@ -194,6 +195,52 @@ def suolo_prospettico(t, y0, y1, toni, rng, pietre=True, ciuffi=None, corsi=True
             ciuffo(t, cx, cy, s)
 
 
+def margine(y, passo, seme):
+    """Di quanti pixel (-1..1) un bordo naturale esce dalla sua riga: a tratti, mai a caso riga per riga."""
+    return (0, 1, 1, 0, -1, 0, 1, -1)[(y // passo * 5 + seme) % 8]
+
+
+def strada(t, lati, toni, rng, solchi=True):
+    """Una strada battuta che viene verso chi guarda: lati(y) = (x a sinistra, x a destra). I bordi mangiati
+    dall'erba, i solchi dei carri in prospettiva, la ghiaia a trattini che crescono con la vicinanza (mai un
+    retino regolare: P5)."""
+    ombra, base, luce = toni
+    for y in range(ORIZZONTE, PANNELLO_Y):
+        a, b = lati(y)
+        x0, x1 = int(a) + margine(y, 3, 1), int(b) + margine(y, 3, 4)
+        solco = [a + (b - a) * k for k in (0.3, 0.7)] if solchi else []
+        for x in range(x0, x1):
+            c = ombra if x in (x0, x1 - 1) or any(0 <= x - k < 1 + (y - ORIZZONTE) // 30 for k in solco) else base
+            t.punto(x, y, c)
+    for y in range(ORIZZONTE + 1, PANNELLO_Y - 1):
+        a, b = lati(y)
+        vicino = 1 + (y - ORIZZONTE) // 22
+        for _ in range(int(b - a) // 22 + 1):
+            x = rng.randint(int(a) + 3, max(int(a) + 3, int(b) - 5 - vicino))
+            c = luce if rng.random() < 0.6 else ombra
+            for xx in range(x, x + vicino + rng.randint(0, 1)):
+                t.punto(xx, y, c)
+
+
+def torrente(t, lati, rng):
+    """L'acqua che scende: la sponda in ombra a sinistra e quella chiara a destra, la corrente a filetti
+    orizzontali, la schiuma dove tocca i sassi."""
+    for y in range(ORIZZONTE, PANNELLO_Y):
+        a, b = lati(y)
+        x0, x1 = int(a) + margine(y, 4, 2), int(b) + margine(y, 4, 6)
+        riva = 1 + (y - ORIZZONTE) // 25
+        for x in range(x0 - riva, x1 + riva):
+            t.punto(x, y, PIETRA[1] if x < x0 else (PIETRA[4] if x >= x1 else (CIELO[2] if x < x0 + riva + 1 else CIELO[3])))
+    for y in range(ORIZZONTE + 2, PANNELLO_Y - 1, 2):
+        a, b = lati(y)
+        lungo = 2 + (y - ORIZZONTE) // 12
+        for _ in range(1 + (y - ORIZZONTE) // 30):
+            x = rng.randint(int(a) + 3, max(int(a) + 3, int(b) - lungo - 1))
+            c = CIELO[4] if rng.random() < 0.65 else CIELO[2]
+            for xx in range(x, min(x + lungo, int(b) - 1)):
+                t.punto(xx, y, c)
+
+
 def ciuffo(t, cx, cy, s):
     """Un ciuffo d'erba: tre fili, il piu' chiaro a sinistra, l'ombra sotto a destra."""
     for k, (dx, c) in enumerate(((-1, VERDE[3]), (0, VERDE[2]), (1, VERDE[1]))):
@@ -254,12 +301,8 @@ def pattuglia(t, rng):
                 t.punto(x, y, PIETRA[4] if x < cx else PIETRA[3])
     # il suolo: prato con la strada bianca che esce dalla porta e si allarga verso chi guarda
     suolo_prospettico(t, ORIZZONTE, PANNELLO_Y, (VERDE[1], VERDE[2], VERDE[3]), rng, corsi=False, ciuffi=40)
-    for y in range(ORIZZONTE, PANNELLO_Y):
-        m = 9 + (y - ORIZZONTE) * 0.55
-        for x in range(int(cx - m), int(cx + m)):
-            bordo = x < cx - m + 2 or x > cx + m - 3
-            c = PIETRA[3] if (x * 5 + y * 3) % 11 else PIETRA[2]
-            t.punto(x, y, VERDE[1] if bordo and (x + y) % 2 else (PIETRA[2] if bordo else c))
+    strada(t, lambda y: (cx - 9 - (y - ORIZZONTE) * 0.55, cx + 9 + (y - ORIZZONTE) * 0.55),
+           (PIETRA[2], PIETRA[3], PIETRA[4]), random.Random(1160))
     ombra_portata_sotto(t, 0, VISTO_W, ORIZZONTE, 2)
     for _ in range(7):
         sasso(t, rng.randint(6, VISTO_W - 6), rng.randint(ORIZZONTE + 8, PANNELLO_Y - 4), 2.5, 1.6,
@@ -280,14 +323,10 @@ def imboscata(t, rng):
         chioma(t, k * 11 + rng.randint(-3, 3), 18 + rng.randint(-2, 4), 7, 5, rng)
     # il suolo: l'erba dei prati e la ghiaia dello stradone in diagonale
     suolo_prospettico(t, ORIZZONTE, PANNELLO_Y, (VERDE[1], VERDE[2], VERDE[3]), rng, corsi=False, ciuffi=35)
-    for y in range(ORIZZONTE, PANNELLO_Y):
+    def stradone(y):
         p = (y - ORIZZONTE) / (PANNELLO_Y - ORIZZONTE)
-        x0 = int(-30 + 150 * p)
-        largo = int(70 + 70 * p)
-        for x in range(x0, x0 + largo):
-            bordo = x - x0 < 2 or x0 + largo - x < 3
-            c = LEGNO[2] if (x * 7 + y * 13) % 5 else (LEGNO[3] if (x + y) % 3 else LEGNO[1])
-            t.punto(x, y, VERDE[1] if bordo and (x + y) % 2 else (LEGNO[1] if bordo else c))
+        return -30 + 150 * p, 40 + 220 * p
+    strada(t, stradone, (LEGNO[1], LEGNO[2], LEGNO[3]), random.Random(1161))
     ombra_portata_sotto(t, 0, VISTO_W, ORIZZONTE + 2, 2)
     for _ in range(6):
         sasso(t, rng.randint(6, VISTO_W - 6), rng.randint(ORIZZONTE + 8, PANNELLO_Y - 4), 3, 2,
@@ -394,12 +433,11 @@ def gola(t, rng):
         t.ellisse(cx - 1, cy - 1, 2, 1, VERDE[2])
     # il greto: ghiaia, e il torrente in diagonale
     suolo_prospettico(t, ORIZZONTE, PANNELLO_Y, (PIETRA[1], PIETRA[2], PIETRA[3]), rng, corsi=False)
-    for y in range(ORIZZONTE, PANNELLO_Y):
+    def alveo(y):
         p = (y - ORIZZONTE) / (PANNELLO_Y - ORIZZONTE)
-        x0 = int(150 - 40 * p)
-        for x in range(x0, x0 + 8 + int(14 * p)):
-            t.punto(x, y, CIELO[3] if (x + y * 2) % 7 else CIELO[4])
-        t.punto(x0 - 1, y, PIETRA[1])
+        x = 152 - 44 * p + 7 * math.sin(p * 5.5)
+        return x, x + 7 + 17 * p
+    torrente(t, alveo, random.Random(1162))
     ombra_portata_sotto(t, 0, VISTO_W, ORIZZONTE + 4, 2)
     for _ in range(12):
         sasso(t, rng.randint(6, VISTO_W - 6), rng.randint(ORIZZONTE + 6, PANNELLO_Y - 4), 3, 2,

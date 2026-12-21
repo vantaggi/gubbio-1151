@@ -108,6 +108,8 @@ DISTANZA_MIN_SPAWN = 3
 # Dalla propria uscita, quella da cui si e' entrati, lo spawn sta piu' lontano: si arriva gia'
 # dentro l'area, non sulla soglia.
 DISTANZA_MIN_SPAWN_USCITA = 6
+# Chi esce da un edificio si ritrova davanti alla sua porta, non dall'altra parte della piazza.
+DISTANZA_MAX_SPAWN_PORTA = 10
 # Gli arrivi di un'area (0-7): Quaranta Martiri ne ha 7, l'ultimo e' davanti alla bottega del carradore (INT2).
 SPAWN_PER_AREA = 8
 
@@ -2743,6 +2745,9 @@ def controlla(aree, mondo):
                 if distanza < DISTANZA_MIN_SPAWN_USCITA:
                     raise ErroreMondo(f"{a['file']}: lo spawn {s} ({sx}, {sy}) e' a {distanza} tile dalla "
                                       f"sua uscita '{propria}', ne servono almeno {DISTANZA_MIN_SPAWN_USCITA}")
+                if propria in a.get("ingressi", {}) and distanza > DISTANZA_MAX_SPAWN_PORTA:
+                    raise ErroreMondo(f"{a['file']}: lo spawn {s} ({sx}, {sy}) e' a {distanza} tile dalla "
+                                      f"porta '{propria}', al massimo {DISTANZA_MAX_SPAWN_PORTA}")
             distanza = min(max(abs(sx - x), abs(sy - y)) for x, y in varchi)
             if distanza < DISTANZA_MIN_SPAWN:
                 raise ErroreMondo(f"{a['file']}: lo spawn {s} ({sx}, {sy}) e' a {distanza} tile da un varco, "

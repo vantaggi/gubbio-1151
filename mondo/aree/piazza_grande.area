@@ -26,7 +26,7 @@ spawn 3 5 21
 uscita A via_dei_consoli 3
 uscita B via_xx_settembre 2
 # Il portale dei Consoli porta nella sala grande (pezzo INT2, tools/pittore_interni.py).
-spawn 4 34 30
+spawn 4 23 44
 ingresso E consoli
 uscita E sala_consoli 4
 griglia

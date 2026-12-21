@@ -170,6 +170,103 @@ namespace
     }
 
     static_assert(passo(), "i fanti non cambiano posa");
+
+    // Un'inquadratura che "segue": al cambio nessun piano salta (al massimo il pixel di un frame), anche se A
+    // ha accorciato quella prima; e quella prima ha finito di portare i suoi colori a quelli nuovi.
+    consteval bool segue_senza_salti(int ogni_a)
+    {
+        Lettore l;
+        l.inizia(int(CutsceneId::C1));
+        int provate = 0;
+
+        for(int f = 0; ; ++f)
+        {
+            int piani = quanti_piani(l.inquadratura());
+            int prima[PIANI_PER_INQUADRATURA] = {};
+
+            for(int k = 0; k < piani; ++k)
+            {
+                prima[k] = l.scorrimento(k, piani);
+            }
+
+            int sera = l.sera();
+            bool a = ogni_a > 0 && f % ogni_a == ogni_a - 1;
+
+            if(! l.passo(a, false))
+            {
+                return provate == 2;
+            }
+
+            if(l.stacco() && l.inquadratura().segue)
+            {
+                ++provate;
+
+                for(int k = 0; k < piani; ++k)
+                {
+                    int salto = l.scorrimento(k, piani) - prima[k];
+
+                    if(salto < 0 || salto > 1 || l.scorrimento(k, piani) == 0)
+                    {
+                        return false;
+                    }
+                }
+
+                if(! a && sera != PASSI_SERA - 1 && sera != PASSI_SERA)
+                {
+                    return false;
+                }
+            }
+        }
+    }
+
+    static_assert(segue_senza_salti(0), "C1: la carrellata su Gubbio salta o i colori non arrivano");
+    static_assert(segue_senza_salti(170), "C1: la carrellata su Gubbio salta quando A accorcia");
+
+    // Il danno compare col colpo (C2P); la figura che entra arriva al suo posto e ci resta (C3U).
+    consteval bool compare_col_colpo()
+    {
+        Lettore l;
+        l.inizia(int(CutsceneId::C2P));
+        bool prima = l.visibile(0, 2) && ! l.visibile(1, 2);
+
+        for(int f = 0; f < FRAME_COLPO; ++f)
+        {
+            l.passo(false, false);
+        }
+
+        return prima && l.visibile(1, 2) && l.lampo() == FRAME_LAMPO;
+    }
+
+    static_assert(compare_col_colpo(), "il danno del pastorale non compare col colpo");
+
+    consteval bool entra(int cutscene)
+    {
+        Lettore l;
+        l.inizia(cutscene);
+        int distanza = l.entrata(1, 2);
+
+        if(distanza != CORSA_ENTRA || l.entrata(0, 2) != 0)
+        {
+            return false;
+        }
+
+        for(int f = 0; f < FRAME_ENTRA; ++f)
+        {
+            l.passo(false, false);
+
+            if(l.entrata(1, 2) > distanza)
+            {
+                return false;
+            }
+
+            distanza = l.entrata(1, 2);
+        }
+
+        return distanza == 0;
+    }
+
+    static_assert(entra(int(CutsceneId::C3U)), "la figura non entra o non si ferma al suo posto");
+    static_assert(! entra(int(CutsceneId::C2P)), "la negativa dell'entrata: C2P non fa entrare nessuno");
 }
 
 }

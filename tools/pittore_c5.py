@@ -293,13 +293,14 @@ def c5_raggi(m):
 
 PALETTE_BROCCA = [("neutri", 0), ("neutri", 0), ("pietra calcarea", 0), ("pietra calcarea", 1),
                   ("pietra calcarea", 2), ("pietra calcarea", 4), ("neutri", 4, ACCESO), ("neutri", 3, ACCESO),
-                  ("cielo e acqua", 1, ACCESO), ("cielo e acqua", 2, ACCESO), ("verde dei monti", 2, ACCESO),
+                  ("cielo e acqua", 1, ACCESO), ("oro e bronzo", 3, ACCESO), ("verde dei monti", 2, ACCESO),
                   ("vermiglio comunale", 2, ACCESO), ("oro e bronzo", 2, ACCESO), ("cotto e coppi", 4, ACCESO),
                   ("oro e bronzo", 1, ACCESO), ("oro e bronzo", 3, ACCESO)]
 B_BUIO, B_P0, B_P1, B_P2, B_P4, B_BIANCO, B_BIANCO_S = 1, 2, 3, 4, 5, 6, 7
-B_BLU, B_AZZURRO, B_VERDE, B_RUBINO, B_ORO_S, B_ALONE, B_LUSTRO_S, B_ORO = 8, 9, 10, 11, 12, 13, 14, 15
+B_BLU, B_LUSTRO, B_VERDE, B_RUBINO, B_ORO_S, B_ALONE, B_LUSTRO_S, B_ORO = 8, 9, 10, 11, 12, 13, 14, 15
 
 
+# il 15 di notte trema (src/regia.cpp): e' delle scintille dei cocci; l'oro dipinto sulla brocca e' il 9, fermo
 def disegna_brocca(t, ox, oy):
     """La brocca di maiolica di Gubbio: il corpo bianco con le fasce blu e verdi, il lustro d'oro e di
     rubino, l'ansa e il beccuccio. 28x40 a partire da (ox, oy)."""
@@ -314,14 +315,14 @@ def disegna_brocca(t, ox, oy):
                 if y in (12, 13, 30, 31):
                     c = B_BLU
                 elif 17 <= y <= 25:
-                    c = B_ORO if (x + y // 2) % 6 < 3 else B_RUBINO
+                    c = B_LUSTRO if (x + y // 2) % 6 < 3 else B_RUBINO
                     if abs(x - 14) == w:
                         c = B_LUSTRO_S
                 elif y in (14, 28):
                     c = B_VERDE
                 t.punto(ox + x, oy + y, c)
     t.rett(ox + 6, oy, 16, 2, B_BLU)
-    poligono(t, [(ox + 4, oy + 1), (ox - 2, oy - 2), (ox + 5, oy + 4)], B_BIANCO)   # il beccuccio
+    poligono(t, [(ox + 9, oy), (ox + 2, oy - 1), (ox + 9, oy + 7)], B_BIANCO)   # il beccuccio
     for k in range(14):                                                           # l'ansa
         a = math.pi * k / 13
         t.rett(ox + 26 + int(5 * math.sin(a)), oy + 4 + int(10 * (1 - math.cos(a))), 2, 2, B_BIANCO_S)
@@ -344,9 +345,22 @@ def piano_altare(t):
         t.rett(x, 75, 1, QUADRO - 75, B_BUIO)
 
 
-def c5_brocca(m):
+def c5_altare(m):
+    """La mensa vuota: il fondo della brocca che cade."""
     t = Tela(W, H)
     piano_altare(t)
+    return t, PALETTE_BROCCA, True
+
+
+def c5_brocca_sola(m):
+    """La brocca inclinata sul suo piano trasparente: e' lei che cade (effetto "cade")."""
+    return c5_brocca(m, fondo=False)
+
+
+def c5_brocca(m, fondo=True):
+    t = Tela(W, H)
+    if fondo:
+        piano_altare(t)
     b = Tela(W, H)
     disegna_brocca(b, 40, 20)
     # la brocca inclinata sul bordo della mensa: ruotata a 25 gradi col piede sullo spigolo
@@ -366,7 +380,7 @@ def c5_cocci(m):
     t = Tela(W, H)
     piano_altare(t)
     r = random.Random(12)
-    colori = [B_BIANCO, B_BIANCO_S, B_BLU, B_ORO, B_VERDE, B_RUBINO, B_BIANCO]
+    colori = [B_BIANCO, B_BIANCO_S, B_BLU, B_LUSTRO, B_VERDE, B_RUBINO, B_BIANCO]
     for _ in range(26):                                                           # i cocci sul pavimento
         cx, cy = r.gauss(124, 34), r.uniform(84, 108)
         s = r.uniform(2, 6)
@@ -384,4 +398,5 @@ def c5_cocci(m):
 # i Ceri girano: le facce nei colori 13 e 14 si scambiano (src/regia.cpp)
 CON_PASSO = {"c5_ceri"}
 PITTORI = {"c5_navata": c5_navata, "c5_accese": c5_accese, "c5_sorgono": c5_sorgono, "c5_ceri": c5_ceri,
-           "c5_raggi": c5_raggi, "c5_brocca": c5_brocca, "c5_cocci": c5_cocci}
+           "c5_raggi": c5_raggi, "c5_brocca": c5_brocca, "c5_altare": c5_altare, "c5_brocca_sola": c5_brocca_sola,
+           "c5_cocci": c5_cocci}

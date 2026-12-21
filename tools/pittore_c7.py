@@ -139,22 +139,36 @@ def c7_fronde(m):
 
 
 def c7_cappella(m):
-    """Il primo piano di una cappelletta al tornante: la ghiaia che gira, il muretto a secco, sotto
-    la valle e i tetti di Gubbio."""
+    """Il primo piano di una cappelletta al tornante, nella stessa luce della sera dell'inquadratura prima (il
+    cielo e' il piano dietro): i colli lontani a strati, i tetti di Gubbio a valle con le torri, il muretto a
+    secco, la ghiaia che gira, la nicchia col lumino acceso."""
     t = Tela(W, H)
-    for y in range(QUADRO):
-        for x in range(W):
-            if y < 26 or (y < 30 and (x + y) % 2):
-                t.punto(x, y, ST_AZZURRO)
-            elif y < 40:
-                t.punto(x, y, ST_V2)
-            else:
-                t.punto(x, y, ST_V1)
+    for x in range(W):                                                            # i colli, sempre piu' vicini
+        for (y0, ampio, passo, fase), c in (((53, 3, 37.0, 0.6), ST_V2), ((57, 3, 23.0, 2.2), ST_V1),
+                                            ((61, 2, 15.0, 4.0), ST_V0)):
+            top = int(y0 - ampio * math.sin(x / passo + fase))
+            t.rett(x, top, 1, QUADRO - top, c)
     r = random.Random(5)
-    for k in range(60):                                                           # i tetti giu' a valle
-        x, y = r.randrange(0, 130), r.randrange(42, 60)
-        t.rett(x, y, r.randint(3, 6), 2, ST_COTTO)
-        t.rett(x, y + 2, 3, 1, ST_P2)
+    for _ in range(26):                                                           # i boschi sui colli
+        x = r.randrange(0, 240)
+        chioma(t, x, r.randrange(58, 64), 3, 2, ST_V2, ST_V1, ST_V0)
+    for fila, (base, passo) in enumerate(((60, 11), (66, 13))):                    # le case giu' a valle
+        x = 2 + fila * 5
+        while x < 146:
+            largo, alto = r.randint(8, 12), r.randint(5, 8)
+            muro = r.choice((ST_GHIAIA, ST_GHIAIA_M, ST_GHIAIA_M))
+            torre = r.random() < 0.16
+            if torre:
+                largo, alto = 6, 14
+            t.rett(x, base - alto, largo, alto, muro)
+            t.rett(x + largo - 2, base - alto, 2, alto, ST_P2)                      # il fianco in ombra (L1)
+            t.rett(x - 1, base - alto - 3, largo + 2, 3, ST_COTTO)                  # il tetto: colmo, falda, gronda
+            t.rett(x, base - alto - 4, largo, 1, ST_COTTO)
+            t.rett(x + largo - 1, base - alto - 3, 2, 3, ST_COTTO_S)
+            t.rett(x - 1, base - alto, largo + 2, 1, ST_COTTO_S)
+            for k in range(2, largo - 3, 4):
+                t.rett(x + k, base - alto + 2, 2, 2, ST_ORO if r.random() < 0.25 else ST_V0)
+            x += largo + r.choice((0, 1, 1, passo // 2))
     poligono(t, [(0, 112), (0, 80), (60, 72), (140, 70), (240, 78), (240, 112)], ST_GHIAIA_M)
     for x in range(0, 140, 7):                                                    # il muretto a secco
         y = 64 + x // 40
@@ -201,10 +215,12 @@ def c7_cappella(m):
     t.ellisse(cx + 16, 38, 8, 6, ST_C)
     t.rett(cx + 23, 38, 1, 24, ST_P2)                                             # lo strombo, a destra
     t.rett(cx + 7, 62, 18, 2, ST_GHIAIA)                                          # e il davanzale
-    t.rett(cx + 14, 50, 4, 8, ST_ORO)                                             # il lumino
+    t.ellisse(cx + 16, 50, 6, 7, ST_LEGNO)                                        # il chiarore del lumino
+    t.ellisse(cx + 16, 50, 4, 5, ST_COTTO_S)
+    t.rett(cx + 14, 50, 4, 12, ST_ORO)                                            # il lumino
     t.rett(cx + 15, 47, 2, 3, ST_BIANCO)
-    t.rett(cx + 15, 6, 2, 7, ST_C)
-    t.rett(cx + 13, 8, 6, 2, ST_C)
+    t.rett(cx + 19, 4, 2, 9, ST_C)                                                # la croce sul colmo
+    t.rett(cx + 17, 6, 6, 2, ST_C)
     for i in range(3):                                                            # i cipressi dietro
         x = 206 + i * 12
         for yy in range(30):

@@ -5,10 +5,10 @@
 # (tools/genera_storia.py, Inserto.copre). Poi le righe di SISTEMA, Giorgio e Ubaldo, senza bande.
 cutscene C5 | Il risveglio dei Ceri
 inquadratura 4 | c5_navata | 0
-inquadratura 2 | c5_accese | 0 | colpo
-inquadratura 2 | c5_sorgono | 0 | colpo
+inquadratura 2 | c5_navata c5_accese | 0 | colpo
+inquadratura 2 | c5_accese c5_sorgono | 0 | colpo
 inquadratura 6 | c5_ceri | 0
 narratore R_A1_08_09
 inquadratura 1 | c5_brocca | 0
-inquadratura 2.5 | c5_cocci | 0 | colpo
+inquadratura 2.5 | c5_altare c5_brocca_sola c5_cocci | 0 | colpo cade
 inquadratura 4.5 | c5_ceri c5_raggi | 0

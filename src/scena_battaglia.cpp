@@ -132,10 +132,12 @@ namespace
     constexpr Figura FIGURE_SANTI[EROI] = {
         { G::SPRITE_UBALDO, G::TILE_PER_POSA_UBALDO, G::LATO_UBALDO, colori(G::PALETTE_UBALDO), A::Effetto::SCINTILLA, true },
         { G::SPRITE_GIORGIO, G::TILE_PER_POSA_GIORGIO, G::LATO_GIORGIO, colori(G::PALETTE_GIORGIO), A::Effetto::SCIA, true },
-        { G::SPRITE_ANTONIO, G::TILE_PER_POSA_ANTONIO, G::LATO_ANTONIO, colori(G::PALETTE_ANTONIO), A::Effetto::FIAMMA, false },
+        { G::SPRITE_ANTONIO, G::TILE_PER_POSA_ANTONIO, G::LATO_ANTONIO, colori(G::PALETTE_ANTONIO), A::Effetto::SCIA, true },
     };
 
-    // Il Giudizio della Verga: con il Fervore il colpo di Ubaldo diventa la colonna di luce.
+    // Il Giudizio della Verga: con il Fervore il colpo di Ubaldo diventa la colonna di luce. Il fuoco di Antonio
+    // e' solo il suo Fuoco: l'Attacco e' una bastonata (fisico come nelle regole), se no chi e' immune ai colpi
+    // sembrava immune alle fiamme proprio mentre il testo consiglia il fuoco.
     constexpr A::Effetto COLPO_FORTE_SANTI[EROI] = { A::Effetto::RAGGIO, A::Effetto::SCIA, A::Effetto::FIAMMA };
 
     // Nell'ordine di NemicoId.
@@ -678,6 +680,7 @@ namespace
                 _y[e] = GUBBIO_VOCE(Y_FILA, GUBBIO_VOCE(FILA_EROE, e));
                 _sprite[e] = bn::sprite_ptr::create(_x[e], _y[e], bn::sprite_shape_size(f.lato, f.lato),
                                                     _figure[e]->create_tiles(0), *_palette[e]);
+                _terra[e] = _y[e];
                 _pv.emplace_back(X_BARRA_EROE, _y[e] + TARGA_PV_DY, BARRA_PV, _palette_santi);
                 _fervore.emplace_back(X_BARRA_EROE, _y[e] + TARGA_FERVORE_DY, BARRA_FERVORE, _palette_santi);
                 // i PV in cifre accanto alle barre, col contorno scuro: si leggono su ogni fondale
@@ -698,6 +701,7 @@ namespace
                 _y[s] = grande ? GUBBIO_VOCE(Y_FILA, 1) : GUBBIO_VOCE(Y_FILA, n);
                 _sprite[s] = bn::sprite_ptr::create(_x[s], _y[s], bn::sprite_shape_size(f.lato, f.lato),
                                                     _figure[s]->create_tiles(0), *_palette[s]);
+                _terra[s] = _y[s];
                 _pv.emplace_back(X_BARRA_NEMICO, _y[s] + (grande ? 0 : 6), BARRA_PV, _palette_santi);
             }
 
@@ -741,7 +745,7 @@ namespace
         Scena(const Scena&) = delete;
         Scena& operator=(const Scena&) = delete;
 
-        // L'ombra resta sul suolo (la fila della figura) e segue solo la x: chi corre all'attacco se la porta
+        // L'ombra resta sul suolo e segue la corsa (la x e la fila dove si corre): chi va all'attacco se la porta
         // dietro, chi sobbalza o cade non la stacca da terra.
         void segui_le_ombre()
         {
@@ -749,7 +753,7 @@ namespace
             {
                 if(_ombra[s] && _sprite[s])
                 {
-                    int piedi = _y[s] + _sprite[s]->shape_size().height() / 2 - 2;
+                    int piedi = _terra[s] + _sprite[s]->shape_size().height() / 2 - 2;
                     _ombra[s]->set_position(_sprite[s]->x().integer() + OMBRA_DX, piedi);
                     _ombra[s]->set_visible(_sprite[s]->visible());
                 }
@@ -899,6 +903,7 @@ namespace
         int _forte_di = -1;                 // chi ha appena speso Fervore: i suoi colpi sono forti
         int _x[SLOT_VISTA] = {};
         int _y[SLOT_VISTA] = {};
+        int _terra[SLOT_VISTA] = {};        // la fila su cui poggia adesso (chi corre cambia fila)
         bn::vector<Barra, SLOT_VISTA> _pv;
         bn::vector<Barra, EROI> _fervore;
         char _nome[32] = {};
@@ -1283,13 +1288,19 @@ namespace
             st.resta_a_terra = m.bersaglio >= 0 && m.bersaglio < EROI;
 
             // chi tira da lontano manda il colpo in volo: il fuoco di Antonio, il verrettone della balestra
-            if(m.attore >= 0 && m.bersaglio >= 0 && m.attore != m.bersaglio && ! _mischia[m.attore] &&
+            if(m.attore >= 0 && m.bersaglio >= 0 && m.attore != m.bersaglio && da_lontano(m.attore, st.colpo) &&
                (m.gesto == Gesto::COLPO || m.gesto == Gesto::IMMUNE))
             {
-                st.proiettile = _colpo[m.attore] == A::Effetto::FIAMMA ? A::Effetto::FIAMMA : A::Effetto::DARDO;
+                st.proiettile = st.colpo == A::Effetto::FIAMMA ? A::Effetto::FIAMMA : A::Effetto::DARDO;
             }
 
             return st;
+        }
+
+        // Chi non corre fino al bersaglio: la balestra di Giorgio e il Fuoco di Antonio, che volano.
+        [[nodiscard]] bool da_lontano(int attore, A::Effetto colpo) const
+        {
+            return ! _mischia[attore] || colpo == A::Effetto::FIAMMA;
         }
 
         // Il punto della corsa: 'avanti' fino ad AVANZATA e' la frazione del tragitto da 'da' a 'meta', oltre
@@ -1321,13 +1332,14 @@ namespace
             int meta_x = m.attore >= 0 ? _x[m.attore] + verso * A::AVANZATA : 0;
             int meta_y = m.attore >= 0 ? _y[m.attore] : 0;
 
-            if(colpo && m.attore >= 0 && m.bersaglio >= 0 && _mischia[m.attore] &&
+            if(colpo && m.attore >= 0 && m.bersaglio >= 0 && ! da_lontano(m.attore, stile.colpo) &&
                ! (m.attore == UBALDO && stile.colpo == A::Effetto::RAGGIO))
             {
                 int lato_a = _sprite[m.attore]->shape_size().width();
                 int lato_b = _sprite[m.bersaglio]->shape_size().width();
                 meta_x = _x[m.bersaglio] - verso * (lato_b / 4 + lato_a / 4 + 6);
-                meta_y = _y[m.bersaglio] + (lato_b - lato_a) / 2;
+                // coi piedi alla stessa altezza, ma senza uscire dallo schermo (Corrado e' alto 64 px)
+                meta_y = bn::max(_y[m.bersaglio] + (lato_b - lato_a) / 2, lato_a / 2 - 80);
             }
 
             if(m.attore >= 0)
@@ -1344,6 +1356,7 @@ namespace
             {
                 _immune.mostra(TestoId::BATT_IMMUNE);
                 _immune.rivela_tutto();
+                _immune.contorna(INCHIOSTRO_CONTORNO);
                 _titolo.mostra(TestoId::BATT_INDIZIO);
                 _titolo.rivela_tutto();
             }
@@ -1400,6 +1413,7 @@ namespace
                     if(_sprite[s])
                     {
                         int y = s == m.attore ? lungo_la_corsa(_y[s], meta_y, bn::min(q.avanti_attore, A::AVANZATA), 0) : _y[s];
+                        _terra[s] = y;
                         _sprite[s]->set_y(y + q.scossa);
                     }
                 }
@@ -1427,6 +1441,7 @@ namespace
                     lampo(s, A::Lampo::NESSUNO);
                     posa(s, A::Posa::LIBERA);
                     _sprite[s]->set_position(_x[s], _y[s]);
+                    _terra[s] = _y[s];
                     _sprite[s]->set_z_order(0);
                     _sprite[s]->set_visible(! _vista.caduto(s) || s < EROI);
                 }

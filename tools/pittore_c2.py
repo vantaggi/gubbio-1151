@@ -15,6 +15,7 @@ import random
 
 import stendardi as ST
 from genera_battaglia import Tela
+from pennelli import contorna, poligono
 
 W, H = 512, 256
 QUADRO = 112
@@ -154,62 +155,123 @@ def grifo(t, x, y, colore, secondo):
                 t.punto(x + k, y + r, secondo)
 
 
+# la palette dell'araldo: quella dei fanti, col manto del cavallo e il rosso a tre toni pieni (C3) al posto dei
+# verdi del prato, che qui non servono
+PALETTE_ARALDO = list(PALETTE_FANTI)
+PALETTE_ARALDO[8], PALETTE_ARALDO[12] = ("vermiglio comunale", 0), ("legno e cuoio", 3)
+PALETTE_ARALDO[7] = ("pietra calcarea", 1)            # l'ombra portata sul lastricato (C4)
+A_OMBRA, A_ROSSO_S, A_MANTO_L, A_MANTO, A_MANTO_S = 7, 8, 12, 6, 13
+
+
 def araldo(momento):
-    """L'araldo a cavallo, di profilo verso sinistra: il cavallo bruno con la gualdrappa rossa e il grifo
-    bianco, il cavaliere col sopravveste di Perugia, l'elmo, la lancia alzata col pennone del grifo."""
+    """L'araldo a cavallo, di profilo verso sinistra, al passo: il cavallo bruno col collo arcuato, la
+    criniera, le gambe con ginocchio, garretto e zoccolo; la gualdrappa rossa a pieghe con l'orlo a denti
+    d'oro e il grifo bianco; il cavaliere con l'elmo, la sopravveste di Perugia, il mantello corto, la lancia
+    dritta col drappo del grifo al vento."""
     t = Tela(W, H)
     rosso, bianco, oro = INDICI_FANTI[("vermiglio comunale", 1)], INDICI_FANTI[("neutri", 4)], INDICI_FANTI[("oro e bronzo", 3)]
-    bruno, bruno_s = F_ASTA, 13                                      # il 13 qui non scambia: niente passo
-    cx, suolo = 196, 108
-    # le zampe: una anteriore alzata (il passo), le altre a terra
-    for zx, alzata in ((cx - 16, True), (cx - 11, False), (cx + 12, False), (cx + 17, False)):
-        if alzata:
-            t.rett(zx, suolo - 24, 2, 8, bruno_s)
-            t.rett(zx - 3, suolo - 17, 4, 2, bruno_s)
-        else:
-            t.rett(zx, suolo - 24, 3, 22, bruno if zx < cx + 15 else bruno_s)
-            t.rett(zx - 1, suolo - 2, 4, 2, F_NERO)
-    # il corpo, il collo, la testa, la coda
-    t.ellisse(cx, suolo - 32, 22, 10, bruno)
-    for y in range(suolo - 27, suolo - 21):                    # la pancia in ombra (L2): il cavallo e' un solido
-        for x in range(cx - 22, cx + 23):
-            if t.px[y][x] == bruno:
-                t.punto(x, y, bruno_s)
-    t.linea(cx - 16, suolo - 36, cx - 25, suolo - 52, bruno, 9)          # il collo, inclinato in avanti
-    t.linea(cx - 22, suolo - 56, cx - 21, suolo - 40, bruno_s, 2)        # la criniera
-    t.linea(cx - 27, suolo - 54, cx - 37, suolo - 45, bruno, 6)          # la testa, il muso in basso
-    t.rett(cx - 40, suolo - 46, 4, 3, bruno_s)                           # il muso
-    t.punto(cx - 29, suolo - 54, F_NERO)                                 # l'occhio
-    t.rett(cx - 26, suolo - 60, 2, 4, bruno_s)                           # l'orecchio
-    for k in range(14):
-        t.punto(cx + 22 + k // 3, suolo - 36 + k, bruno_s)
-        t.punto(cx + 23 + k // 3, suolo - 36 + k, bruno_s)
-    # la gualdrappa rossa col bordo d'oro e il grifo bianco
-    t.rett(cx - 14, suolo - 40, 34, 18, rosso)
-    t.rett(cx - 14, suolo - 23, 34, 1, oro)
     luce_rossa = INDICI_FANTI[("vermiglio comunale", 2)]
-    t.rett(cx - 14, suolo - 40, 34, 1, luce_rossa)                 # la luce sul bordo alto e sinistro (L1)
-    t.rett(cx - 14, suolo - 40, 1, 17, luce_rossa)
-    t.rett(cx + 19, suolo - 39, 1, 16, F_NERO)                     # e l'ombra sul destro
-    grifo(t, cx + 2, suolo - 37, bianco, oro)
-    # il cavaliere: la gamba, il sopravveste rosso col grifo, il braccio, l'elmo
-    t.rett(cx - 4, suolo - 44, 5, 16, F_FERRO)
-    t.rett(cx - 6, suolo - 64, 13, 22, rosso)
-    t.rett(cx - 6, suolo - 64, 1, 22, luce_rossa)
-    t.rett(cx + 6, suolo - 64, 1, 22, F_NERO)
-    grifo(t, cx - 3, suolo - 60, bianco, oro)
-    t.rett(cx - 10, suolo - 60, 6, 4, F_FERRO)
-    t.rett(cx - 3, suolo - 73, 8, 9, F_FERRO)
-    t.rett(cx + 3, suolo - 73, 2, 9, F_FERRO_S)
-    t.rett(cx - 3, suolo - 70, 6, 1, F_NERO)                         # la feritoia dell'elmo
-    t.rett(cx - 1, suolo - 76, 3, 3, rosso)                          # il cimiero
-    # la lancia alzata col pennone del grifo
-    t.linea(cx - 9, suolo - 50, cx - 36, suolo - 104, F_ASTA, 2)
-    t.trapezio(cx - 44, suolo - 104, suolo - 96, 2, 2, F_FERRO_C)
-    for k in range(14):
-        alto = 8 - k // 2
-        t.rett(cx - 33 + k, suolo - 104 + (8 - alto) // 2 + k // 3, 1, alto, rosso if k < 9 else bianco)
-    return t, PALETTE_FANTI, False
+
+    def zampa(punti, manto, luce):
+        """Una gamba come catena di pezzi (x, y, larghezza): la luce sul bordo sinistro (L1)."""
+        for (x0, y0, l0), (x1, y1, l1) in zip(punti, punti[1:]):
+            for y in range(y0, y1 + 1):
+                f = (y - y0) / max(1, y1 - y0)
+                x, largo = round(x0 + (x1 - x0) * f), round(l0 + (l1 - l0) * f)
+                t.rett(x, y, largo, 1, manto)
+                t.punto(x, y, luce)
+        x, y, largo = punti[-1]
+        t.rett(x - 1, y + 1, largo + 2, 2, F_NERO)                       # lo zoccolo
+
+    # le gambe lontane, in ombra; poi le vicine: l'anteriore alzata al passo, la posteriore in spinta
+    zampa([(187, 82, 6), (188, 93, 3), (187, 103, 3)], A_MANTO_S, A_MANTO_S)
+    zampa([(204, 82, 8), (207, 93, 4), (203, 103, 3)], A_MANTO_S, A_MANTO_S)
+    poligono(t, [(177, 80), (185, 82), (177, 93), (171, 93), (171, 89)], A_MANTO)
+    poligono(t, [(171, 90), (175, 92), (177, 99), (174, 101)], A_MANTO_S)
+    t.rett(173, 100, 5, 2, F_NERO)
+    zampa([(211, 80, 10), (216, 92, 4), (214, 103, 3)], A_MANTO, A_MANTO_L)
+    # la coda che ricade
+    poligono(t, [(219, 66), (225, 69), (228, 79), (227, 92), (224, 97), (224, 84), (220, 74)], A_MANTO_S)
+    t.linea(222, 69, 225, 80, A_MANTO, 1)
+    # il collo arcuato e il petto, la testa col muso, la guancia, l'orecchio
+    poligono(t, [(190, 66), (180, 50), (172, 43), (167, 45), (168, 55), (172, 64), (174, 76), (180, 84), (192, 82)], A_MANTO)
+    poligono(t, [(173, 42), (166, 42), (158, 51), (152, 57), (152, 61), (156, 63), (161, 60), (168, 57), (172, 52)], A_MANTO)
+    poligono(t, [(168, 56), (172, 54), (178, 68), (178, 80), (174, 76), (172, 64)], A_MANTO_S)        # la gola in ombra
+    t.linea(165, 43, 154, 56, A_MANTO_L)                                 # la luce sulla fronte e sul collo
+    t.linea(168, 58, 173, 74, A_MANTO_L)
+    t.rett(152, 60, 4, 2, A_MANTO_S)                                     # la bocca, la narice, l'occhio
+    t.punto(153, 58, F_NERO)
+    t.rett(163, 48, 2, 2, F_NERO)
+    poligono(t, [(168, 43), (170, 36), (173, 43)], A_MANTO)
+    for k in range(10):                                                  # la criniera a ciocche
+        x, y = 173 + k * 1.7, 42 + k * 2.3
+        t.rett(int(x), int(y), 4 + k % 2 * 2, 3, A_MANTO_S)
+    # la testiera e la redine d'oro
+    t.linea(158, 52, 160, 60, oro)
+    t.linea(160, 59, 186, 62, rosso)
+    # la gualdrappa: sale sulla groppa, scende a pieghe, l'orlo a denti col filo d'oro
+    fondo = {}
+    for x in range(179, 222):
+        alto = 64 + (abs(x - 200) // 9) + (2 if x < 183 else 0) + (3 if x > 218 else 0)
+        orlo = 89 + ((x - 179) % 9 > 1) + (2 <= (x - 179) % 9 <= 7) + ((x - 179) % 9 in (4, 5))
+        fondo[x] = orlo
+        piega = (x - 179) % 9
+        t.rett(x, alto, 1, orlo - alto, rosso)
+        if piega in (7, 8):
+            t.rett(x, 72, 1, orlo - 72, A_ROSSO_S)                       # le pieghe
+        elif piega == 1 and x < 205:
+            t.rett(x, 72, 1, orlo - 72, luce_rossa)
+        t.punto(x, alto, luce_rossa)
+        t.rett(x, orlo, 1, 1, oro)
+    t.rett(219, 70, 3, fondo[219] - 70, A_ROSSO_S)
+    grifo(t, 207, 73, bianco, oro)
+    # la sella
+    poligono(t, [(184, 66), (184, 62), (188, 64), (201, 64), (204, 59), (206, 60), (205, 67)], A_MANTO_S)
+    # il mantello corto, dietro le spalle
+    poligono(t, [(199, 42), (204, 44), (210, 56), (208, 63), (203, 60), (199, 60)], A_ROSSO_S)
+    # la gamba con lo stivale di maglia nella staffa
+    poligono(t, [(190, 62), (199, 62), (197, 71), (192, 78), (188, 76), (189, 69)], F_FERRO)
+    poligono(t, [(188, 75), (193, 77), (192, 86), (188, 86)], F_FERRO)
+    poligono(t, [(184, 86), (192, 84), (193, 88), (184, 88)], F_FERRO_S)
+    t.linea(189, 68, 188, 84, F_FERRO_C)
+    t.rett(186, 89, 6, 1, oro)
+    # la sopravveste col grifo, la cintura, lo spacco sulla coscia
+    poligono(t, [(188, 43), (199, 43), (202, 47), (201, 58), (204, 68), (196, 70), (187, 67), (189, 57), (187, 48)], rosso)
+    t.linea(188, 45, 189, 65, luce_rossa)
+    poligono(t, [(200, 44), (202, 47), (201, 58), (204, 68), (201, 69), (199, 58)], A_ROSSO_S)
+    t.rett(189, 58, 12, 1, oro)
+    grifo(t, 191, 47, bianco, oro)
+    # la lancia dritta e il drappo di Perugia al vento
+    t.rett(184, 8, 2, 72, F_ASTA)
+    t.rett(184, 8, 1, 72, A_MANTO_L)
+    poligono(t, [(183, 8), (185, 2), (187, 8)], F_FERRO_C)
+    for k in range(24):
+        onda = int(round(1.4 * math.sin(k / 3.4)))
+        alto = 15 - (max(0, k - 17))
+        t.rett(186 + k, 10 + onda + (15 - alto) // 2, 1, alto, A_ROSSO_S if math.cos(k / 3.4) < -0.6 else rosso)
+        t.punto(186 + k, 10 + onda + (15 - alto) // 2, luce_rossa)
+    grifo(t, 193, 14, bianco, oro)
+    # il braccio di maglia che la regge
+    poligono(t, [(190, 44), (195, 46), (192, 55), (186, 58), (183, 55), (188, 52)], F_FERRO)
+    t.linea(190, 45, 188, 52, F_FERRO_C)
+    t.rett(182, 54, 5, 5, F_FERRO_S)
+    t.rett(182, 54, 5, 1, F_FERRO_C)
+    # l'elmo col nasale, la feritoia, il cimiero
+    t.rett(191, 40, 7, 4, F_FERRO_S)
+    poligono(t, [(189, 29), (192, 26), (198, 26), (201, 30), (201, 41), (190, 41)], F_FERRO)
+    t.rett(199, 30, 2, 11, F_FERRO_S)
+    t.rett(190, 28, 1, 6, F_FERRO_C)
+    t.rett(191, 27, 5, 1, F_FERRO_C)
+    t.rett(189, 33, 8, 2, F_NERO)
+    t.rett(193, 35, 1, 6, oro)
+    poligono(t, [(194, 26), (195, 20), (200, 19), (205, 22), (203, 25), (199, 24), (198, 26)], luce_rossa)
+    contorna(t, F_NERO)
+    # l'ombra portata sulla piazza (L4)
+    for y in range(106, 110):
+        for x in range(172, 236):
+            if t.px[y][x] == 0 and (y > 106 or x > 176):
+                t.punto(x, y, A_OMBRA)
+    return t, PALETTE_ARALDO, False
 
 
 # --- il Palazzo dei Consoli dalla piazza -----------------------------------------------------------------
@@ -401,17 +463,22 @@ def pergamena_a_terra(momento):
     return t, PALETTE_DETTAGLIO, False
 
 
-def pastorale(momento):
+def pastorale(momento, colpito=True):
     """Il colpo del pastorale: la punta di ferro e d'oro piantata sulla lastra, le crepe che si aprono,
-    la polvere; a sinistra l'orlo della veste."""
+    la polvere; a sinistra l'orlo della veste. Prima del colpo il pastorale e' alzato e la lastra intera."""
     t = Tela(W, H)
     lastricato(t, random.Random(9))
-    px, suolo = 130, 92
+    px, suolo = 130, 92 if colpito else 72
+    if not colpito:
+        t.ellisse(px + 3, 93, 6, 2, D_GIUNTO)              # la sua ombra sulla lastra
     t.rett(px - 3, 0, 7, suolo - 6, D_ASTA)
     t.rett(px + 2, 0, 2, suolo - 6, D_INCHIOSTRO)
     t.rett(px - 4, suolo - 26, 9, 4, D_ORO)
     t.rett(px - 4, suolo - 24, 9, 1, D_ORO_S)
     t.trapezio(px + 0.5, suolo - 8, suolo, 7, 3, D_ORO)
+    if not colpito:
+        veste(t, 26)
+        return t, PALETTE_DETTAGLIO, False
     r = random.Random(3)
     for angolo in (200, 230, 260, 290, 320, 340, 10):
         a = math.radians(angolo)
@@ -428,5 +495,10 @@ def pastorale(momento):
     return t, PALETTE_DETTAGLIO, False
 
 
+def pastorale_alzato(momento):
+    return pastorale(momento, colpito=False)
+
+
 PITTORI = {"fanti_lontani": fanti_lontani, "fanti_medi": fanti_medi, "fanti_vicini": fanti_vicini, "colli": colli,
-           "araldo": araldo, "loggiato": loggiato, "pergamena_a_terra": pergamena_a_terra, "pastorale": pastorale}
+           "araldo": araldo, "loggiato": loggiato, "pergamena_a_terra": pergamena_a_terra, "pastorale": pastorale,
+           "pastorale_alzato": pastorale_alzato}

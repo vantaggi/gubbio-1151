@@ -7,6 +7,10 @@
 // Il lettore delle cutscene senza Butano: a che inquadratura si e', quale battuta del narratore si
 // legge, quanto scorre ogni piano, quanto e' scura la dissolvenza. Start salta tutto, A avanza il
 // testo; gli stacchi fra inquadrature sono netti, la dissolvenza c'e' solo all'inizio e alla fine.
+// Gli effetti di un'inquadratura (tools/genera_regia.py): "colpo" con piu' piani fa comparire l'ultimo
+// insieme al lampo (prima si vede com'era, poi il danno); "cade" fa cadere il penultimo fino al colpo;
+// "entra" fa scivolare in quadro l'ultimo piano; "lampo" apre col lampo senza scossa; "segue" continua lo
+// scorrimento dell'inquadratura prima, che intanto ha portato i suoi colori verso quelli della nuova.
 // src/autotest_regia.cpp lo prova a tempo di compilazione; src/regia.cpp lo mette a schermo.
 namespace gubbio::regia
 {
@@ -16,6 +20,23 @@ inline constexpr int FRAME_COLPO = 30;          // quando cade il colpo in un'in
 inline constexpr int FRAME_LAMPO = 12;          // quanto dura il lampo bianco
 inline constexpr int FRAME_SCOSSA = 20;         // quanto trema il quadro
 inline constexpr int FRAME_PASSO = 15;          // ogni quanto i fanti cambiano posa
+inline constexpr int FRAME_ENTRA = 32;          // quanto ci mette l'ultimo piano a entrare in quadro
+inline constexpr int CORSA_ENTRA = 160;         // da quanti pixel a destra arriva
+inline constexpr int FRAME_SERA = 128;          // quanto dura il passaggio dei colori prima di un "segue"
+inline constexpr int PASSI_SERA = 64;
+
+// Quanti piani ha un'inquadratura.
+[[nodiscard]] constexpr int quanti_piani(const Inquadratura& q)
+{
+    int n = 0;
+
+    while(n < PIANI_PER_INQUADRATURA && q.piani[n] >= 0)
+    {
+        ++n;
+    }
+
+    return n;
+}
 
 class Lettore
 {
@@ -30,6 +51,11 @@ public:
         _avanzate = 0;
         _finita = false;
         _stacco = true;
+
+        for(int& base : _base)
+        {
+            base = 0;
+        }
     }
 
     // Un frame. Ritorna false a cutscene finita.
@@ -49,6 +75,7 @@ public:
         }
 
         const Inquadratura& q = inquadratura();
+        int frame_visto = _frame;
 
         // A: la battuta dopo; dopo l'ultima dell'inquadratura, l'inquadratura dopo
         if(a && q.battute > 0)
@@ -68,6 +95,16 @@ public:
 
         if(_frame >= q.frame)
         {
+            // "segue": i piani ripartono da dove si vedevano (anche se A ha accorciato l'inquadratura)
+            bool segue = _inquadratura + 1 < _c->inquadrature && INQUADRATURA[_c->prima_inquadratura + _inquadratura + 1].segue;
+            int piani = quanti_piani(q);
+            _frame = frame_visto;
+
+            for(int k = 0; k < PIANI_PER_INQUADRATURA; ++k)
+            {
+                _base[k] = segue ? scorrimento(k, piani) : 0;
+            }
+
             ++_inquadratura;
             _frame = 0;
             _avanzate = 0;
@@ -121,7 +158,7 @@ public:
     [[nodiscard]] constexpr int scorrimento(int k, int piani) const
     {
         int quarti = k + 1 + (PIANI_PER_INQUADRATURA - piani);
-        return _frame * inquadratura().velocita * quarti / (4 * FRAME_PER_SECONDO);
+        return _base[k] + _frame * inquadratura().velocita * quarti / (4 * FRAME_PER_SECONDO);
     }
 
     // Quanto e' buio (0 niente, FRAME_DISSOLVENZA tutto): solo nei primi frame della prima
@@ -148,8 +185,50 @@ public:
     // Il lampo del colpo (0 niente, FRAME_LAMPO tutto bianco): parte pieno e si spegne.
     [[nodiscard]] constexpr int lampo() const
     {
-        int f = _frame - FRAME_COLPO;
-        return inquadratura().colpo && f >= 0 && f < FRAME_LAMPO ? FRAME_LAMPO - f : 0;
+        const Inquadratura& q = inquadratura();
+        int f = q.lampo ? _frame : _frame - FRAME_COLPO;
+        return (q.colpo || q.lampo) && f >= 0 && f < FRAME_LAMPO ? FRAME_LAMPO - f : 0;
+    }
+
+    // Se il piano 'k' dei 'piani' si vede: in un "colpo" con piu' piani l'ultimo aspetta il colpo; in un
+    // "cade" il penultimo a quel punto e' arrivato a terra e sparisce.
+    [[nodiscard]] constexpr bool visibile(int k, int piani) const
+    {
+        const Inquadratura& q = inquadratura();
+
+        if(! q.colpo || piani < 2)
+        {
+            return true;
+        }
+
+        bool dopo = _frame >= FRAME_COLPO;
+        return k == piani - 1 ? dopo : ! (q.cade && k == piani - 2 && dopo);
+    }
+
+    // Di quanti pixel a destra del suo posto sta ancora l'ultimo piano che entra: veloce, poi frena.
+    [[nodiscard]] constexpr int entrata(int k, int piani) const
+    {
+        if(! inquadratura().entra || k != piani - 1 || _frame >= FRAME_ENTRA)
+        {
+            return 0;
+        }
+
+        int manca = FRAME_ENTRA - _frame;
+        return manca * manca * CORSA_ENTRA / (FRAME_ENTRA * FRAME_ENTRA);
+    }
+
+    // Di quanti pixel e' caduto il penultimo piano di un "cade" (accelera).
+    [[nodiscard]] constexpr int caduta(int k, int piani) const
+    {
+        return inquadratura().cade && k == piani - 2 ? _frame * _frame / 16 : 0;
+    }
+
+    // A che punto (0..PASSI_SERA) sono i colori verso quelli dell'inquadratura che segue.
+    [[nodiscard]] constexpr int sera() const
+    {
+        const Inquadratura& q = inquadratura();
+        int f = _frame - (q.frame - FRAME_SERA);
+        return q.sera < 0 || f <= 0 ? 0 : f * PASSI_SERA / FRAME_SERA;
     }
 
     // La scossa del colpo: di quanti pixel si spostano i piani, a destra e a sinistra, sempre meno.
@@ -189,6 +268,7 @@ public:
 
 private:
     const Cutscene* _c = &CUTSCENE_DATI[0];
+    int _base[PIANI_PER_INQUADRATURA] = {};
     int _inquadratura = 0;
     int _frame = 0;
     int _frame_totale = 0;

@@ -56,13 +56,13 @@ def cartelli(grafo):
     font = S.carica("font")
     righe = []
     for da in ids:
-        for verso, porta, _ in vicine[da]:
+        for verso, porta, interno in vicine[da]:
             # oltre la destinazione si contano le strade, non i portoni degli edifici (gli interni)
             oltre = [BREVI[z] for z, _, dentro in vicine[verso] if z != da and not dentro][:OLTRE_MAX]
             # si tolgono aree dalla fine finche' la riga sta in una riga del contesto AREA
             while True:
                 pezzi = ([porta] if porta else []) + ([("poi " if porta else "") + ", ".join(oltre)] if oltre else [])
-                riga = ", ".join(pezzi) if pezzi else "Qui la strada finisce."
+                riga = ", ".join(pezzi) if pezzi else ("La porta è aperta." if interno else "Qui la strada finisce.")
                 if len(S.a_capo(font, riga, LARGHEZZA_AREA)) <= 1 or not oltre:
                     break
                 oltre = oltre[:-1]

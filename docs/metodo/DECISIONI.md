@@ -118,6 +118,9 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D095 | 2026-11-05 | Battaglia | Schermata delle mosse con scheda (effetto, danno, costo) e anteprima sul bersaglio, sul modello dei giochi del genere | Claude | G | valida |
 | D096 | 2026-11-04 | Menù | Pausa a 6 voci (Diario, Mappa, Bisaccia, Compagni, Salva, Opzioni), mappa con segnalini, promemoria dell'obiettivo, negozio, «libro» della città com'è oggi | Claude, ok Cioti | G | valida |
 | D097 | 2026-11-01 | Salvataggio | Due slot con CRC e versione del formato; una versione vecchia si rifiuta pulita | Claude | G | valida |
+| D113 | 2026-12-21 | Cutscene | Stacchi senza fotogrammi neri; i colpi mostrano prima com'era e poi il danno, le figure entrano in quadro, le inquadrature dello stesso luogo sono una carrellata sola coi colori che passano dal giorno alla notte (effetti dei copioni di regia) | Claude | G | valida |
+| D114 | 2026-12-21 | Battaglia | L'animazione dice la verità sulle regole: l'attacco fisico di chi usa il fuoco è una bastonata, le fiamme si vedono solo nella mossa di fuoco; chi attacca resta intero nello schermo con l'ombra sotto i piedi | Claude | G | valida |
+| D115 | 2026-12-21 | Mondo | Chi esce da un edificio si ritrova davanti alla sua porta, a 6-10 caselle: il generatore rifiuta un arrivo più lontano (Palazzo dei Consoli e basilica erano a 17 e 23) | Claude | G | valida |
 
 ## 7. Modo di lavorare
 
