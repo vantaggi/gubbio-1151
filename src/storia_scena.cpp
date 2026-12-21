@@ -706,7 +706,7 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
     }
     else
     {
-        // le battute fino alla battaglia (alla fine, o a meta' scena come in B-03)
+        // le battute fino alla battaglia; quelle della vittoria vengono dopo
         recita_tratto(s.prima_battuta, battuta_della_battaglia(k), esplorazione, palette_testo, automatica);
     }
 
@@ -758,19 +758,19 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
                                         false, &g_game_state);
             }
 
-            // a meta' scena (B-03) vinta si resta sotto l'arco e la scena va avanti; persa si torna indietro, allo
+            // vinta si resta dov'e' avvenuto lo scontro e la scena va avanti li'; il rito (A1-08), che parte dalla
+            // porta, continua davanti all'altare (spawn 0). Persa si torna all'ingresso (spawn 1); in B-03 allo
             // spawn 0 (dalla parte dei miasmi: lo spawn 1 e' oltre i guerrieri), e si ripassa sotto l'arco
-            if(a_meta_della_scena(k) >= 0)
-            {
-                if(esito != battaglia::Esito::VITTORIA)
-                {
-                    mondo::colloca(esplorazione->esploratore(), esplorazione->esploratore().area, 0);
-                }
-            }
-            else
+            aiuti::Ritirata ritirata = aiuti::ritirata_della_scena(k);
+
+            if(esito != battaglia::Esito::VITTORIA)
             {
                 mondo::colloca(esplorazione->esploratore(), esplorazione->esploratore().area,
-                               esito == battaglia::Esito::VITTORIA ? 0 : 1);
+                               ritirata == aiuti::Ritirata::ARCO ? 0 : 1);
+            }
+            else if(ritirata == aiuti::Ritirata::SUBITO)
+            {
+                mondo::colloca(esplorazione->esploratore(), esplorazione->esploratore().area, 0);
             }
 
             esplorazione->ricompari();
@@ -780,7 +780,7 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
                 // dove si e' stati riportati, con una riga di SISTEMA (MAI)
                 if(! automatica)
                 {
-                    di_sistema(testo_della_ritirata(aiuti::ritirata_della_scena(k)), esplorazione, palette_testo);
+                    di_sistema(testo_della_ritirata(ritirata), esplorazione, palette_testo);
                 }
 
                 return false;   // la scena resta da giocare: si riprova rientrando nell'area
@@ -797,10 +797,11 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
         }
     }
 
-    // il resto della scena dopo una battaglia a meta' (B-03: il ragazzo eugubino, il dilemma)
+    // il resto della scena dopo la battaglia: anche se le battute di prima si sono saltate (il duello ripreso da un
+    // salvataggio, CORRADO_INCONTRATO), quelle della vittoria si dicono
     int dopo = battuta_della_battaglia(k);
 
-    if(! s.cutscene && ! salta_le_battute && dopo < s.prima_battuta + s.battute)
+    if(! s.cutscene && dopo < s.prima_battuta + s.battute)
     {
         if(esplorazione)
         {
