@@ -31,7 +31,7 @@ namespace
         BN_LOG("ASSERT scattato area ", g_area, " x ", g_x, " y ", g_y, " frame ", int(g_game_state.frames));
     }
 
-#if defined(GUBBIO_LIMITI) || defined(GUBBIO_PALETTE)
+#if defined(GUBBIO_LIMITI) || defined(GUBBIO_PALETTE) || defined(GUBBIO_FRAME)
     constexpr int IWRAM_TOTALE = 32 * 1024;
 
     // Una risorsa: quanta se ne usa e quanta ne resta libera (il tetto e' la somma).
@@ -93,6 +93,18 @@ namespace
 
     void misura()
     {
+#ifdef GUBBIO_FRAME
+        // gli impuntamenti: ogni bn::core::update() arrivato tardi (schermi saltati) e ogni frame quasi pieno
+        if(int persi = bn::core::last_missed_frames())
+        {
+            BN_LOG("FRAME persi ", persi, " area ", g_area);
+        }
+        else if(bn::core::last_cpu_usage() > bn::fixed(0.85))
+        {
+            BN_LOG("FRAME pieno ", (bn::core::last_cpu_usage() * 100).right_shift_integer(), " area ", g_area);
+        }
+#endif
+
 #ifdef GUBBIO_PALETTE
         // il formato di sempre delle prove "palette_*" (tests/mgba/prove.json)
         {
@@ -161,7 +173,7 @@ void installa()
 {
     bn::assert::set_callback(all_assert);
 
-#if defined(GUBBIO_LIMITI) || defined(GUBBIO_PALETTE)
+#if defined(GUBBIO_LIMITI) || defined(GUBBIO_PALETTE) || defined(GUBBIO_FRAME)
     g_picco_sprite_palette = 0;
     g_picco_bg_palette = 0;
     g_area_segnata = -2;

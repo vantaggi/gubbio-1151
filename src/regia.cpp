@@ -164,11 +164,6 @@ bool recita_cutscene(int cutscene, const bn::sprite_palette_ptr& palette_testo, 
 
         while(avanti)
         {
-            if(l.stacco())
-            {
-                piani.carica(l.inquadratura());
-            }
-
             if(l.battuta() != battuta)
             {
                 battuta = l.battuta();
@@ -182,6 +177,13 @@ bool recita_cutscene(int cutscene, const bn::sprite_palette_ptr& palette_testo, 
                 {
                     narratore.nascondi();
                 }
+            }
+
+            // dopo la battuta: carica() fa passare un frame a vuoto, e il testo si disegna in quello di prima. Insieme,
+            // allo stacco, la battuta e i piani nuovi costavano piu' di un frame.
+            if(l.stacco())
+            {
+                piani.carica(l.inquadratura());
             }
 
             piani.scorri(l, l.frame_totale());

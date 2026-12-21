@@ -4,6 +4,7 @@
 #include "bn_bg_palette_ptr.h"
 #include "bn_keypad.h"
 #include "bn_log.h"
+#include "bn_memory.h"
 #include "bn_optional.h"
 #include "bn_regular_bg_map_cell_info.h"
 #include "bn_regular_bg_map_ptr.h"
@@ -102,18 +103,9 @@ namespace
 
     void disegna(const GameState& p)
     {
-        for(int t = 0; t < TILE_MAPPA; ++t)
-        {
-            for(int r = 0; r < 8; ++r)
-            {
-                s_tile[t].data[r] = GUBBIO_VOCE(MAPPA_MENU_TILE, t * 8 + r);
-            }
-        }
-
-        for(int r = 0; r < 8; ++r)
-        {
-            s_tile[TILE_MAPPA].data[r] = 0;
-        }
+        static_assert(sizeof(MAPPA_MENU_TILE) == TILE_MAPPA * sizeof(bn::tile));
+        bn::memory::copy(MAPPA_MENU_TILE[0], TILE_MAPPA * 8, s_tile[0].data[0]);
+        s_tile[TILE_MAPPA] = bn::tile{};
 
         // le strade: piene fra due aree viste, se no un pixel ogni tre
         for(int a = 0; a < ARCHI_MAPPA; ++a)
@@ -181,17 +173,19 @@ namespace
         {
             bn::span<bn::regular_bg_map_cell> celle = *_mappa.vram();
 
-            for(int ty = 0; ty < 32; ++ty)
+            bn::regular_bg_map_cell_info info;
+            info.set_palette_id(_mappa.palette().id());
+            int offset = _mappa.tiles_offset();
+            info.set_tile_index(TILE_MAPPA + offset);
+            unsigned vuota = info.cell();
+            bn::memory::set_words(vuota | (vuota << 16), 32 * 32 / 2, celle.data());
+
+            for(int cy = 0; cy < MAPPA_RIGHE; ++cy)
             {
-                for(int tx = 0; tx < 32; ++tx)
+                for(int cx = 0; cx < MAPPA_COLONNE; ++cx)
                 {
-                    int cx = tx - MAPPA_X0 / 8;
-                    int cy = ty - MAPPA_Y0 / 8;
-                    bool dentro = cx >= 0 && cx < MAPPA_COLONNE && cy >= 0 && cy < MAPPA_RIGHE;
-                    bn::regular_bg_map_cell_info info;
-                    info.set_tile_index((dentro ? cy * MAPPA_COLONNE + cx : TILE_MAPPA) + _mappa.tiles_offset());
-                    info.set_palette_id(_mappa.palette().id());
-                    celle[ty * 32 + tx] = info.cell();
+                    info.set_tile_index(cy * MAPPA_COLONNE + cx + offset);
+                    celle[(cy + MAPPA_Y0 / 8) * 32 + cx + MAPPA_X0 / 8] = info.cell();
                 }
             }
 
@@ -209,10 +203,7 @@ namespace
             bn::regular_bg_tiles_ptr t = bn::regular_bg_tiles_ptr::allocate(TILE_MAPPA + 1, bn::bpp_mode::BPP_4);
             bn::span<bn::tile> vram = *t.vram();
 
-            for(int i = 0; i <= TILE_MAPPA; ++i)
-            {
-                vram[i] = s_tile[i];
-            }
+            bn::memory::copy(s_tile[0], TILE_MAPPA + 1, vram[0]);
 
             return t;
         }

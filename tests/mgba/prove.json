@@ -1,5 +1,5 @@
 {
-  "_leggimi": "Prove in mGBA di tools/prove_mgba.py. Campi: nome, cosa, modo (GUBBIO_AVVIO), flag (altri -D, es. -DGUBBIO_PRESTAZIONI: ogni combinazione ha la sua ROM), copione (righe di tools/banco_mgba.c) o copione_file (in tests/mgba/copioni/), attese (regex che devono comparire), vietate (regex che non devono comparire; di default assert e ROM non caricata), limiti (regex col numero fra parentesi: massimo, minimo, righe = quante volte deve comparire, sopra + al_piu = al piu' N valori oltre la soglia (un picco ogni tanto si', un costo fisso no), scarta_dopo = regex dopo cui il valore seguente non conta, quante = quanti valori scartare), registrazione (file in tests/dati/ che le righe del log scelte dal filtro devono rifare uguale; --aggiorna lo riscrive). Il log si legge senza il numero di frame iniziale. Usare 'finche' nei copioni: la prova finisce appena il gioco ha finito. Con -DGUBBIO_LIMITI (include/limiti.h) nessuna risorsa puo' passare il 90% del tetto (righe 'LIMITI picco'), salvo 'tetti' ({\"fondali\": 100}); 'assert_atteso' solo per la prova della rete; 'lunga' = fuori dal giro corto di tools/prove.py. Il log intero di ogni prova resta in build_banco/log/, la foto di un assert in build_banco/crash/. Comando 'caso SEME N' = il giocatore scimmia (docs/caccia_ai_crash.md).",
+  "_leggimi": "Prove in mGBA di tools/prove_mgba.py. Campi: nome, cosa, modo (GUBBIO_AVVIO), flag (altri -D, es. -DGUBBIO_PRESTAZIONI: ogni combinazione ha la sua ROM), copione (righe di tools/banco_mgba.c) o copione_file (in tests/mgba/copioni/), attese (regex che devono comparire), vietate (regex che non devono comparire; di default assert e ROM non caricata), limiti (regex col numero fra parentesi: massimo, minimo, righe = quante volte deve comparire, sopra + al_piu = al piu' N valori oltre la soglia (un picco ogni tanto si', un costo fisso no), scarta_dopo = regex dopo cui il valore seguente non conta, quante = quanti valori scartare), registrazione (file in tests/dati/ che le righe del log scelte dal filtro devono rifare uguale; --aggiorna lo riscrive). impuntamenti (con -DGUBBIO_FRAME: quanti frame arrivati tardi si accettano, docs/prestazioni.md). Il log si legge senza il numero di frame iniziale. Usare 'finche' nei copioni: la prova finisce appena il gioco ha finito. Con -DGUBBIO_LIMITI (include/limiti.h) nessuna risorsa puo' passare il 90% del tetto (righe 'LIMITI picco'), salvo 'tetti' ({\"fondali\": 100}); 'assert_atteso' solo per la prova della rete; 'lunga' = fuori dal giro corto di tools/prove.py. Il log intero di ogni prova resta in build_banco/log/, la foto di un assert in build_banco/crash/. Comando 'caso SEME N' = il giocatore scimmia (docs/caccia_ai_crash.md).",
   "prove": [
     {
       "nome": "camminata",
@@ -55,8 +55,10 @@
         "filtro": "."
       },
       "flag": [
-        "-DGUBBIO_LIMITI"
+        "-DGUBBIO_LIMITI",
+        "-DGUBBIO_FRAME"
       ],
+      "impuntamenti": 0,
       "tetti": {
         "fondali": 100
       }
@@ -216,8 +218,10 @@
       "modo": 5,
       "flag": [
         "-DGUBBIO_PALETTE",
-        "-DGUBBIO_LIMITI"
+        "-DGUBBIO_LIMITI",
+        "-DGUBBIO_FRAME"
       ],
+      "impuntamenti": 7,
       "copione": [
         "finche Istantanee 200000"
       ],
@@ -244,8 +248,10 @@
       "modo": 9,
       "flag": [
         "-DGUBBIO_PALETTE",
-        "-DGUBBIO_LIMITI"
+        "-DGUBBIO_LIMITI",
+        "-DGUBBIO_FRAME"
       ],
+      "impuntamenti": 1,
       "copione": [
         "finche Prologo: 50000"
       ],
@@ -272,8 +278,10 @@
       "modo": 10,
       "flag": [
         "-DGUBBIO_PALETTE",
-        "-DGUBBIO_LIMITI"
+        "-DGUBBIO_LIMITI",
+        "-DGUBBIO_FRAME"
       ],
+      "impuntamenti": 0,
       "copione": [
         "finche Istantanee 200000"
       ],
@@ -321,6 +329,31 @@
       "tetti": {
         "fondali": 100
       }
+    },
+    {
+      "nome": "frame_folla",
+      "cosa": "Gli impuntamenti (-DGUBBIO_FRAME, docs/prestazioni.md) con la gente, gli animali e la fila in 10 aree per 3 fasi e nel passaggio fra due aree: nessun frame arrivato tardi. Senza le righe PREST della prova folla, che da sole costano qualche frame.",
+      "modo": 12,
+      "flag": [
+        "-DGUBBIO_FRAME"
+      ],
+      "impuntamenti": 0,
+      "copione": [
+        "finche Istantanee 200000"
+      ],
+      "attese": [
+        "^Istantanee finite"
+      ]
+    },
+    {
+      "nome": "frame_varchi",
+      "cosa": "Gli impuntamenti (-DGUBBIO_FRAME, docs/prestazioni.md) avvicinandosi e allontanandosi da un varco: il cartello che nasce non fa perdere nessun frame.",
+      "modo": 14,
+      "flag": [
+        "-DGUBBIO_FRAME"
+      ],
+      "impuntamenti": 0,
+      "copione_file": "tests/mgba/copioni/varchi.txt"
     },
     {
       "nome": "caccia_vero_1",

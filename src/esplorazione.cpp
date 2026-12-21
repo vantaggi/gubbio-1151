@@ -765,7 +765,7 @@ void Esplorazione::_anima_giocatore()
 void Esplorazione::_cerca_i_varchi(bool tutto)
 {
     static_assert(mondo::PRIMO_VARCO == 64, "il salto a parole cerca i bit 6 e 7 delle celle");
-    constexpr int CELLE_PER_FRAME = 2048;
+    constexpr int CELLE_PER_FRAME = 1024;
 
     if(_varchi_pronti)
     {
@@ -1163,6 +1163,7 @@ int Esplorazione::schermo_y(int y) const
 void Esplorazione::_nascondi_aiuti()
 {
     _promemoria_t = -1;
+    _promemoria_scrivi = 0;
     _promemoria.reset();
     _promemoria_fondo.reset();
     _targa_nome.reset();
@@ -1211,16 +1212,42 @@ void Esplorazione::promemoria()
     _promemoria_fondo->rett(0, 0, w - 1, _promemoria_alto - 1, pannello::SCURO);
     _promemoria_fondo->bordo(0, 0, w - 1, _promemoria_alto - 1, pannello::PIOMBO);
     _promemoria_fondo->disegno(aiuti::STELLA, aiuti::STELLA_X - aiuti::PROMEMORIA_X0, 5);
-    _promemoria.emplace(testo::Contesto::DIALOGO, aiuti::PROMEMORIA_TESTO_X, aiuti::PROMEMORIA_Y0 + aiuti::PROMEMORIA_TESTO_DY,
-                        pannello::CHIARO, _aiuti_palette());
-    _promemoria->mostra(testo);
-    _promemoria->rivela_tutto();
+    _promemoria_testo = testo;
+    _promemoria_varco = meta >= 0 ? aiuti::varco_verso_la_meta(_e, meta, _centri) : -1;
+
+    // gli sprite del testo, le lettere e la targa vanno nei tre frame seguenti, col riquadro ancora fuori schermo
+    // (come il cartello del varco): tutto insieme premendo Select si perdeva un frame
+    _promemoria_scrivi = 3;
+    _promemoria_t = 0;
+    _anima_promemoria();
+    BN_LOG("Promemoria: obiettivo ", int(g_game_state.obiettivo), " meta ", meta, " varco ", _promemoria_varco);
+}
+
+// Un pezzo del promemoria a frame: gli sprite del testo, le sue lettere, la targa.
+void Esplorazione::_scrivi_promemoria()
+{
+    --_promemoria_scrivi;
+
+    if(_promemoria_scrivi == 2)
+    {
+        _promemoria.emplace(testo::Contesto::DIALOGO, aiuti::PROMEMORIA_TESTO_X,
+                            aiuti::PROMEMORIA_Y0 + aiuti::PROMEMORIA_TESTO_DY, pannello::CHIARO, _aiuti_palette());
+        _promemoria->mostra(_promemoria_testo);
+        return;
+    }
+
+    if(_promemoria_scrivi == 1)
+    {
+        _promemoria->rivela_tutto();
+        return;
+    }
 
     // la targa: il nome della prossima area e la freccia verso il suo varco
-    int varco = meta >= 0 ? aiuti::varco_verso_la_meta(_e, meta) : -1;
+    int varco = _promemoria_varco;
 
     if(varco >= 0)
     {
+        int righe = testo::dati(_promemoria_testo).righe;
         const mondo::Area& a = mondo::area(_e.area);
         const mondo::Varco& v = mondo::varco_di(a, varco);
         testi::TestoId dove = v.destinazione >= 0 ? mondo::area(mondo::AreaId(v.destinazione)).etichetta : v.etichetta;
@@ -1237,14 +1264,8 @@ void Esplorazione::promemoria()
         _targa->rett(0, 0, r.x1 - r.x0, aiuti::TARGA_ALTEZZA - 1, pannello::SCURO);
         _targa->bordo(0, 0, r.x1 - r.x0, aiuti::TARGA_ALTEZZA - 1, pannello::PIOMBO);
         _disegna_freccia_della_targa(false);
-        _targa_nome.emplace(testo::Contesto::AREA, r.x0 + 4, r.y0 + 3, pannello::CHIARO, _aiuti_palette());
-        _targa_nome->mostra(dove);
-        _targa_nome->rivela_tutto();
+        _mostra_aiuto(_targa_nome, testo::Contesto::AREA, r.x0 + 4, r.y0 + 3, pannello::CHIARO, dove);
     }
-
-    _promemoria_t = 0;
-    _anima_promemoria();
-    BN_LOG("Promemoria: obiettivo ", int(g_game_state.obiettivo), " meta ", meta, " varco ", varco);
 }
 
 void Esplorazione::_disegna_freccia_della_targa(bool spenta)
@@ -1278,7 +1299,11 @@ void Esplorazione::_anima_promemoria()
 
     int su = fuori_di<E>(k, _promemoria_alto + aiuti::PROMEMORIA_Y0);
     _promemoria_fondo->sposta(aiuti::PROMEMORIA_X0, aiuti::PROMEMORIA_Y0 - su);
-    _promemoria->sposta(aiuti::PROMEMORIA_TESTO_X, aiuti::PROMEMORIA_Y0 + aiuti::PROMEMORIA_TESTO_DY - su);
+
+    if(_promemoria)
+    {
+        _promemoria->sposta(aiuti::PROMEMORIA_TESTO_X, aiuti::PROMEMORIA_Y0 + aiuti::PROMEMORIA_TESTO_DY - su);
+    }
 
     if(_targa)
     {
@@ -1449,7 +1474,15 @@ void Esplorazione::_aggiorna_aiuti()
 
     if(_promemoria_t >= 0)
     {
-        ++_promemoria_t;
+        if(_promemoria_scrivi > 0)
+        {
+            _scrivi_promemoria();
+        }
+        else
+        {
+            ++_promemoria_t;
+        }
+
         _anima_promemoria();
     }
 

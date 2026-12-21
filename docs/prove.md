@@ -56,6 +56,7 @@ righe vietate (assert), limiti numerici, e le registrazioni in `tests/dati/*_mgb
 | battaglie | 3 | i 700 scontri uguali al mirror Python e a `tests/dati/battaglia_mgba.txt` |
 | salvataggio | 6 | scrittura, ricarica, banche, CRC |
 | varchi, folla, fila | 14, 12 | prestazioni (riga PREST con `-DGUBBIO_PRESTAZIONI`): picchi limitati e al piu' 3 finestre sopra il 100% vicino ai varchi; la fila senza assert |
+| frame_folla, frame_varchi | 12, 14 | nessun frame arrivato tardi (`-DGUBBIO_FRAME`); lo stesso limite, `impuntamenti`, vale in storia, palette_cutscene, palette_battaglie e palette_prologo ([prestazioni.md](prestazioni.md)) |
 | palette_* | 2, 5, 9, 10, 11 | i picchi dei colori di sprite e fondali (`-DGUBBIO_PALETTE`) |
 | caccia_* (lunghe) | 0, 15, 13 | la caccia ai crash: il giocatore scimmia per 100 000 frame a seme, con `-DGUBBIO_LIMITI` ([caccia_ai_crash.md](caccia_ai_crash.md)) |
 | rete | 13 | un assert voluto: la rete che prende i crash deve vederlo e fotografarlo |

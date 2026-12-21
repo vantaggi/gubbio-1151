@@ -43,6 +43,9 @@ VIETATE = (r"(?i)\bassert", r"(?i)\bROM non caricata\b", r"^!! bloccato", r"^MGB
 # soglia (in percento del tetto), salvo i "tetti" della prova ({"sprite": 100, ...})
 PICCO = re.compile(r"^LIMITI picco (\S+) (\d+) su (\d+) \((\d+)%\)")
 SOGLIA = 90
+# con -DGUBBIO_FRAME (include/limiti.h): una riga a ogni frame arrivato tardi. "impuntamenti" della prova dice
+# quante se ne accettano (docs/prestazioni.md)
+PERSO = re.compile(r"^FRAME persi \d+ area")
 CRASH = os.path.join(CARTELLA, "crash")
 LOG = os.path.join(CARTELLA, "log")
 
@@ -108,7 +111,7 @@ def rom(modo, flag=()):
     shutil.move(os.path.join(RADICE, f"banco_rom{n}.gba"), gba)
     elf = os.path.join(RADICE, f"banco_rom{n}.elf")
     if os.path.exists(elf):
-        os.remove(elf)
+        shutil.move(elf, gba[:-4] + ".elf")        # i simboli, per tools/frame_persi.py
     with open(chiave_file, "w") as f:
         f.write(chiave + "\n")
     with open(segno, "w") as f:
@@ -164,6 +167,11 @@ def gira(prova, eseguibile, gba, aggiorna):
     if foto_assert and not prova.get("assert_atteso"):
         errori.append(f"assert di Butano: la schermata e' in {os.path.relpath(foto_assert, RADICE)}")
     errori += vicino_al_tetto(righe, prova.get("tetti", {}))
+    if "impuntamenti" in prova:
+        persi = [x for x in righe if PERSO.match(x)]
+        if len(persi) > prova["impuntamenti"]:
+            errori.append(f"{len(persi)} impuntamenti, al piu' {prova['impuntamenti']} (chi e' stato: "
+                          f"tools/frame_persi.py): {persi[0]!r}")
     for attesa in prova.get("attese", []):
         if not any(re.search(attesa, x) for x in righe):
             errori.append(f"nel log manca una riga come /{attesa}/")
@@ -201,7 +209,7 @@ def gira(prova, eseguibile, gba, aggiorna):
         errori.append("l'assert voluto non ha lasciato la foto della schermata d'errore")
     reg = prova.get("registrazione")
     if reg:
-        dentro = [x for x in righe if re.search(reg["filtro"], x) and not x.startswith("LIMITI ")]
+        dentro = [x for x in righe if re.search(reg["filtro"], x) and not x.startswith(("LIMITI ", "FRAME "))]
         percorso = os.path.join(RADICE, reg["file"])
         attese = open(percorso, encoding="utf-8").read().splitlines() if os.path.exists(percorso) else []
         if dentro != attese:
