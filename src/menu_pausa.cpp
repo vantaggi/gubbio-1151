@@ -463,8 +463,8 @@ void partita_d_esempio(GameState& p)
     storia::accendi_una(p, int(storia::INDIZIO[0].bandiera));
     p.oggetti[int(battaglia::OggettoId::CRESCIA)] = 2;
     p.oggetti[int(battaglia::OggettoId::BISCOTTI)] = 1;
-    constexpr int SALITA = 3;
-    static_assert(GUBBIO_VOCE(storia::OBIETTIVO, SALITA).testo == testo::TestoId::C_A1_05_13,
+    constexpr int SALITA = 4;
+    static_assert(GUBBIO_VOCE(storia::OBIETTIVO, SALITA).testo == testo::TestoId::C_A1_05B_12,
                   "l'obiettivo d'esempio e' «Sali al Monte Ingino passando dal Duomo.»");
     p.obiettivo = uint8_t(SALITA);
     p.ferite[0] = 40;

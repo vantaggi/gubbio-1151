@@ -54,8 +54,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Giordano**, fontaniere. Luogo: vasca del fontaniere. Figura: anziano con secchio e corda, senza barba bianca. Nota: la battuta del DIGIUNO imposta `INDIZIO_ACQUA`; è anche il terzo indizio di Q-SP01.
 
-- NOTTE: GIORDANO: È tornata su. Due spanne, giuste. Non so chi siate, ma vi offro da bere.
-- DIGIUNO: GIORDANO: Stanotte la vasca è calata di due spanne. Il condotto ha una ferita.
+- NOTTE: GIORDANO: L'acqua è tornata su, due spanne giuste. Non so chi è stato, ma gli offro da bere.
+- DIGIUNO: GIORDANO: Stanotte la vasca è calata di due spanne. Da qualche parte il condotto perde.
 - ULTIMATUM: GIORDANO: Quest'acqua viene dal Bottaccione, tre miglia di pietra. Dolce come il latte.
 
 ---
@@ -70,15 +70,15 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Giambono**, cavatore e balestriere. Luogo: sulle mura di San Pietro. Figura: soldato con la balestra. Nota: la battuta del DIGIUNO imposta `INDIZIO_ROCCIA`.
 
-- NOTTE: GIAMBONO: Il frate dice che il concilio vieta la balestra. Tiro ai perugini: pregano male.
+- NOTTE: GIAMBONO: Il frate dice che con la balestra non si tira ai cristiani. Ai perugini, però, sì.
 - DIGIUNO: GIAMBONO: La pietra nera della gola si sbriciola come pane secco. Lì scava chiunque.
 - ULTIMATUM: GIAMBONO: Cecco della postierla dice che tira meglio lui. Cecco dice tante cose.
 
 **Ricciardo**, interprete dell'abate. Luogo: chiostro dell'abbazia di San Pietro. Figura: mercante con tavoletta di cera e stilo. Nota: una qualunque sua battuta imposta `RICCIARDO_ASCOLTATO`.
 
-- NOTTE: RICCIARDO: La Rosa la donò Perugia, in un anno di pace. L'abate se lo ricorda.
+- NOTTE: RICCIARDO: La Rosa d'Argento ce la donò Perugia, in un anno di pace. L'abate se lo ricorda.
 - DIGIUNO: RICCIARDO: I soldati di Gualdo cantano che il soldo non arriva. In tre dialetti.
-- ULTIMATUM: RICCIARDO: Ho tradotto molte lettere oggi. Di quali, monsignore, non chiedetemelo.
+- ULTIMATUM: RICCIARDO: Ho tradotto molte lettere, oggi. Di chi, monsignore, non chiedetemelo.
 
 **Aurelia**, maestra dei fanciulli, fidanzata di Giambono. Luogo: chiostro dell'abbazia. Figura: popolana con un libro.
 
@@ -98,22 +98,22 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Renzo**, custode delle carte della pieve. Luogo: cella delle carte nella chiesa. Figura: frate senza tonsura, con un rotolo. Nota: la battuta del DIGIUNO imposta `INDIZIO_CARTA`.
 
-- NOTTE: RENZO: Le carte le ho salvate tutte. Una sola manca, e lo sapete già quale.
-- DIGIUNO: RENZO: Manca il disegno del condotto. L'aveva chiesto il capitolo, e non torna.
+- NOTTE: RENZO: Le carte le ho salvate tutte. Ne manca una sola: il disegno del condotto.
+- DIGIUNO: RENZO: Manca il disegno del condotto. L'avevano chiesto i canonici del Duomo, e non è più tornato.
 - DIGIUNO: RENZO: Ho visto il sigillo dei consoli su una lettera in uscita. Non era per il papa.
-- ULTIMATUM: RENZO: Guarda: un gioco inciso dai romani. Mille anni e ancora si gioca.
+- ULTIMATUM: RENZO: Guardate: un gioco inciso nella pietra dai romani. Mille anni, e ancora si gioca.
 
 **Valeriana**, guardia di ronda del borgo, fidanzata di Renzo. Luogo: strada verso Porta Romana. Figura: popolana con lanterna e bastone.
 
-- NOTTE: VALERIANA: Stanotte un canonico ha preso la strada di San Girolamo. Verso il monte, da solo.
+- NOTTE: VALERIANA: Stanotte ho visto un canonico andare verso il monte, da solo. A quest'ora, che ci fa?
 - DIGIUNO: VALERIANA: Botteghe chiuse anche nel borgo. Renzo, quel rotolo lo leggi domani.
-- ULTIMATUM: VALERIANA: Bando dei consoli: chi ha un carro lo porta a Porta Romana. Subito.
+- ULTIMATUM: VALERIANA: Bando dei consoli: chi ha un carro lo porti a Porta Romana. Subito.
 
 **Ragnetto**, lavorante della calcara. Luogo: la calcara (edificio nuovo). Figura: soldato senza elmo, braccia nude, trave in spalla.
 
 - NOTTE (se BORGO_FUORI): RAGNETTO: Il fuoco ha preso la calcara. La calce no: quella non brucia, è già bruciata.
-- NOTTE: RAGNETTO: Il vescovo nella calce, una volta. E ha perdonato. Io non ci riuscirei.
-- DIGIUNO: RAGNETTO: Mia nonna diceva che il fuoco del borgo fu un male che salvò. Non so cosa vuol dire.
+- NOTTE: RAGNETTO: Un muratore una volta vi buttò nella calce, e voi l'avete perdonato. Io non ci riuscirei.
+- DIGIUNO: RAGNETTO: Mia nonna diceva che il fuoco nel borgo, vent'anni fa, ci salvò tutti. Non ne parlava volentieri.
 - ULTIMATUM: RAGNETTO: Datemi un'ora e questa trave sta sulle mura. Due, se ci metto la calce.
 
 **Andreuccio**, miliziano di Porta Romana. Luogo: fuori Porta Romana. Figura: soldato con lo scudo col monte bianco.
@@ -149,11 +149,11 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Padellino**, oste. Luogo: taverna del corso, verso Sant'Andrea (edificio nuovo). Figura: mercante col fiasco e il grembiule. Nota: le tre righe «se non INDIZIO_...» sono l'aiuto: dicono dove cercare l'indizio che manca.
 
-- NOTTE: PADELLINO: All'alba riapro. Il primo bicchiere lo offro io, chiunque vinca la piazza.
+- NOTTE: PADELLINO: All'alba riapro. Il primo bicchiere lo offro io, a chi torna dalle mura.
 - DIGIUNO (se non INDIZIO_CARTA): PADELLINO: Renzo cercava una carta e non la trovava. Renzo non perde mai niente.
 - DIGIUNO (se non INDIZIO_ACQUA): PADELLINO: Giordano stamattina guardava la vasca come si guarda un malato.
 - DIGIUNO (se non INDIZIO_ROCCIA): PADELLINO: Giambono dice che certe pietre non reggono. Chiedetegli quali.
-- DIGIUNO: PADELLINO: Taverna chiusa, voci aperte. Dicono che al Bottaccione l'acqua parla strano.
+- DIGIUNO: PADELLINO: Taverna chiusa, voci aperte. Dicono che al Bottaccione l'acqua ha cambiato colore.
 - ULTIMATUM: PADELLINO: Monsignore! Il solito? Ah no, oggi niente vino. Allora il solito di domani.
 
 ---
@@ -168,7 +168,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Valenza**, tiene l'ospizio dei poveri e dei matti, moglie di Gabrione. Luogo: spezieria e ospizio. Figura: popolana col grembiule e la ciotola.
 
-- NOTTE (se PANE_DATO): VALENZA: La popolana mi ha portato mezza crescia per gli altri. Viene da voi?
+- NOTTE (se PANE_DATO): VALENZA: Una popolana mi ha portato mezza crescia per gli altri. Gliel'avete data voi?
 - NOTTE: VALENZA: Gabrione ha ritratto anche me, stanotte. Dice che ho la faccia dell'alba.
 - DIGIUNO: VALENZA: Il pane dei poveri basta per oggi. Domani lo dividiamo per due.
 - ULTIMATUM: VALENZA: Tano dice che i matti veri stanno fuori le mura. Qui ci sono solo i miei.
@@ -179,14 +179,14 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Ciotto**, maestro dei conti e giocatore di tavola. Luogo: bottega dei conti e dei congegni (edificio nuovo). Figura: mercante col tavoliere sotto il braccio.
 
-- NOTTE (se BORGO_DENTRO): CIOTTO: Ho salvato il tavoliere. Le pedine no: le ha mangiate un mulo.
+- NOTTE (se BORGO_DENTRO): CIOTTO: Ho salvato il tavoliere e le pedine. Tutte tranne una: l'ha mangiata un mulo.
 - NOTTE (se BORGO_FUORI): CIOTTO: La bottega l'hanno rovesciata. Il tavoliere l'avevo sotto il mantello.
 - DIGIUNO: CIOTTO: Niente pane, niente vino. Una partita a filetto, almeno?
 - ULTIMATUM: CIOTTO: Undici contro uno? In tre mosse la vinco, se le pedine stanno ferme.
 
 **Fazio**, maestro di congegni e d'opera (l'argano di Porta Romana è suo), e suona la chiarina, la tromba lunga dei cortei. Luogo: bottega dei conti e dei congegni. Figura: mercante con una grande chiave. Entrando nella sua bottega si sente il suo segnale di chiarina (brano `fazio` dell'audio).
 
-- NOTTE (se BORGO_FUORI): FAZIO: La bottega l'hanno rovesciata. Le serrature le ho salvate: senza, la porta non regge.
+- NOTTE (se BORGO_FUORI): FAZIO: Serrature e chiavi le ho salvate tutte. Domani rimetto in piedi la bottega.
 - NOTTE: FAZIO: Ho unto i cardini e pulito la chiarina. All'alba, se serve, suono io il segnale.
 - DIGIUNO: FAZIO: La porta si apre e si richiude in un fiato. L'argano l'ho fatto io.
 - ULTIMATUM: FAZIO: Se tirate questa leva, la porta scende. Se non la tirate, no. Facile.
@@ -194,11 +194,11 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 **Lauretta**, maestra dei numeri, moglie di Fazio. Luogo: bottega di famiglia. Figura: popolana con la tavoletta dei conti.
 
 - NOTTE (se BORGO_FUORI): LAURETTA: Stanotte eravamo nella pieve, con Renzo e le carte. Nicoluccio ha dormito tutta la notte.
-- NOTTE: LAURETTA: Nicoluccio dorme sulle pedine di Ciotto. Le ha contate tutte prima di chiudere gli occhi.
+- NOTTE: LAURETTA: Nicoluccio dorme sulle pedine di Ciotto. Prima le ha contate: ne manca una.
 - DIGIUNO (se BORGO_DENTRO): LAURETTA: Sei giorni di grano, per tutti. Li ho contati tre volte: bastano, se nessuno ruba.
 - DIGIUNO (se BORGO_FUORI): LAURETTA: Sette giorni di grano, dentro. Per noi del borgo, quello che c'è nella madia.
-- DIGIUNO: LAURETTA: Ho rifatto il conto tre volte. Dentro: sei giorni di grano. Fuori: sette, e il borgo.
-- ULTIMATUM: LAURETTA: Settanta bocche nel borgo. Con il grano dei consoli, un giorno in meno per tutti.
+- DIGIUNO: LAURETTA: Ho rifatto il conto tre volte. Col borgo dentro, sei giorni di grano. Senza, sette.
+- ULTIMATUM: LAURETTA: Nel borgo siamo settanta bocche. Se entriamo tutti, il grano dura un giorno in meno.
 
 **Nicoluccio**, bambino, figlio di Lauretta e Fazio. Luogo: con Lauretta. Figura: figura nuova: bambino.
 
@@ -213,7 +213,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 **Mastro Rufino**, carradore: costruisce e prepara i carri da corsa e da traino. Luogo: bottega del carradore (edificio nuovo). Figura: mercante con una ruota cerchiata di ferro. Nota: la battuta del DIGIUNO imposta `RUFINO_ASCOLTATO`.
 
 - NOTTE: RUFINO: Finito l'assedio, si rifà la corsa dei carri giù per la piana. Il mio è già unto.
-- DIGIUNO: RUFINO: Da vent'anni cerchio le ruote col ferro. Nessun ferro è stregato: col calore si apre.
+- DIGIUNO: RUFINO: Dicono che Corrado di Spoleto ha il ferro stregato. Storie: col calore ogni ferro si apre.
 - ULTIMATUM: RUFINO: Undici eserciti e nemmeno un carro decente. Il mio arriva a Perugia prima di loro.
 
 ---

@@ -95,9 +95,10 @@ namespace
 
     static_assert(obiettivi_degli_incarichi(), "le righe OBIETTIVO dei tre incarichi non sono nella tabella");
 
-    // Le mete scritte a mano nel copione: A1-01 porta al Teatro (non a via dei Consoli, la scena dopo, che si
-    // puo' saltare); A1-05 al Duomo (non al borgo di A1-05b, facoltativo).
-    static_assert(OBIETTIVO[0].area == int(mondo::AreaId::TEATRO_ROMANO) && OBIETTIVO[3].area == int(mondo::AreaId::DUOMO_DUCALE),
+    // Le mete scritte a mano nel copione: A1-01 porta a San Martino (dove Cecco apre la postierla: dal Teatro
+    // preso da un'altra porta Antonio non c'e' ancora); A1-05 al borgo e A1-05b, deciso il borgo, al Duomo.
+    static_assert(OBIETTIVO[0].area == int(mondo::AreaId::SAN_MARTINO) && OBIETTIVO[3].area == int(mondo::AreaId::SANT_ANDREA) &&
+                  OBIETTIVO[4].area == int(mondo::AreaId::DUOMO_DUCALE),
                   "le aree meta scritte a mano («(area: ID)») non sono arrivate nella tabella");
 
     // --- La meta si raggiunge camminando: ricerca in ampiezza sui varchi delle aree ----------------------
@@ -249,12 +250,24 @@ namespace
         return p.obiettivo;
     }
 
-    static_assert(obiettivo_finale(0) == 8 && OBIETTIVO[8].area == int(mondo::AreaId::PIAZZA_GRANDE),
+    static_assert(obiettivo_finale(0) == 10 && OBIETTIVO[10].area == int(mondo::AreaId::PIAZZA_GRANDE),
                   "con «Sì, è ora» l'ultimo obiettivo non e' Piazza Grande all'alba");
-    static_assert(OBIETTIVO[6].area == int(mondo::AreaId::CONDOTTO) && OBIETTIVO[6].scena >= 0 &&
-                  SCENA[OBIETTIVO[6].scena].area == int8_t(mondo::AreaId::GOLA_STRISCIA),
+    static_assert(OBIETTIVO[8].area == int(mondo::AreaId::CONDOTTO) && OBIETTIVO[8].scena >= 0 &&
+                  SCENA[OBIETTIVO[8].scena].area == int8_t(mondo::AreaId::GOLA_STRISCIA),
                   "nella gola, dalla striscia nera, l'obiettivo non porta al Condotto");
-    static_assert(obiettivo_finale(1) == 9, "con «Non ancora» l'ultimo obiettivo non e' parlare con Guido");
+    static_assert(obiettivo_finale(1) == 11, "con «Non ancora» l'ultimo obiettivo non e' parlare con Guido");
+
+    // Dopo i titoli di coda la freccia non riporta all'ultimo obiettivo, gia' fatto
+    consteval bool dopo_i_titoli_nessuna_meta()
+    {
+        GameState p = partita();
+        p.obiettivo = obiettivo_finale(0);
+        bool prima = area_dell_obiettivo(p) >= 0;
+        accendi(p, uint64_t(1) << int(Bandiera::CRONACA_V1_FINITA));
+        return prima && area_dell_obiettivo(p) == -1;
+    }
+
+    static_assert(dopo_i_titoli_nessuna_meta(), "dopo i titoli di coda resta un obiettivo gia' fatto");
 
     // Con «Non ancora» il confronto regge fino a B-05; poi Guido accende ALBA_CONFERMATA e chi ricava
     // dalle bandiere legge «Sì, è ora» (documentato in ricava_obiettivo: l'obiettivo e' comunque Piazza Grande).
@@ -281,7 +294,7 @@ namespace
             }
         }
 
-        return p.obiettivo == 9 && ! accesa(p, Bandiera::ALBA_CONFERMATA);
+        return p.obiettivo == 11 && ! accesa(p, Bandiera::ALBA_CONFERMATA);
     }
 
     static_assert(non_ancora_fino_a_b05(), "con «Non ancora» l'obiettivo ricavato non e' quello della recita");
@@ -334,7 +347,7 @@ namespace
     static_assert(dopo_il_caricamento_ritrova(), "un salvataggio v3 aggiornato non ritrova l'obiettivo e le aree viste");
 
     // Negativa: una partita appena cominciata resta senza obiettivo (nessuna scena con OBIETTIVO fatta), e un
-    // obiettivo gia' tenuto non si ricalcola.
+    // obiettivo che non e' quello delle scene fatte (un salvataggio di una ROM con meno obiettivi) si corregge.
     consteval bool dopo_il_caricamento_non_inventa()
     {
         GameState p = partita();
@@ -342,7 +355,7 @@ namespace
         GameState q = a_meta_storia();
         q.obiettivo = 5;
         dopo_il_caricamento(q);
-        return p.obiettivo == NESSUN_OBIETTIVO && aree_viste(p) == 1 && q.obiettivo == 5;
+        return p.obiettivo == NESSUN_OBIETTIVO && aree_viste(p) == 1 && q.obiettivo == a_meta_storia().obiettivo;
     }
 
     static_assert(dopo_il_caricamento_non_inventa(), "dopo il caricamento compare un obiettivo che non c'era");

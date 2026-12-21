@@ -39,10 +39,10 @@ Con «Sì, è ora» (`ALBA_CONFERMATA`):
 
 **Berto il Tagliapietre** (sul selciato, verso il parapetto)
 
-- NOTTE: BERTO: Siete tornati dal Bottaccione! L'avete vista, la roccia nera di cui vi parlavo?
+- NOTTE: BERTO: Siete tornati dal Bottaccione! L'avete vista, laggiù, la roccia nera?
 - DIGIUNO: BERTO: Mio nonno faceva lo scalpellino. Ha tagliato le pietre del condotto, giù nella gola del Bottaccione.
 - DIGIUNO: BERTO: Raccontava di un punto dove la roccia diventa nera come la pece, diversa da tutta l'altra.
-- DIGIUNO: BERTO: Se scendete laggiù, state attenti. Quel punto lo conoscevano solo i costruttori del condotto.
+- DIGIUNO: BERTO: Se scendete laggiù, state attenti: lì la pietra non tiene. Chi fece il condotto lo sapeva bene.
 - ULTIMATUM: BERTO: Quest'estate ho rattoppato io le mura. Adesso vedremo se ho lavorato bene.
 
 **Popolana** (vicino al parapetto)
@@ -121,10 +121,10 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 - DIGIUNO: VENDITORE: Ho Crescia, Biscotti all'anice e poco altro. Il vescovo ha detto: il cibo a chi combatte.
 - ULTIMATUM: VENDITORE: Comprate oggi! Stasera chiudono le porte, e chissà cosa resterà da vendere.
 
-**Fra' Matteo il Pescatore**. Dona un Baccalà alla Ceraiola una sola volta: la battuta del DIGIUNO imposta `DONO_MATTEO`. La prima volta parla la variante «se non `DONO_MATTEO`», che dà il baccalà (il dono dell'oggetto è da collegare nel codice degli NPC: oggi una battuta d'ambiente non dà oggetti); dopo, la riga senza condizione.
+**Fra' Matteo il Pescatore**. Nota: la battuta del DIGIUNO imposta `DONO_MATTEO`. La prima volta parla la variante «se non `DONO_MATTEO`», dopo la riga senza condizione. Il dono del Baccalà alla Ceraiola non è nel gioco, quindi le battute non lo promettono più (21 dicembre 2026).
 
-- DIGIUNO (se non DONO_MATTEO): FRA' MATTEO: Il Camignano è torbido, ma il convento ha delle riserve. Prendete questo baccalà.
-- DIGIUNO: FRA' MATTEO: Uno solo, mi dispiace. Il resto lo teniamo per i feriti.
+- DIGIUNO (se non DONO_MATTEO): FRA' MATTEO: Il Camignano è torbido e non si pesca. Per i feriti il convento ha ancora del baccalà.
+- DIGIUNO: FRA' MATTEO: Un pescatore senza pesce, eccomi qua. Per fortuna è tempo di digiuno.
 
 ---
 
@@ -157,7 +157,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 - NOTTE (se BORGO_FUORI): FRATE: Hanno bruciato tre case del borgo, fuori dalle mura. Il convento si è salvato.
 - NOTTE: FRATE: Preghiamo a turno, tutta la notte. Il mio turno è finito, ma non riesco a dormire.
 - DIGIUNO: FRATE: La chiesa è aperta a chi vuole pregare in silenzio. Di cibo non ne abbiamo, di silenzio sì.
-- DIGIUNO: FRATE: Vent'anni fa nel borgo c'era un morbo. Qualcuno diede fuoco alle case dei malati e il morbo si fermò.
+- DIGIUNO: FRATE: Vent'anni fa, nel borgo, uno bruciò le case dei malati. Fermò il morbo, e lo cacciarono.
 - ULTIMATUM: FRATE: Le mura da questa parte sono le più basse della città. Temo che lo sappiano anche loro.
 
 ---

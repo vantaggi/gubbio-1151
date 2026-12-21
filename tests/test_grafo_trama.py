@@ -108,7 +108,7 @@ class CopioneRotto(unittest.TestCase):
 
     def test_obiettivo_con_meta_sconosciuta(self):
         # MOB: l'area meta scritta a mano dev'essere un'area del mondo
-        r = self.rompi("01_atto_I.md", "(area: TEATRO_ROMANO)", "(area: TEATRO_GRECO)")
+        r = self.rompi("01_atto_I.md", "(area: SAN_MARTINO)", "(area: TEATRO_GRECO)")
         self.assertIn("OBIETTIVO_SENZA_META", codici(r))
 
     def test_obiettivo_senza_scena_dopo(self):

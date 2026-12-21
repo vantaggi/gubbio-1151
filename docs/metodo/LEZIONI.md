@@ -401,6 +401,28 @@ si aggiorna a ogni decisione o rifacimento.
 
 **Dove vive ora.** [README.md](README.md), regola di aggiornamento; `tests/test_metodo.py`.
 
+## L20 · Le battute della vittoria dette prima della battaglia
+
+**Cosa è successo.** Dal 2 novembre al 21 dicembre 2026 quattro scene su cinque con una battaglia recitavano
+tutte le battute, comprese quelle sotto «Dopo la vittoria», e solo dopo facevano combattere. Il copione era
+giusto, il gioco no: chi giocava leggeva com'era finito lo scontro e poi lo giocava. Una sola scena (B-03,
+D2 del copione) aveva la battaglia al suo posto, e il codice la trattava come l'eccezione.
+
+**Quanto è costato.** Una correzione piccola (cinque file di codice e strumenti), ma trovata a tre giorni dalla
+consegna della ROM agli amici; ogni prova di gioco fatta prima ha mostrato le scene nell'ordine sbagliato.
+
+**Perché.** Il copione, il grafo della trama e i test guardavano quali battute si dicono, non quando rispetto
+alla battaglia. Un autotest dava per giusto proprio l'ordine sbagliato («le altre scene combattono alla fine»).
+
+**Cosa si doveva decidere prima.** D113: dove sta la battaglia dentro una scena fa parte del formato del
+copione, e andava deciso col primo motore delle scene.
+
+**Regola nuova.** Una scena con una battaglia dichiara la battuta prima della quale si combatte. Prima di ogni
+consegna si rileggono i testi nell'ordine vero del gioco, non in quello dei file (D114).
+
+**Dove vive ora.** `battaglie_fra_le_battute()` in `include/storia_logica.h` (non compila),
+`BattaglieAlLoroPosto` in `tests/test_storia_v2.py`, la fase della storia in `PERCORSO_DA_ZERO.md`.
+
 ## L21 · I difetti che le schermate non mostrano
 
 **Cosa è successo.** A ogni stacco delle cutscene il quadro restava nero per 1-3 fotogrammi: si aspettava un

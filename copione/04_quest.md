@@ -59,7 +59,7 @@ Dopo `CITTA_IN_DIGIUNO` la postierla di San Martino è chiusa. Se Q-SM01 è atti
 - RANIERO: Ma col fuoco gli strati si aprono come un libro bagnato. Ricordalo, coi grossi.
 - ANTONIO (calmo): Col fuoco. Sento che questa la ricorderò io.
 - RANIERO: E per la strada, prendete queste.
-- RANIERO: Mia moglie le ha fatte stamattina. Col digiuno, chissà quando ne rifà.
+- RANIERO: Mia moglie le ha fatte prima dell'assedio. Chissà quando ne rifà.
 - SISTEMA: Ricevi 3 fette di Crescia di Pasqua.
 - SISTEMA: San Martino ti è grato.
 
@@ -86,7 +86,7 @@ Regia: la fornace di Raniero si riaccende. Da qui la sua battuta cambia.
 - AGNESE: Cagli versa veleno nel fosso. I feriti di Porta Romana hanno le labbra viola.
 - AGNESE: Le bende non bastano. Mi serve l'elleboro, quello che cresce solo sulle rocce umide del Bottaccione.
 - AGNESE: Gabrione dice che è veratro. Lui lo riconosce, io lo curo.
-- AGNESE: Quattro radici. Senza, non supereranno la notte.
+- AGNESE: Quattro radici. Senza, non vedranno la terza alba.
 - UBALDO (preoccupato): Il Bottaccione è dietro il monte, Agnese. Dentro le loro linee.
 - AGNESE: Lo so, monsignore. Per questo lo chiedo a voi e non a mio figlio.
 - FERITO: ...acqua...
@@ -118,7 +118,7 @@ Si consegna in qualunque momento fino alla conferma di E-01; di solito in fase N
 
 - AGNESE: Quattro radici! E sono ancora umide. Siete scesi davvero laggiù.
 - AGNESE: Non me lo dite, cosa c'era. Me lo racconterete quando sarà finita.
-- AGNESE: Prendete questi biscotti all'anice. Tolgono il veleno dal sangue, e la paura dallo stomaco.
+- AGNESE: Prendete questi biscotti all'anice. Spengono le bruciature, e tolgono la paura dallo stomaco.
 - SISTEMA: Ricevi 3 Biscotti all'anice.
 - SISTEMA: Sant'Andrea ti è grato.
 
@@ -184,8 +184,8 @@ Regia: un uomo avvolto in un mantello da pellegrino, la mano sotto il mantello. 
 
 Dopo la vittoria:
 
-- INFILTRATO: Tenetevela, la vostra Rosa. Tanto all'alba non ci sarà più nessuno da benedire.
-- UBALDO (calmo): All'alba vedremo. Intanto ci sarà qualcuno a pregare per te.
+- INFILTRATO: Tenetevela, la vostra Rosa. Alla terza alba non ci sarà più nessuno da benedire.
+- UBALDO (calmo): Alla terza alba vedremo. Intanto ci sarà qualcuno a pregare per te.
 - UBALDO (preoccupato): Parli come noi.
 - INFILTRATO: Ero dei Valmarcola. Lo sono ancora.
 - SISTEMA: Hai ripreso la Rosa d'Argento. Riportala a Fra' Bernardo.
