@@ -249,12 +249,24 @@ namespace
         return p.obiettivo;
     }
 
-    static_assert(obiettivo_finale(0) == 8 && OBIETTIVO[8].area == int(mondo::AreaId::PIAZZA_GRANDE),
+    static_assert(obiettivo_finale(0) == 9 && OBIETTIVO[9].area == int(mondo::AreaId::PIAZZA_GRANDE),
                   "con «Sì, è ora» l'ultimo obiettivo non e' Piazza Grande all'alba");
-    static_assert(OBIETTIVO[6].area == int(mondo::AreaId::CONDOTTO) && OBIETTIVO[6].scena >= 0 &&
-                  SCENA[OBIETTIVO[6].scena].area == int8_t(mondo::AreaId::GOLA_STRISCIA),
+    static_assert(OBIETTIVO[7].area == int(mondo::AreaId::CONDOTTO) && OBIETTIVO[7].scena >= 0 &&
+                  SCENA[OBIETTIVO[7].scena].area == int8_t(mondo::AreaId::GOLA_STRISCIA),
                   "nella gola, dalla striscia nera, l'obiettivo non porta al Condotto");
-    static_assert(obiettivo_finale(1) == 9, "con «Non ancora» l'ultimo obiettivo non e' parlare con Guido");
+    static_assert(obiettivo_finale(1) == 10, "con «Non ancora» l'ultimo obiettivo non e' parlare con Guido");
+
+    // Dopo i titoli di coda la freccia non riporta all'ultimo obiettivo, gia' fatto
+    consteval bool dopo_i_titoli_nessuna_meta()
+    {
+        GameState p = partita();
+        p.obiettivo = 9;
+        bool prima = area_dell_obiettivo(p) == int(mondo::AreaId::PIAZZA_GRANDE);
+        accendi(p, Bandiera::CRONACA_V1_FINITA);
+        return prima && area_dell_obiettivo(p) == -1;
+    }
+
+    static_assert(dopo_i_titoli_nessuna_meta(), "dopo i titoli di coda resta un obiettivo gia' fatto");
 
     // Con «Non ancora» il confronto regge fino a B-05; poi Guido accende ALBA_CONFERMATA e chi ricava
     // dalle bandiere legge «Sì, è ora» (documentato in ricava_obiettivo: l'obiettivo e' comunque Piazza Grande).
@@ -281,7 +293,7 @@ namespace
             }
         }
 
-        return p.obiettivo == 9 && ! accesa(p, Bandiera::ALBA_CONFERMATA);
+        return p.obiettivo == 10 && ! accesa(p, Bandiera::ALBA_CONFERMATA);
     }
 
     static_assert(non_ancora_fino_a_b05(), "con «Non ancora» l'obiettivo ricavato non e' quello della recita");

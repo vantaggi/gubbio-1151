@@ -67,7 +67,7 @@ Regia: l'araldo esce. Giorgio scatta verso le scale.
 - SISTEMA: Con la croce cammini; tieni premuto B per correre.
 - SISTEMA: Start apre la pausa: da lì si salva la partita.
 - SISTEMA: Select ricorda l'obiettivo e indica il varco da prendere.
-- OBIETTIVO: Raggiungi il Teatro Romano, fuori dalle mura di San Martino. (area: TEATRO_ROMANO)
+- OBIETTIVO: Dalla postierla di San Martino raggiungi il Teatro Romano. (area: SAN_MARTINO)
 
 > Nota (MTUT, 4 nov 2026). Le quattro righe dei comandi stanno qui, alla fine di A1-01, e non nel prologo: P-01 e P-02 sono la cutscene C1, che recita solo il narratore nelle bande, e qui il giocatore prende Ubaldo per la prima volta. La riga sulla prima pausa (L e R fra le pagine) arriva col menù di pausa nuovo (MPA): oggi la pausa non ha pagine.
 
@@ -228,6 +228,7 @@ Regia: un canonico del Duomo sta sul varco. Il dialogo parte quando il giocatore
 - CANONICO: Lassù il sentiero è lungo, e dicono che nei boschi ci siano occhi che non sono di Gubbio.
 - UBALDO (calmo): Allora vuol dire che ci stanno guardando salire. Bene: che vedano.
 - SISTEMA: Da qui la città non si vede più. Salva prima di partire.
+- OBIETTIVO: Sali per gli Stradoni del Monte Ingino.
 
 ---
 

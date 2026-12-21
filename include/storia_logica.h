@@ -222,10 +222,11 @@ constexpr bool segna_obiettivo(GameState& p, const Battuta& b)
     return true;
 }
 
-// L'area dove porta l'obiettivo della cronaca (mondo::AreaId), -1 se non c'e' obiettivo.
+// L'area dove porta l'obiettivo della cronaca (mondo::AreaId), -1 se non c'e' obiettivo. Dopo i titoli di coda non ce
+// n'e' piu': l'ultimo, gia' fatto, continuava a dire «raggiungi Piazza Grande».
 [[nodiscard]] constexpr int area_dell_obiettivo(const GameState& p)
 {
-    return p.obiettivo < OBIETTIVI ? int(OBIETTIVO[p.obiettivo].area) : -1;
+    return p.obiettivo < OBIETTIVI && ! accesa(p, Bandiera::CRONACA_V1_FINITA) ? int(OBIETTIVO[p.obiettivo].area) : -1;
 }
 
 // La voce di un menu SCELTA gia' fatto, ricavata dalle bandiere: quella la cui bandiera e' accesa, o quella

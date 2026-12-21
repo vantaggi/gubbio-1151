@@ -24,6 +24,9 @@
 #include "schermate.h"
 #include "vista_testo.h"
 
+// I comandi di sviluppo (qui sotto e il pannello di debug, L+Select) ci sono solo nelle ROM di prova e con
+// make USERFLAGS=-DGUBBIO_SVILUPPO: nella ROM per chi gioca un tasto tenuto all'avvio non apre niente.
+//
 // All'avvio: con L premuto la schermata dei testi (F1), con SELECT la camminata automatica del
 // mondo (F2), con R le istantanee delle aree (F2), altrimenti l'esplorazione da Piazza Grande.
 // Croce per muoversi, B per correre. Per le prove senza tastiera, GUBBIO_AVVIO in compilazione
@@ -35,6 +38,12 @@
 // (make USERFLAGS=-DGUBBIO_AVVIO=1). Senza modo di prova: il titolo, poi la partita; Start apre la pausa.
 #ifndef GUBBIO_AVVIO
     #define GUBBIO_AVVIO 0
+#endif
+
+#ifdef GUBBIO_SVILUPPO
+constexpr bool SVILUPPO = true;
+#else
+constexpr bool SVILUPPO = GUBBIO_AVVIO != 0;
 #endif
 
 // Gli aiuti al giocatore (cartelli ai varchi, promemoria di Select): il gioco vero (0), la partita senza
@@ -69,7 +78,7 @@ int main()
     gubbio::g_game_state.frames = 0;
     bn::sprite_palette_ptr palette = gubbio::crea_palette_testo();
 
-    if(bn::keypad::l_held())
+    if(SVILUPPO && bn::keypad::l_held())
     {
         gubbio::schermata_testi(palette);
     }
@@ -112,7 +121,7 @@ int main()
     }
 
     // il titolo solo nel gioco vero (e per le sue istantanee): i modi di prova partono subito
-    int slot = COL_TITOLO && ! bn::keypad::select_held() && ! bn::keypad::r_held() ? gubbio::titolo(palette) :
+    int slot = COL_TITOLO && ! (SVILUPPO && (bn::keypad::select_held() || bn::keypad::r_held())) ? gubbio::titolo(palette) :
                (GUBBIO_AVVIO == 7 ? gubbio::titolo(palette, true) : -1);
 
     // Butano rende gli elementi dei tile degli sprite al prossimo update: senza, quelli del titolo (81 su 128)
@@ -125,7 +134,7 @@ int main()
 
     gubbio::Esplorazione esplorazione(palette);
 
-    if(GUBBIO_AVVIO == 1 || bn::keypad::select_held())
+    if(GUBBIO_AVVIO == 1 || (SVILUPPO && bn::keypad::select_held()))
     {
         gubbio::camminata_automatica(esplorazione, palette);
     }
@@ -135,7 +144,7 @@ int main()
         gubbio::prova_battaglia();
     }
 
-    if(GUBBIO_AVVIO == 2 || bn::keypad::r_held())
+    if(GUBBIO_AVVIO == 2 || (SVILUPPO && bn::keypad::r_held()))
     {
         gubbio::istantanee(esplorazione);
     }
@@ -317,7 +326,7 @@ int main()
         }
 
         // L+Select: il pannello di debug (CPU, EWRAM, IWRAM); allora Select non apre il promemoria
-        bool tasti_debug = debug.aggiorna();
+        bool tasti_debug = SVILUPPO && debug.aggiorna();
 
         if(bn::keypad::select_pressed() && AIUTI_ATTIVI && ! tasti_debug)
         {
