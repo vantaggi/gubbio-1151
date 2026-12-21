@@ -499,10 +499,12 @@ namespace
         }
 
         // L'elenco da 'prima' in giu', la voce 'scelta' col cursore; le voci spente in grigio. Le scritte si
-        // rifanno solo quando l'elenco scorre o e' nuovo.
-        void elenco(const Voci& v, int prima, int scelta)
+        // rifanno solo quando l'elenco scorre o e' nuovo: allora ritorna true.
+        bool elenco(const Voci& v, int prima, int scelta)
         {
-            if(prima != _prima)
+            bool riscritto = prima != _prima;
+
+            if(riscritto)
             {
                 _prima = prima;
 
@@ -513,8 +515,7 @@ namespace
                     if(i < v.quante)
                     {
                         _righe[r].cambia_inchiostro(v.voce[i].possibile ? menu::INCHIOSTRO : menu::SPENTO);
-                        _righe[r].mostra(nome_della_voce(v.voce[i].comando));
-                        _righe[r].rivela_tutto();
+                        _righe[r].scrivi(nome_della_voce(v.voce[i].comando));
                     }
                     else
                     {
@@ -528,15 +529,14 @@ namespace
 
             menu::colloca(_cursore, MOSSE_CURSORE_X, MOSSE_RIGA_Y[scelta - prima] + 1, 8, 8);
             _cursore.set_visible(true);
+            return riscritto;
         }
 
         // La riga in alto della scheda nel menu: il Santo e il suo Fervore.
         void testata_santo(TestoId nome, int fervore)
         {
-            _nome.mostra(nome);
-            _nome.rivela_tutto();
-            _testata.mostra(TestoId::BATT_L_FERVORE);
-            _testata.rivela_tutto();
+            _nome.scrivi(nome);
+            _testata.scrivi(TestoId::BATT_L_FERVORE);
             _fervore.mostra(fervore);
             _fervore.colloca_a_destra(MOSSE_DESTRA_X, MOSSE_RIGA_Y[0]);
             _testata.sposta(MOSSE_DESTRA_X + 1 - _fervore.larghezza() - MOSSE_STACCO - larghezza_testo(TestoId::BATT_L_FERVORE),
@@ -548,8 +548,7 @@ namespace
         {
             _nome.nascondi();
             _fervore.nascondi();
-            _testata.mostra(TestoId::BATT_L_BERSAGLIO);
-            _testata.rivela_tutto();
+            _testata.scrivi(TestoId::BATT_L_BERSAGLIO);
             _testata.sposta(MOSSE_SCHEDA_X, MOSSE_RIGA_Y[0]);
         }
 
@@ -557,12 +556,7 @@ namespace
         // 'ne_hai' >= 0 per un oggetto; 'pagabile' false: il costo in vermiglio.
         void scheda(TestoId frase, const Scheda& s, int ne_hai, bool pagabile)
         {
-            if(frase != _frase_mostrata)
-            {
-                _frase_mostrata = frase;
-                _frase.mostra(frase);
-                _frase.rivela_tutto();
-            }
+            _frase.scrivi(frase);
 
             if(s.cifra == Cifra::NESSUNA)
             {
@@ -573,8 +567,7 @@ namespace
             {
                 TestoId e = s.cifra == Cifra::DANNO ? TestoId::BATT_L_DANNO :
                             (s.cifra == Cifra::BARRIERA ? TestoId::BATT_L_BARRIERA : TestoId::BATT_L_CURA);
-                _etichetta.mostra(e);
-                _etichetta.rivela_tutto();
+                _etichetta.scrivi(e);
                 _valore.mostra(s.valore);
                 _valore.colloca(MOSSE_SCHEDA_X + larghezza_testo(e) + MOSSE_STACCO, MOSSE_RIGA_Y[3]);
             }
@@ -582,8 +575,7 @@ namespace
             TestoId destra = ne_hai >= 0 ? TestoId::BATT_L_RIMASTI :
                              (s.costo > 0 ? TestoId::BATT_L_COSTO : TestoId::BATT_L_GRATIS);
             int numero = ne_hai >= 0 ? ne_hai : s.costo;
-            _etichetta_destra.mostra(destra);
-            _etichetta_destra.rivela_tutto();
+            _etichetta_destra.scrivi(destra);
 
             if(destra == TestoId::BATT_L_GRATIS)
             {
@@ -614,7 +606,6 @@ namespace
         VistaNumero _fervore;
         VistaNumero _valore;
         VistaNumero _valore_destra;
-        TestoId _frase_mostrata = TestoId::BATT_SCEGLI;     // nessuna frase della scheda
         int _prima = -1;
     };
 
@@ -822,9 +813,8 @@ namespace
             }
 
             Esito esito = g_scena.firma().esito;
-            _titolo.mostra(esito == Esito::VITTORIA ? TestoId::BATT_VITTORIA :
+            _titolo.scrivi(esito == Esito::VITTORIA ? TestoId::BATT_VITTORIA :
                            (esito == Esito::SCONFITTA ? TestoId::BATT_SCONFITTA : TestoId::BATT_PARITA));
-            _titolo.rivela_tutto();
             _voce.nascondi();
             _aiuto.nascondi();
             audio::fine_battaglia(esito == Esito::VITTORIA);
@@ -842,8 +832,7 @@ namespace
                     if(saliti[e])
                     {
                         audio::suona(colonna::Suono::LIVELLO);
-                        _voce.mostra(GUBBIO_VOCE(SALE, e));
-                        _voce.rivela_tutto();
+                        _voce.scrivi(GUBBIO_VOCE(SALE, e));
                         aspetta(FRAME_LIVELLO);
                     }
                 }
@@ -1116,7 +1105,12 @@ namespace
 
             while(true)
             {
-                pannello.elenco(voci, prima, scelta);
+                // l'elenco nuovo e la scheda in due frame: insieme ne costavano uno in piu'
+                if(pannello.elenco(voci, prima, scelta))
+                {
+                    aspetta(1);
+                }
+
                 pannello.testata_santo(GUBBIO_VOCE(NOMI_SANTI, e), g_scena.eroe(e).fervore);
                 mostra_voce(pannello, e, voci.voce[scelta]);
                 bool premuto_a = false;
@@ -1342,10 +1336,8 @@ namespace
 
             if(m.gesto == Gesto::IMMUNE)
             {
-                _immune.mostra(TestoId::BATT_IMMUNE);
-                _immune.rivela_tutto();
-                _titolo.mostra(TestoId::BATT_INDIZIO);
-                _titolo.rivela_tutto();
+                _immune.scrivi(TestoId::BATT_IMMUNE);
+                _titolo.scrivi(TestoId::BATT_INDIZIO);
             }
 
             for(int f = da; f < durata; ++f)
@@ -1452,18 +1444,15 @@ namespace
         VistaTesto voce(Contesto::DIALOGO, PANNELLO_X, PANNELLO_TITOLO_Y, INCHIOSTRO_SCURO, palette_testo);
         VistaTesto aiuto(Contesto::DIALOGO, PANNELLO_X, PANNELLO_AIUTO_Y, INCHIOSTRO_SCURO, palette_testo);
         int scelta = 0;
-        voce.mostra(GUBBIO_VOCE(NOMI_INCONTRI, scelta));
-        voce.rivela_tutto();
-        aiuto.mostra(TestoId::BATT_SCEGLI);
-        aiuto.rivela_tutto();
+        voce.scrivi(GUBBIO_VOCE(NOMI_INCONTRI, scelta));
+        aiuto.scrivi(TestoId::BATT_SCEGLI);
 
         while(! bn::keypad::a_pressed())
         {
             if(bn::keypad::down_pressed() || bn::keypad::up_pressed())
             {
                 scelta = (scelta + (bn::keypad::down_pressed() ? 1 : INCONTRI - 1)) % INCONTRI;
-                voce.mostra(GUBBIO_VOCE(NOMI_INCONTRI, scelta));
-                voce.rivela_tutto();
+                voce.scrivi(GUBBIO_VOCE(NOMI_INCONTRI, scelta));
             }
 
             attendi(1);

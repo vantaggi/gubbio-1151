@@ -101,15 +101,24 @@ void Striscia::rett(int x0, int y0, int x1, int y1, int colore)
     x1 = x1 >= _larghezza ? _larghezza - 1 : x1;
     y1 = y1 > 7 ? 7 : y1;
 
-    for(int x = x0; x <= x1; ++x)
+    if(x0 > x1 || y0 > y1)
     {
-        bn::span<bn::tile> vram = *_tiles[x / 32].vram();
-        bn::tile& tile = vram[(x % 32) / 8];
-        int p = x % 8;
+        return;
+    }
+
+    // a parole intere di 8 pixel, come Pannello::rett
+    uint32_t pieno = uint32_t(colore & 0xF) * 0x11111111u;
+
+    for(int tx = x0 / 8; tx <= x1 / 8; ++tx)
+    {
+        bn::tile& tile = (*_tiles[tx / 4].vram())[tx % 4];
+        int a = x0 > tx * 8 ? x0 - tx * 8 : 0;
+        int b = x1 < tx * 8 + 7 ? x1 - tx * 8 : 7;
+        uint32_t maschera = (0xFFFFFFFFu >> (4 * (7 - (b - a)))) << (4 * a);
 
         for(int y = y0; y <= y1; ++y)
         {
-            tile.data[y] = (tile.data[y] & ~(uint32_t(0xF) << (4 * p))) | (uint32_t(colore) << (4 * p));
+            tile.data[y] = (tile.data[y] & ~maschera) | (pieno & maschera);
         }
     }
 }

@@ -9,3 +9,8 @@ tieni SU 200
 tieni DESTRA 200
 tieni SINISTRA 200
 tieni GIU 300
+tieni SU 131
+tieni SINISTRA 14
+aspetta 40
+tieni DESTRA 40
+aspetta 30

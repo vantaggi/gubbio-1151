@@ -219,6 +219,9 @@ private:
     int _targa_y = 0;
     int _promemoria_t = -1;         // i frame da Select, -1 spento
     int _promemoria_alto = 0;
+    int _promemoria_scrivi = 0;     // i pezzi ancora da scrivere (sprite, lettere, targa), uno per frame
+    int _promemoria_varco = -1;
+    testi::TestoId _promemoria_testo = testi::TestoId(0);
     bn::optional<pannello::Pannello> _cartello_fondo;
     bn::optional<VistaTesto> _cartello;
     bn::optional<VistaTesto> _oltre;
@@ -226,7 +229,8 @@ private:
     int _cartello_y = 0;
     int _cartello_k = -1;           // il passo dell'entrata o dell'uscita (A2), -1 nessun cartello
     bool _cartello_esce = false;
-    int _cartello_scrivi = 0;       // le righe del cartello ancora da scrivere (una per frame)
+    int _cartello_scrivi = 0;       // i pezzi del cartello ancora da disegnare (bordi, righe), uno per frame
+    aiuti::Verso _cartello_verso = aiuti::Verso::GIU;
     testi::TestoId _cartello_dove = testi::TestoId(0);
     int _cartello_oltre = -1;
     int _varco_cartello = -1;       // il varco del cartello a schermo, -1 nessuno
@@ -307,8 +311,10 @@ private:
     void _nascondi_aiuti();
     [[nodiscard]] aiuti::Rettangolo _rettangolo_del_giocatore() const;
     void _disegna_freccia_della_targa(bool spenta);
+    void _scrivi_promemoria();
     void _anima_promemoria();
     void _crea_cartello(int varco);
+    void _scrivi_cartello();
     void _anima_cartello();
 };
 

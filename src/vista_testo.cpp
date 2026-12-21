@@ -3,15 +3,18 @@
 #include "bn_bg_palette_item.h"
 #include "bn_bg_palette_ptr.h"
 #include "bn_color.h"
+#include "bn_memory.h"
 #include "bn_regular_bg_map_cell_info.h"
 #include "bn_regular_bg_map_ptr.h"
 #include "bn_regular_bg_tiles_ptr.h"
 #include "bn_size.h"
+#include "bn_sprite_builder.h"
 #include "bn_sprite_palette_item.h"
 #include "bn_sprite_shape_size.h"
 #include "bn_tile.h"
 
 #include "formatta.h"
+#include "glifo_veloce.h"
 #include "stile/cornice.h"
 
 namespace gubbio
@@ -43,31 +46,52 @@ namespace
 
     // Sprite 32x16: la riga di testo (10 px) sta nella meta' alta.
     bn::sprite_ptr crea_sprite(int x, int y, const bn::sprite_tiles_ptr& tiles,
-                               const bn::sprite_palette_ptr& palette)
+                               const bn::sprite_palette_ptr& palette, bool visibile)
     {
-        bn::sprite_ptr s = bn::sprite_ptr::create(x + 16 - LARGHEZZA_SCHERMO / 2, y + 8 - ALTEZZA_SCHERMO / 2,
-                                                  bn::sprite_shape_size(bn::sprite_shape::WIDE, bn::sprite_size::BIG),
-                                                  tiles, palette);
-        s.set_bg_priority(PRIORITA_RIQUADRI);     // sopra i riquadri e la scena
-        return s;
+        // il costruttore di sprite: la priorita' prima di creare, cosi' Butano ordina lo sprite una volta sola
+        bn::sprite_builder b(bn::sprite_shape_size(bn::sprite_shape::WIDE, bn::sprite_size::BIG), tiles, palette);
+        b.set_position(x + 16 - LARGHEZZA_SCHERMO / 2, y + 8 - ALTEZZA_SCHERMO / 2);
+        b.set_bg_priority(PRIORITA_RIQUADRI);     // sopra i riquadri e la scena
+        b.set_visible(visibile);
+        return b.release_build();
     }
 
     void pulisci_tiles(bn::sprite_tiles_ptr& tiles)
     {
-        for(bn::tile& t : *tiles.vram())
-        {
-            for(uint32_t& parola : t.data)
-            {
-                parola = 0;
-            }
-        }
+        bn::span<bn::tile> vram = *tiles.vram();
+        bn::memory::clear(vram.size(), vram[0]);
     }
 
-    void accendi_pixel(bn::sprite_tiles_ptr& tiles, int x_nello_sprite, int y, int inchiostro)
+    uint32_t* parole(bn::sprite_tiles_ptr& tiles)
     {
-        int parola = testo::parola_pixel(x_nello_sprite, y);
-        bn::span<bn::tile> vram = *tiles.vram();
-        vram[parola / 8].data[parola % 8] |= uint32_t(inchiostro) << testo::spostamento_pixel(x_nello_sprite);
+        return (*tiles.vram())[0].data;
+    }
+
+    // Un glifo della riga: 'vram' sono le prime parole degli sprite accesi (nullptr gli altri).
+    void disegna_glifo(int ig, int inchiostro, uint32_t* const (&vram)[testi::SPRITE_PER_RIGA])
+    {
+        constexpr int TILE_PER_SPRITE = testi::LARGHEZZA_SPRITE / 8;
+        const stile::Glifo& g = testo::glifo(testo::glifo_font(ig));
+        int x = testo::x_glifo(ig);
+        int tile = x / 8;
+        uint32_t* due[2] = {};
+
+        for(int k = 0; k < (x % 8 + g.larghezza > 8 ? 2 : 1); ++k, ++tile)
+        {
+            int sprite = tile / TILE_PER_SPRITE;
+            uint32_t* p = sprite < testi::SPRITE_PER_RIGA ? vram[sprite] : nullptr;
+
+            if(! p)
+            {
+                // solo uno spazio puo' cadere in uno sprite spento: non ha pixel
+                BN_ASSERT(g.codice == U' ', "VistaTesto: pixel in uno sprite spento, glifo ", ig);
+                return;
+            }
+
+            due[k] = p + (tile % TILE_PER_SPRITE) * 8;
+        }
+
+        scrivi_glifo(g.righe, testo::NIBBLE.parola, uint32_t(inchiostro), testo::spostamento_pixel(x), due[0], due[1]);
     }
 
     constexpr int larghezza_numero_max()
@@ -115,6 +139,7 @@ void VistaTesto::mostra(testo::TestoId id)
 
     _pulisci();
     _testo = &t;
+    _inchiostro_mostrato = _inchiostro;
     _rivelati = 0;
     _riga = 0;
     _nella_riga = 0;
@@ -131,10 +156,20 @@ void VistaTesto::mostra(testo::TestoId id)
             _tiles.push_back(bn::sprite_tiles_ptr::allocate(8, bn::bpp_mode::BPP_4));
             pulisci_tiles(_tiles.back());
             _sprite.push_back(crea_sprite(_x + k * testi::LARGHEZZA_SPRITE, _y + r * stile::FONT_INTERLINEA,
-                                          _tiles.back(), _palette));
-            _sprite.back().set_visible(false);
+                                          _tiles.back(), _palette, false));
         }
     }
+}
+
+void VistaTesto::scrivi(testo::TestoId id)
+{
+    if(_testo == &testo::dati(id) && completo() && _inchiostro == _inchiostro_mostrato)
+    {
+        return;
+    }
+
+    mostra(id);
+    rivela_tutto();
 }
 
 void VistaTesto::avanza()
@@ -166,11 +201,15 @@ void VistaTesto::avanza()
         _sprite[primo_sprite + k].set_visible(true);
     }
 
-    testo::per_ogni_pixel(testo::glifo(testo::glifo_font(ig)), testo::x_glifo(ig), [&](int px, int py) {
-        int k = px / testi::LARGHEZZA_SPRITE;
-        BN_ASSERT(k < accesi, "VistaTesto: pixel in uno sprite spento, glifo ", ig);
-        accendi_pixel(_tiles[primo_sprite + k], px % testi::LARGHEZZA_SPRITE, py, _inchiostro);
-    });
+    // il glifo tocca al piu' due sprite
+    uint32_t* vram[testi::SPRITE_PER_RIGA] = {};
+
+    for(int k = testo::x_glifo(ig) / testi::LARGHEZZA_SPRITE, fine = k + 2; k < fine && k < accesi; ++k)
+    {
+        vram[k] = parole(_tiles[primo_sprite + k]);
+    }
+
+    disegna_glifo(ig, _inchiostro, vram);
 }
 
 void VistaTesto::sposta(int x, int y)
@@ -191,10 +230,40 @@ void VistaTesto::sposta(int x, int y)
 
 void VistaTesto::rivela_tutto()
 {
-    while(_testo && ! completo())
+    if(! _testo || completo())
     {
-        avanza();
+        return;
     }
+
+    for(int r = _riga; r < _testo->righe; ++r)
+    {
+        int ir = testo::indice_riga(*_testo, r);
+        const testo::Riga& riga = testo::riga(ir);
+        int accesi = testo::sprite_accesi(ir, riga.glifi);
+        BN_ASSERT(accesi <= _sprite_per_riga, "VistaTesto: punto di taglio oltre la riga");
+
+        uint32_t* vram[testi::SPRITE_PER_RIGA] = {};
+
+        for(int k = 0; k < accesi; ++k)
+        {
+            vram[k] = parole(_tiles[_primo[r] + k]);
+        }
+
+        for(int g = r == _riga ? _nella_riga : 0; g < riga.glifi; ++g)
+        {
+            disegna_glifo(riga.primo_glifo + g, _inchiostro, vram);
+        }
+
+        for(int k = 0; k < accesi; ++k)
+        {
+            _sprite[_primo[r] + k].set_visible(true);
+        }
+
+        _nella_riga = riga.glifi;
+        _riga = r;
+    }
+
+    _rivelati = _testo->glifi;
 }
 
 void VistaTesto::nascondi()
@@ -216,7 +285,7 @@ int VistaTesto::rivelati() const
 
 VistaNumero::VistaNumero(int x, int y, int inchiostro, const bn::sprite_palette_ptr& palette, int contorno) :
     _tiles(bn::sprite_tiles_ptr::allocate(8, bn::bpp_mode::BPP_4)),
-    _sprite(crea_sprite(x, y, _tiles, palette)),
+    _sprite(crea_sprite(x, y, _tiles, palette, true)),
     _inchiostro(inchiostro),
     _contorno(contorno)
 {
@@ -334,62 +403,50 @@ void VistaNumero::_scrivi(const char* caratteri, int n)
         _scritto[i] = caratteri[i];
     }
 
+    // ogni riga di pixel e' una parola (bit 31 = il pixel piu' a sinistra): cio' che esce dallo sprite cade da solo
     constexpr int L = testi::LARGHEZZA_SPRITE;
     constexpr int A = 16;
+    static_assert(L == 32 && stile::FONT_ALTEZZA < A);
     int x = _contorno >= 0 ? 1 : 0;     // col contorno, un pixel di margine a sinistra
-    bool acceso[A][L] = {};
-
-    pulisci_tiles(_tiles);
+    uint32_t acceso[A] = {};
 
     for(int i = 0; i < n; ++i)
     {
         const stile::Glifo* g = stile::trova_glifo(char32_t(caratteri[i]));
         BN_ASSERT(g, "VistaNumero: carattere senza glifo ", int(caratteri[i]));
 
-        testo::per_ogni_pixel(*g, x, [&](int px, int py) {
-            if(px >= 0 && px < L && py >= 0 && py < A)
-            {
-                acceso[py][px] = true;
-                accendi_pixel(_tiles, px, py, _inchiostro);
-            }
-        });
+        for(int py = 0; py < stile::FONT_ALTEZZA && x < L; ++py)
+        {
+            acceso[py] |= (uint32_t(g->righe[py]) << 24) >> x;
+        }
 
         x += g->larghezza + stile::FONT_SPAZIATURA;
     }
 
     _larghezza = n > 0 ? x - stile::FONT_SPAZIATURA : 0;
+    bn::tile* tile = _tiles.vram()->data();
+    uint32_t sopra = 0;     // la riga di prima
 
-    if(_contorno < 0)
-    {
-        return;
-    }
-
-    // il contorno: ogni pixel spento con un vicino acceso (anche in diagonale)
     for(int py = 0; py < A; ++py)
     {
-        for(int px = 0; px < L; ++px)
+        uint32_t riga = acceso[py];
+        uint32_t bordo = 0;
+
+        if(_contorno >= 0)
         {
-            if(acceso[py][px])
-            {
-                continue;
-            }
+            // il contorno: ogni pixel spento con un vicino acceso (anche in diagonale)
+            uint32_t sotto = py + 1 < A ? acceso[py + 1] : 0;
+            uint32_t intorno = sopra | riga | sotto;
+            bordo = (intorno | (intorno << 1) | (intorno >> 1)) & ~riga;
+            sopra = riga;
+        }
 
-            bool vicino = false;
-
-            for(int dy = -1; dy <= 1 && ! vicino; ++dy)
-            {
-                for(int dx = -1; dx <= 1 && ! vicino; ++dx)
-                {
-                    int vx = px + dx;
-                    int vy = py + dy;
-                    vicino = vx >= 0 && vx < L && vy >= 0 && vy < A && acceso[vy][vx];
-                }
-            }
-
-            if(vicino)
-            {
-                accendi_pixel(_tiles, px, py, _contorno);
-            }
+        for(int c = 0; c < L / 8; ++c)
+        {
+            int byte = 24 - 8 * c;
+            tile[(py / 8) * (L / 8) + c].data[py % 8] =
+                testo::NIBBLE.parola[(riga >> byte) & 0xFF] * uint32_t(_inchiostro) |
+                testo::NIBBLE.parola[(bordo >> byte) & 0xFF] * uint32_t(bordo ? _contorno : 0);
         }
     }
 }
@@ -457,74 +514,72 @@ Riquadri::Riquadri() :
     svuota();
 }
 
-void Riquadri::_cella(int tx, int ty, TileRiquadro t)
+// Scrive un rettangolo di celle (in tile, tagliato ai 32x32 della mappa): tile(cx, cy) dice che tile va nella cella.
+template<typename Tile>
+void Riquadri::_riempi(int tx, int ty, int colonne, int righe, Tile tile)
 {
-    if(tx < 0 || tx >= 32 || ty < 0 || ty >= 32)
-    {
-        return;
-    }
-
     // La radice del vecchio bug della cornice: le celle scritte a mano in VRAM vogliono l'indice ASSOLUTO del
     // tile, cioe' quello nel blocco piu' tiles_offset(). Il blocco dei riquadri sta all'inizio della VRAM solo se
     // e' il primo fondo creato (la schermata di prova, la storia); in battaglia viene dopo il fondale, e senza
-    // l'offset la cornice prendeva i tile del fondale.
-    bn::regular_bg_map_cell_info info;
-    info.set_tile_index(t.tile + _mappa.tiles_offset());
-    info.set_horizontal_flip(t.hflip);
-    info.set_vertical_flip(t.vflip);
-    info.set_palette_id(_mappa.palette().id());
-    (*_mappa.vram())[ty * 32 + tx] = info.cell();
+    // l'offset la cornice prendeva i tile del fondale. Offset, palette e mappa si chiedono una volta, non per cella.
+    bn::regular_bg_map_cell* celle = _mappa.vram()->data();
+    int offset = _mappa.tiles_offset();
+    int palette = _mappa.palette().id();
+
+    for(int cy = 0; cy < righe; ++cy)
+    {
+        int y = ty + cy;
+
+        if(y < 0 || y >= 32)
+        {
+            continue;
+        }
+
+        for(int cx = 0; cx < colonne; ++cx)
+        {
+            int x = tx + cx;
+
+            if(x >= 0 && x < 32)
+            {
+                TileRiquadro t = tile(cx, cy);
+                bn::regular_bg_map_cell_info info;
+                info.set_tile_index(t.tile + offset);
+                info.set_horizontal_flip(t.hflip);
+                info.set_vertical_flip(t.vflip);
+                info.set_palette_id(palette);
+                celle[y * 32 + x] = info.cell();
+            }
+        }
+    }
 }
 
 void Riquadri::svuota()
 {
-    for(int ty = 0; ty < 32; ++ty)
-    {
-        for(int tx = 0; tx < 32; ++tx)
-        {
-            _cella(tx, ty, { TILE_VUOTO, false, false });
-        }
-    }
+    bn::regular_bg_map_cell_info info;
+    info.set_tile_index(TILE_VUOTO + _mappa.tiles_offset());
+    info.set_palette_id(_mappa.palette().id());
+    unsigned cella = info.cell();
+    bn::memory::set_words(cella | (cella << 16), 32 * 32 / 2, _mappa.vram()->data());
 }
 
 void Riquadri::buca(int x, int y, int colonne, int righe)
 {
     BN_ASSERT(x % 8 == 0 && y % 8 == 0, "Riquadri: la buca va sulla griglia dei tile");
-
-    for(int cy = 0; cy < righe; ++cy)
-    {
-        for(int cx = 0; cx < colonne; ++cx)
-        {
-            _cella(x / 8 + cx, y / 8 + cy, { TILE_VUOTO, false, false });
-        }
-    }
+    _riempi(x / 8, y / 8, colonne, righe, [](int, int) { return TileRiquadro{ TILE_VUOTO, false, false }; });
 }
 
 void Riquadri::cornice(int x, int y, int colonne, int righe)
 {
     BN_ASSERT(x % 8 == 0 && y % 8 == 0, "Riquadri: la cornice va sulla griglia dei tile");
     BN_ASSERT(colonne >= 3 && righe >= 3, "Riquadri: una cornice 9-slice vuole almeno 3x3 tile");
-
-    for(int cy = 0; cy < righe; ++cy)
-    {
-        for(int cx = 0; cx < colonne; ++cx)
-        {
-            _cella(x / 8 + cx, y / 8 + cy, tile_cornice(cx, cy, colonne, righe));
-        }
-    }
+    _riempi(x / 8, y / 8, colonne, righe,
+            [colonne, righe](int cx, int cy) { return tile_cornice(cx, cy, colonne, righe); });
 }
 
 void Riquadri::cartiglio(int x, int y, int colonne)
 {
     BN_ASSERT(x % 8 == 0 && y % 8 == 0, "Riquadri: il cartiglio va sulla griglia dei tile");
-
-    for(int cy = 0; cy < 2; ++cy)
-    {
-        for(int cx = 0; cx < colonne; ++cx)
-        {
-            _cella(x / 8 + cx, y / 8 + cy, tile_cartiglio(cx, cy, colonne));
-        }
-    }
+    _riempi(x / 8, y / 8, colonne, 2, [colonne](int cx, int cy) { return tile_cartiglio(cx, cy, colonne); });
 }
 
 bn::regular_bg_ptr crea_riquadro_dialogo()
