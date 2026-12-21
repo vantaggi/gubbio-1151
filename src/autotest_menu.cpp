@@ -257,6 +257,18 @@ namespace
                   "nella gola, dalla striscia nera, l'obiettivo non porta al Condotto");
     static_assert(obiettivo_finale(1) == 11, "con «Non ancora» l'ultimo obiettivo non e' parlare con Guido");
 
+    // Dopo i titoli di coda la freccia non riporta all'ultimo obiettivo, gia' fatto
+    consteval bool dopo_i_titoli_nessuna_meta()
+    {
+        GameState p = partita();
+        p.obiettivo = obiettivo_finale(0);
+        bool prima = area_dell_obiettivo(p) >= 0;
+        accendi(p, uint64_t(1) << int(Bandiera::CRONACA_V1_FINITA));
+        return prima && area_dell_obiettivo(p) == -1;
+    }
+
+    static_assert(dopo_i_titoli_nessuna_meta(), "dopo i titoli di coda resta un obiettivo gia' fatto");
+
     // Con «Non ancora» il confronto regge fino a B-05; poi Guido accende ALBA_CONFERMATA e chi ricava
     // dalle bandiere legge «Sì, è ora» (documentato in ricava_obiettivo: l'obiettivo e' comunque Piazza Grande).
     consteval bool non_ancora_fino_a_b05()
