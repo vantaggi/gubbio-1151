@@ -613,6 +613,15 @@ void salva_spegni_continua(const char* quando)
     prima.y = int16_t(dove.y);
     ++prove_salvataggio;
 
+    // Al caricamento il gioco ricava l'obiettivo dalle scene fatte (dopo_il_caricamento): il numero puo' cambiare (con
+    // «Non ancora» in B-05, vedi autotest_menu), ma la meta che vede chi gioca no.
+    if(area_dell_obiettivo(prima) != area_dell_obiettivo(dopo))
+    {
+        errore("salvataggio %s: la meta passa da %d a %d", quando, area_dell_obiettivo(prima), area_dell_obiettivo(dopo));
+    }
+
+    prima.obiettivo = ricava_obiettivo(prima);
+
     if(! uguali(prima, dopo, true))
     {
         errore("salvataggio %s: lo stato dopo Continua e' diverso", quando);
