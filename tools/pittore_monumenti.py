@@ -1017,11 +1017,12 @@ def _torre_di_fronte(t, x0, y0, w, h, sopra):
     t.rett(x0, y0 + h - 2, w, 2, PIETRA_SCURA)            # lo zoccolo
 
 
-def porta_passante(w, h, lato, passaggio):
+def porta_passante(w, h, lato, passaggio, suolo="strada", origine=(0, 0)):
     """La porta della citta' sui lati dove non si vede la faccia di dentro (destra, sinistra, basso): due spalle di
     torre in piedi e in mezzo il selciato che continua fino all'uscita, con la fascia d'ombra della volta. Prima era
     la torre vista dall'alto e girata di 90 gradi: una fessura nera, e chi gioca non capiva da dove si usciva
-    (23 dic 2026). passaggio = (prima, ultima) riga o colonna di tile del varco, dentro la tela."""
+    (23 dic 2026). passaggio = (prima, ultima) riga o colonna di tile del varco, dentro la tela; suolo = quello
+    della strada che ci arriva; origine = il tile dell'area in alto a sinistra."""
     t = Tela(w, h, PIETRA)
     W, H = w * 8, h * 8
     a0, a1 = passaggio[0] * 8, passaggio[1] * 8 + 8
@@ -1029,9 +1030,10 @@ def porta_passante(w, h, lato, passaggio):
     for y in range(H):
         for x in range(W):
             lungo = {"basso": y, "destra": x, "sinistra": W - 1 - x}[lato]     # 0 dentro la citta', in fondo l'uscita
-            c = PC.colore_suolo("strada", x, y)
-            if 8 <= lungo < fondo - 12:
-                c = PC.scuro(c, 1)                        # sotto la volta
+            X, Y = origine[0] * 8 + x, origine[1] * 8 + y
+            c = PC.colore_breccia(X, Y) if suolo == "breccia" else PC.colore_suolo(suolo, X, Y)
+            if lungo >= (fondo // 2 if lato == "basso" else 4) and lungo < fondo - 4:
+                c = PC.scuro(c, 1)                        # sotto la volta, col bordo netto
             t.punto(x, y, c)
     if lato == "basso":
         _torre_di_fronte(t, 0, 0, a0, H, 16)
@@ -1529,11 +1531,6 @@ def bottega_carradore(w, h, info):
         t.rett(x + 1, y + fh // 2 - 8, 6, 16, LEGNO_SCURO)
         for cy in (y + 6, y + fh - 7):
             _ruota(t, x + 4, cy, 3)
-    # il carro sul tetto del cortile: il pianale e due ruote
-    t.rett(8, 6, 18, 5, LEGNO)
-    t.rett(8, 6, 18, 1, LEGNO_SCURO)
-    _ruota(t, 11, 13, 3)
-    _ruota(t, 23, 13, 3)
     t.elementi["ruote"] += 1
     t.contorno()
     return t

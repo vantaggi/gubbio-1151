@@ -1075,9 +1075,10 @@ def dipingi_vasca(q, x0, y0, w, h):
 
 
 # --- scale, soglie, lampioni, fontane (F2, F3, M6) --------------------------------------------------------
-def di_traverso(griglia, x, y, uguali, passabile):
+def di_traverso(griglia, x, y, uguali, passabile, varchi=""):
     """Il verso di una rampa o di una soglia: True se e' chiusa sopra e sotto, cioe' se ci si passa di lato (il bordo
-    dell'area conta come aperto). Decide da che parte girano i gradini."""
+    dell'area conta come aperto), oppure se la scala gira e di lato finisce in un varco. Decide da che parte girano i
+    gradini."""
     h, w = len(griglia), len(griglia[0])
 
     def aperto(dx, dy):
@@ -1085,7 +1086,14 @@ def di_traverso(griglia, x, y, uguali, passabile):
         while 0 <= xx < w and 0 <= yy < h and griglia[yy][xx] in uguali:
             xx, yy = xx + dx, yy + dy
         return not (0 <= xx < w and 0 <= yy < h) or passabile(xx, yy)
-    return not aperto(0, -1) and not aperto(0, 1)
+
+    def in_un_varco(dx):
+        xx = x
+        while 0 <= xx < w and griglia[y][xx] in uguali:
+            xx += dx
+        return 0 <= xx < w and griglia[y][xx] in varchi
+    su, giu = aperto(0, -1), aperto(0, 1)
+    return not (su or giu) or (not (su and giu) and (in_un_varco(-1) or in_un_varco(1)))
 
 
 def dipingi_scala(q, x, y, griglia, traverso=False):
@@ -1094,19 +1102,22 @@ def dipingi_scala(q, x, y, griglia, traverso=False):
     rampa prende la luce, il destro l'ombra (L1)."""
     X0, Y0 = x * 8, y * 8
     if traverso == "sterrato":
-        # la gradinata di un sentiero: la ghiaia che continua e un tronco di traverso ogni 8 pixel, con la sua ombra
+        # la gradinata di un sentiero: la ghiaia che continua e uno scalino basso di pietra ogni 8 pixel (coi
+        # tronchi scuri sembrava un cancello chiuso)
         for yy in range(8):
             for xx in range(8):
-                c = {0: (L, 1), 1: (L, 0), 2: (P, 1)}.get(xx, colore_breccia(X0 + xx, Y0 + yy))
+                c = {0: (P, 4), 1: (P, 2)}.get(xx, colore_breccia(X0 + xx, Y0 + yy))
                 q.punto(X0 + xx, Y0 + yy, c)
         return
     if traverso:
-        # la rampa si sale di lato: i gradini stanno in piedi, la luce sullo spigolo sinistro di ognuno
+        # la rampa si sale di lato: una cordonata: il selciato che continua, e ogni 16 pixel un cordolo in luce con
+        # l'ombra dell'alzata. A righe sottili sembrava una parete di assi
         su = y > 0 and griglia[y - 1][x] == "S"
         giu = y + 1 < len(griglia) and griglia[y + 1][x] == "S"
         for yy in range(8):
             for xx in range(8):
-                c = ((P, 4), (P, 3), (P, 3), (P, 1))[xx % 4]
+                c = {0: (P, 4), 1: (P, 4), 15: (P, 0), 14: (P, 1)}.get((X0 + xx) % 16,
+                                                                       colore_suolo("strada", X0 + xx, Y0 + yy))
                 if not su and yy == 0:
                     c = chiaro(c, 1)
                 if not giu and yy >= 6:
@@ -1128,18 +1139,32 @@ def dipingi_scala(q, x, y, griglia, traverso=False):
             q.punto(X0 + xx, Y0 + yy, c)
 
 
-def dipingi_soglia(q, x, y, traverso=False):
-    """La soglia di un varco: il selciato con due filari di pietra chiara che segnano il passaggio (come prima, ma nei
-    toni del suolo, C5)."""
+def dipingi_soglia(q, x, y, griglia, traverso=False):
+    """La soglia di un varco aperto: la strada che continua fino al bordo dello schermo (o la scala, se ci arriva una
+    scala), con un solo cordolo di pietra chiara dove finisce l'area di qua."""
+    h, w = len(griglia), len(griglia[0])
+    varco = griglia[y][x]
+
+    def di_qua(dx, dy):
+        xx, yy = x, y
+        while 0 <= xx < w and 0 <= yy < h and griglia[yy][xx] == varco:
+            xx, yy = xx + dx, yy + dy
+        return griglia[yy][xx] if 0 <= xx < w and 0 <= yy < h else None
+    passi = ((-1, 0), (1, 0)) if traverso else ((0, -1), (0, 1))
+    if "S" in [di_qua(*p) for p in passi]:
+        dipingi_scala(q, x, y, [r.replace(varco, "S") for r in griglia], traverso)
+        return
     X0, Y0 = x * 8, y * 8
+    # il primo filare di celle dopo la strada porta il cordolo, sul lato della strada
+    prima = [k for k, (dx, dy) in enumerate(passi) if 0 <= x + dx < w and 0 <= y + dy < h
+             and griglia[y + dy][x + dx] != varco]
     for yy in range(8):
         for xx in range(8):
             c = colore_suolo("strada", X0 + xx, Y0 + yy)
-            u, v = (xx, yy) if traverso else (yy, xx)     # i filari stanno di traverso a chi passa
-            if u in (1, 6):
-                c = (P, 4) if v % 4 else (P, 3)
-            elif u in (2, 7):
-                c = (P, 1)
+            u, v = (xx, yy) if traverso else (yy, xx)     # il cordolo sta di traverso a chi passa
+            if prima:
+                u = u if prima[0] == 0 else 7 - u
+                c = (P, 4) if u in (1, 2) and v % 8 else (P, 3) if u in (1, 2) else (P, 1) if u in (0, 3) else c
             q.punto(X0 + xx, Y0 + yy, c)
 
 
