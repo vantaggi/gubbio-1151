@@ -35,6 +35,10 @@ namespace
     constexpr int PASSI_VICINO = 2;         // a due celle dalla meta la freccia ha finito
     constexpr int SGUARDO_OGNI = 8;         // i frame fra due sguardi avanti (e fra due cambi di verso)
 
+    constexpr int SI_VEDE = 180;            // all'entrata, a un obiettivo nuovo e con Select
+    constexpr int DA_FERMO = 75;            // quanto si sta fermi prima che torni
+    constexpr int DOPO_IL_PASSO = 45;       // e quanto resta quando si riparte
+
     BN_DATA_EWRAM_BSS uint32_t g_strada[CELLE_MAX / 8 + 1];
     BN_DATA_EWRAM_BSS uint16_t g_coda[CODA];
 
@@ -143,6 +147,12 @@ void Segnavia::spegni()
     _disegno = -1;
     _acceso = false;
     _prossimo_controllo = RESPIRO;
+    _fermo = 0;
+}
+
+void Segnavia::mostra()
+{
+    _mostra = SI_VEDE;
 }
 
 void Segnavia::_ricomincia(const mondo::Area& a)
@@ -357,9 +367,16 @@ void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camer
         _prossimo_controllo = CONTROLLO_OGNI;
         segnavia::Meta m = segnavia::meta(g_game_state, _area);
 
+        if(int(g_game_state.obiettivo) != _obiettivo)       // un obiettivo nuovo, anche se la strada e' la stessa
+        {
+            _obiettivo = int(g_game_state.obiettivo);
+            _mostra = SI_VEDE;
+        }
+
         if(! (m == _meta))
         {
             _meta = m;
+            _mostra = SI_VEDE;
             _da_pulire = m.tipo != segnavia::Meta::NIENTE;
             _acceso = false;
             BN_LOG("Segnavia: area ", _area, " meta ", int(m.tipo), " ", int(m.dove), " ", int(m.tx), " ", int(m.ty));
@@ -390,7 +407,30 @@ void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camer
         _acceso = false;
     }
 
-    if(! _acceso)
+    if(e.x != _ex || e.y != _ey)
+    {
+        _ex = e.x;
+        _ey = e.y;
+        _fermo = 0;
+    }
+    else if(_fermo < DA_FERMO)
+    {
+        ++_fermo;
+    }
+    else
+    {
+        _mostra = bn::max(_mostra, DOPO_IL_PASSO);
+    }
+
+    // il conto parte quando la strada si sa: nel primo secondo di un'area l'onda sta ancora arrivando
+    bool si_vede = _acceso && _mostra > 0;
+
+    if(si_vede)
+    {
+        --_mostra;
+    }
+
+    if(! si_vede)
     {
         if(_freccia)
         {

@@ -157,6 +157,13 @@ class Segnavia(unittest.TestCase):
     def numero(self, nome):
         return eval(re.search(rf"constexpr int {nome} = ([0-9 *]+);", self.cpp).group(1))
 
+    def test_la_freccia_non_resta_sempre(self):
+        # D135: si vede per qualche secondo, torna da fermi e sparisce ripartendo
+        self.assertLessEqual(self.numero("SI_VEDE"), 240)
+        self.assertLessEqual(self.numero("DA_FERMO"), 120)
+        self.assertLessEqual(self.numero("DOPO_IL_PASSO"), 60)
+        self.assertIn("bool si_vede = _acceso && _mostra > 0;", self.cpp)
+
     def test_ogni_area_entra_nella_tabella(self):
         for a in aree().values():
             self.assertLessEqual(a["larghezza"] * a["altezza"], self.numero("CELLE_MAX"), a["id"])
