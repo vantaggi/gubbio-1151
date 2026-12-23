@@ -439,3 +439,20 @@ lo avevano visto, perché guardavano una schermata per inquadratura.
 quelli che non somigliano né al precedente né al successivo; le tavole ferme servono dopo, per il disegno.
 
 **Dove vive ora.** `tools/controlla_filmato.py`.
+
+## L23 · Lo schermo deve dire le cose nell'ordine in cui succedono
+
+**Cosa è successo.** In battaglia le barre calavano quando chi attacca partiva, non quando colpiva; la parata si
+vedeva prima del colpo e lo scudo si rompeva mezzo secondo dopo, anche addosso a chi era già caduto (D123).
+
+**Quanto è costato.** Un terzo delle mosse riscritto a dicembre; il difetto c'era dal primo motore delle battaglie.
+
+**Perché.** La scena recitava gli eventi nell'ordine in cui li calcola il modello, che è l'ordine delle regole e non
+quello di chi guarda. Le schermate prese all'impatto sembravano giuste.
+
+**Cosa si doveva decidere prima.** Per ogni evento del modello, in quale istante dell'animazione si vede e si sente.
+
+**Regola nuova.** Ogni gesto ha un «momento»: numeri, barre e suoni cambiano lì e in nessun altro punto. Gli eventi
+che fanno parte di un colpo si recitano dentro il colpo.
+
+**Dove vive ora.** `momento()`, `rottura()` e gli `static_assert` di `src/autotest_animazione.cpp` (non compila).
