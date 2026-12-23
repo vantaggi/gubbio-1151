@@ -318,7 +318,12 @@ def imboscata(t, rng):
             t.punto(x, y, CIELO[1] if y > cima else CIELO[2])
     for x in range(VISTO_W):                         # il bosco sul pendio vicino
         for y in range(16, ORIZZONTE + 2):
-            t.punto(x, y, VERDE[0])
+            t.punto(x, y, VERDE[1])
+    fusti = random.Random(1153)                      # il sottobosco: i tronchi in ombra, non una fascia nera (C4)
+    x = 3
+    while x < VISTO_W:
+        t.rett(x, 22, fusti.choice((2, 3)), ORIZZONTE - 21, VERDE[0])
+        x += fusti.randint(7, 13)
     for k in range(22):
         chioma(t, k * 11 + rng.randint(-3, 3), 18 + rng.randint(-2, 4), 7, 5, rng)
     # il suolo: l'erba dei prati e la ghiaia dello stradone in diagonale
@@ -336,24 +341,23 @@ def imboscata(t, rng):
 def duello(t, rng):
     """Piazza Grande: la facciata del Palazzo dei Consoli con le bifore e il portale, il lastrico."""
     cielo(t, 0, 20, [CIELO[2], CIELO[3], CIELO[4]])
-    toni = (PIETRA[2], PIETRA[3], PIETRA[4])
+    # la facciata sta un tono sotto al lastrico: se no muro e piazza erano la stessa pietra e chi sta nella
+    # fila alta sembrava incollato al muro
+    toni = (PIETRA[1], PIETRA[2], PIETRA[3])
     x0, x1 = 40, 200
     conci(t, x0, 4, x1 - x0, ORIZZONTE - 4, toni, rng, alto=3, largo=(6, 11))
     merli(t, x0 - 2, x1 + 2, 4, 3, 4, 3, toni)
-    # il campanile a vela a destra, oltre il tetto
-    conci(t, 168, 0, 14, 5, toni, rng, alto=2, largo=(3, 5))
-    t.rett(173, 0, 4, 3, NERO)
     # le bifore del piano nobile e il cornicione
     for x in range(x0 + 1, x1 - 1):
-        t.punto(x, 12, PIETRA[4])
-        t.punto(x, 13, PIETRA[2])
+        t.punto(x, 12, PIETRA[3])
+        t.punto(x, 13, PIETRA[1])
     for bx in range(x0 + 10, x1 - 10, 22):
         if abs(bx + 4 - 120) < 12:
             continue
         for k in (0, 5):
-            t.rett(bx + k, 6, 3, 5, NERO)
-            t.punto(bx + k + 3, 6, PIETRA[2])
-        t.punto(bx + 4, 6, PIETRA[4])
+            t.rett(bx + k, 6, 3, 5, NEUTRI[1])
+            t.punto(bx + k + 3, 6, PIETRA[1])
+        t.punto(bx + 4, 6, PIETRA[3])
     # il portale con la scalinata a ventaglio
     for y in range(14, ORIZZONTE - 3):
         for x in range(114, 127):
@@ -364,16 +368,18 @@ def duello(t, rng):
         y = ORIZZONTE - 3 + k
         for x in range(110 - 3 * k, 131 + 3 * k):
             t.punto(x, y, PIETRA[4] if x < 116 else PIETRA[3])
-    # ai lati la citta': i tetti di coppi
-    for lato, (a, b) in enumerate(((0, x0), (x1, VISTO_W))):
-        for x in range(a, b):
-            colmo = 12 + (x * 3) % 7
-            for y in range(colmo, ORIZZONTE):
-                t.punto(x, y, COTTO[3] if (y - colmo) % 3 else COTTO[2])
-            t.punto(x, colmo, COTTO[4])
-        for x in range(a, b, 9):
-            conci(t, x, 20, 8, ORIZZONTE - 20, toni, rng, alto=3, largo=(4, 6))
-            t.rett(x + 3, 23, 2, 3, NERO)
+    # ai lati la citta': case a schiera coi tetti a capanna, la falda di sinistra in luce
+    for a, b in ((0, x0), (x1, VISTO_W)):
+        for n, casa in enumerate(range(a, b, 20)):
+            alto = (9, 13)[n % 2]
+            conci(t, casa, alto + 8, 20, ORIZZONTE - alto - 8, toni, rng, alto=3, largo=(4, 6))
+            for x in range(casa, casa + 20):
+                colmo = alto + abs(2 * (x - casa) - 19) // 5
+                for y in range(colmo, alto + 9):
+                    luce = 3 if x < casa + 10 else 2
+                    t.punto(x, y, COTTO[luce + 1] if y == colmo else COTTO[luce - 1 if (y - colmo) % 3 == 0 else luce])
+            for x in (casa + 4, casa + 13):
+                t.rett(x, alto + 11, 3, 4, NEUTRI[1])
     # il lastrico a corsi
     suolo_prospettico(t, ORIZZONTE, PANNELLO_Y, (PIETRA[2], PIETRA[3], PIETRA[4]), rng)
     ombra_portata_sotto(t, 0, VISTO_W, ORIZZONTE, 3)
@@ -384,8 +390,10 @@ def rito(t, rng):
     il pavimento di cotto; le macchie di luce sul pavimento cadono verso destra."""
     for y in range(0, ORIZZONTE + 2):
         for x in range(VISTO_W):
-            t.punto(x, y, NEUTRI[1] if (x // 4 + y // 3) % 7 else NEUTRI[2])
-    for fx in (30, 110, 190):                    # le finestre alte, la vetrata piu' chiara al centro
+            # il muro nella penombra a grandi conci: il tratteggio di prima pareva pioggia e confondeva gli spettri
+            giunto = y % 8 == 7 or (x + (y // 8) * 11) % 22 == 0
+            t.punto(x, y, NEUTRI[1] if giunto else PIETRA[0])
+    for fx in (19, 99, 179):                     # fra colonna e colonna: le finestre alte, la vetrata piu' chiara al centro
         for y in range(3, 18):
             for x in range(fx, fx + 12):
                 arco = ((x + 0.5 - fx - 6) / 6) ** 2 + ((y + 0.5 - 9) / 6) ** 2 <= 1 or y >= 9
@@ -402,7 +410,7 @@ def rito(t, rng):
     # il pavimento: le pianelle di cotto a corsi
     suolo_prospettico(t, ORIZZONTE, PANNELLO_Y, (COTTO[1], COTTO[2], COTTO[3]), rng)
     # le macchie di luce delle finestre, oblique verso destra
-    for fx in (30, 110, 190):
+    for fx in (19, 99, 179):
         for y in range(ORIZZONTE + 4, PANNELLO_Y):
             d = (y - ORIZZONTE) * 0.6
             for x in range(int(fx + d), int(fx + d + 10 + d / 3)):
@@ -419,16 +427,18 @@ def gola(t, rng):
     for x in range(VISTO_W):
         cielo_fino = max(0, 12 - abs(x - 120) // 6)
         for y in range(cielo_fino, ORIZZONTE + 4):
-            strato = (y + x // 10) // 3
+            # gli strati scendono verso il fondo della gola dalle due parti: con una sola pendenza le due pareti
+            # non combaciavano e in mezzo si vedeva un taglio verticale
+            strato = (y - (119 - abs(x - 120)) // 10) // 3
             c = fasce[strato % len(fasce)]
             # luce sulla parete di sinistra, ombra su quella di destra
-            if x > 140 and c[1] > 1:
+            if x >= 120 + (y - 12) // 3 * 2 and c[1] > 1:
                 c = (c[0], c[1] - 1)
             t.punto(x, y, c)
     for x in range(VISTO_W):                        # il limite K-Pg: una riga d'argilla scura
-        t.punto(x, 21 - (x // 10) % 3 + x // 40, NEUTRI[1])
-    for k in range(10):                             # l'edera
-        cx, cy = (k * 47 + 9) % VISTO_W, 22 + (k * 13) % 8
+        t.punto(x, 18 + (119 - abs(x - 120)) // 10, NEUTRI[1])
+    edera = [((k * 47 + 9) % VISTO_W, 22 + (k * 13) % 8) for k in range(10)]
+    for cx, cy in edera + [(128, 27)]:              # un ciuffo copre l'angolo in fondo
         t.ellisse(cx, cy, 4, 3, VERDE[1])
         t.ellisse(cx - 1, cy - 1, 2, 1, VERDE[2])
     # il greto: ghiaia, e il torrente in diagonale
@@ -453,6 +463,9 @@ def pannello(t):
         for x in range(VISTO_W):
             bordo = y in (PANNELLO_Y, PANNELLO_Y + 1, VISTO_H - 2, VISTO_H - 1) or x in (0, 1, VISTO_W - 2, VISTO_W - 1)
             t.px[y][x] = PANNELLO[2] if bordo else (NERO if (y + x) % 7 else PANNELLO[1])
+    # il tremito scopre fino a 3 righe sotto la scena: continuano il suolo, non la cornice
+    for y in range(PANNELLO_Y, PANNELLO_Y + 3):
+        t.px[y][:VISTO_W] = t.px[PANNELLO_Y - 1][:VISTO_W]
 
 
 def fondale(indice):
