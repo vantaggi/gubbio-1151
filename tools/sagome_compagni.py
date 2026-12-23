@@ -5,7 +5,7 @@ Stesso formato del giocatore: le direzioni giu', su, destra (sinistra = destra s
 l'una (6 di camminata coi tempi di A6, riposo, respiro A5), i piedi alla riga 31 (M1) e l'ombra 10x3 sotto
 (L4). Le vesti e i colori sono quelli della battaglia (tools/sagome_battaglia.py): Giorgio col ciuffo biondo,
 la cotta di ferro, la sopravveste bianca con la croce rossa, lo scudo azzurro e la spada; Antonio col saio
-bruno, il cappuccio, la barba bianca e il bastone con la fiammella in punta (la gialla della battaglia, 2 px). Giorgio e' alto come Ubaldo
+bruno, il cappuccio, la barba bianca e il bastone a tau col campanello d'oro (2 px), come in battaglia. Giorgio e' alto come Ubaldo
 senza mitria; Antonio un poco piu' basso e curvo (la testa piu' bassa e in avanti), come in C3.
 
     python tools/sagome_compagni.py                 # scrive include/compagni.h
@@ -72,38 +72,42 @@ def giorgio_giu(f):
         t.rett(c - 3 + (lato > 0) * 4, 30 + (1 if piede == lato else 0) - (1 if piede == -lato else 0), 2, 1)
     # le gambe di ferro (le calze di maglia) e la cotta
     t.parte_nuova("gambe", "ferro").rett(c - 3, 25 + dy, 7, 5 - dy)
+    t.dettaglio_rett(c - 2, 28, 5, 2, ("ferro", 1))                       # la luce ferma, che il busto non copre mai,
+    t.dettaglio_rett(c - 2, 28, 1, 1, ("ferro", 2))
+    t.dettaglio_rett(c, 28, 1, 2, "occhio")                               # e le due gambe staccate
     t.parte_nuova("cotta", "ferro").poligono([(c - 4, 17 + dy), (c + 5, 17 + dy), (c + 5, 26 + dy), (c - 4, 26 + dy)])
     t.parte_nuova("sopravveste", "bianco").poligono([(c - 3, 18 + dy), (c + 4, 18 + dy), (c + 4 + (piede > 0), 27 + dy),
                                                    (c - 3 - (piede < 0), 27 + dy)])
-    t.dettaglio_linea(c + 0.5, 19 + dy, c + 0.5, 25 + dy, "rosso")        # la croce
-    t.dettaglio_linea(c - 1.5, 21 + dy, c + 2.5, 21 + dy, "rosso")
+    t.dettaglio_rett(c - 1, 18 + dy, 1, 6, "rosso")                       # la croce, a sinistra dello scudo
+    t.dettaglio_rett(c - 3, 20 + dy, 5, 1, "rosso")
     t.dettaglio_rett(c - 3, 24 + dy, 7, 1, ("ferro", 0))                   # la cintura
     # le braccia di ferro, la mano destra con la spada a terra
     t.parte_nuova("braccio_d", "ferro").rett(c - 6, 18 + dy, 2, 6)
-    t.parte_nuova("mano_d", "pelle").rett(c - 6, 24 + dy, 2, 1)
+    t.parte_nuova("mano_d", "pelle").rett(c - 6, 22 + dy, 2, 2)
     t.parte_nuova("lama", "bianco")
     for y in range(25 + dy, 31):
         t.punto(c - 6, y)
-    t.parte_nuova("guardia", "ferro").rett(c - 7, 24 + dy, 4, 1)
+    t.parte_nuova("guardia", "biondo").rett(c - 7, 24 + dy, 3, 1)         # l'elsa d'oro, come di lato
     # lo scudo a goccia sul braccio sinistro
-    t.parte_nuova("scudo", "azzurro").poligono([(c + 4, 18 + dy), (c + 9, 18 + dy), (c + 9, 23 + dy), (c + 6.5, 27 + dy),
-                                              (c + 4, 23 + dy)])
-    t.dettaglio_linea(c + 6.5, 19 + dy, c + 6.5, 25 + dy, ("bianco", 2))
-    t.dettaglio_linea(c + 5, 21 + dy, c + 8, 21 + dy, ("bianco", 2))
+    t.parte_nuova("scudo", "azzurro").poligono([(c + 2, 18 + dy), (c + 7, 18 + dy), (c + 7, 23 + dy), (c + 4.5, 27 + dy),
+                                              (c + 2, 23 + dy)])
+    t.dettaglio_rett(c + 4, 19 + dy, 1, 6, ("bianco", 2))
+    t.dettaglio_rett(c + 3, 21 + dy, 3, 1, ("bianco", 2))
     # la testa: viso giovane senza barba, il ciuffo biondo
     t.parte_nuova("testa", "pelle").ellisse(c + 0.5, 13.5 + dy, 3, 3.2)
     t.parte_nuova("capelli", "biondo").poligono([(c - 2.8, 13 + dy), (c - 2.6, 10.5 + dy), (c - 0.5, 9.3 + dy),
                                                (c + 2.5, 9.5 + dy), (c + 3.8, 11 + dy), (c + 3.8, 13 + dy),
                                                (c + 2.5, 11.6 + dy), (c - 1, 11.6 + dy)])
-    t.dettaglio(c - 1, 13 + dy, "occhio")
-    t.dettaglio(c + 2, 13 + dy, "occhio")
+    t.dettaglio_rett(c + 1, 13 + dy, 1, 2, ("pelle", 1))   # in ombra solo l'ultima colonna del viso
+    t.dettaglio(c - 1, 13 + dy, "occhio")                    # gli occhi simmetrici sul viso di 5 pixel
+    t.dettaglio(c + 1, 13 + dy, "occhio")
     t.dettaglio(c + 0.5, 15.2 + dy, ("pelle", 0))
     return t
 
 
 def giorgio_su(f):
     """Di schiena: la nuca bionda, la sopravveste bianca con la croce, lo scudo che sporge a sinistra; la spada,
-    davanti, non si vede."""
+    nella destra, sta dall'altra parte."""
     t = _tela_g()
     piede, dy = _moto(f)
     c = X0 + 8
@@ -111,16 +115,22 @@ def giorgio_su(f):
     for lato in (-1, 1):
         t.rett(c - 3 + (lato > 0) * 4, 30 - (1 if piede == lato else 0), 2, 1)
     t.parte_nuova("gambe", "ferro").rett(c - 3, 25 + dy, 7, 5 - dy)
-    t.parte_nuova("braccio_d", "ferro").rett(c + 5, 18 + dy, 2, 6)        # la spada resta davanti, non si vede
+    t.dettaglio_rett(c - 2, 28, 5, 2, ("ferro", 1))                       # la luce ferma, che il busto non copre mai,
+    t.dettaglio_rett(c - 2, 28, 1, 1, ("ferro", 2))
+    t.dettaglio_rett(c, 28, 1, 2, "occhio")                               # e le due gambe staccate
+    t.parte_nuova("braccio_d", "ferro").rett(c + 5, 18 + dy, 2, 6)
+    t.parte_nuova("lama", "bianco").rett(c + 5, 25 + dy, 1, 5 - dy)       # la spada nella destra, dall'altra parte
+    t.parte_nuova("guardia", "biondo").rett(c + 4, 24 + dy, 3, 1)
     t.parte_nuova("cotta", "ferro").poligono([(c - 4, 17 + dy), (c + 5, 17 + dy), (c + 5, 26 + dy), (c - 4, 26 + dy)])
     t.parte_nuova("sopravveste", "bianco").poligono([(c - 3, 18 + dy), (c + 4, 18 + dy), (c + 4 + (piede > 0), 27 + dy),
                                                    (c - 3 - (piede < 0), 27 + dy)])
     t.dettaglio_linea(c + 0.5, 19 + dy, c + 0.5, 25 + dy, "rosso")        # la croce anche dietro
     t.dettaglio_linea(c - 1.5, 21 + dy, c + 2.5, 21 + dy, "rosso")
-    t.parte_nuova("scudo", "azzurro").poligono([(c - 8, 18 + dy), (c - 3, 18 + dy), (c - 3, 23 + dy), (c - 5.5, 27 + dy),
-                                              (c - 8, 23 + dy)])
+    t.parte_nuova("scudo", "azzurro").poligono([(c - 7, 18 + dy), (c - 2, 18 + dy), (c - 2, 23 + dy), (c - 4.5, 27 + dy),
+                                              (c - 7, 23 + dy)])
     t.parte_nuova("collo", "pelle").rett(c - 1, 15 + dy, 4, 2)
-    t.parte_nuova("capelli", "biondo").ellisse(c + 0.5, 12.6 + dy, 3.1, 3.1)
+    t.parte_nuova("capelli", "biondo").poligono([(c - 1, 9 + dy), (c + 2, 9 + dy), (c + 4, 11 + dy), (c + 4, 14 + dy),
+                                               (c + 2.5, 16 + dy), (c - 1.5, 16 + dy), (c - 3, 14 + dy), (c - 3, 11 + dy)])
     return t
 
 
@@ -135,15 +145,17 @@ def giorgio_destra(f):
     t.rett(c - 2 - apre, 30, 3, 1)
     t.rett(c + 1 + apre, 30, 3, 1)
     t.parte_nuova("gambe", "ferro").poligono([(c - 2, 25 + dy), (c + 2, 25 + dy), (c + 2 + apre, 30), (c - 2 - apre, 30)])
+    t.dettaglio_rett(c - 2, 28, 3, 1, ("ferro", 1))
     t.parte_nuova("cotta", "ferro").poligono([(c - 3, 17 + dy), (c + 3, 17 + dy), (c + 3, 26 + dy), (c - 3, 26 + dy)])
     t.parte_nuova("sopravveste", "bianco").poligono([(c - 2, 18 + dy), (c + 3, 18 + dy), (c + 3 + apre // 2, 27 + dy),
                                                    (c - 3 - apre // 2, 27 + dy)])
     t.dettaglio_linea(c + 1.5, 19 + dy, c + 1.5, 25 + dy, "rosso")
     t.parte_nuova("braccio", "ferro").arto([(c + 1, 18 + dy), (c + 2, 22 + dy), (c + 4, 23 + dy)], 2)
     t.parte_nuova("mano", "pelle").rett(c + 4, 22 + dy, 2, 2)
-    # la spada dritta e corta, inclinata di 45 gradi verso il basso: la lama chiara, l'elsa d'oro nella mano
-    t.dettaglio_linea(c + 6, 24 + dy, c + 8, 26 + dy, ("bianco", 2))
-    t.dettaglio(c + 6, 23 + dy, ("biondo", 1))
+    # la spada puntata a terra come di fronte: elsa d'oro nella mano, lama dritta (in diagonale a un pixel si
+    # leggeva come una catenella)
+    t.parte_nuova("lama", "bianco").rett(c + 5, 25 + dy, 1, 5 - dy)
+    t.parte_nuova("guardia", "biondo").rett(c + 4, 24 + dy, 3, 1)
     # lo scudo sul braccio verso la camera: davanti al corpo, con la croce bianca
     t.parte_nuova("scudo", "azzurro").poligono([(c - 4, 18 + dy), (c + 1, 18 + dy), (c + 1, 23 + dy), (c - 1.5, 27 + dy),
                                               (c - 4, 23 + dy)])
@@ -151,7 +163,7 @@ def giorgio_destra(f):
     t.dettaglio_linea(c - 3, 21 + dy, c, 21 + dy, ("bianco", 2))
     t.parte_nuova("testa", "pelle").ellisse(c + 1, 13.5 + dy, 2.8, 3.2)
     t.rett(c + 3.5, 14 + dy, 1, 1)                                            # il naso
-    t.parte_nuova("capelli", "biondo").poligono([(c - 2, 15 + dy), (c - 2.2, 11 + dy), (c, 9.4 + dy), (c + 3, 9.6 + dy),
+    t.parte_nuova("capelli", "biondo").poligono([(c - 2, 15 + dy), (c - 2.2, 11 + dy), (c, 9 + dy), (c + 3, 9 + dy),
                                                (c + 4, 11.5 + dy), (c + 1.5, 11.5 + dy), (c + 0.5, 13 + dy),
                                                (c - 0.5, 15.5 + dy)])
     t.dettaglio(c + 2, 13 + dy, "occhio")
@@ -163,11 +175,20 @@ def _tela_a():
     return SB.Figura(32, PALETTE_ANTONIO, IND_A, SING_A)
 
 
+def _tau(t, x, y):
+    """La testa del bastone: il traverso del tau e il campanello che pende verso il viso, come in battaglia, nel
+    ritratto e nelle cinematiche (prima in citta' finiva con una punta chiara)."""
+    verso = -1 if x > X0 + 8 else 1
+    t.rett(x - 1, y - 1, 3, 1)
+    t.dettaglio_rett(x + verso, y, 1, 2, "fiamma")
+
+
 def antonio_giu(f):
     """Di fronte: il saio bruno fino ai piedi col cordone, il cappuccio sulla testa, la barba bianca lunga, il
-    bastone nella sinistra (a destra di chi guarda) con la fiammella in punta."""
+    bastone nella sinistra (a destra di chi guarda) a tau col campanello."""
     t = _tela_a()
     piede, dy = _moto(f)
+    da = 0 if f == RESPIRO else dy              # il bastone poggia a terra: nel respiro resta fermo
     c = X0 + 8
     t.parte_nuova("piedi", "pelle")
     for lato in (-1, 1):
@@ -178,20 +199,22 @@ def antonio_giu(f):
     t.dettaglio_linea(c - 1, 24 + dy, c - 1 + o, 28, "corda")
     t.parte_nuova("maniche", "saio").rett(c - 5, 19 + dy, 11, 3)
     t.parte_nuova("mani", "pelle").rett(c - 1, 21 + dy, 3, 1)
-    # il bastone con la fiammella
+    # il bastone a tau
     t.parte_nuova("tau", "bastone")
-    for y in range(9 + dy, 31):
-        t.punto(c + 7, y)
-    t.dettaglio_rett(c + 7, 7 + dy, 1, 2, "fiamma")                       # la fiammella in punta (2 px)
-    t.parte_nuova("mano_s", "pelle").rett(c + 6, 20 + dy, 2, 2)
+    for y in range(9 + da, 31):
+        t.punto(c + 5, y)
+    _tau(t, c + 5, 9 + da)
+    t.parte_nuova("mano_s", "pelle").rett(c + 4, 20 + da, 2, 2)
     # la testa nel cappuccio, la barba bianca fin sul petto
     t.parte_nuova("cappuccio", "saio").ellisse(c + 0.5, 13 + dy, 4.2, 4.4)
     t.parte_nuova("viso", "pelle").ellisse(c + 0.5, 13.8 + dy, 2.6, 2.6)
     t.parte_nuova("barba", "bianco").poligono([(c - 2.4, 14.6 + dy + 2), (c + 3.4, 14.6 + dy + 2), (c + 2.4, 19.5 + dy + 2),
                                              (c + 0.5, 20.5 + dy + 2), (c - 1.4, 19.5 + dy + 2)])
-    t.dettaglio(c - 1, 13 + dy, "occhio")
-    t.dettaglio(c + 2, 13 + dy, "occhio")
-    t.dettaglio_rett(c - 1.5, 12 + dy, 5, 1, ("bianco", 1))               # le sopracciglia bianche
+    t.dettaglio_rett(c + 1, 13 + dy, 1, 2, ("pelle", 1))   # in ombra solo l'ultima colonna del viso
+    t.dettaglio(c - 1, 13 + dy, "occhio")                    # gli occhi simmetrici sul viso di 5 pixel
+    t.dettaglio(c + 1, 13 + dy, "occhio")
+    t.dettaglio(c - 1, 12 + dy, ("bianco", 1))        # le sopracciglia bianche, staccate: unite parevano una benda
+    t.dettaglio(c + 1, 12 + dy, ("bianco", 1))
     return t
 
 
@@ -199,20 +222,25 @@ def antonio_su(f):
     """Di schiena: il cappuccio a punta, il saio, il bastone che sporge a sinistra."""
     t = _tela_a()
     piede, dy = _moto(f)
+    da = 0 if f == RESPIRO else dy              # il bastone poggia a terra: nel respiro resta fermo
     c = X0 + 8
     t.parte_nuova("piedi", "pelle")
     for lato in (-1, 1):
         t.rett(c - 3 + (lato > 0) * 4, 30 - (1 if piede == lato else 0), 2, 1)
-    t.parte_nuova("tau", "bastone")
-    for y in range(9 + dy, 31):
-        t.punto(c - 6, y)
-    t.dettaglio_rett(c - 6, 7 + dy, 1, 2, "fiamma")
     o = piede
-    t.parte_nuova("saio", "saio").poligono([(c - 4, 17 + dy), (c + 5, 17 + dy), (c + 6 + o, 30), (c - 5 + o, 30)])
+    t.parte_nuova("saio", "saio").poligono([(c - 4, 17 + dy), (c + 5, 17 + dy), (c + 6 + o, 30), (c - 5 + max(o, 0), 30)])
     t.dettaglio_rett(c - 3, 23 + dy, 8, 1, "corda")
-    t.parte_nuova("cappuccio", "saio").poligono([(c - 3.6, 18 + dy + 2), (c - 4, 12 + dy + 2), (c - 1.5, 9 + dy + 2), (c + 2.5, 9 + dy + 2),
-                                               (c + 5, 12 + dy + 2), (c + 4.6, 18 + dy + 2), (c + 0.5, 21 + dy + 2)])
-    t.parte_nuova("mano", "pelle").rett(c - 6, 20 + dy, 2, 2)
+    # il cappuccio alzato: la testa tonda che si stringe al collo e la punta che ricade fra le spalle
+    t.parte_nuova("mantellina", "saio").poligono([(c - 4, 17 + dy), (c + 5, 17 + dy), (c + 4, 21 + dy), (c + 0.5, 22.5 + dy),
+                                                (c - 3, 21 + dy)])
+    t.parte_nuova("cappuccio", "saio").ellisse(c + 0.5, 13 + dy, 4.2, 4.4)
+    t.dettaglio_rett(c, 17 + dy, 1, 3, "corda")
+    # il bastone passa davanti alla tonaca, che nel passo lo copriva a meta'
+    t.parte_nuova("tau", "bastone")
+    for y in range(9 + da, 31):
+        t.punto(c - 5, y)
+    _tau(t, c - 5, 9 + da)
+    t.parte_nuova("mano", "pelle").rett(c - 5, 20 + da, 2, 2)
     return t
 
 
@@ -220,6 +248,7 @@ def antonio_destra(f):
     """Di profilo verso destra, curvo: il cappuccio, la barba che scende avanti, il bastone piantato davanti."""
     t = _tela_a()
     piede, dy = _moto(f)
+    da = 0 if f == RESPIRO else dy              # il bastone poggia a terra: nel respiro resta fermo
     c = X0 + 7
     apre = abs(piede) * 2
     t.parte_nuova("piedi", "pelle")
@@ -228,11 +257,11 @@ def antonio_destra(f):
     t.parte_nuova("saio", "saio").poligono([(c - 3, 17 + dy), (c + 3, 17 + dy), (c + 4 + apre, 30), (c - 4 - apre, 30)])
     t.dettaglio_rett(c - 3, 23 + dy, 7, 1, "corda")
     t.parte_nuova("tau", "bastone")
-    for y in range(9 + dy, 31):
-        t.punto(c + 7, y)
-    t.dettaglio_rett(c + 7, 7 + dy, 1, 2, "fiamma")                       # la fiammella in punta (2 px)
-    t.parte_nuova("braccio", "saio").arto([(c + 1, 18 + dy), (c + 3, 21 + dy), (c + 5, 21 + dy)], 2)
-    t.parte_nuova("mano", "pelle").rett(c + 6, 20 + dy, 1, 2)
+    for y in range(9 + da, 31):
+        t.punto(c + 5, y)
+    _tau(t, c + 5, 9 + da)
+    t.parte_nuova("braccio", "saio").arto([(c + 1, 18 + dy), (c + 3, 21 + dy), (c + 4, 21 + dy)], 2)
+    t.parte_nuova("mano", "pelle").rett(c + 4, 20 + da, 2, 2)
     t.parte_nuova("cappuccio", "saio").ellisse(c, 13 + dy, 4, 4.4)
     t.parte_nuova("viso", "pelle").ellisse(c + 2, 13.8 + dy, 2.2, 2.6)
     t.parte_nuova("barba", "bianco").poligono([(c + 0.5, 15 + dy + 2), (c + 4, 15 + dy + 2), (c + 3.5, 20 + dy + 2), (c + 1.5, 20 + dy + 2)])
@@ -330,7 +359,7 @@ def header():
                 f"inline constexpr uint16_t PALETTE_{nome}[16] = {{",
                 _blocchi([S.colore(pal, r) for r in PALETTE[chi]], 8, lambda v: f"0x{v:04X}"), "};", "",
                 f"inline constexpr uint16_t PALETTE_{nome}_NOTTE[16] = {{",
-                _blocchi([S.colore(pal, r, True) for r in PALETTE[chi]], 8, lambda v: f"0x{v:04X}"), "};", ""]
+                _blocchi([S.colore_figura_notte(pal, r) for r in PALETTE[chi]], 8, lambda v: f"0x{v:04X}"), "};", ""]
     out += ["}", "", "#endif", ""]
     return "\n".join(out)
 

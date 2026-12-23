@@ -18,8 +18,9 @@ Regole dello standard che valgono qui:
       notte prende le rampe 'notte' (L5)
 
 La palette (16 voci, la stessa per tutti: il GBA ha 16 palette di sprite e in una piazza stanno 15 persone):
-  0 trasparente, 1 contorno (neutri 0), 2-4 pelle, 5-7 legno e cuoio 1-3, 8 ombra del suolo (pietra 1),
-  9-11 neutri 2-4 (lana, ferro, lino), 12-14 vermiglio 1-3, 15 verde dei monti 2.
+  0 trasparente, 1 contorno (neutri 0), 2 azzurro di guado (cielo e acqua 2), 3-4 pelle (gli stessi due toni di
+  Ubaldo, Giorgio e Antonio), 5-7 legno e cuoio 1-3, 8 ombra del suolo (pietra 1),
+  9-11 neutri 2-4 (lana, ferro, lino), 12-13 vermiglio 1-2, 14-15 verde dei monti 1-2.
 
     python3 tools/figure_popolo.py tavola.png        # la tavola di controllo (Pillow)
 """
@@ -31,33 +32,36 @@ import sys
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RADICE, "tools"))
 import sagome_battaglia as SB  # noqa: E402
+sys.path.insert(0, os.path.join(RADICE, "stile"))
+import stile as S  # noqa: E402
 
 LATO_W, LATO_H = 16, 32
 POSE_JSON = json.load(open(os.path.join(RADICE, "stile", "dati", "pose.json"), encoding="utf-8"))
 
 PALETTE_POPOLO = [
     ("neutri", 0), ("neutri", 0),
-    ("pelle", 0), ("pelle", 1), ("pelle", 2),
+    ("cielo e acqua", 2), ("pelle", 1), ("pelle", 2),
     ("legno e cuoio", 1), ("legno e cuoio", 2), ("legno e cuoio", 3),
     ("pietra calcarea", 1),
     ("neutri", 2), ("neutri", 3), ("neutri", 4),
-    ("vermiglio comunale", 1), ("vermiglio comunale", 2), ("vermiglio comunale", 3),
-    ("verde dei monti", 2),
+    ("vermiglio comunale", 1), ("vermiglio comunale", 2),
+    ("verde dei monti", 1), ("verde dei monti", 2),
 ]
 OMBRA_SUOLO = 8
 # i materiali: (ombra, base, luce) come indici di PALETTE_POPOLO
 MATERIALI = {
-    "pelle": (2, 3, 4),
+    "pelle": (3, 4, 4),         # come SB.PELLE: la gente ha la faccia chiara dei protagonisti
     "cuoio": (5, 6, 7),         # legno, cuoio, saio, capelli castani
     "scuro": (5, 5, 6),         # capelli neri e mori, ferro brunito
     "lana": (9, 10, 11),        # lana grezza, ferro, lino
     "grigio": (9, 9, 10),       # ferro, capelli grigi
     "lino": (10, 11, 11),       # bianco: veli, camicie, barbe bianche
-    "rosso": (12, 13, 14),      # vermiglio comunale
-    "verde": (15, 15, 7),       # il verde dei monti (una voce sola: luce sul cuoio chiaro)
-    "biondo": (6, 7, 7),
+    "rosso": (12, 13, 3),       # vermiglio comunale (la luce e' il rosa della pelle, quasi lo stesso del tono 3)
+    "verde": (14, 15, 7),       # il verde dei monti (luce sul cuoio chiaro)
+    "blu": (9, 2, 10),          # panno tinto col guado (una voce sola: ombra e luce sui neutri)
+    "biondo": (6, 7, 7),        # paglia e legno chiaro: solo oggetti, mai vesti ne' capelli (e' il tono del lastrico)
 }
-SINGOLI = {"occhio": 1, "oro": 7, "brace": 14, "bianco": 11, "ombra": OMBRA_SUOLO}
+SINGOLI = {"occhio": 1, "oro": 7, "brace": 13, "bianco": 11, "ombra": OMBRA_SUOLO}
 DIREZIONI = ("giu", "su", "destra")
 FOTOGRAMMI_CAMMINATA = len(POSE_JSON["animazioni"]["camminata"]["fotogrammi"])
 
@@ -76,7 +80,7 @@ class Giunti:
 
         def p(nome, sopra=True):
             x, y = g[nome]
-            if scala != 1.0:
+            if scala != 1.0 and sopra:
                 y = piedi - (piedi - y) * scala
                 x = 8 + (x - 8) * (0.85 + 0.15 * scala)
             if sopra:
@@ -98,12 +102,13 @@ def giunti_di(animazione, fotogramma, direzione, giu=0, scala=1.0):
 class Costume:
     def __init__(self, veste="cuoio", lunga=False, calze="cuoio", scarpe="scuro", capelli=("cuoio", "corti"),
                  barba=None, grembiule=None, cintura=None, mantello=None, giu=0, scala=1.0, largo=0,
-                 accessorio=None, maniche=None):
+                 accessorio=None, maniche=None, sotto="scuro"):
         self.veste, self.lunga, self.calze, self.scarpe = veste, lunga, calze, scarpe
         self.capelli, self.barba, self.grembiule, self.cintura = capelli, barba, grembiule, cintura
         self.mantello, self.giu, self.scala, self.largo = mantello, giu, scala, largo
         self.accessorio = accessorio
         self.maniche = maniche or veste
+        self.sotto = sotto              # i capelli che escono dal copricapo o attorno alla testa calva
 
     def con(self, **kw):
         c = Costume.__new__(Costume)
@@ -171,98 +176,152 @@ def _braccio(f, s, c, spalla, mano):
     f.parte_nuova("mano", "pelle").rett(mano[0] - 1, mano[1] - 0.5, 2, 2)
 
 
+# Le teste sono disegnate a mano, un modello per direzione e stile: a 6 pixel di faccia un'ellisse ombreggiata non
+# basta a dire chi e' (revisione del 23 dic 2026: nuche color pelle, capelli del tono del lastrico, visi scuri).
+# Prima colonna = testa - 4, prima riga = testa - 4. L M N = luce, base e ombra del copricapo o dei capelli;
+# q r = i capelli sotto il copricapo (base, ombra); s d = pelle (base, ombra); e = occhio; il resto e' vuoto.
+_VISO = [".sessed.", ".sssssd.", "..ssdd..", "...dd..."]
+_VISO_LATO = [".qqdses..", ".qqsssss.", "..qssdd..", "...ddd..."]
+TESTE = {
+    "corti": {
+        "giu": ["..LLMM..", ".LMMMMN.", ".MMMMMN.", ".MssssN."] + _VISO,
+        "su": ["..LLMM..", ".LMMMMN.", ".MMMMMN.", ".MMMMMN.", ".MMMMMN.", ".MMMMNN.", "..MNNN..", "...dd..."],
+        "destra": ["..LLMM...", ".LMMMMM..", ".MMMMMN..", ".MMMsss..", ".MMdses..", ".MMsssss.", "..Nssdd..", "...ddd..."],
+    },
+    "berretto": {
+        "giu": ["..LMMM..", ".LMMMMN.", ".MMMMMN.", "NNNNNNNN"] + _VISO,
+        "su": ["..LMMM..", ".LMMMMN.", ".MMMMMN.", "NNNNNNNN", ".qqqqqr.", ".qqqqrr.", "..qrrr..", "...dd..."],
+        "destra": ["..LMMM...", ".LMMMMN..", ".MMMMMN..", "NNNNNNNN."] + _VISO_LATO,
+    },
+    "elmo": {
+        "giu": ["...LM...", "..LMMN..", ".LMMMMN.", "NLMMMMNN"] + _VISO,
+        "su": ["...LM...", "..LMMN..", ".LMMMMN.", "NLMMMMNN", ".MMMMMN.", ".MMMMMN.", "..NNNN..", "...dd..."],
+        "destra": ["...LM....", "..LMMN...", ".LMMMMN..", "NLMMMMNN.", ".MNdses..", ".MNsssss.", "..Nssdd..", "...ddd..."],
+    },
+    "calvo": {
+        "giu": ["..ssss..", ".ssssss.", ".sssssd.", "qssssssr", "qsessedr", ".sssssd.", "..ssdd..", "...dd..."],
+        "su": ["..ssss..", ".ssssss.", ".sssssd.", "qsssssdr", "qqqqqqqr", ".qqqqrr.", "..dddd..", "...dd..."],
+        "destra": ["..ssss...", ".ssssss..", ".ssssss..", ".qqssss..", ".qqdses..", ".qqsssss.", "..rssdd..", "...ddd..."],
+    },
+    "velo": {
+        "giu": ["..LMMM..", ".LMMMMN.", "LMMMMMNN", "MssssssN", "MsessedN", "MsssssdN", "MMssddNN", "MMMddNNN", ".MMMNNN."],
+        "su": ["..LMMM..", ".LMMMMN.", "LMMMMMNN", "MMMMMMNN", "MMMMMMNN", "MMMMMMNN", "MMMMMMNN", "MMMMMNNN", ".MMMNNN."],
+        "destra": ["..LMMM...", ".LMMMMM..", "LMMMMMM..", "MMMMNss..", "MMMNses..", "MMMNssss.", "MMMNsdd..", "MMMNNd...", ".MMMNN..."],
+    },
+    "cappuccio": {
+        "giu": ["...LM...", "..LMMN..", ".LMMMMN.", "LMNNNNMN", "MsessedN", "MsssssdN", "MMNsddNN", ".MMNNNN.", ".MMMMNN."],
+        "su": ["...LM...", "..LMMN..", ".LMMMMN.", "LMMMMMNN", "MMMMMMNN", "MMMMMMNN", ".MMMMNN.", "..MMNN..", "...MN..."],
+        "destra": ["..LMM....", ".LMMMM...", "LMMMMMN..", "MMMMNNs..", "MMMNdes..", "MMMNssss.", "MMMNsdd..", ".MMNNN...", "..MMNN..."],
+    },
+    "lunghi": {
+        "giu": ["..LLMM..", ".LMMMMN.", "LMMMMMMN", "MMssssNN", "MsessedN", "MsssssdN", "MMssddNN", "MM.dd.NN", "MM....NN", "MN....NN", ".N....N."],
+        "su": ["..LLMM..", ".LMMMMN.", "LMMMMMNN", "MMLMMMNN", "MMMMMMNN", "MMMMMMNN", "MMMMMMNN", "MMMMMMNN", "MMMMMMNN", ".MMMMNN.", "..MNNN.."],
+        "destra": ["..LLMM...", ".LMMMMN..", "LMMMMMM..", "MMMMMss..", "MMMdses..", "MMMsssss.", "MMMNsdd..", "MMMNdd...", "MMMN.....", ".MMN.....", "..N......"],
+    },
+}
+# la barba: sotto la bocca, coi basettoni; la riga sotto gli occhi resta di pelle. b B = base e ombra
+BARBE = {
+    "giu": {6: ".b....B.", 7: ".bbbbbB.", 8: "..bbbB..", 9: "...bB..."},
+    "destra": {6: "....b....", 7: "....bbbB.", 8: ".....bbB.", 9: "......B.."},
+}
+
+
 def _testa(f, s, c, direzione):
-    tx, ty = s.testa
-    r = 3.3 * (0.9 + 0.1 * s.scala)
-    f.parte_nuova("testa", "pelle").ellisse(tx, ty, r, r + 0.3)
-    if direzione == "destra":
-        f.rett(tx + r - 0.4, ty + 0.5, 1, 1)           # il naso
+    x0, y0 = int(math.floor(s.testa[0])) - 4, int(math.floor(s.testa[1])) - 4
     mat, stile = c.capelli
-    # i capelli e i copricapi: dettagli piatti sopra la testa, a meno che non siano un pezzo (velo, cappuccio)
-    if stile in ("velo", "cappuccio"):
-        punti = [(tx - r - 1, ty + 4), (tx - r - 0.8, ty - 1.5), (tx - 1.5, ty - r - 0.5), (tx + 1.5, ty - r - 0.5),
-                 (tx + r + 0.8, ty - 1.5), (tx + r + 1, ty + 4)]
-        f.parte_nuova(stile, mat).poligono(punti)
-        if direzione != "su":
-            # il viso resta scoperto: un ovale di pelle dentro il velo
-            f.parte_nuova("viso", "pelle").ellisse(tx + (1 if direzione == "destra" else 0), ty + 0.6, r - 1.1, r - 0.8)
-    else:
-        for y in range(int(ty - r - 2), int(ty + r + 3)):
-            for x in range(int(tx - r - 2), int(tx + r + 2)):
-                u, v = (x + 0.5 - tx) / (r + 0.5), (y + 0.5 - ty) / (r + 0.6)
-                dentro = u * u + v * v <= 1
-                if stile == "calvo":
-                    continue
-                if stile == "berretto":
-                    if dentro and y < ty - 1:
-                        f.dettaglio(x, y, (mat, 1 if x > tx - 1 else 2))
-                    continue
-                if stile == "lunghi":
-                    lunghi = abs(x + 0.5 - tx) <= r + 0.6 and ty - 1 <= y <= ty + r + 3.5
-                    if direzione == "giu":
-                        lunghi = lunghi and abs(x + 0.5 - tx) > r - 1.3
-                    elif direzione == "destra":
-                        lunghi = lunghi and x + 0.5 < tx - 0.5
-                    if (dentro and (y < ty - 1.2 or direzione == "su")) or lunghi:
-                        f.dettaglio(x, y, (mat, 1 if (x + y) % 5 else 2))
-                    continue
-                # corti
-                if dentro and (y < ty - 1.4 or direzione == "su" or
-                               (direzione == "destra" and x + 0.5 < tx - 0.8) or
-                               (direzione == "giu" and abs(x + 0.5 - tx) > r - 0.6 and y < ty + 1)):
-                    f.dettaglio(x, y, (mat, 1 if x > tx - 1.5 else 2))
-        if stile == "berretto":
-            f.dettaglio_rett(tx - r - 0.5, ty - 1.5, 2 * r + 1, 1, (mat, 0))
-    if c.barba and direzione != "su":
-        # la barba parte sotto la bocca (revisione del custode visivo, 4 nov): fra naso e barba resta una riga di
-        # pelle, con la bocca di un pixel nel tono d'ombra della pelle; poi il mento e la punta
-        if direzione == "giu":
-            f.dettaglio(tx - 0.3, ty + 2, ("pelle", 0))
-            f.dettaglio_rett(tx - 2, ty + 3, 4, 1, (c.barba, 1))
-            f.dettaglio_rett(tx - 1, ty + 4, 2, 1, (c.barba, 0))
-        else:
-            f.dettaglio(tx + 2, ty + 2, ("pelle", 0))
-            f.dettaglio_rett(tx, ty + 3, 3, 1, (c.barba, 1))
-            f.dettaglio(tx + 1, ty + 4, (c.barba, 0))
-    if direzione == "giu":
-        f.dettaglio(tx - 1.5, ty + 0.4, "occhio")
-        f.dettaglio(tx + 1.0, ty + 0.4, "occhio")
-    elif direzione == "destra":
-        f.dettaglio(tx + 1.3, ty + 0.4, "occhio")
+    colori = {"L": (mat, 2), "M": (mat, 1), "N": (mat, 0), "q": (c.sotto, 1), "r": (c.sotto, 0),
+              "s": ("pelle", 1), "d": ("pelle", 0), "e": "occhio"}
+    righe = dict(enumerate(TESTE[stile][direzione]))
+    f.parte_nuova("testa", "pelle")
+    for strato, tinte in ((righe, colori),
+                          (BARBE.get(direzione, {}) if c.barba else {}, {"b": (c.barba, 1), "B": (c.barba, 0)})):
+        for j, riga in strato.items():
+            for i, ch in enumerate(riga):
+                if ch != ".":
+                    f.punto(x0 + i, y0 + j)
+                    f.dettaglio(x0 + i, y0 + j, tinte[ch])
 
 
-_BASI = {t[1] for t in MATERIALI.values()}
-LUCI = {t[2]: t[1] for t in MATERIALI.values() if t[2] != t[1] and t[2] not in _BASI}   # luce -> base
+LUCI = {}   # luce -> basi dei materiali che la usano (i toni sono condivisi: una luce puo' essere la base di un altro)
+for _nome, (_o, _b, _l) in MATERIALI.items():
+    if _l != _b and _nome != "pelle":
+        LUCI.setdefault(_l, set()).add(_b)
+del _nome, _o, _b, _l
+
+
+def base_se_orfana(px, x, y):
+    """P3: la base a cui deve tornare la luce in (x, y), o None. E' orfana se nessuno degli 8 vicini ha il suo tono e
+    almeno 5 sono la base dello stesso materiale; con meno e' un dettaglio disegnato (fibbia, vetro), non una luce."""
+    v = px[y][x]
+    if v not in LUCI:
+        return None
+    vicini = [px[y + j][x + i] for j in (-1, 0, 1) for i in (-1, 0, 1)
+              if (i or j) and 0 <= x + i < len(px[0]) and 0 <= y + j < len(px)]
+    if v in vicini:
+        return None
+    return next((b for b in sorted(LUCI[v]) if vicini.count(b) >= 5), None)
 
 
 def senza_orfani(px):
-    """P3: un pixel di luce che non tocca (negli 8 vicini) nessun altro pixel del suo tono torna al tono base del
-    materiale: la luce corre continua lungo il bordo o non c'e'. Occhi e contorno non si toccano."""
+    """P3: la luce corre continua lungo il bordo o non c'e'. Occhi e contorno non si toccano."""
     out = [r[:] for r in px]
-    h, w = len(px), len(px[0])
-    for y in range(h):
-        for x in range(w):
-            v = px[y][x]
-            if v not in LUCI:
-                continue
-            vicini = [px[y + j][x + i] for j in (-1, 0, 1) for i in (-1, 0, 1)
-                      if (i or j) and 0 <= x + i < w and 0 <= y + j < h]
-            if v not in vicini:
-                out[y][x] = LUCI[v]
+    for y in range(len(px)):
+        for x in range(len(px[0])):
+            b = base_se_orfana(px, x, y)
+            if b is not None:
+                out[y][x] = b
     return out
+
+
+class Tela(SB.Figura):
+    """La Figura di sagome_battaglia, dove un dettaglio ricorda la parte su cui e' dipinto: se poi un'altra parte gli
+    passa davanti (il braccio sulla cintura, un vaso sul viso), il dettaglio sparisce. 'specchio' ribalta la tela."""
+
+    specchio = False
+
+    def _fine(self, x, y):
+        super()._fine(LATO_W - 1 - x if self.specchio else x, y)
+
+    def dettaglio(self, x, y, colore):
+        x, y = int(math.floor(x)), int(math.floor(y))
+        if self.specchio:
+            x = LATO_W - 1 - x
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.dettagli.append((x, y, colore, self.parte[y][x]))
+
+    def pixel(self):
+        self.dettagli = [d[:3] for d in self.dettagli if self.parte[d[1]][d[0]] == d[3]]
+        # le braccia contano come dietro alla veste: hanno gia' la loro luce e la loro ombra, e una seconda riga
+        # scura sul petto (L3) lo riduceva a macchie
+        self.ordine.sort(key=lambda nome: not nome.startswith("braccio#"))
+        return super().pixel()
+
+
+def _con_accessorio(f, s, porta, direzione):
+    f.specchio = direzione == "su" and porta.in_mano
+    porta(f, s, "giu" if f.specchio else direzione)
+    f.specchio = False
 
 
 def figura(c, direzione="giu", animazione="riposo", fotogramma=0):
     """Le 32 righe di 16 indici di PALETTE_POPOLO di una persona col costume c."""
     s = giunti_di(animazione, fotogramma, direzione, c.giu, c.scala)
-    f = SB.Figura(32, PALETTE_POPOLO, _indici(), SINGOLI)
+    if direzione == "destra" and getattr(c.accessorio, "in_mano", False):
+        # di lato chi porta qualcosa la tiene davanti a se', come Ubaldo il pastorale: sul fianco finiva sul petto e
+        # non si capiva che cos'era
+        s.mano_a = (s.collo[0] + 4, s.collo[1] + 4)
+        s.mano_b = (s.collo[0] + 3, s.collo[1] + 5)
+    elif animazione == "camminata" and getattr(c.accessorio, "in_mano", False):
+        # chi porta una lancia o una lanterna la tiene ferma col corpo: oscilla solo la mano libera
+        s.mano_b = (s.mano_b[0], s.collo[1] + 5)
+        if direzione == "su":
+            s.mano_a = (s.mano_a[0], s.collo[1] + 5)
+    f = Tela(32, PALETTE_POPOLO, _indici(), SINGOLI)
     cx, cy = s.collo
     if direzione == "destra":
         spalla_a, spalla_b = (cx + 0.5, cy + 1), (cx - 0.5, cy + 1)
     else:
         spalla_a, spalla_b = (cx - 3.5 - c.largo, cy + 1), (cx + 3 + c.largo, cy + 1)
-    if c.mantello and direzione == "su":
-        pass
     if direzione == "destra":
         _braccio(f, s, c, spalla_b, s.mano_b)            # il braccio dietro, sotto a tutto
     if not c.lunga:
@@ -271,8 +330,11 @@ def figura(c, direzione="giu", animazione="riposo", fotogramma=0):
         f.parte_nuova("scarpa", c.scarpe)
         for x, y in (s.piede_a, s.piede_b):
             f.rett(x - 1, y - 1, 2.5, 2)
-    if c.accessorio and getattr(c.accessorio, "dietro", False):
-        c.accessorio(f, s, direzione)
+    porta = c.accessorio
+    dietro = porta and (porta.dietro if direzione != "su" else porta.in_mano)
+    if dietro:
+        # di schiena quel che si tiene davanti sta dietro al corpo, dalla parte opposta dello schermo
+        _con_accessorio(f, s, porta, direzione)
     _busto(f, s, c, direzione, animazione == "camminata")
     if c.mantello:
         bx, by = s.bacino
@@ -285,8 +347,8 @@ def figura(c, direzione="giu", animazione="riposo", fotogramma=0):
     _testa(f, s, c, direzione)
     if direzione == "destra":
         _braccio(f, s, c, spalla_a, s.mano_a)
-    if c.accessorio and not getattr(c.accessorio, "dietro", False):
-        c.accessorio(f, s, direzione)
+    if porta and not dietro:
+        _con_accessorio(f, s, porta, direzione)
     out = senza_orfani([riga[:LATO_W] for riga in f.pixel()[:LATO_H]])
     # l'ombra portata sotto i piedi (L4): un'ellisse 10x3 al centro dei piedi, dietro alla figura
     ox = (s.piede_a[0] + s.piede_b[0]) / 2
@@ -302,9 +364,12 @@ def figura(c, direzione="giu", animazione="riposo", fotogramma=0):
 # --- gli accessori dei mestieri -------------------------------------------------------------------------
 # Ogni accessorio disegna sulla tela nella posa e nella direzione date; si appoggia alle mani (mano_b e' la
 # mano a destra dello schermo nella vista di fronte, quella davanti di lato e' mano_a).
-def accessorio(dietro=False):
+def accessorio(dietro=False, addosso=False):
+    """dietro: sta sulla schiena (arco, faretra); addosso: in testa, in spalla o sul viso, e si disegna da solo in
+    ogni direzione; se no e' in mano o sul petto."""
     def deco(fn):
         fn.dietro = dietro
+        fn.in_mano = not dietro and not addosso
         return fn
     return deco
 
@@ -319,43 +384,64 @@ def _altra(s, direzione):
 
 @accessorio()
 def martello(f, s, d):
+    # il martello impugnato sotto la testa, all'altezza del petto (davanti alla bocca pareva una tazza)
     x, y = _mano(s, d)
-    f.parte_nuova("manico", "cuoio").linea(x, y + 1, x + 1, y - 5)
-    f.parte_nuova("ferro", "grigio").rett(x - 1, y - 7, 4, 2)
+    f.parte_nuova("manico", "biondo").linea(x, y + 5, x, y - 1)
+    f.parte_nuova("ferro", "lana").rett(x - 3, y - 4, 6, 3)
 
 
 @accessorio()
 def vaso(f, s, d):
     x, y = _mano(s, d)
-    f.parte_nuova("vaso", "rosso").ellisse(x + 0.5, y - 1, 2.4, 2.6)
-    f.parte_nuova("bocca", "rosso").rett(x - 0.5, y - 4.5, 2, 1)
+    f.parte_nuova("collo", "rosso").rett(x - 1, y - 5, 2, 2)
+    f.parte_nuova("vaso", "rosso").ellisse(x, y, 3, 3.6)
+    f.parte_nuova("bocca", "rosso").rett(x - 2, y - 6, 4, 1)
+    f.dettaglio_rett(x - 2, y, 4, 1, "bianco")
 
 
-@accessorio()
+@accessorio(addosso=True)
 def bilanciere(f, s, d):
-    """l'acquaiolo: il bastone sulle spalle e due secchi"""
+    """l'acquaiolo: il bastone sulle spalle e due secchi di legno pieni"""
     cx, cy = s.collo
-    if d == "destra":
-        f.parte_nuova("secchio", "grigio").rett(cx - 2, cy + 6, 4, 4)
-        return
-    f.parte_nuova("bastone", "cuoio").rett(0, cy, 16, 1)
-    f.parte_nuova("secchio", "grigio").rett(0, cy + 4, 3, 4)
-    f.parte_nuova("secchio", "grigio").rett(13, cy + 4, 3, 4)
-    f.parte_nuova("corda", "cuoio").rett(1, cy + 1, 1, 3)
-    f.parte_nuova("corda", "cuoio").rett(14, cy + 1, 1, 3)
+    f.parte_nuova("bastone", "scuro").rett(1, cy, 14, 1)
+    for x in (1, 12):
+        f.parte_nuova("corda", "scuro").rett(x + 1, cy + 1, 1, 3)
+        f.parte_nuova("secchio", "cuoio").rett(x, cy + 4, 3, 5)
+        f.dettaglio_rett(x, cy + 4, 3, 1, ("blu", 1))
 
 
 @accessorio()
 def matassa(f, s, d):
+    # il rotolo di corda: un anello aperto (dal buco si vede la veste), le spire oblique e il capo che esce di lato
     x, y = _mano(s, d)
-    f.parte_nuova("matassa", "biondo").ellisse(x, y + 1, 2.2, 2.2)
-    f.dettaglio(x, y + 1, ("cuoio", 0))
+    x -= 2
+    anello = f.parte_nuova("matassa", "biondo")
+    for j, tratti in enumerate(((-1, 2), (-3, 4), (-3, 4), (-4, 5), (-4, 5), (-4, 5), (-3, 4), (-3, 4), (-1, 2))):
+        for i in range(tratti[0], tratti[1]):
+            if not (2 <= j <= 6 and -1 <= i <= 1):
+                anello.punto(x + i, y - 3 + j)
+                if (i + j) % 3 == 0:
+                    f.dettaglio(x + i, y - 3 + j, ("cuoio", 1))
+    capo = f.parte_nuova("capo", "biondo")
+    for i, j in ((-3, 6), (-4, 7), (-3, 8)):
+        capo.punto(x + i, y + j)
+
+
+@accessorio()
+def lana_cardata(f, s, d):
+    # il bioccolo bianco sulla rocca
+    x, y = _mano(s, d)
+    f.parte_nuova("rocca", "scuro").rett(x, y - 3, 1, 8)
+    f.parte_nuova("bioccolo", "lino").ellisse(x, y - 4, 2.8, 3.6)
+    f.parte_nuova("bioccolo", "lino").ellisse(x + 0.5, y - 7, 1.8, 2)
 
 
 @accessorio()
 def pezza_rossa(f, s, d):
+    # il panno per gli stendardi appena tolto dalla tinta: gocciola
     x, y = _mano(s, d)
-    f.parte_nuova("pezza", "rosso").poligono([(x - 2, y - 1), (x + 2, y - 1), (x + 2.5, y + 6), (x - 1.5, y + 6)])
+    f.parte_nuova("pezza", "rosso").poligono([(x - 3, y - 1), (x + 2, y - 1), (x + 3, y + 6), (x - 2, y + 6)])
+    f.dettaglio(x - 1, y + 7, ("rosso", 1))
 
 
 @accessorio()
@@ -364,45 +450,61 @@ def pelle_conciata(f, s, d):
     f.parte_nuova("pelle", "biondo").poligono([(x - 2, y - 1), (x + 2, y - 2), (x + 2.5, y + 4), (x, y + 5), (x - 2.5, y + 4)])
 
 
-@accessorio()
+@accessorio(dietro=True)
 def sacco_in_spalla(f, s, d):
     cx, cy = s.collo
     if d == "su":
-        f.parte_nuova("sacco", "lana").ellisse(cx + 1, cy + 1, 4, 3)
+        f.parte_nuova("sacco", "lana").ellisse(cx + 1, cy + 1, 4, 3.4)
+        f.dettaglio(cx + 1, cy - 2, ("cuoio", 0))
     elif d == "destra":
-        f.parte_nuova("sacco", "lana").ellisse(cx - 2, cy - 1, 3.5, 3)
+        f.parte_nuova("sacco", "lana").ellisse(cx - 3.5, cy + 1, 3.6, 4)
     else:
-        f.parte_nuova("sacco", "lana").ellisse(cx + 3, cy - 1, 3.2, 2.6)
-    f.dettaglio(cx + (3 if d == "giu" else -2), cy - 3, ("cuoio", 0))
+        f.parte_nuova("sacco", "lana").ellisse(cx + 4, cy - 1.5, 3, 3.6)
 
 
 @accessorio()
 def bastone_pastore(f, s, d):
     x, y = _mano(s, d)
-    f.parte_nuova("bastone", "cuoio").linea(x + 1, y - 9, x + 1, min(31, y + 8))
-    f.parte_nuova("ricciolo", "cuoio").linea(x + 1, y - 9, x + 3, y - 10)
-    f.parte_nuova("ricciolo", "cuoio").punto(x + 3, y - 8)
+    f.parte_nuova("bastone", "cuoio").linea(x, y - 9, x, min(31, y + 8))
+    ricciolo = f.parte_nuova("ricciolo", "cuoio")
+    for i, j in ((0, -10), (1, -11), (2, -10), (2, -9)):
+        ricciolo.punto(x + i, y + j)
 
 
 @accessorio()
-def sale(f, s, d):
+def prosciutto(f, s, d):
+    # la coscia a goccia, larga sopra e stretta verso l'osso, che sporge sotto col pomello; il grasso e' il bordo chiaro
     x, y = _mano(s, d)
-    f.parte_nuova("sacchetto", "lino").ellisse(x, y + 1.5, 2, 2.4)
-    f.dettaglio(x - 0.5, y - 0.5, ("cuoio", 0))
+    f.parte_nuova("osso", "lino").rett(x, y + 5, 1, 3)
+    f.parte_nuova("osso", "lino").rett(x - 1, y + 7, 3, 1)
+    f.parte_nuova("coscia", "rosso").poligono([(x - 3, y - 2), (x - 2, y - 4), (x + 2, y - 4), (x + 3, y - 2),
+                                               (x + 3, y + 1), (x + 1, y + 5), (x - 1, y + 5), (x - 3, y + 1)])
+    f.dettaglio_linea(x - 2.5, y - 2, x - 2.5, y + 1, "bianco")
+    f.dettaglio(x - 1, y - 3.5, "bianco")
 
 
 @accessorio()
 def pala_forno(f, s, d):
+    # l'asse del forno con due pagnotte tonde, tenuta davanti al petto (la pala alzata pareva una brocca in spalla)
     x, y = _mano(s, d)
-    f.parte_nuova("manico", "cuoio").linea(x, y + 3, x + 1, y - 8)
-    f.parte_nuova("pala", "biondo").rett(x - 0.5, y - 12, 3, 4)
+    x -= 2
+    f.parte_nuova("asse", "scuro").rett(x - 4, y, 9, 2)
+    for px in (x - 4, x + 1):
+        f.parte_nuova("pane", "biondo").rett(px, y - 2, 4, 2)
+        f.parte_nuova("pane", "biondo").rett(px + 1, y - 3, 2, 1)
+        f.dettaglio_rett(px, y - 2, 3, 2, "oro")
+        f.dettaglio(px + 1, y - 3, "bianco")
+        f.dettaglio(px + 1, y - 1, ("cuoio", 0))
 
 
 @accessorio()
 def scarpa_lesina(f, s, d):
+    # lo stivale finito, tenuto per il gambale
     x, y = _mano(s, d)
-    f.parte_nuova("scarpa", "cuoio").rett(x - 2, y - 1, 4, 2)
-    f.dettaglio(x + 2, y - 2, ("grigio", 2))
+    f.parte_nuova("gambale", "scuro").rett(x - 1, y - 4, 3, 5)
+    f.parte_nuova("piede", "scuro").rett(x - 3, y, 5, 3)
+    f.dettaglio_rett(x - 1, y - 4, 3, 1, ("cuoio", 2))
+    f.dettaglio_rett(x - 3, y + 2, 5, 1, ("cuoio", 2))
 
 
 @accessorio()
@@ -418,31 +520,38 @@ def penna_foglio(f, s, d):
 @accessorio()
 def cesta_cavoli(f, s, d):
     x, y = _mano(s, d)
-    f.parte_nuova("cesta", "biondo").rett(x - 2.5, y - 1, 5, 3)
-    f.parte_nuova("cavoli", "verde").ellisse(x, y - 2, 2.2, 1.4)
+    f.parte_nuova("cavoli", "verde").ellisse(x - 1, y - 2, 2, 2.2)
+    f.parte_nuova("cavoli", "verde").ellisse(x + 1.5, y - 2, 1.8, 2.2)
+    f.parte_nuova("cesta", "biondo").rett(x - 3, y - 1, 6, 4)
+    f.dettaglio_rett(x - 3, y + 1, 6, 1, ("cuoio", 1))
 
 
-@accessorio()
+@accessorio(addosso=True)
 def cesta_in_testa(f, s, d):
     tx, ty = s.testa
-    f.parte_nuova("cesta", "biondo").rett(tx - 3.5, ty - 7, 7, 3)
-    f.dettaglio_linea(tx - 3, ty - 6, tx + 3, ty - 6, ("cuoio", 0))
+    f.parte_nuova("cesta", "biondo").rett(tx - 4, ty - 7, 8, 3)
+    f.dettaglio_rett(tx - 3, ty - 6, 6, 1, ("cuoio", 1))
+    f.parte_nuova("roba", "verde").rett(tx - 3, ty - 8, 3, 1)
+    f.parte_nuova("roba", "lino").rett(tx, ty - 8, 3, 1)
 
 
-@accessorio()
+@accessorio(dietro=True)
 def sacco_carbone(f, s, d):
     cx, cy = s.collo
-    if d == "destra":
-        f.parte_nuova("sacco", "scuro").ellisse(cx - 2, cy, 3.5, 3)
+    if d == "su":
+        f.parte_nuova("sacco", "grigio").ellisse(cx + 1, cy + 1, 4, 3.4)
+        f.dettaglio(cx + 1, cy - 2, ("cuoio", 0))
+    elif d == "destra":
+        f.parte_nuova("sacco", "grigio").ellisse(cx - 3.5, cy + 1, 3.6, 4)
     else:
-        f.parte_nuova("sacco", "scuro").ellisse(cx + 3, cy, 3, 2.6)
+        f.parte_nuova("sacco", "grigio").ellisse(cx + 4, cy - 1.5, 3, 3.6)
 
 
 @accessorio()
 def ascia(f, s, d):
     x, y = _mano(s, d)
     f.parte_nuova("manico", "cuoio").linea(x, y + 1, x, y - 7)
-    f.parte_nuova("lama", "grigio").poligono([(x, y - 8), (x + 3.5, y - 9), (x + 3.5, y - 5), (x, y - 6)])
+    f.parte_nuova("lama", "grigio").poligono([(x - 1, y - 8), (x + 2.5, y - 9), (x + 2.5, y - 4), (x - 1, y - 5)])
 
 
 @accessorio(dietro=True)
@@ -456,15 +565,35 @@ def faretra(f, s, d):
 
 @accessorio()
 def fascio_frecce(f, s, d):
+    # il fascio di frecce legato: le penne bianche e rosse in alto, le aste staccate, le punte di ferro in basso
     x, y = _mano(s, d)
-    f.parte_nuova("frecce", "biondo").rett(x - 1, y - 6, 3, 8)
-    f.dettaglio_rett(x - 1, y - 7, 3, 1, "bianco")
+    f.parte_nuova("aste", "biondo").rett(x - 2, y - 5, 5, 8)
+    for k in (-1, 1):
+        f.dettaglio_rett(x + k, y - 5, 1, 8, "occhio")
+    f.dettaglio_rett(x - 2, y - 1, 5, 1, ("cuoio", 0))
+    f.parte_nuova("punte", "lana").rett(x - 2, y + 3, 5, 2)
+    for k in (-1, 1):
+        f.dettaglio_rett(x + k, y + 3, 1, 2, "occhio")
+    f.parte_nuova("penne", "lino").rett(x - 2, y - 9, 5, 4)
+    for k in (-1, 1):
+        f.dettaglio_rett(x + k, y - 9, 1, 4, "occhio")
+    for k in (-2, 0, 2):
+        f.dettaglio(x + k, y - 7, ("rosso", 1))
 
 
 @accessorio()
-def corda_campana(f, s, d):
+def campanella(f, s, d):
+    # la campana di bronzo alzata: il manico, la bocca larga, il batacchio; un bordo scuro la stacca dalla veste
     x, y = _mano(s, d)
-    f.parte_nuova("corda", "biondo").linea(x, 0, x, y + 2)
+    f.parte_nuova("manico", "scuro").rett(x - 1, y - 9, 1, 4)
+    forma = ((-1, 0), (-2, 1), (-2, 1), (-2, 1), (-3, 2))
+    campana = f.parte_nuova("campana", "biondo")
+    for j, (a, b) in enumerate(forma):
+        for i in range(a, b + 1):
+            campana.punto(x - 0.5 + i, y - 5 + j)
+            f.dettaglio(x - 0.5 + i, y - 5 + j, "oro" if i < b else ("cuoio", 1))
+        f.dettaglio(x - 1.5 + a, y - 5 + j, "occhio")
+    f.parte_nuova("batacchio", "scuro").rett(x - 1, y, 2, 1)
 
 
 @accessorio()
@@ -479,16 +608,26 @@ def bordone(f, s, d):
 
 @accessorio()
 def pergamena_alta(f, s, d):
+    # il bando srotolato col sigillo del Comune
     x, y = _mano(s, d)
-    f.parte_nuova("pergamena", "lino").rett(x - 1, y - 9, 3, 6)
-    f.dettaglio_linea(x, y - 8, x + 1, y - 8, ("rosso", 1))
+    f.parte_nuova("pergamena", "lino").rett(x - 2, y - 5, 5, 8)
+    f.dettaglio_rett(x - 1, y - 4, 3, 1, ("lana", 0))
+    f.dettaglio_rett(x - 1, y - 2, 3, 1, ("lana", 0))
+    f.dettaglio_rett(x, y + 1, 2, 2, ("rosso", 1))
 
 
 @accessorio()
 def staio(f, s, d):
+    # lo staio colmo: il secchio svasato con un cerchio solo e il grano a punta, coi chicchi chiari
     x, y = _mano(s, d)
-    f.parte_nuova("staio", "cuoio").rett(x - 2, y - 1, 4.5, 4)
-    f.dettaglio_rett(x - 2, y - 1, 4.5, 1, "oro")
+    f.parte_nuova("grano", "biondo").poligono([(x - 3, y - 2), (x - 1, y - 5), (x + 1, y - 5), (x + 3, y - 2)])
+    f.dettaglio_rett(x - 1, y - 4, 2, 2, "oro")
+    f.dettaglio(x, y - 5, "bianco")
+    f.dettaglio(x - 2, y - 3, "bianco")
+    f.parte_nuova("staio", "cuoio").poligono([(x - 4, y - 2), (x + 3, y - 2), (x + 2, y + 4), (x - 3, y + 4)])
+    f.dettaglio_rett(x - 4, y - 2, 7, 1, ("lana", 2))
+    for dx in (-2, 0):
+        f.dettaglio_linea(x + dx, y, x + dx, y + 3, ("cuoio", 0))
 
 
 @accessorio()
@@ -503,25 +642,35 @@ def pennello_tavola(f, s, d):
 
 @accessorio()
 def ingranaggio(f, s, d):
+    # la ruota di ferro: quattro denti larghi, uno per lato, il foro dell'asse, e un bordo scuro che la stacca dalla veste
     x, y = _mano(s, d)
-    f.parte_nuova("ruota", "grigio").ellisse(x + 0.5, y - 1, 2.6, 2.6)
-    for a in range(0, 360, 60):
-        f.punto(x + 0.5 + math.cos(math.radians(a)) * 3.2, y - 1 + math.sin(math.radians(a)) * 3.2)
-    f.dettaglio(x + 0.5, y - 1, ("cuoio", 0))
+    x, y = x - 2, y - 1
+    ruota = f.parte_nuova("ruota", "lana")
+    ruota.rett(x - 2, y - 2, 5, 5)
+    ruota.rett(x - 1, y - 4, 3, 9)
+    ruota.rett(x - 4, y - 1, 9, 3)
+    for i, j in ((-2, -3), (-3, -2), (2, -3), (3, -2), (-2, 3), (-3, 2), (2, 3), (3, 2), (-2, -4), (-2, 4), (-4, -2), (-4, 2),
+                 (2, -4), (2, 4), (-5, -1), (-5, 0), (-5, 1), (-1, -5), (0, -5), (1, -5), (-1, 5), (0, 5), (1, 5)):
+        f.dettaglio(x + i, y + j, "occhio")
+    f.dettaglio_rett(x - 1, y - 1, 3, 3, ("lana", 0))
+    f.dettaglio(x, y, "oro")
 
 
-@accessorio()
+@accessorio(addosso=True)
 def occhiali(f, s, d):
-    """le «pietre da leggere» di berillo che il fratello ha molato e legato a un archetto: due lenti chiare"""
-    tx, ty = s.testa
+    """le «pietre da leggere» di berillo che il fratello ha molato e legato a un archetto: due lenti azzurrine"""
+    x, y = int(math.floor(s.testa[0])) - 4, int(math.floor(s.testa[1]))
     if d == "giu":
-        for dx in (-1.5, 1.0):
-            f.dettaglio(tx + dx, ty + 0.4, "bianco")
-            f.dettaglio(tx + dx - 0.5, ty - 0.4, ("cuoio", 0))
-        f.dettaglio(tx - 0.3, ty, ("cuoio", 0))
+        for lente, ponte in ((1, 3), (5, 4)):
+            f.dettaglio_rett(x + lente, y, 2, 1, ("blu", 1))
+            f.dettaglio(x + ponte, y, ("cuoio", 0))
+        for occhio in (2, 5):
+            f.dettaglio(x + occhio, y, "occhio")
+            f.dettaglio(x + occhio, y + 1, ("blu", 1))
     elif d == "destra":
-        f.dettaglio(tx + 1.3, ty + 0.4, "bianco")
-        f.dettaglio_linea(tx - 1, ty, tx + 1, ty, ("cuoio", 0))
+        f.dettaglio_rett(x + 3, y, 2, 1, ("cuoio", 0))
+        f.dettaglio_rett(x + 5, y, 2, 2, ("blu", 1))
+        f.dettaglio(x + 5, y, "occhio")
 
 
 def con_occhiali_e_tavola(f, s, d):
@@ -529,7 +678,7 @@ def con_occhiali_e_tavola(f, s, d):
     occhiali(f, s, d)
 
 
-con_occhiali_e_tavola.dietro = False
+con_occhiali_e_tavola.dietro, con_occhiali_e_tavola.in_mano = False, True
 
 
 @accessorio()
@@ -542,12 +691,14 @@ def lancia(f, s, d):
 @accessorio()
 def lanterna(f, s, d):
     x, y = _mano(s, d)
-    f.parte_nuova("lanterna", "scuro").rett(x - 1, y + 1, 3, 3)
-    f.dettaglio(x, y + 2, "brace")
-    f.dettaglio(x + 1, y + 2, "oro")
+    f.parte_nuova("manico", "scuro").rett(x, y, 1, 1)
+    f.parte_nuova("lanterna", "scuro").rett(x - 2, y + 1, 5, 5)
+    f.dettaglio_rett(x - 1, y + 2, 3, 3, "oro")
+    f.dettaglio_rett(x, y + 2, 1, 2, "bianco")
+    f.dettaglio(x, y + 4, ("rosso", 1))
 
 
-@accessorio()
+@accessorio(addosso=True)
 def anfora_in_testa(f, s, d):
     tx, ty = s.testa
     f.parte_nuova("anfora", "rosso").ellisse(tx, ty - 6.5, 2.4, 2.6)
@@ -557,8 +708,13 @@ def anfora_in_testa(f, s, d):
 @accessorio()
 def tamburo(f, s, d):
     bx, by = s.bacino
-    f.parte_nuova("tamburo", "rosso").rett(bx - 3, by - 2, 6, 3)
-    f.dettaglio_rett(bx - 3, by - 2, 6, 1, "bianco")
+    if d == "destra":
+        bx += 3
+    f.parte_nuova("tamburo", "biondo").rett(bx - 4, by - 3, 8, 5)
+    f.dettaglio_rett(bx - 4, by - 3, 8, 1, "bianco")
+    for k in range(-3, 4, 2):
+        f.dettaglio_linea(bx + k, by - 1.5, bx + k, by - 0.5, ("cuoio", 0))
+    f.dettaglio_rett(bx - 4, by + 1, 8, 1, ("cuoio", 1))
 
 
 # gli accessori degli amici (gli stessi nomi di tools/figure_npc.py, dati/amici.json), ridisegnati sullo scheletro
@@ -573,130 +729,190 @@ def arco_lungo(f, s, d):
 
 @accessorio()
 def salterio(f, s, d):
+    # il salterio ad ala: la cassa a triangolo e le corde chiare tese in verticale, tenuto davanti al petto
     bx, by = s.bacino
-    f.parte_nuova("salterio", "biondo").poligono([(bx - 3, by - 5), (bx + 3, by - 5), (bx + 2, by - 1), (bx - 2, by - 1)])
-    f.dettaglio_linea(bx - 1, by - 4, bx - 1, by - 2, "oro")
-    f.dettaglio_linea(bx + 1, by - 4, bx + 1, by - 2, "oro")
+    if d == "destra":
+        bx += 2
+    cassa = f.parte_nuova("salterio", "cuoio")
+    for i, alto in enumerate((9, 9, 8, 7, 6, 5, 4, 3)):
+        cassa.rett(bx - 4 + i, by + 1 - alto, 1, alto)
+        if 0 < i < 7:
+            f.dettaglio_rett(bx - 4 + i, by + 2 - alto, 1, alto - 2, "bianco" if i % 2 else ("cuoio", 0))
 
 
 @accessorio()
 def viella(f, s, d):
     x, y = _mano(s, d)
-    f.parte_nuova("viella", "cuoio").ellisse(x - 1, y - 2, 2, 2.6)
-    f.parte_nuova("manico", "cuoio").linea(x, y - 4, x + 2, y - 8)
-    f.dettaglio(x - 1, y - 2, ("scuro", 0))
+    f.parte_nuova("manico", "cuoio").linea(x, y - 5, x + 1, y - 9)
+    f.parte_nuova("viella", "biondo").ellisse(x - 0.5, y - 1.5, 2.6, 3.6)
+    f.dettaglio_rett(x - 1, y - 5, 1, 6, ("cuoio", 0))
+    f.dettaglio(x - 2.5, y - 1, ("cuoio", 0))
+    f.dettaglio(x + 1, y - 1, ("cuoio", 0))
 
 
 @accessorio()
 def borsa_medico(f, s, d):
+    # la borsa di cuoio con la patta e la fibbia, a tracolla, e la fiala che spunta
     x, y = _mano(s, d)
-    f.parte_nuova("borsa", "cuoio").rett(x - 1.5, y + 1, 4, 3)
-    f.dettaglio(x, y + 1, "oro")
+    f.parte_nuova("fiala", "blu").rett(x - 2, y - 3, 2, 3)
+    f.dettaglio(x - 2, y - 3, "bianco")
+    f.parte_nuova("borsa", "biondo").rett(x - 3, y - 1, 6, 6)
+    f.dettaglio_linea(x - 3, y, x - 0.5, y + 2, ("cuoio", 0))
+    f.dettaglio_linea(x + 2, y, x, y + 2, ("cuoio", 0))
+    f.dettaglio(x - 0.5, y + 2, "bianco")
 
 
-@accessorio()
+@accessorio(addosso=True)
 def fascia_gialla_rossa(f, s, d):
     if d == "su":
         return
     cx, cy = s.collo
     bx, by = s.bacino
-    f.dettaglio_linea(cx - 3, cy + 1, bx + 3, by - 1, "oro")
-    f.dettaglio_linea(cx - 2, cy + 1, bx + 3, by - 2, ("rosso", 1))
+    for k, colore in ((0, "oro"), (1, ("rosso", 1)), (2, "oro")):
+        f.dettaglio_linea(cx - 3.5, cy + k, bx + 2, by - 3 + k, colore)
 
 
 @accessorio()
 def pinze_tavoletta(f, s, d):
     x, y = _altra(s, d)
-    f.parte_nuova("tavoletta", "biondo").rett(x - 2, y - 3, 4, 4)
-    f.dettaglio(x - 1, y - 2, ("rosso", 1))
-    xm, ym = _mano(s, d)
-    f.parte_nuova("pinze", "grigio").linea(xm, ym, xm + 1, ym + 3)
+    # la tavoletta dipinta: un ritrattino su fondo azzurro
+    f.parte_nuova("tavoletta", "biondo").rett(x - 2, y - 5, 5, 6)
+    f.dettaglio_rett(x - 1, y - 4, 3, 4, ("blu", 1))
+    f.dettaglio_rett(x, y - 4, 1, 2, ("pelle", 1))
+    f.dettaglio_rett(x - 1, y - 2, 3, 1, ("rosso", 1))
+    if d == "giu":
+        xm, ym = _mano(s, d)
+        f.parte_nuova("pinze", "lana").rett(xm - 1, ym + 1, 3, 4)
+        f.dettaglio_rett(xm, ym + 2, 1, 3, ("cuoio", 0))
 
 
 @accessorio()
 def ruota(f, s, d):
     x, y = _mano(s, d)
-    f.parte_nuova("ruota", "grigio").ellisse(x + 1, y + 1, 3.2, 3.2)
-    f.parte_nuova("mozzo", "cuoio").ellisse(x + 1, y + 1, 1.6, 1.6)
+    x -= 1
+    f.parte_nuova("ruota", "lana").ellisse(x + 0.5, y + 1.5, 4, 4)
+    # i raggi: fra uno e l'altro si vede scuro, il cerchio e' di ferro
+    for i in range(-2, 3):
+        for j in range(-2, 3):
+            if abs(i) + abs(j) < 4:
+                f.dettaglio(x + i, y + 1 + j, ("cuoio", 1) if i == 0 or j == 0 else ("cuoio", 0))
+    f.dettaglio(x, y + 1, "oro")
 
 
 @accessorio()
 def secchio_corda(f, s, d):
     x, y = _mano(s, d)
-    f.parte_nuova("secchio", "grigio").rett(x - 1.5, y + 1, 3.5, 3)
-    f.parte_nuova("corda", "biondo").linea(x, y - 4, x, y)
+    f.parte_nuova("manico", "biondo").linea(x - 1, y, x - 1, y + 2)
+    f.parte_nuova("manico", "biondo").linea(x + 2, y, x + 2, y + 2)
+    f.parte_nuova("secchio", "cuoio").poligono([(x - 2, y + 2), (x + 3, y + 2), (x + 2.5, y + 7), (x - 1.5, y + 7)])
+    f.dettaglio_rett(x - 2, y + 4, 5, 1, ("lana", 1))
+    f.dettaglio_rett(x - 1, y + 2, 3, 1, ("blu", 1))
 
 
 @accessorio()
 def balestra(f, s, d):
-    x, y = _mano(s, d)
-    f.parte_nuova("teniere", "cuoio").linea(x - 6, y - 1, x + 1, y - 1)
-    f.parte_nuova("arco", "grigio").linea(x - 6, y - 4, x - 6, y + 2)
+    # di fronte la si vede in piedi sul petto: il fusto, l'arco di ferro in cima e la corda tesa
+    x, y = _mano(s, d) if d == "destra" else (s.collo[0] + 1, s.collo[1] + 6)
+    if d == "destra":
+        f.parte_nuova("teniere", "cuoio").rett(x - 4, y - 1, 7, 2)
+        f.parte_nuova("arco", "lana").rett(x + 2, y - 5, 1, 9)
+        f.dettaglio_linea(x + 1, y - 4, x - 1, y - 1.5, "bianco")
+        return
+    f.parte_nuova("teniere", "biondo").rett(x - 1, y - 4, 2, 9)
+    f.parte_nuova("arco", "lana").rett(x - 5, y - 4, 10, 1)
+    f.parte_nuova("arco", "lana").rett(x - 6, y - 3, 2, 1)
+    f.parte_nuova("arco", "lana").rett(x + 4, y - 3, 2, 1)
 
 
 @accessorio()
 def carboncino(f, s, d):
-    x, y = _mano(s, d)
-    f.parte_nuova("carboncino", "scuro").linea(x, y, x + 1, y - 2)
+    # il foglio col ritratto cominciato nell'altra mano, il carboncino in questa
+    x, y = _altra(s, d)
+    f.parte_nuova("foglio", "lino").rett(x - 2, y - 5, 5, 6)
+    f.dettaglio_rett(x, y - 4, 2, 2, ("lana", 0))
+    f.dettaglio_rett(x - 1, y - 1, 3, 1, ("lana", 0))
+    if d == "giu":
+        xm, ym = _mano(s, d)
+        f.parte_nuova("carboncino", "scuro").linea(xm, ym - 1, xm + 1, ym - 3)
 
 
 @accessorio()
 def tavoletta_cera(f, s, d):
+    # la tavoletta di cera scura con le righe incise, e lo stilo d'osso che sporge
     x, y = _mano(s, d)
-    f.parte_nuova("tavoletta", "biondo").rett(x - 2, y - 3, 4, 4)
-    f.dettaglio_rett(x - 1, y - 2, 2, 2, ("scuro", 1))
+    f.parte_nuova("stilo", "lino").linea(x + 1, y - 5, x + 2, y - 8)
+    f.parte_nuova("tavoletta", "biondo").rett(x - 3, y - 4, 6, 7)
+    f.dettaglio_rett(x - 2, y - 3, 4, 5, ("cuoio", 0))
+    for k, largo in ((-3, 4), (-1, 3), (1, 2)):
+        f.dettaglio_rett(x - 2, y + k, largo, 1, "bianco")
 
 
 @accessorio()
 def libro(f, s, d):
     x, y = _altra(s, d)
-    f.parte_nuova("libro", "rosso").rett(x - 1, y - 2, 4, 3)
-    f.dettaglio_linea(x, y - 1, x + 2, y - 1, "bianco")
+    f.parte_nuova("libro", "rosso").rett(x - 2, y - 3, 6, 5)
+    f.dettaglio_rett(x - 1, y - 2, 4, 3, "bianco")
+    f.dettaglio_linea(x + 0.5, y - 2.5, x + 0.5, y - 0.5, ("lana", 0))
 
 
 @accessorio()
 def rotolo(f, s, d):
+    # il foglio srotolato fra i due bastoncini
     x, y = _mano(s, d)
-    f.parte_nuova("rotolo", "lino").rett(x - 2, y - 1, 4, 2)
-    f.dettaglio(x - 2, y - 1, ("cuoio", 1))
+    f.parte_nuova("rotolo", "lino").rett(x - 2, y - 4, 5, 7)
+    f.dettaglio_rett(x - 2, y - 4, 5, 1, ("cuoio", 2))
+    f.dettaglio_rett(x - 2, y + 2, 5, 1, ("cuoio", 2))
+    f.dettaglio_rett(x - 1, y - 2, 3, 1, ("lana", 0))
+    f.dettaglio_rett(x - 1, y, 3, 1, ("lana", 0))
 
 
 @accessorio()
 def ciotola(f, s, d):
     x, y = _altra(s, d)
-    f.parte_nuova("ciotola", "cuoio").poligono([(x - 2, y - 1), (x + 3, y - 1), (x + 2, y + 1), (x - 1, y + 1)])
-    f.dettaglio(x, y - 1, "bianco")
+    f.parte_nuova("ciotola", "cuoio").poligono([(x - 2, y - 2), (x + 4, y - 2), (x + 3, y + 1), (x - 1, y + 1)])
+    f.dettaglio_rett(x - 1, y - 2, 4, 1, "bianco")
 
 
 @accessorio()
 def fiasco_grembiule(f, s, d):
     x, y = _mano(s, d)
-    f.parte_nuova("fiasco", "verde").ellisse(x, y + 2, 1.8, 2)
-    f.parte_nuova("collo", "biondo").rett(x - 0.5, y - 1, 1, 1.5)
+    f.parte_nuova("fiasco", "verde").ellisse(x + 0.5, y + 1.5, 2.6, 2.8)
+    f.parte_nuova("collo", "verde").rett(x, y - 4, 1, 3)
+    f.dettaglio(x, y - 4, ("rosso", 1))
 
 
 @accessorio()
 def tavoliere(f, s, d):
+    # la scacchiera del filetto, chiara e scura, con due pedine
     x, y = _mano(s, d)
-    f.parte_nuova("tavoliere", "biondo").rett(x - 2, y - 3, 4, 5)
-    for k in range(3):
-        f.dettaglio(x - 1 + (k % 2) * 2, y - 2 + k, ("scuro", 0))
+    f.parte_nuova("tavoliere", "lino").rett(x - 3, y - 4, 6, 7)
+    for i in range(4):
+        for j in range(5):
+            f.dettaglio(x - 2 + i, y - 3 + j, "bianco" if (i // 1 + j) % 2 else ("cuoio", 0))
+    f.dettaglio(x - 2, y - 3, ("rosso", 1))
 
 
 @accessorio()
 def chiave(f, s, d):
+    # la chiave grande dell'argano: anello, canna e due denti
     x, y = _mano(s, d)
-    f.parte_nuova("chiave", "grigio").linea(x, y - 6, x, y + 2)
-    f.parte_nuova("anello", "grigio").ellisse(x, y - 7, 1.5, 1.5)
-    f.parte_nuova("ingegno", "grigio").rett(x, y + 1, 2, 1)
+    y += 3 if d == "destra" else 1
+    f.parte_nuova("canna", "lino").rett(x, y - 4, 1, 9)
+    f.parte_nuova("anello", "lino").rett(x - 1, y - 8, 3, 4)
+    f.dettaglio_rett(x, y - 7, 1, 2, ("cuoio", 0))
+    f.parte_nuova("denti", "lino").rett(x + 1, y + 1, 2, 1)
+    f.parte_nuova("denti", "lino").rett(x + 1, y + 3, 2, 1)
 
 
 @accessorio()
 def tavoletta_conti(f, s, d):
+    # l'abaco: la cornice, i fili e le palline rosse ben staccate (accostate parevano le righe di una stoffa)
     x, y = _altra(s, d)
-    f.parte_nuova("tavoletta", "biondo").rett(x - 1, y - 2, 4, 3)
-    f.dettaglio(x, y - 1, ("scuro", 0))
-    f.dettaglio(x + 2, y - 1, ("scuro", 0))
+    f.parte_nuova("tavoletta", "biondo").rett(x - 3, y - 5, 7, 7)
+    f.dettaglio_rett(x - 2, y - 4, 5, 5, ("cuoio", 0))
+    for dx, dy, colore in ((-2, -4, ("rosso", 1)), (0, -4, ("rosso", 1)), (-2, -2, "bianco"), (2, -2, "bianco"),
+                           (0, 0, ("rosso", 1)), (2, 0, ("rosso", 1))):
+        f.dettaglio(x + dx, y + dy, colore)
 
 
 @accessorio()
@@ -706,22 +922,23 @@ def lanterna_bastone(f, s, d):
     lanterna(f, s, d)
 
 
-@accessorio()
+@accessorio(addosso=True)
 def trave(f, s, d):
+    # anche di lato la si vede per lungo, sulla spalla
     cx, cy = s.collo
-    if d == "destra":
-        f.parte_nuova("trave", "biondo").rett(cx - 2, cy - 2, 4, 3)
-    else:
-        f.parte_nuova("trave", "biondo").rett(0, cy - 2, 16, 2)
-        f.dettaglio_linea(1, cy - 2, 14, cy - 2, ("cuoio", 1))
+    f.parte_nuova("trave", "biondo").rett(1, cy - 1, 14, 2)
+    f.dettaglio_linea(2, cy - 1, 13, cy - 1, ("cuoio", 1))
 
 
 @accessorio()
 def scudo_monte(f, s, d):
+    # lo scudo della citta': rosso col monte bianco, l'orlo chiaro lo stacca dalla sopravveste
     x, y = _altra(s, d)
-    f.parte_nuova("scudo", "rosso").poligono([(x - 3, y - 4), (x + 2, y - 4), (x + 2, y + 1), (x - 0.5, y + 3), (x - 3, y + 1)])
-    f.dettaglio(x - 1, y - 2, "bianco")
-    f.dettaglio_rett(x - 2, y - 1, 3, 1, "bianco")
+    x += -1 if d == "destra" else 1
+    f.parte_nuova("scudo", "rosso").poligono([(x - 3, y - 5), (x + 4, y - 5), (x + 4, y + 1), (x + 0.5, y + 5), (x - 3, y + 1)])
+    f.dettaglio_rett(x, y - 3, 1, 1, "bianco")
+    f.dettaglio_rett(x - 1, y - 2, 3, 1, "bianco")
+    f.dettaglio_rett(x - 2, y - 1, 5, 1, "bianco")
 
 
 ACCESSORI_AMICI = {n: globals()[n] for n in (
@@ -732,9 +949,9 @@ ACCESSORI_AMICI = {n: globals()[n] for n in (
 
 # --- i costumi ------------------------------------------------------------------------------------------
 POPOLANO = Costume(veste="cuoio", calze="lana", scarpe="scuro", capelli=("cuoio", "corti"), cintura=("cuoio", 0))
-POPOLANA = Costume(veste="biondo", lunga=True, capelli=("lino", "velo"), grembiule="lino")
+POPOLANA = Costume(veste="cuoio", lunga=True, capelli=("lino", "velo"), grembiule="lino")
 FRATE = Costume(veste="cuoio", lunga=True, capelli=("cuoio", "cappuccio"), cintura="bianco")
-SOLDATO = Costume(veste="rosso", calze="lana", scarpe="scuro", capelli=("grigio", "berretto"), cintura=("cuoio", 0))
+SOLDATO = Costume(veste="rosso", calze="lana", scarpe="scuro", capelli=("grigio", "elmo"), cintura=("cuoio", 0))
 MERCANTE = Costume(veste="cuoio", lunga=True, capelli=("scuro", "berretto"), cintura="oro", maniche="lana")
 ANZIANO = Costume(veste="lana", lunga=True, capelli=("lino", "corti"), barba="lino", cintura=("cuoio", 0))
 
@@ -747,8 +964,8 @@ COSTUMI = {
     "anziano": ANZIANO,
     "anziano_glabro": ANZIANO.con(barba=None, capelli=("grigio", "corti")),
     "soldato_nudo": POPOLANO.con(veste="lana", maniche="pelle"),
-    "gabrione": POPOLANO.con(veste="lana", lunga=True, capelli=("cuoio", "calvo"), giu=-2),
-    "bambino": POPOLANO.con(veste="biondo", scala=0.68),
+    "gabrione": POPOLANO.con(veste="verde", lunga=True, capelli=("cuoio", "calvo"), giu=-2),
+    "bambino": POPOLANO.con(veste="blu", scala=0.68),
     # i mestieri (copione/06_npc_mestieri.md)
     "banditore": MERCANTE.con(veste="rosso", mantello="lana", accessorio=pergamena_alta),
     "misuratore": POPOLANO.con(veste="lana", lunga=True, capelli=("grigio", "berretto"), accessorio=staio),
@@ -756,24 +973,24 @@ COSTUMI = {
                            barba="scuro", accessorio=martello),
     "vasaia": POPOLANA.con(veste="cuoio", grembiule="lana", capelli=("lana", "velo"), accessorio=vaso),
     "acquaiolo": POPOLANO.con(veste="lana", accessorio=bilanciere),
-    "funaio": POPOLANO.con(veste="biondo", capelli=("cuoio", "corti"), accessorio=matassa),
-    "tintore": POPOLANO.con(veste="lana", maniche="rosso", grembiule="rosso", accessorio=pezza_rossa),
+    "funaio": POPOLANO.con(veste="verde", capelli=("cuoio", "corti"), accessorio=matassa),
+    "tintore": POPOLANO.con(veste="cuoio", maniche="rosso", grembiule="lino", accessorio=pezza_rossa),
     "conciatore": POPOLANO.con(veste="cuoio", maniche="pelle", grembiule="scuro", capelli=("scuro", "corti"),
                                accessorio=pelle_conciata),
     "mugnaio": POPOLANO.con(veste="lino", capelli=("lino", "berretto"), accessorio=sacco_in_spalla),
-    "lanaiolo": POPOLANO.con(veste="lana", lunga=True, capelli=("cuoio", "berretto"), accessorio=matassa),
+    "lanaiolo": POPOLANO.con(veste="blu", lunga=True, capelli=("cuoio", "berretto"), accessorio=lana_cardata),
     "pastore": POPOLANO.con(veste="lana", mantello="cuoio", capelli=("scuro", "corti"), barba="scuro",
                             accessorio=bastone_pastore),
-    "macellaio": POPOLANO.con(veste="lana", grembiule="lino", capelli=("cuoio", "corti"), largo=0.6, accessorio=sale),
-    "fornaia": POPOLANA.con(veste="lana", grembiule="lino", capelli=("lino", "velo"), accessorio=pala_forno),
-    "calzolaio": POPOLANO.con(veste="verde", grembiule="cuoio", capelli=("grigio", "calvo"), accessorio=scarpa_lesina),
+    "macellaio": POPOLANO.con(veste="cuoio", grembiule="lino", capelli=("cuoio", "corti"), largo=0.6, accessorio=prosciutto),
+    "fornaia": POPOLANA.con(veste="cuoio", grembiule="lino", capelli=("lino", "velo"), accessorio=pala_forno),
+    "calzolaio": POPOLANO.con(veste="verde", grembiule="lino", capelli=("grigio", "calvo"), accessorio=scarpa_lesina),
     "notaio": MERCANTE.con(veste="scuro", capelli=("scuro", "berretto"), accessorio=penna_foglio),
-    "ortolana": POPOLANA.con(veste="verde", grembiule="lana", capelli=("cuoio", "velo"), accessorio=cesta_cavoli),
-    "carbonaio": POPOLANO.con(veste="scuro", calze="scuro", capelli=("scuro", "corti"), barba="scuro",
+    "ortolana": POPOLANA.con(veste="lana", grembiule="lana", capelli=("cuoio", "velo"), accessorio=cesta_cavoli),
+    "carbonaio": POPOLANO.con(veste="lana", maniche="scuro", grembiule="scuro", calze="scuro", capelli=("scuro", "corti"), barba="scuro",
                               accessorio=sacco_carbone),
-    "carpentiere": POPOLANO.con(veste="biondo", capelli=("cuoio", "corti"), accessorio=ascia),
-    "frecciaio": POPOLANO.con(veste="verde", capelli=("biondo", "corti"), accessorio=fascio_frecce),
-    "campanaro": FRATE.con(veste="lana", capelli=("lana", "cappuccio"), accessorio=corda_campana),
+    "carpentiere": POPOLANO.con(veste="blu", capelli=("cuoio", "corti"), accessorio=ascia),
+    "frecciaio": POPOLANO.con(veste="verde", capelli=("cuoio", "corti"), accessorio=fascio_frecce),
+    "campanaro": FRATE.con(veste="lana", capelli=("lana", "cappuccio"), accessorio=campanella),
     "viandante": POPOLANO.con(veste="cuoio", lunga=True, mantello="lana", capelli=("cuoio", "corti"),
                                barba="cuoio", accessorio=bordone),
     # i fratelli di Ciotto (copione/05_npc_amici.md): Milia, bassa e mora, coi capelli lunghi e le sue lenti;
@@ -783,7 +1000,7 @@ COSTUMI = {
     "michelino": POPOLANO.con(veste="lana", capelli=("verde", "berretto"), cintura=("cuoio", 0), accessorio=ingranaggio),
     # i passanti (src/folla.cpp): camminano in tre direzioni
     "portatore": POPOLANO.con(accessorio=sacco_in_spalla),
-    "portatrice": POPOLANA.con(veste="lana", grembiule=None, accessorio=cesta_in_testa),
+    "portatrice": POPOLANA.con(veste="blu", grembiule=None, accessorio=cesta_in_testa),
     "acquaiola": POPOLANA.con(veste="cuoio", grembiule="lino", accessorio=anfora_in_testa),
     "fante": SOLDATO.con(accessorio=lancia),
     "ragazzo": POPOLANO.con(veste="verde", scala=0.72),
@@ -798,53 +1015,53 @@ PASSANTI = ("portatore", "portatrice", "acquaiola", "fante", "ragazzo", "peniten
 ANIMALI = {
     "gallina": [
         ["................", "................", "................", "................",
-         "................", ".........1d1....", "........1dbb1...", "........1bbb17..",
-         "..11...1bbbb11..", ".1bb111bbbbb1...", ".1abbbbbabbb1...", "..1aabbbaab1....",
-         "...11aaaa11.....", ".....1771.......", ".....7..7.......", "....88888888...."],
+         "................", "..........dd....", ".........1bb1...", "..11....1b1b13..",
+         ".1bb1...1bbb133.", ".1bbb111bbbd1...", ".1abbbbbbbb1....", "..1abbaabbb1....",
+         "..1aabbaaab1....", "...11aaaa11.....", ".....3..3.......", "....883883......"],
         ["................", "................", "................", "................",
          "................", "................", "................", "..11............",
-         ".1bb1....1d1....", ".1abb1111bb1....", "..1aabbbbbbb17..", "..1aaaaaabbb11..",
-         "...11aaaa11.....", ".....1771.......", ".....7..7.......", "....88888888...."],
+         ".1bb1..1111.....", ".1bbb11bbbb1....", ".1abbbbbbbb1....", "..1abbaabbb1dd..",
+         "...1aabbaa1bbb1.", "....11aaa1.1b1b1", ".....3..3..1bbb1", "....883883..133."],
     ],
     "gatto": [
         ["................", "................", "................", "................",
-         "................", "................", "...1.1..........", "..1515.......1..",
-         "..15551.....161.", "..1515161...161.", "..155551..1551..", "...15556111561..",
-         "...155555555561.", "...1551551551...", "....11.11.11....", "...8888888888..."],
+         "................", "................", "..1..1.......1..", ".161161.....151.",
+         ".166661.....151.", ".1f66f11111161..", ".166b665665661..", "..1bb66566561...",
+         "...1666666661...", "...161161161....", "...1b11b11b1....", "..88888888888..."],
         ["................", "................", "................", "................",
-         "................", "................", "...1.1..........", "..1515..........",
-         "..15551.......1.", "..1515161....161", "..155551...1561.", "...15556111561..",
-         "...155555555561.", "...1551551551...", "....11.11.11....", "...8888888888..."],
+         "................", "................", "..1..1..........", ".161161......1..",
+         ".166661.....151.", ".1f66f11111161..", ".166b665665661..", "..1bb66566561...",
+         "...1666666661...", "...161161161....", "...1b11b11b1....", "..88888888888..."],
     ],
     "cane": [
         ["................", "................", "................", "................",
-         "................", "................", "..11............", ".1661...........",
-         ".16661.......1..", "1666671......161", ".1166661111116..", "...16666666661..",
-         "...16666666661..", "...161161161161.", "...11.11.11.11..", "..888888888888.."],
+         "................", "...1111.........", "..166651......1.", ".16166551....161",
+         "1166666551111661", ".1bb66651666661.", "..11bb666666661.", "...1bb66666661..",
+         "...1b6611116661.", "...1661...1661..", "...1bb1...1bb1..", "..8888888888888."],
         ["................", "................", "................", "................",
-         "................", "................", "..11............", ".1661........1..",
-         ".16661......161.", "1666671.....161.", ".1166661111161..", "...16666666661..",
-         "...16666666661..", "..161.1611.161..", "..11..11...11...", "..888888888888.."],
+         "................", "...1111.........", "..166651........", ".16166551.....1.",
+         "1166666551111161", ".1bb66651666661.", "..11bb666666661.", "...1bb66666661..",
+         "...1b6611116661.", "..1661.....1661.", "..1bb1.....1bb1.", "..8888888888888."],
     ],
     "piccione": [
         ["................", "................", "................", "................",
          "................", "................", "................", "................",
-         "................", "........111.....", ".......1a9a1....", "..111.1aaa917...",
-         ".1999199aa91....", "..1999999a1.....", "...11d1d11......", ".....8888......."],
-        ["................", "................", "................", "................",
-         "..1.......1.....", ".1a1.....1a1....", ".1aa1...1aa1....", "..1aa1.1aa1.....",
-         "...1aa1aa1......", "....1aaa9a1.....", "....1999917.....", ".....1991.......",
-         "......11........", "................", "................", "................"],
+         "................", "........111.....", ".......1a1a1....", "..111.1aaa133...",
+         ".1999199aa91....", "..1999999a1.....", "...113113.......", ".....8888......."],
+        ["................", "................", "................", "....11..........",
+         "....1a1.........", "....1aa1........", "....19aa1.......", ".....1aaa1.11...",
+         "..111.1aaa1aa1..", ".19a911aaaaa1a3.", "..1999aaabbaa1..", "...11999bbb11...",
+         ".....111111.....", "................", "................", "................"],
     ],
     "pecora": [
         ["................", "................", "................", "................",
-         "................", "................", "....1111111.....", "...1bbbbbbb1....",
-         "..1bbababbbb111.", "..1bbbbbbbbb1331", "..1abbbbbbab1331", "...1aaaaaaa1.11.",
-         "....1.1..1.1....", "....1.1..1.1....", "....11...11.....", "...8888888888..."],
+         "................", ".....111111.....", "...11bbbbbb1....", "..1bbbabbbbb111.",
+         ".1bbabbbbabb5551", ".1bbbbbabbbb5b51", ".1abbabbbbab5551", "..1aabbbbaaa151.",
+         "...1aaaaaaa11...", "...151..151.....", "...151..151.....", "..8888888888...."],
         ["................", "................", "................", "................",
-         "................", "................", "....1111111.....", "...1bbbbbbb1....",
-         "..1bbababbbb1...", "..1bbbbbbbbb111.", "..1abbbbbbab1331", "...1aaaaaaa11331",
-         "....1.1..1.1.11.", "...1..1..1..1...", "...11.....11....", "...8888888888..."],
+         "................", ".....111111.....", "...11bbbbbb1....", "..1bbbabbbbb1...",
+         ".1bbabbbbabb1...", ".1bbbbbabbbbb11.", ".1abbabbbbab5551", "..1aabbbbaaa5b51",
+         "...1aaaaaaa15551", "...151..151.151.", "..151....151.1..", "..8888888888...."],
     ],
 }
 
@@ -857,12 +1074,42 @@ def animale(nome, fotogramma):
 # (crc32), cosi' una piazza non e' tutta uguale. Il vermiglio comunale e' dei soldati e delle guardie del Comune (C1/C3,
 # revisione del custode visivo 4 nov): la gente veste toni di bottega.
 TINTE = {
-    "mercante": ("cuoio", "verde", "scuro", "lana", "biondo"),
-    "popolana": ("biondo", "cuoio", "verde", "lana", "lino"),
+    "mercante": ("cuoio", "verde", "scuro", "lana", "blu"),
+    "popolana": ("blu", "cuoio", "verde", "lana", "scuro"),
     "anziano": ("lana", "cuoio", "scuro"),
     "anziano_glabro": ("lana", "cuoio", "scuro", "verde"),
 }
 BERRETTI = ("scuro", "verde", "cuoio", "lana")
+
+
+# Gli amici di Cioti: ognuno il suo costume, perche' si riconosca da lontano e non si confonda con chi gli sta accanto
+# (prima la tinta veniva dal nome, e in taverna e nella bottega tre su quattro erano verdi col berretto bianco).
+# Chi non c'e' tiene la figura base. Il vermiglio resta a soldati e guardie.
+AMICI = {
+    "Ciaccio": dict(capelli=("verde", "berretto"), mantello=None),
+    "Giuliana": dict(veste="blu", grembiule=None),
+    "Flaviano": dict(veste="verde", lunga=False, calze="lana", capelli=("scuro", "berretto"), cintura=("cuoio", 0)),
+    "Masio il Romano": dict(veste="scuro", capelli=("blu", "berretto"), cintura=("cuoio", 1)),
+    "Montano": dict(veste="blu", capelli=("scuro", "corti"), barba="scuro", cintura=("cuoio", 0)),
+    "Mastro Rufino": dict(veste="lana", lunga=False, maniche="pelle", grembiule="scuro", capelli=("cuoio", "corti"),
+                          barba="cuoio", cintura=None),
+    "Giordano": dict(veste="blu", lunga=False),
+    "Febo": dict(capelli=("scuro", "corti")),
+    "Giambono": dict(),
+    "Ricciardo": dict(veste="cuoio", capelli=("blu", "berretto"), cintura=("cuoio", 0)),
+    "Aurelia": dict(veste="verde", grembiule=None),
+    "Leonora": dict(veste="scuro", grembiule=None, capelli=("blu", "velo")),
+    "Valenza": dict(veste="blu", capelli=("lana", "velo")),
+    "Padellino": dict(veste="cuoio", lunga=False, grembiule="lino", capelli=("lino", "berretto"), cintura=None),
+    "Ciotto": dict(veste="verde", capelli=("scuro", "corti"), cintura=("cuoio", 0)),
+    "Fazio": dict(veste="blu", capelli=("scuro", "berretto"), cintura=("cuoio", 0)),
+    "Lauretta": dict(veste="cuoio", grembiule="lana"),
+    "Renzo": dict(capelli=("scuro", "corti"), barba="scuro"),
+    "Valeriana": dict(veste="lana", grembiule=None, mantello="scuro", capelli=("verde", "velo")),
+    "Ragnetto": dict(largo=0.7, capelli=("scuro", "corti")),
+    "Andreuccio": dict(veste="lana"),
+    "Vanni": dict(veste="scuro", cintura=("cuoio", 2)),
+}
 
 
 def costume_npc(base, accessorio=None, nome=None):
@@ -870,7 +1117,9 @@ def costume_npc(base, accessorio=None, nome=None):
     (la tinta della veste)."""
     import zlib
     c = COSTUMI[base]
-    if nome and base in TINTE:
+    if nome in AMICI:
+        c = c.con(**AMICI[nome])
+    elif nome and base in TINTE:
         h = zlib.crc32(nome.encode("utf-8"))
         veste = TINTE[base][h % len(TINTE[base])]
         c = c.con(veste=veste)
@@ -924,6 +1173,8 @@ def colori(versione="giorno"):
 def bgr555(versione="giorno"):
     rampe = {r["nome"]: r for r in json.load(open(os.path.join(RADICE, "stile", "dati", "palette.json"),
                                                    encoding="utf-8"))["rampe"]}
+    if versione == "notte":
+        return [S.colore_figura_notte({"rampe": list(rampe.values())}, r) for r in PALETTE_POPOLO]
     return [rampe[n][versione][t] for n, t in PALETTE_POPOLO]
 
 
