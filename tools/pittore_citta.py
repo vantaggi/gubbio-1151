@@ -1133,7 +1133,9 @@ def dipingi_scala(q, x, y, griglia, traverso=False, suoli={}):
         giu = y + 1 < len(griglia) and griglia[y + 1][x] == "S"
         for yy in range(8):
             for xx in range(8):
-                c = {0: (P, 4), 15: (P, 1)}.get((X0 + xx) % 16, colore_suolo(suolo, X0 + xx, Y0 + yy))
+                c = colore_suolo(suolo, X0 + xx, Y0 + yy)
+                u = (X0 + xx) % 16
+                c = (P, 4) if u == 0 else (P, 1) if u == 15 else scuro(c, 1) if u >= 12 else c     # l'ombra del gradone
                 if not su and yy == 0:
                     c = chiaro(c, 1)
                 if not giu and yy >= 6:
@@ -1694,8 +1696,8 @@ def accendi_portale(q, x0, x1, ybase, cerca=48):
         q.px[yy][xx] = c
     # fra il portale e le celle del varco ci sono i gradini: si continuano quelli di fianco, senza riquadri
     for yy in range(ybase + 1, fondo + 1):
-        for xx in range(x0, x1):
-            q.px[yy][xx] = q.px[yy][x0 - 3]
+        for xx in range(x0 - 3, x1 + 3):
+            q.px[yy][xx] = q.px[yy][x0 - 8]
     q.rett(sx, ybase, larga, 1, (P, 3))
     q.ingombro("ingresso", sx, top, dx, ybase)
     _lanterna(q, dx + 1, top + 3)
@@ -1771,23 +1773,33 @@ def dipingi_ingressi(q, a, griglia):
             pozza_di_luce(q, y0, y1, x * 8 + 8 if verso > 0 else x * 8 - 1, (verso, 0))
 
 
+def fiaccola(q, tx, ty):
+    """Una fiaccola accesa sul muro, tutta dentro un tile: cosi' il tile sta nel banco VITA, dove oro e vermiglio
+    restano caldi anche di notte. La pietra del tile perde solo il tono piu' chiaro e il piu' scuro."""
+    for y in range(ty * 8, ty * 8 + 8):
+        for x in range(tx * 8, tx * 8 + 8):
+            c = q.px[y][x]
+            q.punto(x, y, (P, min(3, max(1, c[1]))) if c[0] == P else c)
+    for y, riga in enumerate(("...r....", "..rgr...", "..rgor..", ".rgoor..", "..kook..", "..kkkk..", "...kk...", "...kk...")):
+        for x, k in enumerate(riga):
+            if k != ".":
+                q.punto(tx * 8 + x, ty * 8 + y, {"r": (R, 3), "g": (O, 3), "o": (O, 2), "k": (L, 0)}[k])
+
+
 def lumi_delle_porte(q, a):
-    """Alle porte della citta' viste di fianco o di spalle, dove l'arco non si vede: una lanterna accesa sulla faccia
-    della torre, ai due capi del passaggio, e la sua luce sul selciato. Di notte la sola fascia d'ombra spariva."""
+    """Le porte della citta' si riconoscono tutte dallo stesso segno: due fiaccole accese ai lati del passaggio. Viste
+    di fianco o di spalle l'arco non si vede, e di notte la sola fascia d'ombra spariva."""
     for _, lato, piloni, arco in a.get("porte", {}).values():
-        if lato == "alto":
-            continue
-        x0, x1 = min(x for x, _ in piloni) * 8, max(x for x, _ in piloni) * 8 + 7
-        ax0, ax1 = min(x for x, _ in arco) * 8, max(x for x, _ in arco) * 8 + 7
-        ay0, ay1 = min(y for _, y in arco) * 8, max(y for _, y in arco) * 8 + 7
-        if lato == "basso":
-            _lanterna(q, ax0 - 10, ay1 - 11)
-            _lanterna(q, ax1 + 5, ay1 - 11)
+        x0, x1 = min(x for x, _ in piloni), max(x for x, _ in piloni)
+        ax0, ax1 = min(x for x, _ in arco), max(x for x, _ in arco)
+        ay0, ay1 = min(y for _, y in arco), max(y for _, y in arco)
+        if lato in ("alto", "basso"):
+            fiaccola(q, ax0 - 1, ay1 - 1)
+            fiaccola(q, ax1 + 1, ay1 - 1)
         else:
-            _lanterna(q, x0 + 4, ay0 - 15)
-            _lanterna(q, x1 - 11, ay0 - 15)
-            pozza_di_luce(q, x0 + 2, x0 + 13, ay0, (0, 1))
-            pozza_di_luce(q, x1 - 13, x1 - 2, ay0, (0, 1))
+            for x in (x0, x1):
+                fiaccola(q, x, ay0 - 2)
+                pozza_di_luce(q, x * 8, x * 8 + 8, ay0 * 8, (0, 1))
 
 
 def _solida_cella(c):

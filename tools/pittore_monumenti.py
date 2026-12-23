@@ -1122,9 +1122,10 @@ def teatro_romano(w, h, info):
                 c = PC.colore_suolo("lastrico", x, y)
             elif d <= R:
                 k = (d - RI) % 5
-                c = ("pietra calcarea", 4) if k < 1 else (("pietra calcarea", 3) if k < 4 else ("pietra calcarea", 1))
-                if k >= 1 and k < 4 and (int(d) * 7 + int(abs(_m.atan2(y - cy, x - cx)) * 40)) % 23 == 0:
-                    c = ("pietra calcarea", 2)
+                # un tono sotto le scale vere, col bordo d'ombra largo: qui non si sale
+                c = ("pietra calcarea", 3) if k < 1 else (("pietra calcarea", 2) if k < 3 else ("pietra calcarea", 0))
+                if k >= 1 and k < 3 and (int(d) * 7 + int(abs(_m.atan2(y - cy, x - cx)) * 40)) % 23 == 0:
+                    c = ("pietra calcarea", 1)
             elif d <= RA:
                 ang = abs(_m.atan2(y - cy, x - cx))
                 u = (ang * RA) % 12
@@ -1381,10 +1382,14 @@ def basilica(w, h, info):
     t.rett(largo // 2 - 1, y0 + 30, 2, facciata - 46, LEGNO)
     t.elementi["facciata"] += 1
     t.elementi["portale"] += 1
+    # i gradini solo davanti al portale, larghi quanto la rampa del sagrato (S): lungo tutta la facciata sembrava che si
+    # salisse ovunque; di fianco il muro coi conci e lo zoccolo
+    t.conci(0, alto - 16, largo, 16, TINTE[0])
+    t.rett(0, alto - 3, largo, 3, PIETRA)
     for k in range(4):
         y = alto - 16 + k * 4
-        t.rett(0, y, largo, 3, PIETRA_LUCE)
-        t.rett(0, y + 3, largo, 1, PIETRA)
+        t.rett(largo // 2 - 36, y, 72, 3, PIETRA_LUCE)
+        t.rett(largo // 2 - 36, y + 3, 72, 1, PIETRA)
     t.elementi["scalinata"] += 1
     t.contorno()
     return t

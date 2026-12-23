@@ -30,7 +30,7 @@ namespace
     constexpr int CONTROLLO_OGNI = 24;
     constexpr int RESPIRO = 14;             // i frame dopo un cambio d'area o un dialogo: li' il gioco ha gia' da fare
     constexpr int ARRIVO = 5;
-    constexpr int PASSI_AVANTI = 7;         // quanto guarda avanti: una svolta si annuncia, non si taglia
+    constexpr int PASSI_AVANTI = 12;        // quanto guarda avanti: una svolta si annuncia, non si taglia
     constexpr int PASSI_STANZA = 40;        // in una stanza la strada si segue fino alla porta
     constexpr int PASSI_VICINO = 2;         // a due celle dalla meta la freccia ha finito
     constexpr int SGUARDO_OGNI = 8;         // i frame fra due sguardi avanti (e fra due cambi di verso)
@@ -279,7 +279,11 @@ bool Segnavia::_guarda_avanti(const mondo::Esploratore& e, const mondo::Area& a)
     _verso = aiuti::verso_di(vista_x, vista_y);
     _vista = int8_t(bn::max(vista_x < 0 ? -vista_x : vista_x, vista_y < 0 ? -vista_y : vista_y));
 
-    if(s == ARRIVO && _meta.tipo == segnavia::Meta::VARCO && (dritto || stanza))
+    // sul varco solo se sta sullo schermo e la freccia non finisce addosso a Ubaldo
+    bool a_schermo = x > -14 && x < 14 && y > -9 && y < 9;
+    bool addosso = x > -3 && x < 3 && y > -7 && y < 3;
+
+    if(s == ARRIVO && _meta.tipo == segnavia::Meta::VARCO && (dritto || stanza) && a_schermo && ! addosso)
     {
         _alla_meta = true;
         _indica = ultimo == 1 ? aiuti::Verso::SINISTRA : (ultimo == 2 ? aiuti::Verso::DESTRA :
@@ -318,7 +322,7 @@ void Segnavia::_scegli_posto(const mondo::Esploratore& e, const bn::ivector<aiut
             return;
         }
 
-        if(k * 14 + 14 > _vista * 8)
+        if(24 + k * 14 + 14 > _vista * 8)       // la prossima starebbe oltre la strada che si vede
         {
             break;
         }
@@ -431,6 +435,15 @@ void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camer
     int cy = camera.y().right_shift_integer();
     int x = (_alla_meta ? 0 : e.x) + _fx + p.dx * k - mezza_x;
     int y = (_alla_meta ? 0 : e.y) + _fy + p.dy * k - mezza_y;
+    int alto = cy - BORDO_Y - y;
+    int basso = y - cy - BORDO_Y;
+
+    // contro il bordo dello schermo finirebbe addosso a Ubaldo: allora gli sta di fianco
+    if(! _alla_meta && (alto > 6 || basso > 6) && _fx > -12 && _fx < 12)
+    {
+        x += e.x - mezza_x > cx ? -18 : 18;
+    }
+
     _freccia->set_position(bn::max(cx - BORDO_X, bn::min(cx + BORDO_X, x)), bn::max(cy - BORDO_Y, bn::min(cy + BORDO_Y, y)));
     _freccia->set_visible(true);
 }

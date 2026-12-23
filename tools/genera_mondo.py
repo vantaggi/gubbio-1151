@@ -749,7 +749,7 @@ def tile_ghiaia(x, y):
 
 def tile_gradone_di_lato(x, y):
     # nella gola si entra e si esce sempre di lato: la ghiaia che continua, e a ogni cella lo scalino in piedi
-    return 5 if x == 0 else 2 if x == 7 else tile_ghiaia(x, y)
+    return 5 if x == 0 else 2 if x == 7 else 3 if x >= 4 and (x + y) % 2 or x == 6 else tile_ghiaia(x, y)
 
 
 def tile_ghiaia_2(x, y):
@@ -770,18 +770,17 @@ def tile_terra(x, y):
 
 def tile_erba(x, y):
     # la sponda: terra e ciuffi d'erba
-    if (x + y * 3) % 6 in (0, 1) and y % 3 != 2:
-        return 11 if x % 2 else 10
-    return 3 if (x * 2 + y) % 4 else 4
+    # (la stessa ghiaia della via con pochi ciuffi: piu' fitta sembrava il piede della rupe, dove non si va)
+    if (x, y) in ((1, 2), (2, 1), (2, 2), (3, 2), (5, 6), (6, 5), (6, 6), (7, 6)):
+        return 10 if y in (2, 6) else 11
+    return tile_ghiaia(x, y)
 
 
 def tile_erba_2(x, y):
-    # la sponda piu' fitta: felci a ventaglio
-    if abs(x - 3.5) + (7 - y) * 0.6 < 4 and (x + y) % 2 == 0:
-        return 11
-    if (x * 3 + y) % 4 == 0:
-        return 10
-    return 3 if (x + y) % 3 else 15
+    # la stessa sponda con una felce a ventaglio
+    if 3 <= y <= 6 and abs(x - 3.5) + (6 - y) * 0.6 < 3 and (x + y) % 2 == 0:
+        return 11 if y < 5 else 10
+    return tile_ghiaia(x, y)
 
 
 def tile_acqua(x, y):
@@ -2585,8 +2584,8 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
     if citta:
         PC.contorno_selettivo(q)
     PI.apri_portali(q, a)                 # i portoni da cui si entra negli interni: aperti, col vano buio
+    PC.lumi_delle_porte(q, a)
     if citta:
-        PC.lumi_delle_porte(q, a)
         PC.dipingi_ingressi(q, a, g)      # e il disegno unico degli ingressi: vano luminoso, soglia, lanterna
     elementi["citta"] = dict(q.elementi)
     return q
