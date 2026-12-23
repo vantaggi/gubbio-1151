@@ -166,7 +166,19 @@ def portale_in_scala(t, cx, base, cima_libera, largo=16, alto=28):
     if abs(cx - t.w / 2) <= 8:
         # il portale al centro sta sulle due celle 'd' del generatore (w//2 - 1 e w//2): li' si entra
         cx = (t.w // 16) * 8
-    t.arco(cx - largo // 2, base - hp, largo, hp, LEGNO_SCURO)
+    x0 = cx - largo // 2
+    t.arco(x0, base - hp, largo, hp, LEGNO_SCURO)
+    # chiuso: due battenti di assi chiare, la fessura in mezzo, due bandelle di ferro. Un vano marrone liscio non si
+    # capiva se era aperto (23 dic 2026). Dove si entra davvero lo riapre pittore_interni.apri_portali
+    for y in range(base - hp + 1, base - 1):
+        for x in range(x0 + 1, x0 + largo - 1):
+            if t.px[y][x] != LEGNO_SCURO:
+                continue
+            u = x - x0
+            if u == largo // 2:
+                t.px[y][x] = CONTORNO
+            elif (base - y) % 11 not in (5, 6) and u % 3 != (0 if u < largo // 2 else 2):
+                t.px[y][x] = LEGNO
     return hp
 
 
@@ -336,7 +348,7 @@ def san_domenico(w, h, info):
     y0 = (h - fh) * 8
     largo = w * 8
     for x in range(largo):
-        dente = (x * 7 + (x // 5) * 3) % 11
+        dente = (6, 2, 4, 8, 3, 7, 2, 5)[(x // 6) % 8]    # a corsi di mattoni: a punte sembrava vernice colata
         for y in range(y0, y0 + dente):
             t.punto(x, y, COTTO)
     for k in range(0, largo, 24):
@@ -738,7 +750,9 @@ def san_pietro(w, h, info):
             continue
         t.arco(k * passo + 3, base - 26, passo - 6, 22, PIETRA_SCURA)
         t.elementi["arcata_cieca"] += 1
-    t.arco(2 * passo + 1, base - 30, passo - 2, 30, LEGNO_SCURO)
+    # la campata di mezzo: l'arcata piu' alta e dentro il portone chiuso, in scala con chi gioca
+    t.arco(2 * passo + 1, base - 34, passo - 2, 34, PIETRA_SCURA)
+    portale_in_scala(t, 2 * passo + passo // 2, base, base - 28)
     t.elementi["portale"] += 1
     t.contorno()
     return t
@@ -1595,22 +1609,34 @@ def bottega_conti(w, h, info):
 
 
 def calcara(w, h, info):
-    """La calcara fuori Porta Romana, di Ragnetto: il forno tondo di pietre a secco dove si cuoce il
-    calcare, la bocca accesa in basso e il fumo chiaro dalla cima."""
-    t = Tela(w, h)
-    cx, cy, r = w * 4, h * 4 + 2, min(w, h) * 4 - 2
-    _cerchio(t, cx, cy, r, PIETRA)
-    for y in range(int(cy - r), int(cy + r)):
-        for x in range(int(cx - r), int(cx + r)):
-            if t.px[y][x] == PIETRA and (x // 3 + y // 2) % 4 == 0:
-                t.punto(x, y, PIETRA_SCURA)
-            elif t.px[y][x] == PIETRA and x < cx - 2 and y < cy - 2 and (x + y) % 5 == 0:
-                t.punto(x, y, PIETRA_CHIARA)
-    _cerchio(t, cx, cy - r // 3, r // 3, CONTORNO)
-    for k in range(5):
-        t.punto(cx - 2 + k, cy - r // 3 - 3 - k, PIETRA_LUCE)
-    t.arco(cx - 4, cy + r - 9, 8, 9, COTTO_LUCE)
-    t.rett(cx - 2, cy + r - 5, 4, 4, COTTO_CHIARO)
+    """La calcara fuori Porta Romana, di Ragnetto: il forno di pietre a secco dove si cuoce il calcare, visto di
+    fronte come le case: la cupola di conci, la bocca accesa in basso, il fumo in cima. Prima era visto dall'alto, un
+    disco grigio con una macchia bianca che nessuno riconosceva (23 dic 2026)."""
+    t = Tela(w, h, PIETRA_SCURA)                          # il cortile in ombra dietro il forno
+    W, H = w * 8, h * 8
+    cx, alto, mezza = W // 2, H - 8, W // 2 - 2
+    for y in range(H - alto, H):
+        v = (H - 1 - y) / (alto - 1)                      # 0 a terra, 1 in cima
+        largo = int(mezza * (1 - v ** 2.6) ** 0.5) if v < 1 else 3
+        for x in range(cx - largo, cx + largo):
+            riga = (H - 1 - y) // 4
+            giunto = (H - 1 - y) % 4 == 3 or (x + riga * 3) % 7 == 0
+            c = PIETRA if giunto else PIETRA_CHIARA
+            if x < cx - largo + 2:
+                c = PIETRA_LUCE
+            elif x > cx + largo * 0.55:
+                c = PIETRA_SCURA if giunto or x > cx + largo - 3 else PIETRA
+            t.punto(x, y, c)
+    # il camino e due sbuffi di fumo
+    t.rett(cx - 4, H - alto - 1, 8, 3, CONTORNO)
+    for sx, sy, r in ((cx + 1, H - alto - 4, 2), (cx + 4, H - alto - 7, 1)):
+        _cerchio(t, sx, max(r, sy), r, PIETRA_LUCE)
+    # la bocca: il vano nero col fuoco basso
+    t.arco(cx - 6, H - 15, 12, 15, CONTORNO)
+    for x in range(cx - 4, cx + 4):
+        fiamma = 3 + (x * 5) % 4
+        t.rett(x, H - 1 - fiamma, 1, fiamma, COTTO_CHIARO)
+        t.rett(x, H - 3, 1, 2, COTTO_LUCE)
     t.elementi["bocca"] += 1
     t.contorno()
     return t
