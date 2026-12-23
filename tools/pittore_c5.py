@@ -147,8 +147,6 @@ def eroi(t, luce, armi=False):
         for y in range(70, QUADRO):                                       # tutta l'asta, tranne la mano
             if not 95 <= y <= 98:
                 t.rett(104 + du, y, 2, 1, N_ORO)
-        t.ellisse(106 + du, 69, 3, 3, N_ORO)
-        t.punto(106 + du, 69, N_BUIO)
         for y in range(56, QUADRO):
             if not 95 <= y <= 98:
                 t.rett(134 + dg, y, 2, 1, N_ORO)
@@ -310,6 +308,14 @@ def c5_raggi(m):
                 t.px[y][x] = 0
             elif t.px[y][x] == N_LUCE and y > 84:
                 t.px[y][x] = N_ORO                                     # il filo dei santi diventa d'oro
+    # il ricciolo del pastorale: un anello aperto di luce ferma col filo scuro (l'oro che trema si confondeva con
+    # l'alone dei Ceri, e restava un palo mozzo)
+    cx, cy = 107 + SPOSTA["ubaldo"], 67
+    for dentro, fuori, c in ((0, 5.6, N_BUIO), (2, 4.4, N_LUCE)):
+        for y in range(cy - 6, cy + 7):
+            for x in range(cx - 6, cx + 7):
+                if dentro <= math.hypot(x - cx, y - cy) <= fuori and not (c == N_LUCE and x > cx and cy < y < cy + 3):
+                    t.punto(x, y, c)
     return t, PALETTE_RAGGI, True
 
 

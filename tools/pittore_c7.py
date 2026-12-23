@@ -154,6 +154,10 @@ def c7_monte(m):
             figura.update({(x + 1, y): segno for y in (100, 101, 102)})
         else:                                                                     # la barba
             figura.update({(x + 2, 99): segno, (x + 2, 100): segno})
+        figura.update({(x - 1, y): corpo for y in range(101, 106)})              # la veste piu' larga della testa
+        if i == 0:                                                                # il pastorale davanti
+            figura.update({(x + 4, y): ST_LEGNO for y in range(97, 106)})
+            figura.update({(x + 4, 96): ST_ORO, (x + 5, 96): ST_ORO})
         for (u, v) in figura:
             for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 if (u + a, v + b) not in figura:
