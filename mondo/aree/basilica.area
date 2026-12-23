@@ -11,6 +11,9 @@ belvedere basso
 # La cima: il piazzale lastricato intorno alla Basilica e al chiostro, poi il prato; gli alberi
 # solo ai margini, a macchie.
 sagrato 7
+# La ghiaia nel prato dai due varchi al sagrato: si vede da dove si arriva e da dove si esce.
+sentiero A sagrato
+sentiero B sagrato
 prato
 alberi 0.3 7
 riferimento 31 32

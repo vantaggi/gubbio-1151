@@ -447,6 +447,16 @@ def _bottega(q, x0, ybase, w, h, seme):
     q.conta("bottega")
 
 
+def zoccolo(q, x, y):
+    """Il piede di una facciata di monumento sulla via (F2, F5): un filo di luce e due righe d'ombra, solo sul muro.
+    Il muro cieco si stacca dal selciato, che ha le stesse pietre."""
+    for yy, tono in ((4, 5), (5, 2), (6, 1), (7, 1)):
+        for xx in range(8):
+            c = q.px[y * 8 + yy][x * 8 + xx]
+            if c[0] == P and c[1] >= 2:
+                q.punto(x * 8 + xx, y * 8 + yy, (P, min(tono, 4)))
+
+
 def dipingi_casa(q, casa, w_celle):
     """La facciata in piedi della casa: conci, gronda d'ombra, spigoli, zoccolo, porta e finestre."""
     X0, X1 = casa.x0 * 8, casa.x1 * 8 + 7
@@ -930,21 +940,25 @@ def colore_verde(nome, x, y):
 
 
 def dipingi_siepe(q, x, y, griglia):
-    """La siepe di bosso in 3/4: il piano di sopra a ciuffi (due toni chiari), la faccia davanti un tono sotto e piu'
-    in basso il piede scuro, solo dove sotto non continua la siepe."""
+    """La siepe di bosso in 3/4: il piano di sopra a ciuffi, piu' scuro del prato e con l'orlo chiaro in alto e a
+    sinistra, la faccia davanti e il fianco destro in ombra. Il bordo segue tutti i lati dell'aiuola: prima si
+    vedeva solo sopra e sotto, e di fianco l'aiuola chiusa sembrava prato dove passare (23 dic 2026)."""
     X0, Y0 = x * 8, y * 8
-    sotto = y + 1 < len(griglia) and griglia[y + 1][x] == "Y"
+    h, w = len(griglia), len(griglia[0])
+
+    def siepe(xx, yy):
+        return 0 <= xx < w and 0 <= yy < h and griglia[yy][xx] == "Y"
+    su, giu, sx, dx = siepe(x, y - 1), siepe(x, y + 1), siepe(x - 1, y), siepe(x + 1, y)
     for yy in range(8):
         for xx in range(8):
-            X, Y = X0 + xx, Y0 + yy
-            sopra = (V, 3) if ((X % 8) * 3 + (Y % 8) * 5) % 7 < 2 else (V, 2)
-            if sotto or yy < 4:
-                c = sopra
-            elif yy < 7:
-                c = (V, 1) if (X % 8 + Y % 8) % 5 else (V, 2)
-            else:
+            c = (V, 2) if (xx * 3 + yy * 5) % 7 < 2 else (V, 1)
+            if not giu and yy >= 5:
+                c = (V, 0) if yy == 7 or (xx + yy) % 3 == 0 else (V, 1)
+            elif not dx and xx == 7:
                 c = (V, 0)
-            q.punto(X, Y, c)
+            elif (not su and yy == 0) or (not sx and xx == 0):
+                c = (V, 3)
+            q.punto(X0 + xx, Y0 + yy, c)
 
 
 def dipingi_aiuola(q, x, y):
@@ -969,20 +983,16 @@ def dipingi_albero(q, x0, y0, aw, ah, c, seme):
     scuro del verde (non nero); il tronco sotto la chioma; l'ombra portata la fa ombre_portate (L4)."""
     X0, Y0, W, H = x0 * 8, y0 * 8, aw * 8, ah * 8
     if c == "u" and ah == 2:
-        # il cipresso: fiamma stretta, alta 16
-        cx = X0 + 4
+        # il cipresso: fiamma stretta e piena, alta 16, piu' scura del prato (coi toni del prato non si vedeva)
         for yy in range(16):
-            r = 1 + min(yy, 13 - yy if yy < 13 else 0) * 0.28 if yy < 14 else 0
-            for xx in range(-3, 4):
-                if abs(xx + 0.5 - 0.5) <= r:
-                    lato = xx + 0.5 - 0.5
-                    t = (V, 3) if lato < -r * 0.3 else ((V, 1) if lato > r * 0.4 else (V, 2))
-                    if abs(lato) > r - 1:
-                        t = (V, 0) if lato > 0 else (V, 1)
-                    if (yy * 3 + xx) % 5 == 0 and t == (V, 2):
-                        t = (V, 1)
-                    q.punto(cx + xx, Y0 + yy, t)
-        q.rett(cx, Y0 + 14, 1, 2, (L, 1))
+            for xx in range(8):
+                q.tipo[Y0 + yy][X0 + xx], q.alto[Y0 + yy][X0 + xx] = "suolo", 0
+        for yy in range(15):
+            r = min(3, 1 + yy // 3, 1 + (14 - yy))
+            for xx in range(-r, r + 1):
+                t = (V, 0) if xx == r or yy == 14 else ((V, 3) if xx == -r + 1 and yy % 4 != 3 else (V, 1))
+                q.punto(X0 + 3 + xx, Y0 + yy, t)
+                q.tipo[Y0 + yy][X0 + 3 + xx], q.alto[Y0 + yy][X0 + 3 + xx] = "verde", 16
         return
     cx, cy = X0 + W / 2 - 0.5, Y0 + H / 2 - (1.5 if H >= 16 else 0.5)
     r = (W / 2 - 1) if W >= 16 else 3.2
@@ -1023,12 +1033,86 @@ def dipingi_albero(q, x0, y0, aw, ah, c, seme):
         q.punto(xx, yy, t)
 
 
+def dipingi_bordo_sentiero(q, x, y, griglia):
+    """Il ciglio di un sentiero nel prato: l'erba che entra a ciuffi nella ghiaia (come sugli stradoni)."""
+    X0, Y0 = x * 8, y * 8
+    h, w = len(griglia), len(griglia[0])
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if not (0 <= x + dx < w and 0 <= y + dy < h and griglia[y + dy][x + dx] in "NTur"):
+            continue
+        for yy in range(8):
+            for xx in range(8):
+                d = (7 - xx) if dx == 1 else (xx if dx == -1 else ((7 - yy) if dy == 1 else yy))
+                v = yy if dx else xx
+                if d == 0 or (d == 1 and v % 4 in (0, 1)):
+                    q.punto(X0 + xx, Y0 + yy, (V, 2) if (v + d) % 4 else (V, 1))
+
+
+def dipingi_vasca(q, x0, y0, w, h):
+    """La vasca dei giardini in 3/4 (M6): l'orlo di pietra rialzato tutto intorno, la parete davanti in piedi,
+    l'acqua scura sotto l'orlo e piu' chiara al centro, lo zampillo. Prima era un quadretto ripetuto a ogni tile."""
+    X0, Y0, W, H = x0 * 8, y0 * 8, w * 8, h * 8
+    for yy in range(H):
+        for xx in range(W):
+            if yy >= H - 6:
+                c = (P, 1) if yy == H - 1 or xx % 8 == 7 else ((P, 2) if yy > H - 6 else (P, 3))    # la parete davanti
+            elif xx < 4 or yy < 4 or xx >= W - 4 or yy >= H - 10:
+                c = (P, 4) if xx < 2 or yy < 2 else (P, 3)
+                if (xx % 8 == 7 and (yy < 4 or yy >= H - 10)) or (yy % 8 == 7 and (xx < 4 or xx >= W - 4)):
+                    c = (P, 2)
+            elif yy < 7 or xx < 5:
+                c = (A, 1)                                # l'ombra dell'orlo sull'acqua
+            else:
+                c = (A, 3) if yy % 6 == 2 and (xx + (yy // 6) * 5) % 11 < 4 else (A, 2)
+            q.punto(X0 + xx, Y0 + yy, c)
+    cx, cy = X0 + W // 2, Y0 + H // 2 - 2
+    q.rett(cx - 4, cy + 1, 8, 2, (P, 3))                  # la tazza e lo zampillo
+    q.rett(cx - 4, cy, 8, 1, (P, 4))
+    q.rett(cx - 1, cy + 3, 3, 4, (P, 2))
+    for k, alto in ((0, 7), (-2, 4), (2, 4)):
+        q.rett(cx + k, cy - alto, 1, alto, (A, 3))
+    q.conta("vasca")
+
+
 # --- scale, soglie, lampioni, fontane (F2, F3, M6) --------------------------------------------------------
-def dipingi_scala(q, x, y, griglia):
+def di_traverso(griglia, x, y, uguali, passabile):
+    """Il verso di una rampa o di una soglia: True se e' chiusa sopra e sotto, cioe' se ci si passa di lato (il bordo
+    dell'area conta come aperto). Decide da che parte girano i gradini."""
+    h, w = len(griglia), len(griglia[0])
+
+    def aperto(dx, dy):
+        xx, yy = x, y
+        while 0 <= xx < w and 0 <= yy < h and griglia[yy][xx] in uguali:
+            xx, yy = xx + dx, yy + dy
+        return not (0 <= xx < w and 0 <= yy < h) or passabile(xx, yy)
+    return not aperto(0, -1) and not aperto(0, 1)
+
+
+def dipingi_scala(q, x, y, griglia, traverso=False):
     """Una scala vista in 3/4: due gradini per tile, la pedata nel tono medio con lo spigolo chiaro in alto, l'alzata
     un tono sotto, la riga d'ombra sotto lo spigolo (C5: niente bianco su grandi superfici). Il bordo sinistro della
     rampa prende la luce, il destro l'ombra (L1)."""
     X0, Y0 = x * 8, y * 8
+    if traverso == "sterrato":
+        # la gradinata di un sentiero: la ghiaia che continua e un tronco di traverso ogni 8 pixel, con la sua ombra
+        for yy in range(8):
+            for xx in range(8):
+                c = {0: (L, 1), 1: (L, 0), 2: (P, 1)}.get(xx, colore_breccia(X0 + xx, Y0 + yy))
+                q.punto(X0 + xx, Y0 + yy, c)
+        return
+    if traverso:
+        # la rampa si sale di lato: i gradini stanno in piedi, la luce sullo spigolo sinistro di ognuno
+        su = y > 0 and griglia[y - 1][x] == "S"
+        giu = y + 1 < len(griglia) and griglia[y + 1][x] == "S"
+        for yy in range(8):
+            for xx in range(8):
+                c = ((P, 4), (P, 3), (P, 3), (P, 1))[xx % 4]
+                if not su and yy == 0:
+                    c = chiaro(c, 1)
+                if not giu and yy >= 6:
+                    c = scuro(c, 1)
+                q.punto(X0 + xx, Y0 + yy, c)
+        return
     sx = x > 0 and griglia[y][x - 1] == "S"
     dx = x + 1 < len(griglia[0]) and griglia[y][x + 1] == "S"
     for yy in range(8):
@@ -1044,16 +1128,17 @@ def dipingi_scala(q, x, y, griglia):
             q.punto(X0 + xx, Y0 + yy, c)
 
 
-def dipingi_soglia(q, x, y):
+def dipingi_soglia(q, x, y, traverso=False):
     """La soglia di un varco: il selciato con due filari di pietra chiara che segnano il passaggio (come prima, ma nei
     toni del suolo, C5)."""
     X0, Y0 = x * 8, y * 8
     for yy in range(8):
         for xx in range(8):
             c = colore_suolo("strada", X0 + xx, Y0 + yy)
-            if yy in (1, 6):
-                c = (P, 4) if xx % 4 else (P, 3)
-            elif yy in (2, 7):
+            u, v = (xx, yy) if traverso else (yy, xx)     # i filari stanno di traverso a chi passa
+            if u in (1, 6):
+                c = (P, 4) if v % 4 else (P, 3)
+            elif u in (2, 7):
                 c = (P, 1)
             q.punto(X0 + xx, Y0 + yy, c)
 
@@ -1199,6 +1284,33 @@ def dipingi_citta_bassa(q, x, y, griglia):
                 elif d < 6:
                     c = scuro(c, 1)
             q.punto(X, Y, c)
+
+
+def tetti_sotto_il_belvedere(q, griglia):
+    """I tetti delle case sotto il belvedere: gli stessi coppi del resto della citta', un tono piu' in ombra perche'
+    stanno in basso, a partire dal piede del muro. Il motivo di casette in miniatura, tagliato a due file di tile,
+    sembrava un disegno rotto (23 dic 2026). Ridipinge solo le celle 'V' sotto la faccia del muro."""
+    h, w = len(griglia), len(griglia[0])
+    fatte, n = set(), 0
+    for y in range(h):
+        x = 0
+        while x < w:
+            if griglia[y][x] != "V" or (x, y) in fatte:
+                x += 1
+                continue
+            largo, x1 = 5 + int(h32(x, y, 131) * 5), x
+            muro = y > 0 and griglia[y - 1][x] == "="
+            while x1 + 1 < min(w, x + largo) and griglia[y][x1 + 1] == "V" and (x1 + 1, y) not in fatte and \
+                    (y > 0 and griglia[y - 1][x1 + 1] == "=") == muro:
+                x1 += 1
+            y1 = y
+            while y1 + 1 < min(h, y + 4) and all(griglia[y1 + 1][k] == "V" for k in range(x, x1 + 1)):
+                y1 += 1
+            cima = y * 8 + (6 if muro else 0)
+            dipingi_tetto(q, x * 8, x1 * 8 + 7, cima, y1 * 8 + 7, 2, n, gronda=y1 + 1 < h)
+            fatte |= {(xx, yy) for xx in range(x, x1 + 1) for yy in range(y, y1 + 1)}
+            n += 1
+            x = x1 + 1
 
 
 def dipingi_parapetto(q, x, y, griglia, calpestabile):
