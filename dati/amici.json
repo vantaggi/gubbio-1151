@@ -14,7 +14,7 @@
   "GABRIONE":   {"nome": "Gabrione", "base": "gabrione", "accessorio": "carboncino", "ancora": "posto 6 10"},
   "RICCIARDO":  {"nome": "Ricciardo", "base": "mercante", "accessorio": "tavoletta_cera", "ancora": "san_pietro"},
   "AURELIA":    {"nome": "Aurelia", "base": "popolana", "accessorio": "libro", "ancora": "san_pietro"},
-  "LEONORA":    {"nome": "Leonora", "base": "popolana", "accessorio": "rotolo", "ancora": "porta_san_pietro"},
+  "LEONORA":    {"nome": "Leonora", "base": "popolana", "accessorio": "foglio_turni", "ancora": "porta_san_pietro"},
   "VALENZA":    {"nome": "Valenza", "base": "popolana", "accessorio": "ciotola", "ancora": "posto 20 12"},
   "PADELLINO":  {"nome": "Padellino", "base": "mercante", "accessorio": "fiasco_grembiule", "ancora": "posto 24 10"},
   "CIOTTO":     {"nome": "Ciotto", "base": "mercante", "accessorio": "tavoliere", "ancora": "posto 22 15", "borgo": true},
