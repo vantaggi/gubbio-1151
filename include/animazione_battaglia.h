@@ -444,7 +444,7 @@ inline constexpr Curva<RITORNO> CURVA_RITORNO;
         int attesa = s.forte ? 44 : 0;
         int k = f - attesa;
         q.posa_bersaglio = Posa::CADUTO;
-        q.bersaglio_visibile = s.resta_a_terra || k < 16 || (k < 36 && (k / 2) % 2 == 0);
+        q.bersaglio_visibile = s.resta_a_terra || k < 16 || (k < 36 && (k >> (s.forte ? 2 : 1)) % 2 == 0);
         int polvere = s.forte && f >= 16 ? f - 16 : f - 4;
         q.effetto_bersaglio = ! s.vola && polvere >= 0 && polvere < 3 * FOTOGRAMMI_EFFETTO ? Effetto::POLVERE : Effetto::NESSUNO;
         q.fotogramma_bersaglio = polvere / 3;
