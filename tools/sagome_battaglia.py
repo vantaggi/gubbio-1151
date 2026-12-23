@@ -219,9 +219,9 @@ class Figura:
                     if 0 <= a < w and 0 <= b < h and P[b][a] is not None and livello[P[b][a]] > livello[p]:
                         tono = ombra
                 out[y][x] = tono
-        for x, y, colore, quando in self.dettagli:
+        for x, y, colore, *quando in self.dettagli:         # figure_grandi aggiunge i suoi senza il livello
             if 0 <= x < w and 0 <= y < h:
-                if self.profondi and P[y][x] is not None and livello[P[y][x]] >= quando:
+                if self.profondi and P[y][x] is not None and livello[P[y][x]] >= quando[0]:
                     continue
                 out[y][x] = self.indice(colore)
         # il contorno quasi nero: ogni pixel vuoto accanto (in croce) a uno pieno
