@@ -41,6 +41,26 @@ ST_GHIAIA_M = 8
 CAPPELLE = {3: "Sant'Ubaldo", 6: "San Giorgio", 7: "Sant'Antonio"}
 
 
+def fronda(t, masse, scuro, luce, seme):
+    """Le fronde in primo piano, in ombra: una massa sola attaccata al bordo del quadro, con l'orlo a foglie e
+    qualche foglia in luce. masse: [(x, y, raggio x, raggio y)]. Prima erano ovali sparsi col contorno nero e
+    sembravano sassi."""
+    r = random.Random(seme)
+    for cx, cy, rx, ry in masse:
+        for y in range(max(0, cy - ry - 2), min(QUADRO, cy + ry + 3)):
+            for x in range(max(0, cx - rx - 2), min(W, cx + rx + 3)):
+                a = math.atan2((y - cy) / ry, (x - cx) / rx)
+                orlo = 0.88 + 0.12 * math.sin(a * 9 + cx) + 0.06 * math.sin(a * 23 + cy)
+                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < orlo * orlo:
+                    t.punto(x, y, scuro)
+        for _ in range(rx * ry // 5):                             # le foglie: sull'orlo in ombra, dentro in luce
+            a, d = r.uniform(0, 2 * math.pi), r.uniform(0.2, 1)
+            x, y = int(cx + rx * d * math.cos(a)), int(cy + ry * d * math.sin(a))
+            if 0 <= x < W - 3 and 0 <= y < QUADRO - 1:
+                for k in range(3):
+                    t.punto(x + k, y + (k == 1) * r.choice((-1, 1)), scuro if d > 0.8 else luce)
+
+
 def tornanti():
     """I nove stradoni a zigzag sul fianco del monte, dal basso: [(x0, y0, x1, y1)], tornante a ogni
     capo. Salgono verso destra e restringono: in cima la Basilica."""
@@ -87,15 +107,19 @@ def c7_monte(m):
             t.rett(x, y - 1, 1, 3, ST_GHIAIA)
             t.punto(x, y - 1, ST_GHIAIA_L)
             t.punto(x, y + 2, ST_V0)
-        if k + 1 < len(gir):                                                      # il tornante
-            for a in range(0, 11):
-                ang = math.pi * a / 10
-                lato = 1 if x1 > x0 else -1
-                hx, hy = x1 + lato * 5 * math.sin(ang), y1 - 5 + 5 * math.cos(ang) - 1
-                if hy > cresta(int(hx)) + 4:
-                    t.rett(hx, hy, 2, 3, ST_GHIAIA)
+        if k + 1 < len(gir):                                                      # il tornante: la strada
+            xn = gir[k + 1][0]                                                    # prosegue fino al capo dopo
+            for x in range(min(x1, xn), max(x1, xn) + 1):
+                if y1 > cresta(x) + 4:
+                    t.rett(x, y1 - 1, 1, 3, ST_GHIAIA)
+                    t.punto(x, y1 - 1, ST_GHIAIA_L)
+                    t.punto(x, y1 + 2, ST_V0)
+            if y1 > cresta(xn) + 4:
+                t.ellisse(xn, y1 + 0.5, 3, 2.5, ST_GHIAIA)
         if k + 1 in CAPPELLE:                                                     # la cappelletta
             cx, cy = int(x1) + (6 if x1 > x0 else -8), int(y1) - 1
+            while cy < cresta(cx - 4) + 5:                                # mai fuori dal monte, sul cielo
+                cx += 1
             t.rett(cx + 4, cy - 5, 2, 6, ST_V0)                           # l'ombra portata a destra (L4)
             t.rett(cx - 3, cy - 7, 7, 7, ST_BIANCO)
             t.rett(cx + 2, cy - 7, 2, 7, ST_P2)
@@ -104,37 +128,50 @@ def c7_monte(m):
             t.punto(cx, cy - 3, ST_ORO)
     # la Basilica in cima, col campanile, sopra l'ultimo stradone
     bx, by = 222, 22
-    t.rett(bx + 38, by - 14, 5, 15, ST_V0)                                # l'ombra portata a destra (L4)
+    t.rett(bx + 36, by - 12, 5, 13, ST_V0)                                # l'ombra portata a destra (L4)
     t.rett(bx, by - 9, 30, 10, ST_BIANCO)
     t.rett(bx + 24, by - 9, 6, 10, ST_P2)
     poligono(t, [(bx - 1, by - 9), (bx + 15, by - 15), (bx + 31, by - 9)], ST_COTTO)
-    t.rett(bx + 32, by - 20, 6, 21, ST_BIANCO)
-    t.rett(bx + 36, by - 20, 2, 21, ST_P2)
-    poligono(t, [(bx + 31, by - 20), (bx + 35, by - 25), (bx + 39, by - 20)], ST_COTTO)
+    t.rett(bx + 30, by - 16, 6, 17, ST_BIANCO)
+    t.rett(bx + 34, by - 16, 2, 17, ST_P2)
+    poligono(t, [(bx + 29, by - 16), (bx + 33, by - 21), (bx + 37, by - 16)], ST_COTTO)
+    t.rett(bx + 32, by - 13, 2, 3, ST_C)
     for k in range(4):
         t.rett(bx + 3 + k * 6, by - 5, 3, 4, ST_C)
-    # i tre all'imbocco del primo stradone, piccoli: la mitra bianca, l'elmo, il saio
+    # i tre all'imbocco del primo stradone, piccoli: la mitra bianca, i capelli biondi, il saio
     # vanno a destra: Ubaldo davanti, poi Giorgio, poi Antonio (la regola di Cioti, 4 nov)
-    for i, (c1, c2) in enumerate(((ST_BIANCO, ST_ORO), (ST_P2, ST_ROSSO), (ST_LEGNO, ST_LEGNO))):
-        x = 56 - i * 6
-        t.rett(x, 99, 3, 6, c1)
-        t.rett(x, 97, 3, 2, c2)
-        t.punto(x + 1, 96, ST_C)
+    # col contorno: stanno sul filo del monte, contro il cielo giallo
+    for i, (corpo, testa, segno) in enumerate(((ST_BIANCO, ST_BIANCO, ST_ORO), (ST_BIANCO, ST_ORO, ST_ROSSO),
+                                               (ST_LEGNO, ST_LEGNO, ST_BIANCO))):
+        x = 59 - i * 7
+        figura = {(x + a, y): corpo for a in range(3) for y in range(99, 106)}
+        figura.update({(x + a, y): testa for a in range(3) for y in (96, 97, 98)})
+        figura[(x + 2, 98)] = ST_GHIAIA_L                                          # il viso, verso destra
+        if i == 0:                                                                # la mitra a punta, lo stolone
+            figura.update({(x + 1, 94): testa, (x, 95): testa, (x + 1, 95): segno, (x + 2, 95): testa,
+                           (x + 2, 97): ST_GHIAIA_L, (x + 1, 100): segno, (x + 1, 101): segno, (x + 1, 102): segno})
+        elif i == 1:                                                              # la croce rossa
+            figura.update({(x + 1, y): segno for y in (100, 101, 102)})
+        else:                                                                     # la barba
+            figura.update({(x + 2, 99): segno, (x + 2, 100): segno})
+        figura.update({(x - 1, y): corpo for y in range(101, 106)})              # la veste piu' larga della testa
+        if i == 0:                                                                # il pastorale davanti
+            figura.update({(x + 4, y): ST_LEGNO for y in range(97, 106)})
+            figura.update({(x + 4, 96): ST_ORO, (x + 5, 96): ST_ORO})
+        for (u, v) in figura:
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if (u + a, v + b) not in figura:
+                    t.punto(u + a, v + b, ST_C)
+        for (u, v), c in figura.items():
+            t.punto(u, v, c)
     return t, PALETTE_STRADONI, False
 
 
 def c7_fronde(m):
     """Davanti, agli angoli, le fronde dei lecci in ombra: incorniciano e danno la profondita'."""
     t = Tela(W, H)
-    r = random.Random(4)
-    for (x0, y0, n) in ((0, 0, 70), (246, 118, 50), (330, 0, 60), (500, 112, 40)):
-        for _ in range(n):
-            cx, cy = x0 + r.gauss(0, 16), y0 + r.gauss(0, 12)
-            t.ellisse(cx, cy, r.randint(3, 6), r.randint(2, 4), ST_V0)
-        for _ in range(n // 2):
-            cx, cy = x0 + r.gauss(0, 14), y0 + r.gauss(0, 10)
-            t.ellisse(cx - 1, cy - 1, 2, 1, ST_V1)
-    contorna(t, ST_C)
+    fronda(t, [(-4, -2, 34, 20), (22, -4, 26, 13), (252, 116, 44, 20), (226, 118, 26, 13), (330, -2, 40, 18),
+               (505, 114, 40, 20)], ST_V0, ST_V1, 4)
     return t, PALETTE_STRADONI, False
 
 
@@ -170,12 +207,15 @@ def c7_cappella(m):
                 t.rett(x + k, base - alto + 2, 2, 2, ST_ORO if r.random() < 0.25 else ST_V0)
             x += largo + r.choice((0, 1, 1, passo // 2))
     poligono(t, [(0, 112), (0, 80), (60, 72), (140, 70), (240, 78), (240, 112)], ST_GHIAIA_M)
-    for x in range(0, 140, 7):                                                    # il muretto a secco
-        y = 64 + x // 40
-        t.rett(x, y, 6, 4, ST_P2)
-        t.rett(x, y, 5, 1, ST_GHIAIA)                                           # la luce sopra (L1)
-        t.rett(x + 6, y, 1, 4, ST_V0)
-        t.rett(x, y + 4, 7, 1, ST_P2)                                             # l'ombra sulla ghiaia
+    def muretto(da, a):                                                         # il muretto a secco
+        for x in range(da, a, 7):
+            y = 64 + x // 40
+            t.rett(x, y, 6, 4, ST_P2)
+            t.rett(x, y, 5, 1, ST_GHIAIA)                                           # la luce sopra (L1)
+            t.rett(x + 6, y, 1, 4, ST_V0)
+            t.rett(x, y + 4, 7, 1, ST_P2)                                             # l'ombra sulla ghiaia
+
+    muretto(0, 140)
     cx = 150
     # l'ombra portata della cappella e dei cipressi, verso destra sulla ghiaia (L4)
     poligono(t, [(cx + 40, 72), (cx + 62, 72), (cx + 70, 78), (cx + 40, 78)], ST_P2)
@@ -229,6 +269,7 @@ def c7_cappella(m):
             if w > 2:
                 t.rett(x - w + 1, 44 + yy, 1, 1, ST_V2)                           # la luce a sinistra
         t.rett(x + 2, 72, 6, 2, ST_P2)                                            # l'ombra a terra
+    muretto(196, 240)                                                             # davanti ai cipressi
     return t, PALETTE_CAPPELLA, False
 
 
@@ -278,7 +319,7 @@ def c7_gola_fondo(m):
     for x in range(W):
         top = 10 + int(6 * math.sin(x / 23.0) + 3 * math.sin(x / 7.0))
         for y in range(top, QUADRO):
-            t.punto(x, y, G_P1 if (y // 5 + x // 60) % 5 else G_ROSA_S)
+            t.punto(x, y, G_P1 if int((y + x * 0.18) // 5) % 5 else G_ROSA_S)
     return t, PALETTE_GOLA, False
 
 
@@ -310,7 +351,7 @@ def c7_gola_parete(m):
     r = random.Random(8)
     for _ in range(30):                                                           # ciuffi aggrappati
         cx, cy = r.randrange(utile), r.randrange(24, 88)
-        if t.px[cy][cx]:
+        if t.px[cy][cx] and not 64 <= cy <= 88:                # mai sul condotto: li' si guarda l'acqua
             chioma(t, cx, cy, 3, 2, G_V1, G_V1 if r.random() < 0.5 else G_V0, G_V0)
     return t, PALETTE_GOLA, False
 
@@ -326,10 +367,8 @@ def c7_gola_torrente(m):
         cx = r.randrange(W)
         cy = 100 + r.randint(0, 8)
         chioma(t, cx, cy, r.randint(4, 8), r.randint(2, 3), G_P3, G_P2, G_P1)     # i massi (L2, L4)
-    for (x0, y0, n) in ((0, 0, 50), (150, 116, 30), (300, 0, 40)):
-        for _ in range(n):
-            t.ellisse(x0 + r.gauss(0, 14), y0 + r.gauss(0, 10), r.randint(3, 5), r.randint(2, 3), G_V0)
     contorna(t, G_C)
+    fronda(t, [(-4, -3, 32, 18), (20, -5, 24, 12), (302, -3, 40, 17), (276, -5, 24, 11)], G_V0, G_V1, 9)
     return t, PALETTE_GOLA, False
 
 

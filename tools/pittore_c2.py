@@ -43,15 +43,19 @@ def fante(t, x, piedi, alto, tunica):
     largo = max(3, alto // 3)
     y_testa = piedi - alto
     # le gambe: la posa A a forbice (colore 13), la posa B unite (colore 14)
+    grosse = 2 if alto >= 18 else 1
+    posa_a, posa_b = set(), set()
     for k in range(gambe):
         apri = (k * largo) // (2 * gambe) + 1
-        t.punto(x - apri // 2, piedi - gambe + k, F_GAMBE_A)
-        t.punto(x + largo - 1 + apri // 2 - 1, piedi - gambe + k, F_GAMBE_A)
-    for k in range(gambe):
-        if (x, piedi - gambe + k) != (x, piedi - gambe):
-            t.punto(x + 1, piedi - gambe + k, F_GAMBE_B)
-            t.punto(x + largo - 2, piedi - gambe + k, F_GAMBE_B)
-    t.rett(x, piedi - gambe, largo, 1, F_NERO)                      # la cintura
+        y = piedi - gambe + k
+        for d in range(grosse):
+            posa_a |= {(x - apri // 2 + d, y), (x + largo - 2 + apri // 2 - d, y)}
+            posa_b |= {(x + 1 + d, y), (x + largo - 2 - d, y)}
+    # i pixel comuni alle due pose sono fermi: prima la posa B copriva la A e le gambe si staccavano dal busto
+    for posa, colore in ((posa_a - posa_b, F_GAMBE_A), (posa_b - posa_a, F_GAMBE_B), (posa_a & posa_b, F_NERO)):
+        for px, py in posa:
+            t.punto(px, py, colore)
+    t.rett(x, piedi - gambe, largo, 1 + (alto >= 12), F_NERO)       # la cintura e il fondo della tunica
     # la tunica e il braccio
     t.rett(x, y_testa + testa, largo, busto, tuple(tunica) in INDICI_FANTI and INDICI_FANTI[tuple(tunica)] or F_FERRO)
     t.rett(x + largo - 1, y_testa + testa, 1, busto, F_NERO if alto >= 12 else F_FERRO_S)
@@ -390,35 +394,78 @@ D_CARTA, D_CARTA_S, D_INCHIOSTRO, D_SANGUE, D_SIGILLO = 6, 7, 8, 9, 10
 D_VESTE, D_VESTE_S, D_ORO, D_ORO_S, D_ASTA = 11, 12, 13, 14, 15
 
 
+CENTRO_FUGA = 120                                   # il punto di fuga delle lastre, al centro dello schermo
+
+
 def lastricato(t, r):
-    """Le lastre della piazza da vicino: rettangoli di calcare di toni diversi, i giunti scuri."""
-    y = 0
+    """Le lastre della piazza viste dall'alto in scorcio: i corsi si stringono verso il fondo e i giunti vanno al
+    punto di fuga. Prima erano rettangoli dritti e il pavimento sembrava un muro, con la pergamena appesa."""
+    corsi, y, alto = [], 0, 9
     while y < QUADRO:
-        alto = r.randint(16, 26)
-        x = -r.randint(0, 20)
-        while x < W:
-            largo = r.randint(28, 48)
-            tono = r.choice((D_LASTRA_S, D_LASTRA, D_LASTRA, D_LASTRA_L))
-            t.rett(x, y, largo, alto, tono)
-            # lo smusso della lastra (L1, L2): il bordo alto e sinistro in luce, quello basso e destro in
-            # ombra; il giunto nel tono piu' scuro della pietra, mai nel nero (F2, C4)
-            t.rett(x + 1, y + 1, largo - 2, 1, min(D_LASTRA_L, tono + 1))
-            t.rett(x + 1, y + 1, 1, alto - 2, min(D_LASTRA_L, tono + 1))
-            t.rett(x + 1, y + alto - 2, largo - 2, 1, max(D_LASTRA_S, tono - 1))
-            t.rett(x + largo - 2, y + 1, 1, alto - 2, max(D_LASTRA_S, tono - 1))
-            t.rett(x, y, largo, 1, D_GIUNTO)
-            t.rett(x, y, 1, alto, D_GIUNTO)
-            x += largo
-        y += alto
+        corsi.append((y, min(QUADRO, y + alto), r.randint(0, 40)))
+        y, alto = y + alto, alto + 5
+
+    def larghezza(y):
+        return 0.55 + 0.45 * y / QUADRO              # quanto e' vicina la riga: 1 davanti
+
+    for y0, y1, sfasa in corsi:
+        toni = {}
+        for y in range(y0, y1):
+            for x in range(W):
+                u = (x - CENTRO_FUGA) / larghezza(y) + 2000 + sfasa
+                lastra, dentro = int(u // 46), u % 46 * larghezza(y)      # in pixel veri
+                fine = 46 * larghezza(y) - dentro
+                tono = toni.setdefault(lastra, r.choice((D_LASTRA_S, D_LASTRA, D_LASTRA, D_LASTRA)))
+                # lo smusso (L1, L2): in luce il bordo alto e sinistro, in ombra il basso e il destro; il giunto
+                # nel tono piu' scuro della pietra, mai nel nero (F2, C4)
+                if y == y0 or dentro < 2:
+                    c = D_GIUNTO
+                elif y == y0 + 1 or dentro < 4:
+                    c = min(D_LASTRA_L, tono + 1)
+                elif y == y1 - 1 or fine < 2:
+                    c = max(D_LASTRA_S, tono - 1)
+                else:
+                    c = tono
+                t.punto(x, y, c)
 
 
-def veste(t, x0):
-    """L'orlo della veste di Ubaldo, bianca col bordo d'oro, che entra dal bordo."""
-    for y in range(QUADRO):
-        largo = 26 + y // 3
-        t.rett(x0, y, largo, 1, D_VESTE)
-        t.rett(x0 + largo - 6, y, 6, 1, D_VESTE_S)
-    t.rett(x0, QUADRO - 10, 26 + (QUADRO - 10) // 3, 3, D_ORO)
+def veste(t, x0, verso, orlo=92):
+    """Ubaldo dal ginocchio in giu', che entra da un lato: il piviale bianco a pieghe morbide con l'orlo d'oro
+    ondulato, sotto il camice grigio e la punta della scarpa, l'ombra sulle lastre. x0 e' il bordo della veste in
+    alto; verso 1 se la persona sta a sinistra del bordo, -1 se sta a destra. L'altro lato esce sempre dal quadro:
+    prima finiva con un taglio dritto e sembrava un foglio."""
+    largo = 130
+
+    def bordo(y):
+        return x0 + verso * int(10 * (y / orlo) ** 2)            # cade quasi dritta e si apre in fondo
+
+    def dentro(k):
+        return int(round(2.2 * math.sin(k / 6.5)))               # l'orlo che ondeggia sulle pieghe
+
+    for k in range(-7, largo):                                   # l'ombra a terra
+        for y in range(orlo + 9 + (k < -4), orlo + 13 - (k < -3)):
+            t.punto(bordo(orlo) - verso * k, y, D_GIUNTO)
+    for k in range(3, largo):                                    # il camice
+        for y in range(orlo - 4, orlo + 9):
+            piega = math.sin(k / 3.2)
+            t.punto(bordo(orlo) - verso * k, y, D_LASTRA_S if piega < -0.6 or y == orlo + 8 else D_VESTE_S)
+    for px in (12, 36):                                          # le punte delle scarpe
+        for k in range(px, px + 13):
+            for y in range(orlo + 5 + (k in (px, px + 12)), orlo + 11):
+                t.punto(bordo(orlo) - verso * k, y, D_NERO if y == orlo + 10 or k in (px, px + 12) else D_INCHIOSTRO)
+    for k in range(largo):                                       # il piviale: pieghe che nascono in alto
+        fondo = orlo + dentro(k)
+        for y in range(fondo + 1):
+            onda = math.sin(k / 6.5 + 0.9) + 0.25 * math.sin(k / 2.9)
+            piega = onda > 1.2 - 0.85 * (y / orlo) ** 0.6
+            c = D_VESTE_S if piega else D_VESTE
+            if k < 1 or y == fondo:
+                c = D_NERO
+            elif k < 4 or fondo - 5 <= y <= fondo - 3:
+                c = D_ORO
+            elif k == 4 or y == fondo - 2:
+                c = D_ORO_S
+            t.punto(bordo(y) - verso * k, y, c)
 
 
 def pergamena_a_terra(momento):
@@ -452,12 +499,14 @@ def pergamena_a_terra(momento):
     t.rett(cx - 4, cy + 15, 2, 6, D_SANGUE)
     t.trapezio(cx - 5, cy + 21, cy + 27, 6, 3, D_SIGILLO)
     t.punto(cx - 6, cy + 22, D_CARTA)
-    # il sangue: due strisciate irregolari, non macchie tonde
-    for k in range(7):
-        t.rett(cx - 26 + k * 2, cy + 3 + k // 2, 3, 1, D_SANGUE)
-    for k in range(5):
-        t.rett(cx + 2 + k, cy - 3 + k // 3, 2, 1, D_SANGUE)
-    veste(t, 186)
+    # il sangue: una macchia che intride il bordo in basso e due gocce (le strisciate sembravano cancellature)
+    for y, a, b in ((-1, 5, 9), (0, 3, 12), (1, 1, 14), (2, 2, 15), (3, 0, 13), (4, 3, 16), (5, 5, 14), (6, 8, 12)):
+        for x in range(a, b):
+            if t.px[cy + 5 + y][cx - 38 + x] in (D_CARTA, D_CARTA_S, D_INCHIOSTRO):
+                t.punto(cx - 38 + x, cy + 5 + y, D_SANGUE)
+    t.rett(cx - 19, cy + 4, 3, 2, D_SANGUE)
+    t.rett(cx - 14, cy, 2, 1, D_SANGUE)
+    veste(t, 190, -1)
     t.rett(176, 0, 4, 80, D_ASTA)
     t.rett(175, 78, 6, 6, D_ORO)
     return t, PALETTE_DETTAGLIO, False
@@ -477,7 +526,7 @@ def pastorale(momento, colpito=True):
     t.rett(px - 4, suolo - 24, 9, 1, D_ORO_S)
     t.trapezio(px + 0.5, suolo - 8, suolo, 7, 3, D_ORO)
     if not colpito:
-        veste(t, 26)
+        veste(t, 56, 1)
         return t, PALETTE_DETTAGLIO, False
     r = random.Random(3)
     for angolo in (200, 230, 260, 290, 320, 340, 10):
@@ -491,7 +540,7 @@ def pastorale(momento, colpito=True):
         a = r.uniform(0, math.pi)
         d = r.uniform(10, 26)
         t.punto(px + math.cos(a) * d * 1.6, suolo - math.sin(a) * d * 0.5 - 4, D_LASTRA_L)
-    veste(t, 26)
+    veste(t, 56, 1)
     return t, PALETTE_DETTAGLIO, False
 
 

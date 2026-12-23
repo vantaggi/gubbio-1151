@@ -1,13 +1,13 @@
 file,righe,generato_da,include/aiuti.h,include/animazione_battaglia.h,include/aritmetica.h,include/audio.h,include/audio_logica.h,include/battaglia.h,include/battaglia_attese.h,include/battaglia_dati.h,include/battaglia_grafica.h,include/cartelli.h,include/colonna_sonora.h,include/compagni.h,include/esplorazione.h,include/folla.h,include/folla_vista.h,include/formatta.h,include/game_state.h,include/glifo_veloce.h,include/limiti.h,include/menu_pagine.h,include/mondo.h,include/mondo_autotest.h,include/mondo_logica.h,include/negozio.h,include/opzioni.h,include/pannello.h,include/pannello_debug.h,include/progressione.h,include/regia.h,include/regia_logica.h,include/regia_scena.h,include/save_crc32.h,include/save_data.h,include/scena_battaglia.h,include/scheda_mosse.h,include/schermate.h,include/scontri_mappa.h,include/stile/cornice.h,include/stile/font.h,include/stile/icone_menu.h,include/stile/mappa_menu.h,include/stile/palette.h,include/stile/pose.h,include/storia.h,include/storia_logica.h,include/storia_scena.h,include/tabella.h,include/testi.h,include/testo.h,include/testo_autotest.h,include/titolo.h,include/vista_battaglia.h,include/vista_menu.h,include/vista_testo.h
 include/aiuti.h,533,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,
-include/animazione_battaglia.h,370,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,
+include/animazione_battaglia.h,482,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,
 include/aritmetica.h,86,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/audio.h,43,,,,,,,,,,,,1,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/audio_logica.h,103,,,,,,,1,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,1,,,,,,,
 include/battaglia.h,1101,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/battaglia_attese.h,1040,tools/battaglia_mirror.py,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/battaglia_dati.h,296,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-include/battaglia_grafica.h,4252,tools/genera_battaglia.py,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+include/battaglia_grafica.h,4933,tools/genera_battaglia.py,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/cartelli.h,90,tools/genera_cartelli.py,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,,,,,
 include/colonna_sonora.h,293,tools/genera_colonna_sonora.py,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/compagni.h,428,tools/sagome_compagni.py,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -27,7 +27,7 @@ include/opzioni.h,139,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,1,,,,,,,,,,,,,,,,,,,,,
 include/pannello.h,73,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/pannello_debug.h,57,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1
 include/progressione.h,257,,,,,,,,,1,,,,,,,,,1,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-include/regia.h,21651,tools/genera_regia.py,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,,,,,
+include/regia.h,22848,tools/genera_regia.py,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,,,,,
 include/regia_logica.h,295,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,
 include/regia_scena.h,21,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/save_crc32.h,102,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -54,7 +54,7 @@ include/vista_battaglia.h,282,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/vista_menu.h,66,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,
 include/vista_testo.h,223,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,1,,,,,
 src/audio.cpp,158,,,,,1,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,1,,,,,,,
-src/autotest_animazione.cpp,260,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+src/autotest_animazione.cpp,336,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 src/autotest_audio.cpp,185,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 src/autotest_battaglia.cpp,185,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 src/autotest_gola.cpp,449,,,,,,,1,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,
@@ -91,9 +91,9 @@ src/opzioni.cpp,43,,,,,1,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 src/pannello.cpp,200,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,1,,,,,1,,,,,,,1
 src/pannello_debug.cpp,89,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,
 src/prova_battaglia.cpp,42,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,
-src/regia.cpp,294,,,,,1,,,,,,,,,,,,,1,,,,,,,,,,,,,1,1,,,,,,,,,,,,,,,,1,,,,,,,1
+src/regia.cpp,295,,,,,1,,,,,,,,,,,,,1,,,,,,,,,,,,,1,1,,,,,,,,,,,,,,,,1,,,,,,,1
 src/save_system.cpp,110,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,
-src/scena_battaglia.cpp,1560,,,1,,1,,,,,1,,,,,,,,1,,,,,,,1,,,,1,,,,,,1,1,,,1,,,,,,,1,,1,,,,,1,1,1
+src/scena_battaglia.cpp,1737,,,1,,1,,,,,1,,,,,,,,1,,,,,,,1,,,,1,,,,,,1,1,,,1,,,,,,,1,,1,,,,,1,1,1
 src/schermata_testi.cpp,140,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,1,,1,,,,,,,,,,,,1,,,,1
 src/scontri_mappa.cpp,112,,,,,,,,,,,,,,1,,,,1,,,,,,,,,,,,,,,,,1,,,1,,,,,,,,1,1,,,,,,,,
 src/stile_controlli.cpp,38,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,1,,,1,1,,,,,,,,,,,
