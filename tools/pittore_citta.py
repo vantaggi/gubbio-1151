@@ -1105,9 +1105,14 @@ def dipingi_scala(q, x, y, griglia, traverso=False, suoli={}):
         suolo = suolo_accanto(griglia, x, y, True, suoli)
         su = y > 0 and griglia[y - 1][x] == "S"
         giu = y + 1 < len(griglia) and griglia[y + 1][x] == "S"
+        riga = griglia[y]
+        solo = (x == 0 or riga[x - 1] != "S") and (x + 1 == len(riga) or riga[x + 1] != "S")
         for yy in range(8):
             for xx in range(8):
                 c = colore_suolo(suolo, X0 + xx, Y0 + yy)
+                if solo:        # un gradino solo in mezzo alla via: appena un'ombra, il filo di pietra e' delle uscite
+                    q.punto(X0 + xx, Y0 + yy, scuro(c, 1) if xx in (6, 7) else c)
+                    continue
                 u = (X0 + xx) % 16
                 c = (P, 4) if u == 0 else (P, 1) if u == 15 else scuro(c, 1) if u >= 12 else c     # l'ombra del gradone
                 if not su and yy == 0:
