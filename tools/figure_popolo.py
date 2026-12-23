@@ -411,11 +411,11 @@ def bilanciere(f, s, d):
 def matassa(f, s, d):
     # il rotolo di corda: un anello col buco e il capo che pende
     x, y = _mano(s, d)
-    f.parte_nuova("matassa", "biondo").ellisse(x - 0.5, y + 1, 3, 3.8)
-    f.dettaglio_rett(x - 1, y - 0.5, 2, 3, ("cuoio", 0))
-    for i, j in ((-3, 0), (-2, 3), (2, -1), (1, 4), (0, -3)):
+    f.parte_nuova("matassa", "biondo").ellisse(x - 1, y + 1, 3.5, 4)
+    f.dettaglio_rett(x - 2, y - 0.5, 2, 3, ("cuoio", 0))
+    for i, j in ((-4, 0), (-3, 3), (1, -1), (0, 4), (-1, -3)):
         f.dettaglio(x + i, y + 1 + j, ("cuoio", 1))
-    f.parte_nuova("capo", "biondo").rett(x + 1, y + 5, 1, 3)
+    f.parte_nuova("capo", "biondo").rett(x, y + 5, 1, 3)
 
 
 @accessorio()
@@ -456,9 +456,10 @@ def sacco_in_spalla(f, s, d):
 @accessorio()
 def bastone_pastore(f, s, d):
     x, y = _mano(s, d)
-    f.parte_nuova("bastone", "cuoio").linea(x + 1, y - 9, x + 1, min(31, y + 8))
-    f.parte_nuova("ricciolo", "cuoio").linea(x + 1, y - 9, x + 2, y - 10)
-    f.parte_nuova("ricciolo", "cuoio").punto(x + 2, y - 8)
+    f.parte_nuova("bastone", "cuoio").linea(x, y - 9, x, min(31, y + 8))
+    ricciolo = f.parte_nuova("ricciolo", "cuoio")
+    for i, j in ((0, -10), (1, -11), (2, -10), (2, -9)):
+        ricciolo.punto(x + i, y + j)
 
 
 @accessorio()

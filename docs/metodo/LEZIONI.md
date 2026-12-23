@@ -439,3 +439,19 @@ lo avevano visto, perché guardavano una schermata per inquadratura.
 quelli che non somigliano né al precedente né al successivo; le tavole ferme servono dopo, per il disegno.
 
 **Dove vive ora.** `tools/controlla_filmato.py`.
+
+## L22 · Una regola che si svuota da sola
+
+**Cosa è successo.** Il controllo delle luci orfane (P3) ricavava l'elenco delle luci dalla palette, scartando i
+toni che erano anche la base di un altro materiale. Rivista la palette della folla (D121), ogni luce era anche una
+base: l'elenco è rimasto vuoto, il controllo passava sempre e nelle figure c'erano una sessantina di pixel orfani.
+
+**Quanto è costato.** Poco, perché la prova negativa (un orfano messo apposta) è diventata rossa.
+
+**Perché.** La regola dipendeva da una proprietà della palette che nessuno aveva scritto.
+
+**Cosa si doveva decidere prima.** Che con toni condivisi una luce si giudica dai pixel vicini, non dal suo numero.
+
+**Regola nuova.** Ogni controllo grafico ha una prova negativa, e un test verifica che il suo elenco non sia vuoto.
+
+**Dove vive ora.** `base_se_orfana()` in `tools/figure_popolo.py`, `tests/test_popolo.py`.
