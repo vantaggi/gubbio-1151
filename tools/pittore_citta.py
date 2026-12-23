@@ -15,9 +15,9 @@ tele dei monumenti; poi questo modulo lo ridipinge in pixel, sull'area intera, i
    mostra il tile che si ripete (F3, F4), nei toni medi (C5), con qualche dettaglio sparso (erba fra le
    pietre, una pietra consumata).
 3. la vita (F7 e la richiesta di Cioti del 4 nov: la citta' in fermento per l'assedio): stendardi del Comune
-   e del quartiere alle finestre, fiaccole, botti, sacchi, casse e fasci di lance appoggiati alle facciate,
-   panni stesi e festoni sopra le vie strette. Stanno su celle gia' solide (la facciata) o sono sospesi
-   sopra la via: non cambiano dove si cammina.
+   e del quartiere alle finestre, fiaccole, botti, sacchi, casse e fasci di lance appoggiati alle facciate.
+   Stanno su celle gia' solide (la facciata): non cambiano dove si cammina. Un festone solo in cima all'imbocco dei
+   vicoli fra due facciate.
 4. le ombre portate (L4): ogni cosa alta proietta l'ombra a destra e in basso sul suolo, nel tono scuro del
    suolo (C4: mai il nero).
 5. il contorno selettivo (P2): il bordo di edifici e alberi verso il suolo prende il tono piu' scuro del
@@ -198,7 +198,7 @@ _MOTIVI = {}
 def motivo(nome):
     if nome not in _MOTIVI:
         if nome == "lastrico":      # le lastre grandi delle piazze
-            m = _motivo_lastre(32, (8, 8, 8, 8), (12, 22), [(P, 3), (P, 3), (P, 3), (P, 2)], (P, 1), 11)
+            m = _motivo_lastre(32, (8, 8, 8, 8), (12, 22), [(P, 3), (P, 3), (P, 3), (P, 2)], (P, 2), 11)
         elif nome == "suolo":       # il lastricato dei larghi
             m = _motivo_lastre(32, (6, 6, 5, 7), (7, 13), [(P, 3), (P, 2), (P, 2)], (P, 1), 12)
         elif nome == "strada":      # il selciato delle vie: pietre piccole a file strette
@@ -386,15 +386,13 @@ def _vano_arco(q, x0, y0, w, h, dentro, stipite=(P, 4), strombo=(P, 1)):
 
 
 def _porta(q, x0, ybase, w, h, seme):
-    """La porta di casa: battenti di legno a tavole, la maniglia di bronzo (F5), la soglia chiara."""
+    """La porta di casa, chiusa: battenti di legno a tavole e la soglia chiara. Senza la maniglia d'oro: l'oro sta solo
+    dove si entra, e file di maniglie invitavano a provarle tutte (23 dic 2026)."""
     def legno(x, y):
         if x % 3 == 0:
             return (L, 0)
         return (L, 1) if x < w // 2 else (L, 1 if y % 7 else 0)
     _vano_arco(q, x0, ybase - h, w, h, legno)
-    mx = x0 + w // 2 + 1
-    q.punto(mx, ybase - h // 2 + 1, (O, 2))
-    q.punto(mx, ybase - h // 2 + 2, (O, 1))
     q.rett(x0, ybase - 1, w, 1, (P, 4))
     q.conta("porta")
 
@@ -718,62 +716,40 @@ def vita_delle_case(q, case, aid, seme_area):
                 _ombra_a_terra(q, x, Y1, 8)
 
 
-def panni_stesi(q, griglia, calpestabile, case_celle, aid):
-    """Sopra le vie strette che scendono sullo schermo, da un tetto all'altro: una corda con i panni o un festone
-    di bandierine. Sono sospesi: non tolgono niente a dove si cammina. La loro ombra cade piu' in basso a destra
-    (L4), sul selciato."""
+def festoni_agli_imbocchi(q, griglia, calpestabile, case_celle, aid):
+    """Dove un vicolo sale fra due facciate, un festone di bandierine in cima, da un muro all'altro: fra due file di
+    porte chiuse e' il segno che li' si passa. Solo agli imbocchi: in mezzo al vicolo, dove la gente ci cammina sopra,
+    sembrava uno sbarramento (23 dic 2026)."""
     hgt, wid = len(griglia), len(griglia[0])
-    fatte = 0
-    gia = []          # le file che hanno gia' una corda (una ogni 7 righe al piu')
-    for y in range(2, hgt - 2):
+
+    def in_cima(x, y):
+        return all((x, y + d) in case_celle for d in range(5)) and calpestabile(x, y + 5)
+    for y in range(1, hgt - 6):
         for x in range(1, wid - 2):
-            if (x - 1, y) not in case_celle or not calpestabile(x, y):
+            if not calpestabile(x, y) or not in_cima(x - 1, y):
                 continue
             k = x
             while k < wid and calpestabile(k, y):
                 k += 1
-            if k >= wid or (k, y) not in case_celle or not 2 <= k - x <= 6:
-                continue
-            if h32(x, y, 31, len(aid)) > 0.1 or any(abs(y - yy) < 7 for yy in gia):
-                continue
-            gia.append(y)
-            festone = h32(x, y, 32) < 0.5
-            _corda(q, x * 8 - 2, k * 8 + 1, y * 8 + 1, festone, aid, x + y)
-            fatte += 1
-            q.conta("panni" if not festone else "festone")
-    return fatte
+            if k < wid and 2 <= k - x <= 8 and in_cima(k, y):
+                _festone(q, x * 8 - 2, k * 8 + 1, y * 8 + 1, aid)
+                q.conta("festone")
 
 
-def _corda(q, px0, px1, py, festone, aid, seme):
-    """La corda che pende un poco al centro; i panni (lino chiaro, una tovaglia a strisce, una camicia) o le
-    bandierine del Comune e del quartiere; ogni cosa con il bordo destro e la riga in basso un tono sotto (L1)
-    e l'ombra che cade 3 pixel a destra e 7 sotto, sul suolo."""
+def _festone(q, px0, px1, py, aid):
+    """La corda che pende un poco al centro e le bandierine del Comune e del quartiere, col bordo destro un tono sotto
+    (L1) e l'ombra che cade 3 pixel a destra e 7 sotto, sul suolo."""
     cose = []
     for xx in range(px0, px1 + 1):
         t = (xx - px0) / max(1, px1 - px0)
-        yy = py + int(round(math.sin(t * math.pi) * 3))
-        cose.append((xx, yy, (L, 0)))
-    passo = 6 if festone else 9
-    for i, xx in enumerate(range(px0 + 4, px1 - 5, passo)):
+        cose.append((xx, py + int(round(math.sin(t * math.pi) * 3)), (L, 0)))
+    for i, xx in enumerate(range(px0 + 4, px1 - 5, 6)):
         t = (xx - px0) / max(1, px1 - px0)
         yy = py + int(round(math.sin(t * math.pi) * 3)) + 1
-        if festone:
-            colori = [(R, 2), (O, 2), QUARTIERE.get(aid, (R, 3))]
-            c = colori[i % 3]
-            for dy in range(5):
-                for dx in range(dy // 2, 5 - dy // 2):
-                    cose.append((xx + dx, yy + dy, scuro(c) if dx == 4 - dy // 2 else c))
-        else:
-            c = [(P, 4), (P, 4), (A, 2), (R, 2), (O, 2)][int(h32(seme, i, 33) * 5)]
-            alto = 5 + int(h32(seme, i, 34) * 3)
-            for dy in range(alto):
-                for dx in range(5):
-                    cc = c
-                    if c == (R, 2) and dx % 2:
-                        cc = (P, 4)
-                    if dx == 4 or dy == alto - 1:
-                        cc = scuro(cc) if cc[0] != P else (P, 2)
-                    cose.append((xx + dx, yy + dy, cc))
+        c = [(R, 2), (O, 2), QUARTIERE.get(aid, (R, 3))][i % 3]
+        for dy in range(5):
+            for dx in range(dy // 2, 5 - dy // 2):
+                cose.append((xx + dx, yy + dy, scuro(c) if dx == 4 - dy // 2 else c))
     for (xx, yy, c) in cose:
         sx, sy = xx + 3, yy + 7
         if 0 <= sx < q.w and 0 <= sy < q.h and q.tipo[sy][sx] == "suolo":
@@ -781,8 +757,6 @@ def _corda(q, px0, px1, py, festone, aid, seme):
             q.px[sy][sx] = (P, 0) if v[1] <= 1 else (P, 1)
     for (xx, yy, c) in cose:
         q.punto(xx, yy, c)
-
-
 
 
 # --- ombre portate e contorno selettivo -------------------------------------------------------------------
@@ -1183,7 +1157,9 @@ def dipingi_soglia(q, x, y, griglia, traverso=False, suoli={}):
             u, v = (xx, yy) if traverso else (yy, xx)     # il cordolo sta di traverso a chi passa
             if prima:
                 u = u if prima[0] == 0 else 7 - u
-                c = (P, 4) if u == 1 and v % 8 else (P, 1) if u == 2 else c
+                c = (P, 4) if u == 1 and v % 8 else (P, 1) if u == 2 else scuro(c, 1) if u > 2 else c
+            else:
+                c = scuro(c, 1)         # oltre il cordolo l'ombra: di li' si esce, come sotto le porte della citta'
             q.punto(X0 + xx, Y0 + yy, c)
 
 
@@ -1784,6 +1760,20 @@ def fiaccola(q, tx, ty):
         for x, k in enumerate(riga):
             if k != ".":
                 q.punto(tx * 8 + x, ty * 8 + y, {"r": (R, 3), "g": (O, 3), "o": (O, 2), "k": (L, 0)}[k])
+
+
+def muro_sopra_il_banco(q, x0, y0, w):
+    """Sopra un banco addossato alle case si vede il muro della casa, come di fianco, e una tenda che sporge: col tetto
+    che scendeva fino al banco sembrava una bottega senza porta (23 dic 2026)."""
+    X0, X1 = x0 * 8, (x0 + w) * 8
+    for y in range(y0 * 8 - 24, y0 * 8):
+        for x in range(X0, X1):
+            c = colore_suolo("muro_chiaro", x, y)
+            q.punto(x, y, scuro(c, 1) if y < y0 * 8 - 22 or x >= X1 - 2 else c)
+    for x in (X0 + 6, X1 - 11):
+        q.rett(x - 1, y0 * 8 - 19, 6, 9, (P, 4))
+        q.rett(x, y0 * 8 - 18, 4, 7, NERO)
+    dipingi_tenda(q, X0 - 1, X1 + 1, y0 * 8 - 3, (R, 2))
 
 
 def lumi_delle_porte(q, a):

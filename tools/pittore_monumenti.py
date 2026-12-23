@@ -179,6 +179,11 @@ def portale_in_scala(t, cx, base, cima_libera, largo=16, alto=28):
                 t.px[y][x] = CONTORNO
             elif (base - y) % 11 not in (5, 6) and u % 3 != (0 if u < largo // 2 else 2):
                 t.px[y][x] = LEGNO
+    # la stanga di traverso: chiuso, si vede da lontano
+    if hp >= 20:
+        for x in range(x0 + 1, x0 + largo - 1):
+            for y, c in ((base - 13, LEGNO), (base - 12, LEGNO), (base - 11, CONTORNO)):
+                t.px[y][x] = c
     return hp
 
 
@@ -1254,6 +1259,10 @@ def loggia_tiratori(w, h, info):
     # l'ospedale sotto: portico ad archi di pietra
     for x in range(4, w * 8 - 16, 16):
         t.arco(x, y0 + 22, 12, 24, PIETRA_SCURA)
+        for yy in range(y0 + 23, y0 + 46):                    # murati a corsi: vuoti e grigi sembravano un portico
+            for xx in range(x + 1, x + 11):
+                if t.px[yy][xx] == PIETRA_SCURA:
+                    t.px[yy][xx] = PC.scuro(PC.colore_suolo("muro_scuro", xx, yy), 1) if (yy - y0) % 4 else PIETRA_SCURA
     t.elementi["ospedale"] += 1
     if w < h:
         # coricata in verticale (la citta' di prima, tag citta-v1) si vedeva anche il fianco destro
@@ -1403,7 +1412,10 @@ def chiostro(w, h):
     t.falde(0, 0, largo, alto)
     gx0, gy0, gx1, gy1 = 16, 16, largo - 16, alto - 16
     t.rett(gx0 - 6, gy0 - 6, gx1 - gx0 + 12, gy1 - gy0 + 12, PIETRA)
-    t.rett(gx0, gy0, gx1 - gx0, gy1 - gy0, VERDE)
+    for y in range(gy0, gy1):                 # l'erba come negli altri prati, coi vialetti a croce verso il pozzo
+        for x in range(gx0, gx1):
+            vialetto = abs(x - largo // 2) < 4 or abs(y - alto // 2) < 4
+            t.punto(x, y, PC.colore_breccia(x, y) if vialetto else PC.colore_verde("prato", x, y))
     for x in range(gx0 - 4, gx1 + 4, 7):
         for y in (gy0 - 4, gy1 + 1):
             t.rett(x, y, 3, 3, PIETRA_LUCE)
@@ -1420,8 +1432,6 @@ def chiostro(w, h):
             if d <= 7:
                 t.punto(x, y, PIETRA_LUCE if d > 4 else ACQUA_SCURA)
     t.rett(cx - 7, cy, 15, 1, LEGNO)
-    t.rett(gx0 + 2, cy - 1, cx - 9 - gx0, 2, PIETRA_CHIARA)
-    t.rett(cx + 8, cy - 1, gx1 - cx - 10, 2, PIETRA_CHIARA)
     t.elementi["pozzo"] += 1
     t.elementi["giardino"] += 1
     t.contorno()

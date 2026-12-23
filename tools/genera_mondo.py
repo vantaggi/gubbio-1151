@@ -747,9 +747,10 @@ def tile_ghiaia(x, y):
     return 3 if (x * 3 + y * 7) % 5 == 0 else 4
 
 
-def tile_gradone_di_lato(x, y):
-    # nella gola si entra e si esce sempre di lato: la ghiaia che continua, e a ogni cella lo scalino in piedi
-    return 5 if x == 0 else 2 if x == 7 else 3 if x >= 4 and (x + y) % 2 or x == 6 else tile_ghiaia(x, y)
+def tile_ghiaia_ombra(x, y):
+    # il varco della gola: la stessa ghiaia in ombra, come alle uscite della citta' (a strisce in piedi sembrava una
+    # palizzata, e quattro revisori su quattro l'hanno presa per un muro: 23 dic 2026)
+    return 2 if (x * 3 + y * 7) % 5 == 0 else 3
 
 
 def tile_ghiaia_2(x, y):
@@ -1075,7 +1076,7 @@ TILE_FONDALI = [
     ("ACQUEDOTTO_PILASTRO", tile_acquedotto_pilastro),
     ("ACQUEDOTTO_BASE", tile_acquedotto_base),
     ("RUPE_CIGLIO", tile_rupe_ciglio),
-    ("GRADONE_DI_LATO", tile_gradone_di_lato),
+    ("GHIAIA_OMBRA", tile_ghiaia_ombra),
     ("TAPPETO_USCITA", tile_tappeto_uscita),
 ] + [(f"ACQUEDOTTO_ARCO_{c}{r}", _tile_arco_acquedotto(c, r)) for r in range(2) for c in range(3)] + [
     (f"ACQUEDOTTO_LONTANO_{p}", _tile_lontano(p)) for p in range(2, 8)
@@ -1177,8 +1178,10 @@ def tile_per_cella(griglia, x, y, del_monte=False, monte=None):
         mx, my = {"alto": (x, y - 1), "basso": (x, y + 1)}.get(monte, (x + 1, y))
         if 0 <= my < len(griglia) and mx < len(griglia[0]) and griglia[my][mx] == "M":
             return INDICE_TILE["SUOLO_OMBRA" if c == "." else "STRADA_OMBRA"]
-    if del_monte == "gola" and (c == "S" or c in VARCHI and c != "I"):
-        return INDICE_TILE["GRADONE_DI_LATO"]
+    if del_monte == "gola" and c in VARCHI and c != "I":
+        return INDICE_TILE["GHIAIA_OMBRA"]
+    if del_monte == "gola" and c == "S":
+        return INDICE_TILE["GHIAIA_2" if pseudo(x, y, 24) < 0.4 else "GHIAIA"]
     if c in VARCHI:
         return INDICE_TILE["INGRESSO" if c == "I" else "VARCO"]
     nome = CELLE[c][0]
@@ -2552,7 +2555,7 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
         PC.ombre_dei_tetti(q)
         # 3. la vita
         PC.vita_delle_case(q, case, a["id"], len(a["id"]))
-        PC.panni_stesi(q, g, calpestabile, case_celle, a["id"])
+        PC.festoni_agli_imbocchi(q, g, calpestabile, case_celle, a["id"])
     if a["id"] in AREE_DEL_MONTE:
         ridipingi_monte(q, g, w, h)
         torri = {c for _, _, piloni, arco in a.get("porte", {}).values() for c in piloni + arco}
@@ -2585,6 +2588,8 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
         PC.contorno_selettivo(q)
     PI.apri_portali(q, a)                 # i portoni da cui si entra negli interni: aperti, col vano buio
     PC.lumi_delle_porte(q, a)
+    if "banco_montano" in a.get("edifici", {}):
+        PC.muro_sopra_il_banco(q, *a["edifici"]["banco_montano"][:3])
     if citta:
         PC.dipingi_ingressi(q, a, g)      # e il disegno unico degli ingressi: vano luminoso, soglia, lanterna
     elementi["citta"] = dict(q.elementi)

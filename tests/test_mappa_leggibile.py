@@ -65,8 +65,9 @@ class Porte(unittest.TestCase):
     def test_portone_chiuso_coi_battenti(self):
         t = PM.Tela(4, 5)
         PM.portale_in_scala(t, 16, 40, 0)
-        colonna = {t.px[y][16] for y in range(20, 38)}
-        self.assertEqual(colonna, {PM.CONTORNO})                    # la fessura fra i battenti
+        colonna = [t.px[y][16] for y in range(20, 38)]
+        self.assertEqual(set(colonna[:7] + colonna[9:]), {PM.CONTORNO})     # la fessura fra i battenti
+        self.assertEqual(colonna[7:9], [PM.LEGNO] * 2)              # la stanga di traverso
         assi = [t.px[y][x] for y in range(16, 38) for x in range(10, 22)]
         self.assertGreater(assi.count(PM.LEGNO), len(assi) // 3)    # le assi, non un vano liscio
 
