@@ -479,7 +479,7 @@ che fanno parte di un colpo si recitano dentro il colpo.
 ## L24 · Una regola che si svuota da sola
 
 **Cosa è successo.** Il controllo delle luci orfane (P3) ricavava l'elenco delle luci dalla palette, scartando i
-toni che erano anche la base di un altro materiale. Rivista la palette della folla (D125), ogni luce era anche una
+toni che erano anche la base di un altro materiale. Rivista la palette della folla (D131), ogni luce era anche una
 base: l'elenco è rimasto vuoto, il controllo passava sempre e nelle figure c'erano una sessantina di pixel orfani.
 
 **Quanto è costato.** Poco, perché la prova negativa (un orfano messo apposta) è diventata rossa.
