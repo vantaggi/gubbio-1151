@@ -491,3 +491,22 @@ base: l'elenco è rimasto vuoto, il controllo passava sempre e nelle figure c'er
 **Regola nuova.** Ogni controllo grafico ha una prova negativa, e un test verifica che il suo elenco non sia vuoto.
 
 **Dove vive ora.** `base_se_orfana()` in `tools/figure_popolo.py`, `tests/test_popolo.py`.
+
+## L25 · Un aiuto chiesto non è un aiuto sempre acceso
+
+**Cosa è successo.** Il 23 dicembre 2026 Cioti ha chiesto un indicatore della strada da seguire. È nata una freccia
+sempre visibile camminando (D130) e i giri di revisione segnalavano come difetto ogni schermata senza. Appena l'ha
+saputo ha scritto che sempre presente è troppo invasiva (D135).
+
+**Quanto è costato.** Una seconda fusione e una ROM da rifare il giorno dopo; poche righe di codice.
+
+**Perché.** I revisori vedevano fermi immagine e misuravano solo se la strada si capiva, non quanto pesava l'aiuto
+in un'ora di gioco.
+
+**Cosa si doveva decidere prima.** In D130, insieme al disegno: quando l'aiuto compare e quando se ne va.
+
+**Regola nuova.** Ogni aiuto a schermo si decide con tre risposte: cosa lo fa comparire, quanto dura, come lo si
+richiama. «Sempre» va chiesto a chi gioca.
+
+**Dove vive ora.** `SI_VEDE`, `DA_FERMO` e `DOPO_IL_PASSO` in `src/segnavia.cpp`, provati da
+`tests/test_mappa_leggibile.py`.

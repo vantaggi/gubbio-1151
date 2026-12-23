@@ -128,6 +128,7 @@ Si parte dal modello di repo (vedi [GENERICO_E_SPECIFICO.md](GENERICO_E_SPECIFIC
   battaglia, ritratto, primo piano (L22, D121).
 - Per ogni evento del modello, l'istante dell'animazione in cui si vede e si sente (L23, D123).
 - Ogni controllo grafico ha la sua prova negativa e non può restare con un elenco vuoto (L24, D131).
+- Ogni aiuto a schermo ha scritto cosa lo fa comparire, quanto dura e come si richiama (L25, D135).
 - Generatori: testi e font, storia, regia, mondo, stile, audio; salvataggio con versione e CRC (D097).
 - Test dei nomi coerenti e dei crediti dal primo giorno (D076, L13).
 

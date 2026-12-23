@@ -15,8 +15,9 @@ namespace bn
     class ivector;
 }
 
-// Il segnavia (Cioti, 23 dic 2026): la freccia d'oro accanto a Ubaldo che dice da che parte va la storia, sempre
-// accesa mentre si cammina. Prima la strada si vedeva solo premendo Select, per 3 secondi. Non indica in linea
+// Il segnavia (Cioti, 23 dic 2026): la freccia d'oro accanto a Ubaldo che dice da che parte va la storia. Sempre
+// accesa era invadente (Cioti, 24 dic): si vede per 3 secondi quando si entra in un'area o cambia l'obiettivo, quando
+// ci si ferma (chi non sa dove andare si ferma) e con Select; poi sparisce. Non indica in linea
 // d'aria: segue la strada a piedi, svolta per svolta, fino al varco verso l'area dell'obiettivo; nell'area
 // dell'obiettivo, fino al posto dove la storia riparte. Non scrive niente, quindi non anticipa niente.
 namespace gubbio
@@ -151,6 +152,9 @@ public:
     // Toglie la freccia (dialogo, battaglia, pausa, cambio d'area); al prossimo aggiorna() la meta si ricontrolla.
     void spegni();
 
+    // La fa vedere per qualche secondo (Select).
+    void mostra();
+
     // Il verso della strada, se la freccia lo sa gia' (la targa di Select dice lo stesso).
     [[nodiscard]] bool acceso() const
     {
@@ -171,6 +175,11 @@ private:
     int _fine = 0;
     int _prossimo_controllo = 0;    // i frame prima di richiedere la meta alla storia
     int _dondola = 0;
+    int _mostra = 0;                // i frame per cui si vede ancora
+    int _obiettivo = -1;
+    int _fermo = 0;                 // i frame da cui Ubaldo e' fermo
+    int _ex = 0;
+    int _ey = 0;
     int _attesa_verso = 0;          // i frame prima del prossimo sguardo avanti
     aiuti::Verso _verso = aiuti::Verso::GIU;
     int8_t _vista = 0;              // fin dove la strada va dritta nel verso indicato, in celle

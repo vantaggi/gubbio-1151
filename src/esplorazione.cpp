@@ -1221,6 +1221,7 @@ void Esplorazione::promemoria()
     // (come il cartello del varco): tutto insieme premendo Select si perdeva un frame
     _promemoria_scrivi = 3;
     _promemoria_t = 0;
+    _segnavia.mostra();
     _anima_promemoria();
     BN_LOG("Promemoria: obiettivo ", int(g_game_state.obiettivo), " meta ", meta, " varco ", _promemoria_varco);
 }
