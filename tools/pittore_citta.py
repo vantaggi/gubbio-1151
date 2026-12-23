@@ -939,19 +939,24 @@ def dipingi_siepe(q, x, y, griglia):
 
 
 def dipingi_aiuola(q, x, y):
-    """Il prato fiorito dentro le siepi: l'erba del prato, e a macchie rade i ciuffi di fiori rossi, gialli e
-    bianchi (2x2 pixel con la foglia sotto), su un motivo di 32 pixel."""
+    """L'aiuola dentro le siepi, coltivata a file: il solco scuro, le foglie, un fiore ogni 8 pixel, sfalsati. Col prato
+    e i fiori sparsi, tre revisori su dieci ci volevano camminare (23 dic 2026)."""
     X0, Y0 = x * 8, y * 8
+    fiori = (((R, 2), (O, 2)), ((P, 4), (R, 3)))
     for yy in range(8):
         for xx in range(8):
-            X, Y = X0 + xx, Y0 + yy
-            c = colore_verde("prato", X, Y)
-            k = h32((X % 32) // 3, (Y % 32) // 3, 89)
-            if k < 0.04 and X % 3 < 2 and Y % 3 < 2:
-                c = ((R, 2), (O, 2), (P, 4), (R, 3))[int(h32((X % 32) // 3, (Y % 32) // 3, 90) * 4)]
-            elif k < 0.04 and Y % 3 == 2:
-                c = (V, 1)
-            q.punto(X, Y, c)
+            fila = y % 2
+            u = (X0 + xx + 4 * fila) % 16
+            v = u % 8
+            if yy < 2:
+                c = (V, 0) if yy == 0 or v % 3 == 0 else (V, 1)
+            elif 2 <= v <= 3 and 3 <= yy <= 4:
+                c = fiori[fila][u // 8]
+            elif 1 <= v <= 4 and yy in (5, 6):
+                c = (V, 3) if yy == 5 and v < 4 else (V, 2)
+            else:
+                c = (V, 2) if (xx * 3 + yy * 5) % 4 == 0 else (V, 1)
+            q.punto(X0 + xx, Y0 + yy, c)
 
 
 def dipingi_albero(q, x0, y0, aw, ah, c, seme):

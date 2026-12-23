@@ -1421,6 +1421,14 @@ void Esplorazione::_crea_cartello(int varco)
     _cartello_esce = false;
 }
 
+void Esplorazione::_disegna_freccia_del_cartello()
+{
+    aiuti::Verso verso = _cartello_verso;
+    // oro spento: quella accesa e' la strada della storia (segnavia.h)
+    _cartello_fondo->disegno_da([verso](int x, int y) { return aiuti::pixel_freccia(verso, x, y); }, 5,
+                                 (_cartello_fondo->altezza() - 8) / 2, true);
+}
+
 // Un pezzo del cartello a frame: i bordi con la freccia, poi di ogni riga gli sprite e le lettere.
 void Esplorazione::_scrivi_cartello()
 {
@@ -1430,11 +1438,9 @@ void Esplorazione::_scrivi_cartello()
     {
         int w = _cartello_fondo->larghezza();
         int h = _cartello_fondo->altezza();
-        aiuti::Verso verso = _cartello_verso;
         _cartello_fondo->bordo(0, 0, w - 1, h - 1, pannello::PIOMBO);
         _cartello_fondo->bordo(2, 2, w - 3, h - 3, pannello::LEGNO_LUCE);
-        _cartello_fondo->disegno_da([verso](int x, int y) { return aiuti::pixel_freccia(verso, x, y); }, 5, (h - 8) / 2,
-                                     true);      // oro spento: quella accesa e' la strada della storia (segnavia.h)
+        _disegna_freccia_del_cartello();
     }
     else if(pezzo & 1)
     {
@@ -1491,9 +1497,26 @@ void Esplorazione::_anima_cartello()
             _cartello_fondo.reset();
         }
     }
-    else if(_cartello_k > 0 && _cartello_scrivi == 0)
+    else if(_cartello_scrivi == 0)
     {
-        --_cartello_k;
+        if(_cartello_k > 0)
+        {
+            --_cartello_k;
+        }
+        else if(_varco_cartello >= 0)
+        {
+            // passandoci davanti la porta cambia lato: la freccia la segue
+            aiuti::Punto c = _centri[_varco_cartello];
+            aiuti::Verso verso = aiuti::verso_di(c.x - _e.x, c.y - _e.y);
+
+            if(verso != _cartello_verso)
+            {
+                int y0 = (_cartello_fondo->altezza() - 8) / 2;
+                _cartello_verso = verso;
+                _cartello_fondo->rett(5, y0, 12, y0 + 7, pannello::LEGNO);
+                _disegna_freccia_del_cartello();
+            }
+        }
     }
 }
 

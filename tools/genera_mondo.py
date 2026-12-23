@@ -758,6 +758,15 @@ def tile_ghiaia_ombra(x, y):
     return 2 if (x * 3 + y * 7) % 5 == 0 else 3
 
 
+def tile_ghiaia_soglia_d(x, y):
+    # dove comincia l'ombra del varco, il cordolo chiaro delle uscite della citta' (varco a destra)
+    return 5 if x == 0 else 1 if x == 1 else tile_ghiaia_ombra(x, y)
+
+
+def tile_ghiaia_soglia_s(x, y):
+    return 5 if x == 7 else 1 if x == 6 else tile_ghiaia_ombra(x, y)
+
+
 def tile_ghiaia_2(x, y):
     # la stessa ghiaia con sassi piu' grossi e l'ombra sotto a destra
     if (x, y) in ((2, 2), (5, 5), (6, 1), (3, 2), (6, 5)):
@@ -1082,6 +1091,8 @@ TILE_FONDALI = [
     ("ACQUEDOTTO_BASE", tile_acquedotto_base),
     ("RUPE_CIGLIO", tile_rupe_ciglio),
     ("GHIAIA_OMBRA", tile_ghiaia_ombra),
+    ("GHIAIA_SOGLIA_S", tile_ghiaia_soglia_s),
+    ("GHIAIA_SOGLIA_D", tile_ghiaia_soglia_d),
     ("TAPPETO_USCITA", tile_tappeto_uscita),
 ] + [(f"ACQUEDOTTO_ARCO_{c}{r}", _tile_arco_acquedotto(c, r)) for r in range(2) for c in range(3)] + [
     (f"ACQUEDOTTO_LONTANO_{p}", _tile_lontano(p)) for p in range(2, 8)
@@ -1184,6 +1195,10 @@ def tile_per_cella(griglia, x, y, del_monte=False, monte=None):
         if 0 <= my < len(griglia) and mx < len(griglia[0]) and griglia[my][mx] == "M":
             return INDICE_TILE["SUOLO_OMBRA" if c == "." else "STRADA_OMBRA"]
     if del_monte == "gola" and c in VARCHI and c != "I":
+        if x > 0 and griglia[y][x - 1] != c:
+            return INDICE_TILE["GHIAIA_SOGLIA_D"]
+        if x + 1 < len(griglia[0]) and griglia[y][x + 1] != c:
+            return INDICE_TILE["GHIAIA_SOGLIA_S"]
         return INDICE_TILE["GHIAIA_OMBRA"]
     if del_monte == "gola" and c == "S":
         return INDICE_TILE["GHIAIA_2" if pseudo(x, y, 24) < 0.4 else "GHIAIA"]

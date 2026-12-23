@@ -317,6 +317,7 @@ private:
     void _anima_promemoria();
     void _crea_cartello(int varco);
     void _scrivi_cartello();
+    void _disegna_freccia_del_cartello();
     void _anima_cartello();
 };
 
