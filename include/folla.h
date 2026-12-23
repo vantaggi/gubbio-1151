@@ -31,7 +31,7 @@ struct Punto
     uint8_t ty;
 };
 
-inline constexpr int PUNTI = 256;
+inline constexpr int PUNTI = 263;
 inline constexpr Punto PUNTO[PUNTI] = {
     { 3, 26 }, { 4, 26 }, { 4, 16 }, { 77, 16 }, { 77, 42 }, { 79, 42 }, { 79, 43 }, { 89, 43 },
     { 89, 46 }, { 103, 46 }, { 103, 28 }, { 17, 44 }, { 4, 44 }, { 4, 16 }, { 77, 16 }, { 77, 42 },
@@ -42,29 +42,30 @@ inline constexpr Punto PUNTO[PUNTI] = {
     { 61, 9 }, { 52, 9 }, { 52, 12 }, { 51, 12 }, { 51, 19 }, { 32, 10 }, { 28, 10 }, { 2, 9 },
     { 29, 9 }, { 29, 10 }, { 34, 10 }, { 34, 9 }, { 61, 9 }, { 2, 9 }, { 29, 9 }, { 29, 10 },
     { 34, 10 }, { 34, 9 }, { 61, 9 }, { 3, 14 }, { 5, 14 }, { 5, 16 }, { 8, 16 }, { 8, 17 },
-    { 14, 17 }, { 14, 18 }, { 18, 18 }, { 18, 21 }, { 11, 13 }, { 14, 13 }, { 14, 11 }, { 3, 14 },
-    { 5, 14 }, { 5, 16 }, { 8, 16 }, { 8, 17 }, { 14, 17 }, { 14, 18 }, { 15, 18 }, { 11, 13 },
-    { 14, 13 }, { 14, 11 }, { 84, 83 }, { 32, 83 }, { 32, 80 }, { 31, 80 }, { 31, 2 }, { 62, 20 },
-    { 31, 20 }, { 31, 74 }, { 25, 74 }, { 25, 90 }, { 4, 90 }, { 4, 124 }, { 3, 124 }, { 3, 125 },
-    { 27, 64 }, { 31, 64 }, { 31, 63 }, { 60, 125 }, { 63, 125 }, { 63, 121 }, { 57, 121 }, { 57, 122 },
-    { 34, 122 }, { 34, 125 }, { 30, 125 }, { 30, 122 }, { 62, 20 }, { 33, 20 }, { 33, 74 }, { 39, 74 },
-    { 39, 83 }, { 84, 83 }, { 62, 20 }, { 33, 20 }, { 33, 74 }, { 39, 74 }, { 39, 83 }, { 84, 83 },
-    { 29, 122 }, { 25, 122 }, { 34, 2 }, { 35, 2 }, { 35, 4 }, { 56, 4 }, { 56, 84 }, { 85, 84 },
-    { 85, 87 }, { 103, 87 }, { 103, 84 }, { 103, 48 }, { 82, 48 }, { 82, 47 }, { 84, 84 }, { 78, 84 },
-    { 84, 28 }, { 102, 28 }, { 102, 47 }, { 82, 47 }, { 82, 51 }, { 54, 51 }, { 54, 8 }, { 10, 8 },
-    { 10, 62 }, { 3, 62 }, { 34, 2 }, { 34, 4 }, { 12, 4 }, { 12, 119 }, { 56, 119 }, { 56, 87 },
-    { 84, 87 }, { 84, 84 }, { 34, 2 }, { 35, 2 }, { 35, 4 }, { 56, 4 }, { 56, 84 }, { 85, 84 },
-    { 85, 87 }, { 103, 87 }, { 103, 84 }, { 8, 32 }, { 16, 32 }, { 16, 34 }, { 41, 34 }, { 41, 33 },
-    { 35, 35 }, { 31, 35 }, { 35, 35 }, { 31, 35 }, { 3, 8 }, { 26, 8 }, { 26, 12 }, { 60, 12 },
-    { 60, 8 }, { 61, 9 }, { 31, 9 }, { 31, 11 }, { 2, 11 }, { 2, 15 }, { 3, 8 }, { 26, 8 },
-    { 26, 12 }, { 60, 12 }, { 60, 8 }, { 32, 10 }, { 32, 12 }, { 30, 12 }, { 30, 2 }, { 30, 7 },
-    { 27, 7 }, { 27, 18 }, { 26, 18 }, { 26, 22 }, { 18, 22 }, { 18, 23 }, { 12, 23 }, { 12, 19 },
-    { 8, 20 }, { 6, 20 }, { 6, 23 }, { 26, 18 }, { 26, 22 }, { 25, 22 }, { 51, 31 }, { 51, 35 },
-    { 22, 35 }, { 22, 24 }, { 27, 24 }, { 27, 18 }, { 30, 18 }, { 30, 2 }, { 3, 17 }, { 12, 17 },
-    { 12, 7 }, { 26, 18 }, { 27, 18 }, { 27, 59 }, { 24, 59 }, { 14, 56 }, { 10, 56 }, { 26, 18 },
-    { 27, 18 }, { 27, 59 }, { 24, 59 }, { 2, 35 }, { 58, 35 }, { 58, 33 }, { 61, 33 }, { 61, 30 },
-    { 61, 30 }, { 60, 30 }, { 60, 31 }, { 54, 31 }, { 54, 35 }, { 16, 35 }, { 16, 71 }, { 33, 36 },
-    { 31, 36 }, { 31, 35 }, { 2, 35 }, { 33, 35 }, { 33, 36 }, { 18, 48 }, { 17, 48 }, { 17, 45 },
+    { 14, 17 }, { 14, 18 }, { 18, 18 }, { 18, 21 }, { 18, 21 }, { 10, 21 }, { 10, 19 }, { 8, 19 },
+    { 8, 17 }, { 3, 17 }, { 3, 14 }, { 11, 13 }, { 14, 13 }, { 14, 11 }, { 3, 14 }, { 5, 14 },
+    { 5, 16 }, { 8, 16 }, { 8, 17 }, { 14, 17 }, { 14, 18 }, { 15, 18 }, { 11, 13 }, { 14, 13 },
+    { 14, 11 }, { 84, 83 }, { 32, 83 }, { 32, 80 }, { 31, 80 }, { 31, 2 }, { 62, 20 }, { 31, 20 },
+    { 31, 74 }, { 25, 74 }, { 25, 90 }, { 4, 90 }, { 4, 124 }, { 3, 124 }, { 3, 125 }, { 27, 64 },
+    { 31, 64 }, { 31, 63 }, { 60, 125 }, { 63, 125 }, { 63, 121 }, { 57, 121 }, { 57, 122 }, { 34, 122 },
+    { 34, 125 }, { 30, 125 }, { 30, 122 }, { 62, 20 }, { 33, 20 }, { 33, 74 }, { 39, 74 }, { 39, 83 },
+    { 84, 83 }, { 62, 20 }, { 33, 20 }, { 33, 74 }, { 39, 74 }, { 39, 83 }, { 84, 83 }, { 29, 122 },
+    { 25, 122 }, { 34, 2 }, { 35, 2 }, { 35, 4 }, { 56, 4 }, { 56, 84 }, { 85, 84 }, { 85, 87 },
+    { 103, 87 }, { 103, 84 }, { 103, 48 }, { 82, 48 }, { 82, 47 }, { 84, 84 }, { 78, 84 }, { 84, 28 },
+    { 102, 28 }, { 102, 47 }, { 82, 47 }, { 82, 51 }, { 54, 51 }, { 54, 8 }, { 10, 8 }, { 10, 62 },
+    { 3, 62 }, { 34, 2 }, { 34, 4 }, { 12, 4 }, { 12, 119 }, { 56, 119 }, { 56, 87 }, { 84, 87 },
+    { 84, 84 }, { 34, 2 }, { 35, 2 }, { 35, 4 }, { 56, 4 }, { 56, 84 }, { 85, 84 }, { 85, 87 },
+    { 103, 87 }, { 103, 84 }, { 8, 32 }, { 16, 32 }, { 16, 34 }, { 41, 34 }, { 41, 33 }, { 35, 35 },
+    { 31, 35 }, { 35, 35 }, { 31, 35 }, { 3, 8 }, { 26, 8 }, { 26, 12 }, { 60, 12 }, { 60, 8 },
+    { 61, 9 }, { 31, 9 }, { 31, 11 }, { 2, 11 }, { 2, 15 }, { 3, 8 }, { 26, 8 }, { 26, 12 },
+    { 60, 12 }, { 60, 8 }, { 32, 10 }, { 32, 12 }, { 30, 12 }, { 30, 2 }, { 30, 7 }, { 27, 7 },
+    { 27, 18 }, { 26, 18 }, { 26, 22 }, { 18, 22 }, { 18, 23 }, { 12, 23 }, { 12, 19 }, { 8, 20 },
+    { 6, 20 }, { 6, 23 }, { 26, 18 }, { 26, 22 }, { 25, 22 }, { 51, 31 }, { 51, 35 }, { 22, 35 },
+    { 22, 24 }, { 27, 24 }, { 27, 18 }, { 30, 18 }, { 30, 2 }, { 3, 17 }, { 12, 17 }, { 12, 7 },
+    { 26, 18 }, { 27, 18 }, { 27, 59 }, { 24, 59 }, { 14, 56 }, { 10, 56 }, { 26, 18 }, { 27, 18 },
+    { 27, 59 }, { 24, 59 }, { 2, 35 }, { 58, 35 }, { 58, 33 }, { 61, 33 }, { 61, 30 }, { 61, 30 },
+    { 60, 30 }, { 60, 31 }, { 54, 31 }, { 54, 35 }, { 16, 35 }, { 16, 71 }, { 33, 36 }, { 31, 36 },
+    { 31, 35 }, { 2, 35 }, { 33, 35 }, { 33, 36 }, { 18, 48 }, { 17, 48 }, { 17, 45 },
 };
 
 struct Corrente
@@ -80,7 +81,7 @@ struct Corrente
     bool sparisce;                // ai capi esce dall'area (un varco) e torna dopo
 };
 
-inline constexpr int CORRENTI = 48;
+inline constexpr int CORRENTI = 49;
 inline constexpr Corrente CORRENTE[CORRENTI] = {
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), 1, 0, false, 0, 11, 2, 2, true },  // portatore
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), 1, 3, false, 11, 11, 2, 2, false },  // fante
@@ -93,43 +94,44 @@ inline constexpr Corrente CORRENTE[CORRENTI] = {
     { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 7, 1, true, 53, 2, 1, 3, false },  // gatto
     { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 2, 7, false, 55, 6, 1, 3, true },  // frate
     { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 4, 6, false, 61, 6, 1, 3, true },  // ronda
-    { int8_t(mondo::AreaId::LARGO_BARGELLO), 1, 2, false, 67, 9, 2, 2, true },  // acquaiola
-    { int8_t(mondo::AreaId::LARGO_BARGELLO), 3, 3, true, 76, 3, 2, 3, false },  // piccione
-    { int8_t(mondo::AreaId::LARGO_BARGELLO), 2, 2, false, 79, 8, 1, 2, true },  // acquaiola
-    { int8_t(mondo::AreaId::LARGO_BARGELLO), 4, 2, true, 87, 3, 1, 2, false },  // cane
-    { int8_t(mondo::AreaId::SAN_MARTINO), 1, 0, false, 90, 5, 2, 2, true },  // portatore
-    { int8_t(mondo::AreaId::SAN_MARTINO), 1, 3, false, 95, 9, 2, 2, false },  // fante
-    { int8_t(mondo::AreaId::SAN_MARTINO), 3, 0, true, 104, 3, 2, 2, false },  // gallina
-    { int8_t(mondo::AreaId::SAN_MARTINO), 1, 2, false, 107, 9, 1, 2, false },  // acquaiola
-    { int8_t(mondo::AreaId::SAN_MARTINO), 2, 3, false, 116, 6, 1, 2, false },  // fante
-    { int8_t(mondo::AreaId::SAN_MARTINO), 4, 6, false, 122, 6, 2, 3, false },  // ronda
-    { int8_t(mondo::AreaId::SAN_MARTINO), 4, 1, true, 128, 2, 1, 3, false },  // gatto
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 1, 0, false, 130, 9, 2, 2, true },  // portatore
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 1, 1, false, 139, 3, 1, 2, false },  // portatrice
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 7, 4, true, 142, 2, 3, 4, false },  // pecora
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 1, 4, false, 144, 10, 1, 1, false },  // ragazzo
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 2, 5, false, 154, 8, 2, 3, false },  // penitente
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 4, 6, false, 162, 9, 1, 3, true },  // ronda
-    { int8_t(mondo::AreaId::SAN_PIETRO), 1, 0, false, 171, 5, 1, 2, true },  // portatore
-    { int8_t(mondo::AreaId::SAN_PIETRO), 3, 0, true, 176, 2, 2, 2, false },  // gallina
-    { int8_t(mondo::AreaId::SAN_PIETRO), 4, 2, true, 178, 2, 1, 2, false },  // cane
-    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 1, 3, false, 180, 5, 2, 2, true },  // fante
-    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 1, 2, false, 185, 5, 1, 2, true },  // acquaiola
-    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 2, 5, false, 190, 5, 2, 3, true },  // penitente
-    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 4, 1, true, 195, 3, 1, 3, false },  // gatto
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 1, 1, false, 198, 10, 2, 2, false },  // portatrice
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 1, 0, true, 208, 3, 3, 2, false },  // gallina
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 3, 2, true, 211, 3, 1, 2, false },  // cane
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 6, 7, false, 214, 8, 1, 3, false },  // frate
-    { int8_t(mondo::AreaId::SANT_ANDREA), 1, 0, false, 222, 3, 2, 2, true },  // portatore
-    { int8_t(mondo::AreaId::SANT_ANDREA), 3, 3, false, 225, 4, 2, 2, false },  // fante
-    { int8_t(mondo::AreaId::SANT_ANDREA), 1, 0, true, 229, 2, 2, 2, false },  // gallina
-    { int8_t(mondo::AreaId::SANT_ANDREA), 4, 6, false, 231, 4, 2, 3, false },  // ronda
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 1, 7, false, 235, 5, 1, 3, true },  // frate
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 1, 1, false, 240, 7, 1, 2, true },  // portatrice
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 3, 3, true, 247, 3, 2, 3, false },  // piccione
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 2, 5, false, 250, 3, 2, 3, false },  // penitente
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 4, 1, true, 253, 3, 1, 3, false },  // gatto
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 1, 2, false, 67, 9, 1, 2, true },  // acquaiola
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 1, 1, false, 76, 7, 1, 2, true },  // portatrice
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 3, 3, true, 83, 3, 2, 3, false },  // piccione
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 2, 2, false, 86, 8, 1, 2, true },  // acquaiola
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 4, 2, true, 94, 3, 1, 2, false },  // cane
+    { int8_t(mondo::AreaId::SAN_MARTINO), 1, 0, false, 97, 5, 2, 2, true },  // portatore
+    { int8_t(mondo::AreaId::SAN_MARTINO), 1, 3, false, 102, 9, 2, 2, false },  // fante
+    { int8_t(mondo::AreaId::SAN_MARTINO), 3, 0, true, 111, 3, 2, 2, false },  // gallina
+    { int8_t(mondo::AreaId::SAN_MARTINO), 1, 2, false, 114, 9, 1, 2, false },  // acquaiola
+    { int8_t(mondo::AreaId::SAN_MARTINO), 2, 3, false, 123, 6, 1, 2, false },  // fante
+    { int8_t(mondo::AreaId::SAN_MARTINO), 4, 6, false, 129, 6, 2, 3, false },  // ronda
+    { int8_t(mondo::AreaId::SAN_MARTINO), 4, 1, true, 135, 2, 1, 3, false },  // gatto
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 1, 0, false, 137, 9, 2, 2, true },  // portatore
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 1, 1, false, 146, 3, 1, 2, false },  // portatrice
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 7, 4, true, 149, 2, 3, 4, false },  // pecora
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 1, 4, false, 151, 10, 1, 1, false },  // ragazzo
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 2, 5, false, 161, 8, 2, 3, false },  // penitente
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 4, 6, false, 169, 9, 1, 3, true },  // ronda
+    { int8_t(mondo::AreaId::SAN_PIETRO), 1, 0, false, 178, 5, 1, 2, true },  // portatore
+    { int8_t(mondo::AreaId::SAN_PIETRO), 3, 0, true, 183, 2, 2, 2, false },  // gallina
+    { int8_t(mondo::AreaId::SAN_PIETRO), 4, 2, true, 185, 2, 1, 2, false },  // cane
+    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 1, 3, false, 187, 5, 2, 2, true },  // fante
+    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 1, 2, false, 192, 5, 1, 2, true },  // acquaiola
+    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 2, 5, false, 197, 5, 2, 3, true },  // penitente
+    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 4, 1, true, 202, 3, 1, 3, false },  // gatto
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 1, 1, false, 205, 10, 2, 2, false },  // portatrice
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 1, 0, true, 215, 3, 3, 2, false },  // gallina
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 3, 2, true, 218, 3, 1, 2, false },  // cane
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 6, 7, false, 221, 8, 1, 3, false },  // frate
+    { int8_t(mondo::AreaId::SANT_ANDREA), 1, 0, false, 229, 3, 2, 2, true },  // portatore
+    { int8_t(mondo::AreaId::SANT_ANDREA), 3, 3, false, 232, 4, 2, 2, false },  // fante
+    { int8_t(mondo::AreaId::SANT_ANDREA), 1, 0, true, 236, 2, 2, 2, false },  // gallina
+    { int8_t(mondo::AreaId::SANT_ANDREA), 4, 6, false, 238, 4, 2, 3, false },  // ronda
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 1, 7, false, 242, 5, 1, 3, true },  // frate
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 1, 1, false, 247, 7, 1, 2, true },  // portatrice
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 3, 3, true, 254, 3, 2, 3, false },  // piccione
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 2, 5, false, 257, 3, 2, 3, false },  // penitente
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 4, 1, true, 260, 3, 1, 3, false },  // gatto
 };
 
 // I passanti, 16x32 (8 tile), 18 fotogrammi: giu' 0-5, su 6-11, destra 12-17 (tools/figure_popolo.py).
@@ -1311,10 +1313,10 @@ inline constexpr uint32_t FIGURA_ANIMALE[ANIMALI][2 * 4 * 8] = {
         0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x0000DD00, 0x0001BB10, 0x0031B1B1,
         0x0001BB10, 0x111BBB10, 0xBBBBBA10, 0xAABBA100, 0xABBAA100, 0xAAA11000, 0x00300000, 0x83880000,
         0x0331BBB1, 0x0001DBBB, 0x00001BBB, 0x00001BBB, 0x00001BAA, 0x0000011A, 0x00000003, 0x00000038,
+        0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00001100,
         0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
-        0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
-        0x00001100, 0x0001BB10, 0x111BBB10, 0xBBBBBA10, 0xAABBA100, 0xABAA1000, 0x13110000, 0x83880000,
-        0x00000000, 0x00000000, 0x00000011, 0x000111BB, 0x001DDBBB, 0x01B1BBAA, 0x01BB1031, 0x03318838,
+        0x1001BB10, 0xB11BBB10, 0xBBBBBA10, 0xAABBA100, 0xBBAA1000, 0xAA110000, 0x00300000, 0x83880000,
+        0x00000111, 0x00001BBB, 0x00001BBB, 0x00DD1BBB, 0x01BBB1AA, 0x1B1B101A, 0x1BBB1003, 0x03310038,
     },  // gallina
     {
         0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00100100, 0x01611610,

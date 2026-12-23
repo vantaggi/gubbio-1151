@@ -5,7 +5,7 @@ Stesso formato del giocatore: le direzioni giu', su, destra (sinistra = destra s
 l'una (6 di camminata coi tempi di A6, riposo, respiro A5), i piedi alla riga 31 (M1) e l'ombra 10x3 sotto
 (L4). Le vesti e i colori sono quelli della battaglia (tools/sagome_battaglia.py): Giorgio col ciuffo biondo,
 la cotta di ferro, la sopravveste bianca con la croce rossa, lo scudo azzurro e la spada; Antonio col saio
-bruno, il cappuccio, la barba bianca e il bastone con la fiammella in punta (la gialla della battaglia, 2 px). Giorgio e' alto come Ubaldo
+bruno, il cappuccio, la barba bianca e il bastone a tau col campanello d'oro (2 px), come in battaglia. Giorgio e' alto come Ubaldo
 senza mitria; Antonio un poco piu' basso e curvo (la testa piu' bassa e in avanti), come in C3.
 
     python tools/sagome_compagni.py                 # scrive include/compagni.h
@@ -175,9 +175,17 @@ def _tela_a():
     return SB.Figura(32, PALETTE_ANTONIO, IND_A, SING_A)
 
 
+def _tau(t, x, y):
+    """La testa del bastone: il traverso del tau e il campanello che pende verso il viso, come in battaglia, nel
+    ritratto e nelle cinematiche (prima in citta' finiva con una punta chiara)."""
+    verso = -1 if x > X0 + 8 else 1
+    t.rett(x - 1, y - 1, 3, 1)
+    t.dettaglio_rett(x + verso, y, 1, 2, "fiamma")
+
+
 def antonio_giu(f):
     """Di fronte: il saio bruno fino ai piedi col cordone, il cappuccio sulla testa, la barba bianca lunga, il
-    bastone nella sinistra (a destra di chi guarda) con la fiammella in punta."""
+    bastone nella sinistra (a destra di chi guarda) a tau col campanello."""
     t = _tela_a()
     piede, dy = _moto(f)
     da = 0 if f == RESPIRO else dy              # il bastone poggia a terra: nel respiro resta fermo
@@ -191,12 +199,12 @@ def antonio_giu(f):
     t.dettaglio_linea(c - 1, 24 + dy, c - 1 + o, 28, "corda")
     t.parte_nuova("maniche", "saio").rett(c - 5, 19 + dy, 11, 3)
     t.parte_nuova("mani", "pelle").rett(c - 1, 21 + dy, 3, 1)
-    # il bastone con la fiammella
+    # il bastone a tau
     t.parte_nuova("tau", "bastone")
     for y in range(9 + da, 31):
-        t.punto(c + 6, y)
-    t.dettaglio_rett(c + 6, 7 + da, 1, 2, "fiamma")                       # la fiammella in punta (2 px)
-    t.parte_nuova("mano_s", "pelle").rett(c + 5, 20 + da, 2, 2)
+        t.punto(c + 5, y)
+    _tau(t, c + 5, 9 + da)
+    t.parte_nuova("mano_s", "pelle").rett(c + 4, 20 + da, 2, 2)
     # la testa nel cappuccio, la barba bianca fin sul petto
     t.parte_nuova("cappuccio", "saio").ellisse(c + 0.5, 13 + dy, 4.2, 4.4)
     t.parte_nuova("viso", "pelle").ellisse(c + 0.5, 13.8 + dy, 2.6, 2.6)
@@ -230,9 +238,9 @@ def antonio_su(f):
     # il bastone passa davanti alla tonaca, che nel passo lo copriva a meta'
     t.parte_nuova("tau", "bastone")
     for y in range(9 + da, 31):
-        t.punto(c - 6, y)
-    t.dettaglio_rett(c - 6, 7 + da, 1, 2, "fiamma")
-    t.parte_nuova("mano", "pelle").rett(c - 6, 20 + da, 2, 2)
+        t.punto(c - 5, y)
+    _tau(t, c - 5, 9 + da)
+    t.parte_nuova("mano", "pelle").rett(c - 5, 20 + da, 2, 2)
     return t
 
 
@@ -250,10 +258,10 @@ def antonio_destra(f):
     t.dettaglio_rett(c - 3, 23 + dy, 7, 1, "corda")
     t.parte_nuova("tau", "bastone")
     for y in range(9 + da, 31):
-        t.punto(c + 6, y)
-    t.dettaglio_rett(c + 6, 7 + da, 1, 2, "fiamma")                       # la fiammella in punta (2 px)
+        t.punto(c + 5, y)
+    _tau(t, c + 5, 9 + da)
     t.parte_nuova("braccio", "saio").arto([(c + 1, 18 + dy), (c + 3, 21 + dy), (c + 4, 21 + dy)], 2)
-    t.parte_nuova("mano", "pelle").rett(c + 5, 20 + da, 2, 2)
+    t.parte_nuova("mano", "pelle").rett(c + 4, 20 + da, 2, 2)
     t.parte_nuova("cappuccio", "saio").ellisse(c, 13 + dy, 4, 4.4)
     t.parte_nuova("viso", "pelle").ellisse(c + 2, 13.8 + dy, 2.2, 2.6)
     t.parte_nuova("barba", "bianco").poligono([(c + 0.5, 15 + dy + 2), (c + 4, 15 + dy + 2), (c + 3.5, 20 + dy + 2), (c + 1.5, 20 + dy + 2)])
@@ -351,7 +359,7 @@ def header():
                 f"inline constexpr uint16_t PALETTE_{nome}[16] = {{",
                 _blocchi([S.colore(pal, r) for r in PALETTE[chi]], 8, lambda v: f"0x{v:04X}"), "};", "",
                 f"inline constexpr uint16_t PALETTE_{nome}_NOTTE[16] = {{",
-                _blocchi([S.colore(pal, r, True) for r in PALETTE[chi]], 8, lambda v: f"0x{v:04X}"), "};", ""]
+                _blocchi([S.colore_figura_notte(pal, r) for r in PALETTE[chi]], 8, lambda v: f"0x{v:04X}"), "};", ""]
     out += ["}", "", "#endif", ""]
     return "\n".join(out)
 

@@ -105,6 +105,20 @@ def colore(palette, rif, notte=False):
     raise KeyError(nome)
 
 
+GIORNO_NELLA_NOTTE = 0.35
+
+
+def colore_figura_notte(palette, rif):
+    """Una figura di notte sulla mappa: il tono di notte della Guida con un terzo di quello di giorno. Con la sola rampa
+    di notte i bianchi (veli, barbe, mitria) diventavano blu acceso e i visi e gli animali bruni sparivano nel selciato.
+    Il quasi nero del contorno resta quello di notte."""
+    notte, giorno = colore(palette, rif, True), colore(palette, rif)
+    if rif[0] == "neutri" and rif[1] == 0:
+        return notte
+    return sum(round(((notte >> k) & 31) * (1 - GIORNO_NELLA_NOTTE) + ((giorno >> k) & 31) * GIORNO_NELLA_NOTTE) << k
+               for k in (0, 5, 10))
+
+
 def controlla_palette(p):
     err = []
     par = p["parametri"]

@@ -32,6 +32,8 @@ import sys
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RADICE, "tools"))
 import sagome_battaglia as SB  # noqa: E402
+sys.path.insert(0, os.path.join(RADICE, "stile"))
+import stile as S  # noqa: E402
 
 LATO_W, LATO_H = 16, 32
 POSE_JSON = json.load(open(os.path.join(RADICE, "stile", "dati", "pose.json"), encoding="utf-8"))
@@ -382,9 +384,10 @@ def _altra(s, direzione):
 
 @accessorio()
 def martello(f, s, d):
+    # il martello impugnato sotto la testa, all'altezza del petto (davanti alla bocca pareva una tazza)
     x, y = _mano(s, d)
-    f.parte_nuova("manico", "cuoio").linea(x, y + 2, x, y - 3)
-    f.parte_nuova("ferro", "lana").rett(x - 2, y - 6, 5, 3)
+    f.parte_nuova("manico", "biondo").linea(x, y + 5, x, y - 1)
+    f.parte_nuova("ferro", "lana").rett(x - 3, y - 4, 6, 3)
 
 
 @accessorio()
@@ -409,13 +412,19 @@ def bilanciere(f, s, d):
 
 @accessorio()
 def matassa(f, s, d):
-    # il rotolo di corda: un anello col buco e il capo che pende
+    # il rotolo di corda: un anello aperto (dal buco si vede la veste), le spire oblique e il capo che esce di lato
     x, y = _mano(s, d)
-    f.parte_nuova("matassa", "biondo").ellisse(x - 1, y + 1, 3.5, 4)
-    f.dettaglio_rett(x - 2, y - 0.5, 2, 3, ("cuoio", 0))
-    for i, j in ((-4, 0), (-3, 3), (1, -1), (0, 4), (-1, -3)):
-        f.dettaglio(x + i, y + 1 + j, ("cuoio", 1))
-    f.parte_nuova("capo", "biondo").rett(x, y + 5, 1, 3)
+    x -= 2
+    anello = f.parte_nuova("matassa", "biondo")
+    for j, tratti in enumerate(((-1, 2), (-3, 4), (-3, 4), (-4, 5), (-4, 5), (-4, 5), (-3, 4), (-3, 4), (-1, 2))):
+        for i in range(tratti[0], tratti[1]):
+            if not (2 <= j <= 6 and -1 <= i <= 1):
+                anello.punto(x + i, y - 3 + j)
+                if (i + j) % 3 == 0:
+                    f.dettaglio(x + i, y - 3 + j, ("cuoio", 1))
+    capo = f.parte_nuova("capo", "biondo")
+    for i, j in ((-3, 6), (-4, 7), (-3, 8)):
+        capo.punto(x + i, y + j)
 
 
 @accessorio()
@@ -464,11 +473,14 @@ def bastone_pastore(f, s, d):
 
 @accessorio()
 def prosciutto(f, s, d):
-    # il prosciutto tenuto per l'osso
+    # la coscia a goccia, larga sopra e stretta verso l'osso, che sporge sotto col pomello; il grasso e' il bordo chiaro
     x, y = _mano(s, d)
-    f.parte_nuova("osso", "lino").rett(x, y - 2, 1, 2)
-    f.parte_nuova("coscia", "rosso").ellisse(x, y + 3, 2.8, 3.4)
-    f.dettaglio(x - 1, y + 2, "bianco")
+    f.parte_nuova("osso", "lino").rett(x, y + 5, 1, 3)
+    f.parte_nuova("osso", "lino").rett(x - 1, y + 7, 3, 1)
+    f.parte_nuova("coscia", "rosso").poligono([(x - 3, y - 2), (x - 2, y - 4), (x + 2, y - 4), (x + 3, y - 2),
+                                               (x + 3, y + 1), (x + 1, y + 5), (x - 1, y + 5), (x - 3, y + 1)])
+    f.dettaglio_linea(x - 2.5, y - 2, x - 2.5, y + 1, "bianco")
+    f.dettaglio(x - 1, y - 3.5, "bianco")
 
 
 @accessorio()
@@ -561,12 +573,15 @@ def fascio_frecce(f, s, d):
 
 @accessorio()
 def campanella(f, s, d):
-    # la campana a mano: il manico e la bocca larga (prima teneva una corda che finiva nel vuoto)
+    # la campana di bronzo alzata: il manico sopra la spalla, la bocca larga e il batacchio
     x, y = _mano(s, d)
-    f.parte_nuova("manico", "cuoio").rett(x, y - 3, 1, 3)
-    f.parte_nuova("campana", "biondo").poligono([(x - 1, y), (x + 2, y), (x + 3.5, y + 4), (x - 2.5, y + 4)])
-    f.dettaglio_rett(x - 2, y + 3, 5, 1, ("cuoio", 1))
-    f.dettaglio(x, y + 4, ("cuoio", 0))
+    f.parte_nuova("manico", "scuro").rett(x, y - 8, 1, 3)
+    campana = f.parte_nuova("campana", "biondo")
+    for j, (a, b) in enumerate(((-1, 1), (-1, 1), (-1, 1), (-2, 2), (-3, 3))):
+        for i in range(a, b + 1):
+            campana.punto(x - 0.5 + i, y - 5 + j)
+    f.dettaglio_rett(x - 3, y - 1, 6, 1, ("cuoio", 0))
+    f.parte_nuova("batacchio", "scuro").rett(x - 1, y, 1, 2)
 
 
 @accessorio()
@@ -591,12 +606,16 @@ def pergamena_alta(f, s, d):
 
 @accessorio()
 def staio(f, s, d):
-    # lo staio colmo: il secchio di doghe cerchiato e il grano a mucchio
+    # lo staio colmo: il secchio svasato con un cerchio solo e il grano a punta, coi chicchi chiari
     x, y = _mano(s, d)
-    f.parte_nuova("grano", "biondo").poligono([(x - 2, y - 2), (x - 1, y - 4), (x + 1, y - 4), (x + 3, y - 2)])
-    f.parte_nuova("staio", "scuro").rett(x - 3, y - 2, 6, 6)
-    f.dettaglio_rett(x - 3, y - 1, 6, 1, ("lana", 1))
-    f.dettaglio_rett(x - 3, y + 2, 6, 1, ("lana", 1))
+    f.parte_nuova("grano", "biondo").poligono([(x - 3, y - 2), (x - 1, y - 5), (x + 1, y - 5), (x + 3, y - 2)])
+    f.dettaglio_rett(x - 1, y - 4, 2, 2, "oro")
+    f.dettaglio(x, y - 5, "bianco")
+    f.dettaglio(x - 2, y - 3, "bianco")
+    f.parte_nuova("staio", "cuoio").poligono([(x - 4, y - 2), (x + 3, y - 2), (x + 2, y + 4), (x - 3, y + 4)])
+    f.dettaglio_rett(x - 4, y - 2, 7, 1, ("lana", 2))
+    for dx in (-2, 0):
+        f.dettaglio_linea(x + dx, y, x + dx, y + 3, ("cuoio", 0))
 
 
 @accessorio()
@@ -611,16 +630,15 @@ def pennello_tavola(f, s, d):
 
 @accessorio()
 def ingranaggio(f, s, d):
+    # la ruota di ferro brunito, scura sulla camicia chiara: quattro denti larghi, uno per lato, e il foro dell'asse
     x, y = _mano(s, d)
-    x, y = x - 1, y - 1
-    f.parte_nuova("ruota", "biondo").rett(x - 2, y - 2, 5, 5)
-    for k in (-2, 0, 2):                                  # i denti, tre per lato
-        for i, j in ((k, -3), (k, 3), (-3, k), (3, k)):
-            f.punto(x + i, y + j)
-    f.dettaglio_rett(x - 1, y - 1, 3, 3, ("cuoio", 0))
-    f.dettaglio(x, y - 1, "oro")                          # i tre triangoli d'oro: tre punti
-    f.dettaglio(x - 1, y, "oro")
-    f.dettaglio(x + 1, y, "oro")
+    x, y = x - 2, y - 1
+    ruota = f.parte_nuova("ruota", "scuro")
+    ruota.rett(x - 2, y - 2, 5, 5)
+    ruota.rett(x - 1, y - 4, 3, 9)
+    ruota.rett(x - 4, y - 1, 9, 3)
+    f.dettaglio_rett(x - 1, y - 1, 3, 3, "oro")
+    f.dettaglio(x, y, "occhio")
 
 
 @accessorio(addosso=True)
@@ -696,12 +714,13 @@ def arco_lungo(f, s, d):
 
 @accessorio()
 def salterio(f, s, d):
+    # il trapezio di legno con le corde chiare tese da un lato all'altro
     bx, by = s.bacino
     if d == "destra":
-        bx += 3
-    f.parte_nuova("salterio", "biondo").poligono([(bx - 4, by - 6), (bx + 4, by - 6), (bx + 2, by - 1), (bx - 2, by - 1)])
-    for dx in (-2, 0, 2):
-        f.dettaglio_linea(bx + dx - 0.5, by - 5.5, bx + dx - 0.5, by - 3.5, ("cuoio", 0))
+        bx += 2
+    f.parte_nuova("salterio", "cuoio").poligono([(bx - 5, by - 7), (bx + 5, by - 7), (bx + 2.5, by + 1), (bx - 2.5, by + 1)])
+    for k, largo in ((-6, 7), (-4, 5), (-2, 3)):
+        f.dettaglio_rett(bx - largo // 2, by + k, largo, 1, "bianco")
 
 
 @accessorio()
@@ -716,11 +735,14 @@ def viella(f, s, d):
 
 @accessorio()
 def borsa_medico(f, s, d):
+    # la borsa di cuoio con la patta e la fibbia, a tracolla, e la fiala che spunta
     x, y = _mano(s, d)
-    f.parte_nuova("tracolla", "biondo").linea(x, y - 3, x, y)
-    f.parte_nuova("borsa", "biondo").rett(x - 3, y, 6, 5)
-    f.dettaglio_rett(x - 3, y + 1, 6, 1, ("cuoio", 0))
-    f.dettaglio_rett(x - 1, y + 2, 2, 1, "bianco")
+    f.parte_nuova("fiala", "blu").rett(x - 2, y - 3, 2, 3)
+    f.dettaglio(x - 2, y - 3, "bianco")
+    f.parte_nuova("borsa", "biondo").rett(x - 3, y - 1, 6, 6)
+    f.dettaglio_linea(x - 3, y, x - 0.5, y + 2, ("cuoio", 0))
+    f.dettaglio_linea(x + 2, y, x, y + 2, ("cuoio", 0))
+    f.dettaglio(x - 0.5, y + 2, "bianco")
 
 
 @accessorio(addosso=True)
@@ -799,11 +821,13 @@ def carboncino(f, s, d):
 
 @accessorio()
 def tavoletta_cera(f, s, d):
+    # la tavoletta di cera scura con le righe incise, e lo stilo d'osso che sporge
     x, y = _mano(s, d)
-    f.parte_nuova("tavoletta", "biondo").rett(x - 3, y - 4, 6, 6)
-    f.dettaglio_rett(x - 2, y - 3, 4, 4, ("cuoio", 0))
-    f.dettaglio_rett(x - 1, y - 2, 2, 1, "bianco")
-    f.dettaglio_rett(x - 1, y, 3, 1, "bianco")
+    f.parte_nuova("stilo", "lino").linea(x + 1, y - 5, x + 2, y - 8)
+    f.parte_nuova("tavoletta", "biondo").rett(x - 3, y - 4, 6, 7)
+    f.dettaglio_rett(x - 2, y - 3, 4, 5, ("cuoio", 0))
+    for k, largo in ((-3, 4), (-1, 3), (1, 2)):
+        f.dettaglio_rett(x - 2, y + k, largo, 1, "bianco")
 
 
 @accessorio()
@@ -865,13 +889,14 @@ def chiave(f, s, d):
 
 @accessorio()
 def tavoletta_conti(f, s, d):
-    # l'abaco: la cornice e le palline su due file
+    # l'abaco: la cornice, i fili orizzontali e le palline infilate
     x, y = _altra(s, d)
-    f.parte_nuova("tavoletta", "biondo").rett(x - 2, y - 4, 6, 6)
-    f.dettaglio_rett(x - 1, y - 3, 4, 4, ("cuoio", 0))
-    for dx, dy, colore in ((-1, -3, ("rosso", 1)), (0, -3, ("rosso", 1)), (2, -3, "bianco"),
-                           (-1, -1, "bianco"), (1, -1, ("rosso", 1)), (2, -1, ("rosso", 1))):
-        f.dettaglio(x + dx, y + dy, colore)
+    f.parte_nuova("tavoletta", "cuoio").rett(x - 3, y - 5, 7, 7)
+    f.dettaglio_rett(x - 2, y - 4, 5, 5, ("lana", 2))
+    for dy in (-4, -2, 0):
+        f.dettaglio_rett(x - 2, y + dy, 5, 1, ("cuoio", 0))
+    for dx, dy in ((-2, -4), (-1, -4), (2, -4), (-2, -2), (1, -2), (2, -2), (-1, 0), (0, 0)):
+        f.dettaglio(x + dx, y + dy, ("rosso", 1))
 
 
 @accessorio()
@@ -978,9 +1003,9 @@ ANIMALI = {
          ".1bb1...1bbb133.", ".1bbb111bbbd1...", ".1abbbbbbbb1....", "..1abbaabbb1....",
          "..1aabbaaab1....", "...11aaaa11.....", ".....3..3.......", "....883883......"],
         ["................", "................", "................", "................",
-         "................", "................", "................", "................",
-         "..11............", ".1bb1...........", ".1bbb11111......", ".1abbbbbbb111...",
-         "..1abbaabbbdd1..", "...1aabaaabb1b1.", "....113113.1bb1.", "....88388388133."],
+         "................", "................", "................", "..11............",
+         ".1bb1..1111.....", ".1bbb11bbbb1....", ".1abbbbbbbb1....", "..1abbaabbb1dd..",
+         "...1aabbaa1bbb1.", "....11aaa1.1b1b1", ".....3..3..1bbb1", "....883883..133."],
     ],
     "gatto": [
         ["................", "................", "................", "................",
@@ -1132,6 +1157,8 @@ def colori(versione="giorno"):
 def bgr555(versione="giorno"):
     rampe = {r["nome"]: r for r in json.load(open(os.path.join(RADICE, "stile", "dati", "palette.json"),
                                                    encoding="utf-8"))["rampe"]}
+    if versione == "notte":
+        return [S.colore_figura_notte({"rampe": list(rampe.values())}, r) for r in PALETTE_POPOLO]
     return [rampe[n][versione][t] for n, t in PALETTE_POPOLO]
 
 

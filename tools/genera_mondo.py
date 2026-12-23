@@ -3177,7 +3177,7 @@ def scrivi_header(aree, grafo, palette_stile):
             "};", "",
             "// di notte (STANDARD L5) il giocatore prende le rampe di notte, come i fondali e la gente",
             "inline constexpr uint16_t PALETTE_GIOCATORE_NOTTE[16] = {",
-            a_blocchi([S.colore(palette_stile, r, True) for r in PALETTE_GIOCATORE], 8, lambda v: f"0x{v:04X}"),
+            a_blocchi([S.colore_figura_notte(palette_stile, r) for r in PALETTE_GIOCATORE], 8, lambda v: f"0x{v:04X}"),
             "};", "",
             "// Il segnale d'interazione (STANDARD I2, tools/sagome_mappa.py): un tile 8x8 con la palette del",
             "// giocatore; oscilla di un pixel ogni FUMETTO_OSCILLA vblank.",
