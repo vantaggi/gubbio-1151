@@ -135,7 +135,7 @@ Esito pagina_salva(Esplorazione& esplorazione, const bn::sprite_palette_ptr& pal
 
     while(true)
     {
-        menu::colloca(cursore, MARGINE_X, RIGA_Y[voce], 8, 8);
+        menu::colloca(cursore, MARGINE_X, RIGA_Y[voce] + SU_RIGA_CURSORE, 8, 8);
 
         if(istantanea)
         {
@@ -280,7 +280,8 @@ namespace
     int schermata_pausa(int voce, const bn::sprite_palette_ptr& palette, bool istantanea)
     {
         const GameState& p = g_game_state;
-        Riquadri riquadri;
+        Riquadri& riquadri = riquadri_aperti();
+        riquadri.svuota();
         riquadri.cornice(0, 0, 20, 12);
         riquadri.cornice(160, 0, 10, 12);
         riquadri.cornice(0, 96, 30, 8);    // tocca i due riquadri in alto: niente fessura sulla scena
@@ -342,7 +343,7 @@ namespace
 
         while(true)
         {
-            menu::colloca(cursore, CURSORE_X, VOCI_Y + 1 + voce * VOCI_PASSO, 8, 8);
+            menu::colloca(cursore, CURSORE_X, VOCI_Y + SU_RIGA_CURSORE + voce * VOCI_PASSO, 8, 8);
 
             if(istantanea)
             {
@@ -475,6 +476,7 @@ void pausa(Esplorazione& esplorazione, const bn::sprite_palette_ptr&, bool istan
     bn::sprite_palette_ptr palette = menu::crea_palette();
     esplorazione.nascondi_etichetta();
     esplorazione.scurisci(true);
+    apri_riquadri();
     int voce = 0;
 
     while(true)
@@ -522,8 +524,11 @@ void pausa(Esplorazione& esplorazione, const bn::sprite_palette_ptr&, bool istan
         }
     }
 
-    esplorazione.scurisci(false);
+    // prima un frame coi riquadri ancora su, che rende gli sprite della pausa; poi la scena torna intera nello stesso
+    // frame del gioco (prima Ubaldo restava solo per un frame, senza la gente e i compagni)
     attendi(1);
+    chiudi_riquadri();
+    esplorazione.scurisci(false);
 }
 
 }

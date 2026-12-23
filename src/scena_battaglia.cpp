@@ -335,7 +335,7 @@ namespace
     // Le quattro righe riempiono i 40 px dell'interno: l'inchiostro va dalla riga 2 (maiuscole) alla 9 (discendenti)
     // della cella, cosi' resta 1 px sopra e 1 px sotto (revisione del custode visivo, 5 nov).
     constexpr int MOSSE_RIGA_Y[RIGHE_ELENCO] = { PANNELLO_Y + 7, PANNELLO_Y + 17, PANNELLO_Y + 27, PANNELLO_Y + 37 };
-    constexpr int MOSSE_CURSORE_X = 10;
+    constexpr int MOSSE_CURSORE_X = 9;
     constexpr int MOSSE_NOMI_X = 16;            // il cursore e' 10-14; la voce piu' larga e' 84 px: fino a 99
     constexpr int MOSSE_FRECCE_X = 100;         // lo sprite delle frecce: i 5 px alla base (pixel 1-5) a 101-105, fuori dal testo
     constexpr int MOSSE_FILO_X = 107;
@@ -529,7 +529,7 @@ namespace
                 _giu.set_visible(prima + RIGHE_ELENCO < v.quante);
             }
 
-            menu::colloca(_cursore, MOSSE_CURSORE_X, MOSSE_RIGA_Y[scelta - prima] + 1, 8, 8);
+            menu::colloca(_cursore, MOSSE_CURSORE_X, MOSSE_RIGA_Y[scelta - prima] + menu::SU_RIGA_CURSORE, 8, 8);
             _cursore.set_visible(true);
             return riscritto;
         }

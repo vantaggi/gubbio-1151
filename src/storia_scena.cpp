@@ -106,6 +106,31 @@ namespace
         return cursore;
     }
 
+    // Il segno «si va avanti»: un triangolo in giu' nell'angolo in basso a destra del riquadro, che lampeggia quando
+    // la battuta e' tutta a schermo. E' il cursore dei menu girato, sotto la terza riga di testo.
+    constexpr uint32_t AVANTI_TILE[8] = { 0x01111111, 0x01333331, 0x00133310, 0x00013100, 0x00001000, 0, 0, 0 };
+    constexpr int AVANTI_X = 221;
+    constexpr int AVANTI_DY = 42;       // dall'alto del riquadro
+    constexpr int AVANTI_LAMPO = 32;    // frame acceso e frame spento (potenza di due)
+
+    static_assert(AVANTI_DY + 5 <= stile::DIALOGO_RIGHE * 8 - 8, "il segno «avanti» esce dal riquadro del dialogo");
+
+    bn::sprite_ptr crea_avanti(const bn::sprite_palette_ptr& palette_testo)
+    {
+        bn::sprite_tiles_ptr tiles = bn::sprite_tiles_ptr::allocate(1, bn::bpp_mode::BPP_4);
+        bn::span<bn::tile> vram = *tiles.vram();
+
+        for(int r = 0; r < 8; ++r)
+        {
+            vram[0].data[r] = GUBBIO_VOCE(AVANTI_TILE, r);
+        }
+
+        bn::sprite_ptr avanti = bn::sprite_ptr::create(AVANTI_X + 4 - 120, stile::DIALOGO_Y + su() + AVANTI_DY + 4 - 80,
+                                                       bn::sprite_shape_size(8, 8), bn::move(tiles), palette_testo);
+        avanti.set_bg_priority(PRIORITA_RIQUADRI);
+        return avanti;
+    }
+
     // RITc: il ritratto 32x32 di chi parla (Ubaldo, Giorgio, Antonio, Guido), nella sua cornice 5x5 a destra,
     // appoggiata al bordo del riquadro: sopra quando il dialogo e' in basso, sotto quando e' in alto (I3).
     // Il testo non si sposta: le righe restano da 216 px. Un fotogramma per espressione (calmo, preoccupato,
@@ -229,7 +254,7 @@ namespace
 
                 // le coordinate degli sprite partono dal centro dello schermo; il triangolo e' alto 7 px e
                 // sta a meta' della riga di testo
-                cursore.set_position(MENU_X - 12 - 120 + 4, y0 + voce * MENU_PASSO + 1 - 80 + 4);
+                cursore.set_position(MENU_X - 12 - 120 + 4, y0 + voce * MENU_PASSO + 2 - 80 + 4);
 
                 cambiata = false;
             }
@@ -365,9 +390,22 @@ namespace
             }
 
             attendi(1);
+            bn::optional<bn::sprite_ptr> avanti;
+            int lampo = 0;
 
             while(true)
             {
+                if(testo->completo())
+                {
+                    if(! avanti)
+                    {
+                        avanti = crea_avanti(palette_testo);
+                    }
+
+                    avanti->set_visible((lampo & AVANTI_LAMPO) == 0);
+                    ++lampo;
+                }
+
                 if(! testo->completo())
                 {
                     // la velocita' delle opzioni (MOP): una lettera a frame, una ogni due, o tutta

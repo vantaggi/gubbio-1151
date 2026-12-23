@@ -105,6 +105,13 @@ private:
     bn::optional<VistaTesto> _b;
 };
 
+// I riquadri della pausa: un fondo solo, aperto dalla pausa e condiviso da tutte le sue pagine. Ogni pagina ricompone
+// le cornici e fra una e l'altra il fondo chiaro resta: con un fondo per pagina si vedeva per 2-4 frame la scena
+// scurita (un lampo bianco, nero, bianco a ogni pagina girata).
+void apri_riquadri();
+void chiudi_riquadri();
+[[nodiscard]] Riquadri& riquadri_aperti();
+
 // Riquadro pieno, cartiglio col nome in alto a sinistra, in fondo il filo, gli aiuti dei tasti a sinistra e le
 // sei tessere delle pagine a destra fra L e R.
 class Pagina
@@ -118,10 +125,11 @@ public:
     // La pagina della mappa (MMA, mockup 03): due riquadri che si toccano, in alto la mappa (l'interno senza tile,
     // si vede il fondo della mappa) con 'alto' righe di tile, in basso la scheda.
     void con_mappa(int alto);
+    ~Pagina();
 
 private:
     testo::TestoId _titolo_testo;
-    Riquadri _riquadri;
+    Riquadri& _riquadri;
     VistaTesto _titolo;
     AiutoTasti _aiuto;
     VistaTesto _l;

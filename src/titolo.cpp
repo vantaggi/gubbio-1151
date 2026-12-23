@@ -221,7 +221,7 @@ int titolo(const bn::sprite_palette_ptr&, bool istantanea)
             nuova.emplace(Contesto::DIALOGO, LISTA_X, nuova_y, voce == 1 ? ORO_ACCESO : menu::GRIGIO, palette);
             nuova->mostra(TestoId::TITOLO_NUOVA);
             nuova->rivela_tutto();
-            menu::colloca(cursore, CURSORE_X, voce == 0 ? CONTINUA_Y : nuova_y, 8, 8);
+            menu::colloca(cursore, CURSORE_X, (voce == 0 ? CONTINUA_Y : nuova_y) + menu::SU_RIGA_CURSORE, 8, 8);
 
             // l'aiuto sulle mura, centrato: «Su e giu': scegli   A: conferma», con due slot anche «Destra: slot»
             aiuto_a.reset();
@@ -251,7 +251,7 @@ int titolo(const bn::sprite_palette_ptr&, bool istantanea)
 
             for(int k = 0; k < quanti; ++k)
             {
-                aiuti_r[k]->emplace(pezzi[k], x, AIUTO_Y, menu::SPENTO, palette);
+                aiuti_r[k]->emplace(pezzi[k], x, AIUTO_Y, menu::GRIGIO, palette);
                 x += larghezza_testo(pezzi[k]) + STACCO;
             }
         }
@@ -373,7 +373,7 @@ void dove_eravamo(Esplorazione& esplorazione, const bn::sprite_palette_ptr&, boo
 
     if(con_stella)
     {
-        stella = menu::crea_icona(stile::IconaMenu::OBIETTIVO, MARGINE_X, y0 + 24, icone);
+        stella = menu::crea_icona(stile::IconaMenu::OBIETTIVO, MARGINE_X, y0 + 23 + menu::SU_RIGA_ICONA, icone);
     }
 
     VistaTesto obiettivo(Contesto::DIALOGO, con_stella ? OBIETTIVO_X : MARGINE_X, y0 + 23, INCHIOSTRO, palette);

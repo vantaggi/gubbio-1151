@@ -36,7 +36,7 @@ CONSEGNA = ["kk......", "kXXXXXk.", "kXOOOXXk", "kXOOOXXk", "kXXXXXk.", "kk.....
 ICONE = {
     "OBIETTIVO": ["...kk...", "..kOOk..", "kkkOokkk", "kOOooOOk", ".kOooOk.", ".kOkkOk.", "kOk..kOk", "kk....kk"],
     "CRESCIA": ["........", "..kkkk..", ".kCOOCk.", "kCOCCOCk", "kCCOOCCk", ".kCCCCk.", "..kkkk..", "........"],
-    "BISCOTTI": ["........", ".kkk.kkk", "kCyCkCyC", "kCCCkCCC", ".kkk.kkk", "..kkk...", ".kCyCk..", "..kkk..."],
+    "BISCOTTI": ["..kkkk..", ".kOOCCk.", "kOCkkCCk", "kOk..kCk", "kCk..kCk", "kCCkkCyk", ".kCCyyk.", "..kkkk.."],
     "CENERE": ["........", "..kkkk..", ".knSSnk.", "knSlSnSk", "kSnSSnSk", ".knnnnk.", "..kkkk..", "........"],
     "FERRO": ["........", "........", ".kkkkkk.", "knSSSSnk", "kSnnnnSk", ".kkkkkk.", "........", "........"],
     "ELLEBORO": ["...gk...", "..kGgk..", ".kgkgGk.", "..kgk...", "...l....", "..lkl...", ".l.k.l..", "........"],
@@ -47,8 +47,8 @@ ICONE = {
     # i segnalini della mappa (MMA, mockup 03 e 03c); la bottega ha la porta in legno 2 (il mockup usava due
     # colori fuori da questa palette, legno 1 e un nero diverso)
     "SEI_QUI": ["...kk...", "..kwwk..", ".kwOOwk.", ".kwOOwk.", "kwwwwwwk", "kwrrrrwk", "kwwwwwwk", ".kkkkkk."],
-    "VENDITORE": ["........", "..kkkk..", ".kCCCCk.", "kCyyyyCk", "kCyyyyCk", "kCCCCCCk", ".kkkkkk.", "........"],
-    "TAVERNA": ["..k.....", ".kgk....", "kgGgk...", ".kgk....", "..k.....", ".kllk...", ".kllk...", "..kk...."],
+    "VENDITORE": ["..kkkk..", ".kk..kk.", ".kOCOCk.", "kkkkkkkk", "kCyCyCyk", "kyCyCyCk", ".kyCyCk.", "..kkkk.."],
+    "TAVERNA": [".kkkkk..", "kwwwwwk.", "kkwwwkkk", "kCCCyk.k", "kCCCyk.k", "kCCCykk.", "kCCCyk..", ".kkkk..."],
     "BOTTEGA": ["........", ".kkkkkk.", "kcccccck", "kCcCcCck", ".kssssk.", ".ksllsk.", ".ksllsk.", ".kkkkkk."],
     "PORTA": [".k.k.k..", ".kkkkk..", ".kSsSk..", ".kSSSk..", ".kSkSk..", ".kk.kk..", ".k...k..", "........"],
     # un angolo del cursore della mappa (quello in alto a sinistra; gli altri sono lo stesso, ribaltato)

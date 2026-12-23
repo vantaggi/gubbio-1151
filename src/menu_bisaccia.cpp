@@ -138,7 +138,7 @@ namespace
     public:
         RigaViveri(const Viveri& v, int quanti, int y, const bn::sprite_palette_ptr& palette,
                    const bn::sprite_palette_ptr& icone) :
-            _icona(crea_icona(v.icona, 22, y, icone)),
+            _icona(crea_icona(v.icona, 22, y + SU_RIGA_ICONA, icone)),
             _nome(v.nome, 33, y, INCHIOSTRO, palette),
             _quanti(0, y, INCHIOSTRO, palette)
         {
@@ -157,8 +157,8 @@ namespace
     {
     public:
         RigaCosa(const Cosa& c, int y, const bn::sprite_palette_ptr& palette, const bn::sprite_palette_ptr& icone) :
-            _icona(crea_icona(c.icona, 22, y, icone)),
-            _bandiera(crea_icona(c.bandiera, 196, y, icone)),
+            _icona(crea_icona(c.icona, 22, y + SU_RIGA_ICONA, icone)),
+            _bandiera(crea_icona(c.bandiera, 196, y + SU_RIGA_ICONA, icone)),
             _nome(c.nome, 33, y, INCHIOSTRO, palette),
             _conto(0, y, INCHIOSTRO, palette)
         {
@@ -253,7 +253,7 @@ Esito pagina_bisaccia(const bn::sprite_palette_ptr& palette, bool istantanea)
             {
                 if(cursore)
                 {
-                    colloca(*cursore, MARGINE_X, 35 + voce * RIGA, 8, 8);
+                    colloca(*cursore, MARGINE_X, 35 + voce * RIGA + SU_RIGA_CURSORE, 8, 8);
                 }
 
                 if(messaggio)
