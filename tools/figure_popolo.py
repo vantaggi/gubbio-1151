@@ -485,12 +485,16 @@ def prosciutto(f, s, d):
 
 @accessorio()
 def pala_forno(f, s, d):
-    # la pala col pane sopra
+    # l'asse del forno con due pagnotte tonde, tenuta davanti al petto (la pala alzata pareva una brocca in spalla)
     x, y = _mano(s, d)
-    f.parte_nuova("manico", "cuoio").rett(x, y - 5, 1, 9)
-    f.parte_nuova("pala", "scuro").rett(x - 1, y - 11, 4, 6)
-    f.dettaglio_rett(x, y - 10, 2, 3, ("cuoio", 2))
-    f.dettaglio(x, y - 10, "bianco")
+    x -= 2
+    f.parte_nuova("asse", "scuro").rett(x - 4, y, 9, 2)
+    for px in (x - 4, x + 1):
+        f.parte_nuova("pane", "biondo").rett(px, y - 2, 4, 2)
+        f.parte_nuova("pane", "biondo").rett(px + 1, y - 3, 2, 1)
+        f.dettaglio_rett(px, y - 2, 3, 2, "oro")
+        f.dettaglio(px + 1, y - 3, "bianco")
+        f.dettaglio(px + 1, y - 1, ("cuoio", 0))
 
 
 @accessorio()
@@ -561,27 +565,35 @@ def faretra(f, s, d):
 
 @accessorio()
 def fascio_frecce(f, s, d):
+    # il fascio di frecce legato: le penne bianche e rosse in alto, le aste staccate, le punte di ferro in basso
     x, y = _mano(s, d)
-    f.parte_nuova("frecce", "biondo").rett(x - 2, y - 5, 5, 9)
+    f.parte_nuova("aste", "biondo").rett(x - 2, y - 5, 5, 8)
     for k in (-1, 1):
-        f.dettaglio_rett(x + k, y - 5, 1, 9, ("cuoio", 0))
-    f.parte_nuova("penne", "lino").rett(x - 2, y - 8, 5, 3)
-    for k in (-1, 1):
-        f.dettaglio_rett(x + k, y - 8, 1, 3, ("rosso", 1))
+        f.dettaglio_rett(x + k, y - 5, 1, 8, "occhio")
     f.dettaglio_rett(x - 2, y - 1, 5, 1, ("cuoio", 0))
+    f.parte_nuova("punte", "lana").rett(x - 2, y + 3, 5, 2)
+    for k in (-1, 1):
+        f.dettaglio_rett(x + k, y + 3, 1, 2, "occhio")
+    f.parte_nuova("penne", "lino").rett(x - 2, y - 9, 5, 4)
+    for k in (-1, 1):
+        f.dettaglio_rett(x + k, y - 9, 1, 4, "occhio")
+    for k in (-2, 0, 2):
+        f.dettaglio(x + k, y - 7, ("rosso", 1))
 
 
 @accessorio()
 def campanella(f, s, d):
-    # la campana di bronzo alzata: il manico sopra la spalla, la bocca larga e il batacchio
+    # la campana di bronzo alzata: il manico, la bocca larga, il batacchio; un bordo scuro la stacca dalla veste
     x, y = _mano(s, d)
-    f.parte_nuova("manico", "scuro").rett(x, y - 8, 1, 3)
+    f.parte_nuova("manico", "scuro").rett(x - 1, y - 9, 1, 4)
+    forma = ((-1, 0), (-2, 1), (-2, 1), (-2, 1), (-3, 2))
     campana = f.parte_nuova("campana", "biondo")
-    for j, (a, b) in enumerate(((-1, 1), (-1, 1), (-1, 1), (-2, 2), (-3, 3))):
+    for j, (a, b) in enumerate(forma):
         for i in range(a, b + 1):
             campana.punto(x - 0.5 + i, y - 5 + j)
-    f.dettaglio_rett(x - 3, y - 1, 6, 1, ("cuoio", 0))
-    f.parte_nuova("batacchio", "scuro").rett(x - 1, y, 1, 2)
+            f.dettaglio(x - 0.5 + i, y - 5 + j, "oro" if i < b else ("cuoio", 1))
+        f.dettaglio(x - 1.5 + a, y - 5 + j, "occhio")
+    f.parte_nuova("batacchio", "scuro").rett(x - 1, y, 2, 1)
 
 
 @accessorio()
@@ -630,15 +642,18 @@ def pennello_tavola(f, s, d):
 
 @accessorio()
 def ingranaggio(f, s, d):
-    # la ruota di ferro brunito, scura sulla camicia chiara: quattro denti larghi, uno per lato, e il foro dell'asse
+    # la ruota di ferro: quattro denti larghi, uno per lato, il foro dell'asse, e un bordo scuro che la stacca dalla veste
     x, y = _mano(s, d)
     x, y = x - 2, y - 1
-    ruota = f.parte_nuova("ruota", "scuro")
+    ruota = f.parte_nuova("ruota", "lana")
     ruota.rett(x - 2, y - 2, 5, 5)
     ruota.rett(x - 1, y - 4, 3, 9)
     ruota.rett(x - 4, y - 1, 9, 3)
-    f.dettaglio_rett(x - 1, y - 1, 3, 3, "oro")
-    f.dettaglio(x, y, "occhio")
+    for i, j in ((-2, -3), (-3, -2), (2, -3), (3, -2), (-2, 3), (-3, 2), (2, 3), (3, 2), (-2, -4), (-2, 4), (-4, -2), (-4, 2),
+                 (2, -4), (2, 4), (-5, -1), (-5, 0), (-5, 1), (-1, -5), (0, -5), (1, -5), (-1, 5), (0, 5), (1, 5)):
+        f.dettaglio(x + i, y + j, "occhio")
+    f.dettaglio_rett(x - 1, y - 1, 3, 3, ("lana", 0))
+    f.dettaglio(x, y, "oro")
 
 
 @accessorio(addosso=True)
@@ -714,13 +729,15 @@ def arco_lungo(f, s, d):
 
 @accessorio()
 def salterio(f, s, d):
-    # il trapezio di legno con le corde chiare tese da un lato all'altro
+    # il salterio ad ala: la cassa a triangolo e le corde chiare tese in verticale, tenuto davanti al petto
     bx, by = s.bacino
     if d == "destra":
         bx += 2
-    f.parte_nuova("salterio", "cuoio").poligono([(bx - 5, by - 7), (bx + 5, by - 7), (bx + 2.5, by + 1), (bx - 2.5, by + 1)])
-    for k, largo in ((-6, 7), (-4, 5), (-2, 3)):
-        f.dettaglio_rett(bx - largo // 2, by + k, largo, 1, "bianco")
+    cassa = f.parte_nuova("salterio", "cuoio")
+    for i, alto in enumerate((9, 9, 8, 7, 6, 5, 4, 3)):
+        cassa.rett(bx - 4 + i, by + 1 - alto, 1, alto)
+        if 0 < i < 7:
+            f.dettaglio_rett(bx - 4 + i, by + 2 - alto, 1, alto - 2, "bianco" if i % 2 else ("cuoio", 0))
 
 
 @accessorio()
@@ -889,14 +906,13 @@ def chiave(f, s, d):
 
 @accessorio()
 def tavoletta_conti(f, s, d):
-    # l'abaco: la cornice, i fili orizzontali e le palline infilate
+    # l'abaco: la cornice, i fili e le palline rosse ben staccate (accostate parevano le righe di una stoffa)
     x, y = _altra(s, d)
-    f.parte_nuova("tavoletta", "cuoio").rett(x - 3, y - 5, 7, 7)
-    f.dettaglio_rett(x - 2, y - 4, 5, 5, ("lana", 2))
-    for dy in (-4, -2, 0):
-        f.dettaglio_rett(x - 2, y + dy, 5, 1, ("cuoio", 0))
-    for dx, dy in ((-2, -4), (-1, -4), (2, -4), (-2, -2), (1, -2), (2, -2), (-1, 0), (0, 0)):
-        f.dettaglio(x + dx, y + dy, ("rosso", 1))
+    f.parte_nuova("tavoletta", "biondo").rett(x - 3, y - 5, 7, 7)
+    f.dettaglio_rett(x - 2, y - 4, 5, 5, ("cuoio", 0))
+    for dx, dy, colore in ((-2, -4, ("rosso", 1)), (0, -4, ("rosso", 1)), (-2, -2, "bianco"), (2, -2, "bianco"),
+                           (0, 0, ("rosso", 1)), (2, 0, ("rosso", 1))):
+        f.dettaglio(x + dx, y + dy, colore)
 
 
 @accessorio()
