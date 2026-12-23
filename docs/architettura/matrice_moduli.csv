@@ -12,7 +12,7 @@ include/cartelli.h,90,tools/genera_cartelli.py,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,
 include/colonna_sonora.h,293,tools/genera_colonna_sonora.py,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/compagni.h,428,tools/sagome_compagni.py,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/esplorazione.h,323,,1,,,,,,,,,,,,,,,,,,,,,,1,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,1
-include/folla.h,1363,tools/genera_folla.py,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+include/folla.h,1365,tools/genera_folla.py,,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/folla_vista.h,64,,,,,,,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/formatta.h,189,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 include/game_state.h,64,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
