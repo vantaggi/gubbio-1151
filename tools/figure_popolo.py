@@ -621,13 +621,13 @@ def campanella(f, s, d):
     _disegno(f, "campana", x - 5, y - (5 if d == "destra" else 7), (
         "...mm...",
         "..m##m..",
-        "..#oo##.",
-        ".#oonn#.",
-        ".#oonn#.",
-        ".#oonn#.",
-        ".#oonn#.",
-        "#ooonnm#",
-        "oooonnmm",
+        "..#nn...",
+        ".#onnm..",
+        ".#onnm..",
+        ".#onnm..",
+        ".#onnm..",
+        "#onnnnm.",
+        "onnnnnmm",
         "...##...",
         "...nm..."))
 
@@ -801,10 +801,10 @@ def viella(f, s, d):
     # la viella di traverso sul petto: la cassa a otto coi fori, le corde chiare, il manico e il riccio
     x, y = s.bacino
     _disegno(f, "viella", x - 6 + (3 if d == "destra" else 0), y - 6, (
-        ".oo..oo.....",
-        "oooooooo..mm",
-        "oo##ooonnnnm",
-        "owwwwwwwwwwm",
+        ".nn..nn.....",
+        "nnnnnnnn..mm",
+        "nn##nnnnnnnm",
+        "oowwwwwwwwwm",
         "oo##ooonnnnm",
         "ooonooon..mm",
         ".nn..nn....."))
@@ -859,8 +859,8 @@ def secchio_corda(f, s, d):
     # il secchio pieno d'acqua appeso al manico tondo, e il rotolo di corda sulla spalla
     x, y = _mano(s, d)
     _disegno(f, "secchio", x - 3, y - 1, (
-        ".#gg#.",
-        "g....g",
+        "..gg..",
+        ".g..g.",
         "g....g",
         "bwbbbb",
         "onnnnm",
@@ -986,10 +986,11 @@ def chiave(f, s, d):
 
 @accessorio()
 def tavoletta_conti(f, s, d):
-    # l'abaco: la cornice, tre fili tesi sul chiaro e le palline infilate, rosse e azzurre
+    # la tavoletta dei conti: le tacche a gruppi come sul muro, e il totale in rosso (l'abaco pareva un telaio)
     x, y = _altra(s, d)
-    _disegno(f, "abaco", x - 3, y - 6, (
-        "nnnnnnnn", "nwwwwwwn", "nrrgggrn", "nwwwwwwn", "nbgggbbn", "nwwwwwwn", "nrrrggrn", "nwwwwwwn", "nnnnnnnn"))
+    _disegno(f, "conti", x - 3, y - (4 if d == "destra" else 6), (
+        "nnnnnnnnn", "nwwwwwwwn", "n#w#w#wwn", "n#w#w#wwn", "nwwwwwwwn", "n#w#w#w#n", "n#w#w#w#n", "nwwwwwwwn",
+        "nwwwwrrrn", "nnnnnnnnn"))
 
 
 @accessorio()
