@@ -170,7 +170,7 @@ Esito pagina_diario(const bn::sprite_palette_ptr& palette, bool istantanea)
             TestoId obiettivo = con_obiettivo ? storia::OBIETTIVO[p.obiettivo].testo : TestoId::PROMEMORIA_NESSUNO;
             Scritta testo_obiettivo(obiettivo, MARGINE_X, 35, INCHIOSTRO, palette);
             int incarichi_y = 35 + testo::dati(obiettivo).righe * 10 + 5;
-            Scritta incarichi(TestoId::DIARIO_INCARICHI, 13, incarichi_y, TITOLO, palette);
+            Scritta incarichi(TestoId::DIARIO_INCARICHI, MARGINE_X, incarichi_y, TITOLO, palette);
             bn::optional<Riga> righe[storia::QUEST];
             bn::optional<Scritta> nessuno;
 

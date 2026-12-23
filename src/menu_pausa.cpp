@@ -85,7 +85,8 @@ namespace
             _fase->rivela_tutto();
             _tempo.mostra_tempo(int(p.tempo_frames / 60));
             _tempo.colloca_a_destra(DESTRA_X, _y);
-            _livelli.mostra_livelli(p.livello[0], p.livello[1], p.livello[2]);
+            // nell'ordine dei ritratti: Antonio, Ubaldo, Giorgio
+            _livelli.mostra_livelli(p.livello[2], p.livello[0], p.livello[1]);
             _livelli.colloca_a_destra(DESTRA_X, _y + 11);
             int liv_x = DESTRA_X + 1 - _livelli.larghezza() - 4 - larghezza_testo(TestoId::TITOLO_LIVELLI);
             _liv.emplace(Contesto::HUD, liv_x, _y + 11, menu::NOTA, _palette);
@@ -156,6 +157,7 @@ Esito pagina_salva(Esplorazione& esplorazione, const bn::sprite_palette_ptr& pal
 
             conferma = false;
             messaggio.nascondi();
+            pagina.mostra_aiuti();
 
             if(bn::keypad::b_pressed())
             {
@@ -187,6 +189,7 @@ Esito pagina_salva(Esplorazione& esplorazione, const bn::sprite_palette_ptr& pal
             if(righe[voce]->valido())
             {
                 conferma = true;
+                pagina.nascondi_aiuti();   // valgono solo A e B del messaggio
                 messaggio.mostra(TestoId::SALVA_SOVRASCRIVI);
                 messaggio.rivela_tutto();
                 audio::suona(colonna::Suono::CURSORE);

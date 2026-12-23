@@ -597,7 +597,8 @@ namespace
             scritte[i].emplace(VOCI_LEGENDA[i].testo, 34, 24 + i * 11, INCHIOSTRO, palette);
         }
 
-        Scritta grigio(TestoId::LEGENDA_GRIGIO, 23, 24 + N * 11 + 5, NOTA, palette);
+        Scritta grigio(TestoId::LEGENDA_GRIGIO, 23, 24 + N * 11 + 2, NOTA, palette);
+        AiutoTasti aiuto(TestoId::MENU_INDIETRO, 23, 131, palette);
 
         if(istantanea)
         {

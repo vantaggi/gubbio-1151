@@ -31,7 +31,8 @@ assert len(COLORI) == 15
 # rosso Sant'Andrea, ocra San Giuliano, verde San Pietro).
 QUARTIERI = {"SM": "b", "SA": "r", "SG": "o", "SP": "G"}
 BANDIERA = ["kk......", "kXXXXXk.", "kXwwXXXk", "kXwwXXXk", "kXXXXXk.", "kk......", "k.......", "k......."]
-CONSEGNA = ["kk......", "kXXXXXk.", "kXOOOXXk", "kXOOOXXk", "kXXXXXk.", "kk......", "k.......", "k......."]
+# compiuto: drappo tutto d'oro; il quartiere resta nella fascia vicino all'asta
+CONSEGNA = ["kk......", "kXOOOOk.", "kXOOOOOk", "kXOOOOOk", "kXOOOOk.", "kk......", "k.......", "k......."]
 
 ICONE = {
     "OBIETTIVO": ["...kk...", "..kOOk..", "kkkOokkk", "kOOooOOk", ".kOooOk.", ".kOkkOk.", "kOk..kOk", "kk....kk"],

@@ -85,7 +85,7 @@ namespace
 
     // Indici della palette dei Santi usati dalle barre (tools/genera_battaglia.py).
     constexpr int BARRA_BORDO = 1;
-    constexpr int BARRA_VUOTA = 7;
+    constexpr int BARRA_VUOTA = 12;                 // legno scuro: contro il grigio di prima il rosso si perdeva
     constexpr int BARRA_PV = 9;
     constexpr int BARRA_FERVORE = 5;
 

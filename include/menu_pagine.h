@@ -100,7 +100,12 @@ public:
     AiutoTasti(testo::TestoId a, testo::TestoId b, int x, int y, const bn::sprite_palette_ptr& palette);
     AiutoTasti(testo::TestoId solo, int x, int y, const bn::sprite_palette_ptr& palette);
 
+    void mostra();
+    void nascondi();
+
 private:
+    testo::TestoId _testo_a;
+    testo::TestoId _testo_b;
     VistaTesto _a;
     bn::optional<VistaTesto> _b;
 };
@@ -125,6 +130,10 @@ public:
     // La pagina della mappa (MMA, mockup 03): due riquadri che si toccano, in alto la mappa (l'interno senza tile,
     // si vede il fondo della mappa) con 'alto' righe di tile, in basso la scheda.
     void con_mappa(int alto);
+
+    // Gli aiuti A e B in basso spariscono mentre una domanda aspetta la risposta (sovrascrivere uno slot).
+    void nascondi_aiuti();
+    void mostra_aiuti();
     ~Pagina();
 
 private:

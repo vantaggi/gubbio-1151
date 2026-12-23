@@ -146,20 +146,42 @@ Riquadri& riquadri_aperti()
 }
 
 AiutoTasti::AiutoTasti(TestoId a, TestoId b, int x, int y, const bn::sprite_palette_ptr& palette) :
+    _testo_a(a),
+    _testo_b(b),
     _a(testo::dati(a).contesto, x, y, NOTA, palette)
 {
-    _a.mostra(a);
-    _a.rivela_tutto();
     _b.emplace(testo::dati(b).contesto, x + larghezza_testo(a) + AIUTI_STACCO, y, NOTA, palette);
-    _b->mostra(b);
-    _b->rivela_tutto();
+    mostra();
 }
 
 AiutoTasti::AiutoTasti(TestoId solo, int x, int y, const bn::sprite_palette_ptr& palette) :
+    _testo_a(solo),
+    _testo_b(solo),
     _a(testo::dati(solo).contesto, x, y, NOTA, palette)
 {
-    _a.mostra(solo);
+    mostra();
+}
+
+void AiutoTasti::mostra()
+{
+    _a.mostra(_testo_a);
     _a.rivela_tutto();
+
+    if(_b)
+    {
+        _b->mostra(_testo_b);
+        _b->rivela_tutto();
+    }
+}
+
+void AiutoTasti::nascondi()
+{
+    _a.nascondi();
+
+    if(_b)
+    {
+        _b->nascondi();
+    }
 }
 
 Pagina::Pagina(int indice, TestoId aiuto_a, TestoId aiuto_b, const bn::sprite_palette_ptr& palette) :
@@ -205,6 +227,16 @@ void Pagina::con_mappa(int alto)
     _riquadri.cornice(0, alto * 8, 30, 20 - alto);
     _riquadri.buca(8, 8, 28, alto - 2);
     _riquadri.cartiglio(8, CARTIGLIO_Y, colonne_titolo(_titolo_testo));
+}
+
+void Pagina::nascondi_aiuti()
+{
+    _aiuto.nascondi();
+}
+
+void Pagina::mostra_aiuti()
+{
+    _aiuto.mostra();
 }
 
 void Pagina::_componi(int indice)

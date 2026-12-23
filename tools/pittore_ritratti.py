@@ -129,8 +129,8 @@ STRATI = {
     "bocca": {
         # preoccupato: gli angoli in giu' (la bocca storta di prima sembrava un sorrisetto)
         "preoccupato": {
-            19: "..............bbbb..............",
-            20: ".............b....b.............",
+            19: "..............nnnn..............",
+            20: ".............n....n.............",
         },
     },
     "barba": {
@@ -266,7 +266,7 @@ PERSONAGGI = {
         "strati": {"veste": "saio_tau", "viso": "vivo", "occhi": "vivi", "barba": "lunga",
                    "capelli": None, "copricapo": "cappuccio"},
         "colori": {"L": ["legno e cuoio", 3], "V": ["legno e cuoio", 2], "v": ["legno e cuoio", 1],
-                   "K": ["legno e cuoio", 0], "S": ["neutri", 3], "B": ["neutri", 4], "Z": ["neutri", 3],
+                   "K": ["legno e cuoio", 0], "S": ["neutri", 2], "B": ["neutri", 4], "Z": ["neutri", 3],
                    "z": ["neutri", 2], "y": ["oro e bronzo", 1]},
     },
     "Guido": {

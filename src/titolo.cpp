@@ -193,7 +193,7 @@ int titolo(const bn::sprite_palette_ptr&, bool istantanea)
                 continua->mostra(slot == 0 ? TestoId::TITOLO_SLOT_1 : TestoId::TITOLO_SLOT_2);
                 continua->rivela_tutto();
 
-                // «Piazza Grande, Liv. 4 4 3» e «Il digiuno, 1:42», in grigio
+                // «Piazza Grande, Liv. 3 4 4» e «Il digiuno, 1:42», in grigio
                 const GameState& p = s_anteprima[slot];
                 TestoId area = testo_dell_area(p);
                 TestoId fase = testo_della_fase(aiuti::fase_della_cronaca(p));
@@ -205,7 +205,8 @@ int titolo(const bn::sprite_palette_ptr&, bool istantanea)
                 liv.emplace(TestoId::TITOLO_LIVELLI, x, ANTEPRIMA_1_Y, menu::GRIGIO, palette);
                 x += larghezza_testo(TestoId::TITOLO_LIVELLI) + 4;
                 livelli.emplace(x, ANTEPRIMA_1_Y, menu::GRIGIO, palette);
-                livelli->mostra_livelli(p.livello[0], p.livello[1], p.livello[2]);
+                // nell'ordine dei ritratti: Antonio, Ubaldo, Giorgio
+                livelli->mostra_livelli(p.livello[2], p.livello[0], p.livello[1]);
                 livelli->colloca(x, ANTEPRIMA_1_Y);
                 x = LISTA_X;
                 anteprima_fase.emplace(fase, x, ANTEPRIMA_2_Y, menu::GRIGIO, palette);
@@ -223,18 +224,19 @@ int titolo(const bn::sprite_palette_ptr&, bool istantanea)
             nuova->rivela_tutto();
             menu::colloca(cursore, CURSORE_X, (voce == 0 ? CONTINUA_Y : nuova_y) + menu::SU_RIGA_CURSORE, 8, 8);
 
-            // l'aiuto sulle mura, centrato: «Su e giu': scegli   A: conferma», con due slot anche «Destra: slot»
+            // l'aiuto sulle mura, centrato: «Su e giu': scegli   A: conferma», con due slot e il cursore su «Continua» anche
+            // «Destra: slot»
             aiuto_a.reset();
             aiuto_b.reset();
             aiuto_c.reset();
             TestoId pezzi[3] = { TestoId::TITOLO_AIUTO_SCEGLI, TestoId::TITOLO_AIUTO_SLOT, TestoId::TITOLO_AIUTO_CONFERMA };
-            int quanti = validi == 0 ? 1 : (validi == 2 ? 3 : 2);
+            int quanti = validi == 0 ? 1 : (validi == 2 && voce == 0 ? 3 : 2);
 
             if(validi == 0)
             {
                 pezzi[0] = TestoId::TITOLO_AIUTO_COMINCIA;
             }
-            else if(validi == 1)
+            else if(quanti == 2)
             {
                 pezzi[1] = TestoId::TITOLO_AIUTO_CONFERMA;
             }
