@@ -38,7 +38,7 @@ ALTARE = (70, 170, 80, 98)                # x0, x1, y0 (mensa), y1
 CERI_X = (92, 120, 148)                   # Antonio a sinistra, Ubaldo al centro, Giorgio a destra
 ATTRIBUTI = ("fiamma", "mitra", "elmo")   # l'ordine voluto da Cioti (4 nov): Ubaldo al centro o davanti,
                                           # Giorgio secondo o a destra, Antonio terzo o a sinistra
-SPOSTA = {"ubaldo": 30, "giorgio": 28, "antonio": -58}   # dai disegni qui sotto alla loro posizione
+SPOSTA = {"ubaldo": 30, "giorgio": 33, "antonio": -58}   # dai disegni qui sotto alla loro posizione
 
 
 def navata(t, luce=0):
@@ -101,22 +101,25 @@ def navata(t, luce=0):
 
 def figura(nome):
     """La sagoma di uno dei tre, nera su una tela vuota, dove l'ha disegnata il mockup (prima dello
-    spostamento SPOSTA): Ubaldo con la mitra e il pastorale, Giorgio con l'elmo e la lancia, Antonio
+    spostamento SPOSTA): Ubaldo con la mitra e il pastorale, Giorgio a testa nuda con lo scudo e la lancia, Antonio
     col cappuccio e la fascina."""
     f = Tela(W, H)
     if nome == "ubaldo":
         poligono(f, [(80, 112), (82, 96), (86, 90), (96, 90), (100, 96), (102, 112)], N_BUIO)
         f.ellisse(91, 87, 5, 5, N_BUIO)
-        poligono(f, [(86, 84), (88, 75), (91, 79), (94, 75), (96, 84)], N_BUIO)      # la mitra
+        poligono(f, [(85, 85), (86, 78), (91, 71), (96, 78), (97, 85)], N_BUIO)      # la mitra, una punta
+        f.rett(87, 85, 2, 8, N_BUIO)                                                 # sola come da dietro in citta'
         f.rett(104, 70, 2, 42, N_BUIO)                                               # il pastorale
         f.ellisse(106, 69, 3, 3, N_BUIO)
         f.punto(106, 69, 0)
+        f.linea(100, 94, 105, 97, N_BUIO, 3)                                         # il braccio fino all'asta
     elif nome == "giorgio":
         poligono(f, [(110, 112), (111, 95), (116, 89), (126, 89), (131, 95), (132, 112)], N_BUIO)
-        f.ellisse(121, 85, 5, 5, N_BUIO)
-        f.rett(116, 80, 10, 3, N_BUIO)                                               # l'elmo
+        f.ellisse(121, 84, 5.5, 5.5, N_BUIO)
+        poligono(f, [(107, 93), (117, 93), (117, 103), (112, 110), (107, 103)], N_BUIO)   # lo scudo
         f.rett(134, 56, 2, 56, N_BUIO)                                               # la lancia
         poligono(f, [(133, 56), (135, 50), (137, 56)], N_BUIO)
+        f.rett(130, 95, 5, 4, N_BUIO)                                                # la mano sull'asta
     elif nome == "antonio":
         poligono(f, [(138, 112), (141, 94), (145, 86), (155, 86), (159, 94), (162, 112)], N_BUIO)
         poligono(f, [(144, 88), (146, 79), (150, 76), (154, 79), (156, 88)], N_BUIO)  # il cappuccio
@@ -141,21 +144,24 @@ def eroi(t, luce, armi=False):
     if armi:
         # i doni dei Ceri: la verga risplende, la lancia d'oro, il fuoco si alza
         du, dg, da = SPOSTA["ubaldo"], SPOSTA["giorgio"], SPOSTA["antonio"]
-        t.rett(104 + du, 70, 2, 30, N_ORO)
-        t.ellisse(106 + du, 69, 3, 3, N_ORO)
-        t.punto(106 + du, 69, N_BUIO)
-        t.rett(134 + dg, 56, 2, 40, N_ORO)
+        for y in range(70, QUADRO):                                       # tutta l'asta, tranne la mano
+            if not 95 <= y <= 98:
+                t.rett(104 + du, y, 2, 1, N_ORO)
+        for y in range(56, QUADRO):
+            if not 95 <= y <= 98:
+                t.rett(134 + dg, y, 2, 1, N_ORO)
+        t.rett(131 + dg, 95, 5, 4, N_BUIO)
         poligono(t, [(133 + dg, 56), (135 + dg, 50), (137 + dg, 56)], N_LUCE)
-        for k in range(14):
-            w = max(1, int(4 * math.sin(math.pi * (k + 1) / 15)))
-            t.rett(166 + da - w // 2 - (k % 3 == 0), 84 - k * 2, w, 2, N_ORO if k % 2 else N_ALONE)
-        t.ellisse(166 + da, 86, 3, 3, N_LUCE)
+        fx, fy = 166 + da, 87                                        # la fiamma di C3: alone, oro, cuore chiaro
+        for scala, c in ((1, N_ALONE), (0.7, N_ORO), (0.36, N_LUCE)):
+            poligono(t, [(fx + u * scala, fy + v * scala) for u, v in (
+                (-3, 0), (-6, -5), (-5, -11), (-2, -15), (-1, -22), (2, -27), (2, -20), (5, -14), (7, -8), (5, -2), (3, 0))], c)
 
 
 def candele(t, accese):
     for cx in CERI_X:
-        t.rett(cx - 4, 77, 8, 3, N_ORO_S if accese else N_L1)            # il candeliere
-        t.rett(cx - 1, 74, 2, 3, N_ORO_S if accese else N_L1)
+        t.rett(cx - 4, 77, 8, 3, N_ORO_S if accese else N_L2)            # il candeliere
+        t.rett(cx - 1, 74, 2, 3, N_ORO_S if accese else N_L2)
         t.rett(cx - 2, 52, 4, 22, N_P3 if accese else N_P1)               # la candela
         t.rett(cx + 1, 52, 1, 22, N_P2 if accese else N_P0)
         t.punto(cx, 51, N_BUIO)
@@ -199,7 +205,7 @@ def cero(t, cx, base, attributo, emerso=1.0):
         t.ellisse(cx, cima + 5, 4, 4, N_ORO)
         t.rett(cx - 4, cima + 5, 9, 3, N_ORO)
         t.rett(cx - 2, cima + 5, 5, 1, N_BUIO)
-        t.rett(cx + 6, cima - 8, 1, 18, N_LUCE)                          # la lancia
+        t.rett(cx + 6, cima - 8, 1, 20, N_LUCE)                          # la lancia
         poligono(t, [(cx + 5, cima - 8), (cx + 6.5, cima - 12), (cx + 8, cima - 8)], N_LUCE)
     else:
         for k in range(11):
@@ -237,6 +243,14 @@ def c5_accese(m):
     return t, PALETTE_NAVATA, True
 
 
+def pavimento(t):
+    """Rimette il pavimento della navata sotto l'altare: l'alone e i Ceri finiscono dietro la mensa."""
+    base = Tela(W, H)
+    navata(base, 2)
+    for y in range(ALTARE[3], QUADRO):
+        t.px[y] = base.px[y][:]
+
+
 def c5_sorgono(m):
     t = Tela(W, H)
     navata(t, 2)
@@ -248,6 +262,7 @@ def c5_sorgono(m):
     t.rett(x0 - 2, y0, x1 - x0 + 4, 3, N_P3)
     t.rett(x0, y0 + 3, x1 - x0, y1 - y0 - 3, N_P1)
     t.rett(x0 + 6, y0 + 6, x1 - x0 - 12, y1 - y0 - 9, N_P0)
+    pavimento(t)
     eroi(t, 2)
     return t, PALETTE_NAVATA, True
 
@@ -264,8 +279,13 @@ def c5_ceri(m):
     t.rett(x0 + 6, y0 + 6, x1 - x0 - 12, y1 - y0 - 9, N_P0)
     t.rett(x0 + 46, y0 + 8, 8, 8, N_ORO_S)
     t.rett(x0 + 49, y0 + 6, 2, 12, N_ORO_S)
+    pavimento(t)
     eroi(t, 2)
     return t, PALETTE_NAVATA, True
+
+
+# i doni accesi: il 15 trema col 14 (src/regia.cpp), che qui e' oro piu' scuro e non il legno dei Ceri
+PALETTE_RAGGI = PALETTE_NAVATA[:14] + [("oro e bronzo", 2, ACCESO), PALETTE_NAVATA[15]]
 
 
 def c5_raggi(m):
@@ -273,7 +293,7 @@ def c5_raggi(m):
     ciascun santo scende una pioggia di luce e le armi si accendono. Il resto e' trasparente."""
     t = Tela(W, H)
     r = random.Random(21)
-    for cx, sx in zip(CERI_X, (92, 121, 149)):
+    for cx, sx in zip(CERI_X, (92, 121, 154)):
         for d in range(2, 7):                                         # la scintilla dell'attributo
             for dx, dy in ((d, 0), (-d, 0), (0, d), (0, -d)):
                 t.punto(cx + dx, ALTARE[2] + 6 - 76 + 4 + dy, N_LUCE if d < 4 else N_ORO)
@@ -288,7 +308,15 @@ def c5_raggi(m):
                 t.px[y][x] = 0
             elif t.px[y][x] == N_LUCE and y > 84:
                 t.px[y][x] = N_ORO                                     # il filo dei santi diventa d'oro
-    return t, PALETTE_NAVATA, True
+    # il ricciolo del pastorale: un anello aperto di luce ferma col filo scuro (l'oro che trema si confondeva con
+    # l'alone dei Ceri, e restava un palo mozzo)
+    cx, cy = 107 + SPOSTA["ubaldo"], 67
+    for dentro, fuori, c in ((0, 5.6, N_BUIO), (2, 4.4, N_LUCE)):
+        for y in range(cy - 6, cy + 7):
+            for x in range(cx - 6, cx + 7):
+                if dentro <= math.hypot(x - cx, y - cy) <= fuori and not (c == N_LUCE and x > cx and cy < y < cy + 3):
+                    t.punto(x, y, c)
+    return t, PALETTE_RAGGI, True
 
 
 PALETTE_BROCCA = [("neutri", 0), ("neutri", 0), ("pietra calcarea", 0), ("pietra calcarea", 1),
@@ -323,7 +351,8 @@ def disegna_brocca(t, ox, oy):
                 t.punto(ox + x, oy + y, c)
     t.rett(ox + 6, oy, 16, 2, B_BLU)
     poligono(t, [(ox + 9, oy), (ox + 2, oy - 1), (ox + 9, oy + 7)], B_BIANCO)   # il beccuccio
-    for k in range(14):                                                           # l'ansa
+    t.rett(ox + 18, oy + 4, 9, 2, B_BIANCO_S)                                      # l'ansa, attaccata al collo
+    for k in range(14):
         a = math.pi * k / 13
         t.rett(ox + 26 + int(5 * math.sin(a)), oy + 4 + int(10 * (1 - math.cos(a))), 2, 2, B_BIANCO_S)
     contorna(t, B_BUIO)
@@ -379,15 +408,41 @@ def c5_brocca(m, fondo=True):
 def c5_cocci(m):
     t = Tela(W, H)
     piano_altare(t)
+    # il pavimento davanti all'altare: i cocci ci stanno sopra (prima finivano sul fronte di legno, come coriandoli)
+    t.rett(0, 88, W, QUADRO - 88, B_P1)
+    t.rett(0, 88, W, 2, B_BUIO)
+    for y in (95, 104):
+        t.rett(0, y, W, 1, B_P0)
+    for k in range(-12, 13):
+        for y in range(90, QUADRO):
+            t.punto(int(124 + k * 22 * (1 + (y - 90) / 40)), y, B_P0)
+    # i pezzi grandi si riconoscono: il fondo della brocca, la pancia con la fascia di lustro, il collo, l'ansa
+    b = Tela(W, H)
+    disegna_brocca(b, 40, 20)
+    pezzi = (((44, 45, 66, 60), (88, 91), 0), ((40, 34, 54, 46), (124, 94), 25), ((55, 34, 68, 46), (146, 90), -30),
+             ((46, 18, 64, 28), (112, 88), 12), ((66, 22, 76, 46), (166, 92), 70))
+    for (x0, y0, x1, y1), (px, py), gradi in pezzi:
+        a = math.radians(gradi)
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        p = Tela(W, H)
+        for y in range(80, QUADRO):
+            for x in range(60, 200):
+                dx, dy = x - px - 8, y - py - 6
+                u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+                ui, vi = int(round(cx + u)), int(round(cy + v))
+                rotto = (ui * 5 % 7) // 3                                     # l'orlo spezzato, a denti
+                if x0 <= ui < x1 and y0 + rotto <= vi < y1 - rotto and b.px[vi][ui] > B_BUIO:
+                    p.punto(x, y, b.px[vi][ui])
+        contorna(p, B_BUIO)
+        for y in range(80, QUADRO):
+            for x in range(60, 200):
+                if p.px[y][x]:
+                    t.punto(x, y, p.px[y][x])
     r = random.Random(12)
-    colori = [B_BIANCO, B_BIANCO_S, B_BLU, B_LUSTRO, B_VERDE, B_RUBINO, B_BIANCO]
-    for _ in range(26):                                                           # i cocci sul pavimento
-        cx, cy = r.gauss(124, 34), r.uniform(84, 108)
-        s = r.uniform(2, 6)
-        pts = [(cx + s * math.cos(k * 2.1 + r.random()), cy + 0.6 * s * math.sin(k * 2.1 + r.random())) for k in range(3)]
-        poligono(t, pts, r.choice(colori))
-    for _ in range(12):                                                           # i cocci brillano
-        cx, cy = int(r.gauss(124, 30)), int(r.uniform(82, 106))
+    for _ in range(16):                                                           # le schegge intorno
+        cx, cy, s = r.gauss(128, 34), r.uniform(93, 109), r.uniform(1.5, 3)
+        poligono(t, [(cx - s, cy), (cx + s * 0.4, cy - s * 0.7), (cx + s, cy + s * 0.5)], r.choice((B_BIANCO, B_BIANCO_S, B_BLU)))
+    for cx, cy in ((78, 98), (104, 101), (127, 92), (152, 103), (176, 95), (190, 105)):    # brillano
         for d in range(1, 4):
             for dx, dy in ((d, 0), (-d, 0), (0, d), (0, -d)):
                 t.punto(cx + dx, cy + dy, B_ORO if d < 3 else B_ALONE)
@@ -396,7 +451,7 @@ def c5_cocci(m):
 
 
 # i Ceri girano: le facce nei colori 13 e 14 si scambiano (src/regia.cpp)
-CON_PASSO = {"c5_ceri"}
+CON_PASSO = {"c5_ceri", "c5_sorgono"}
 PITTORI = {"c5_navata": c5_navata, "c5_accese": c5_accese, "c5_sorgono": c5_sorgono, "c5_ceri": c5_ceri,
            "c5_raggi": c5_raggi, "c5_brocca": c5_brocca, "c5_altare": c5_altare, "c5_brocca_sola": c5_brocca_sola,
            "c5_cocci": c5_cocci}
