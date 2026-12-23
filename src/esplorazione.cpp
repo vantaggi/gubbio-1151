@@ -262,8 +262,8 @@ Esplorazione::Esplorazione(const bn::sprite_palette_ptr& palette_testo) :
     _giocatore(crea_giocatore()),
     _fumetto(crea_fumetto(_giocatore.palette())),
     _cartiglio(crea_cartiglio()),
-    _ombra(testo::Contesto::AREA, 25, 9, INCHIOSTRO_OMBRA, palette_testo),
-    _etichetta(testo::Contesto::AREA, 24, 8, INCHIOSTRO_ETICHETTA, palette_testo),
+    _ombra(testo::Contesto::AREA, 25, 8, INCHIOSTRO_OMBRA, palette_testo),
+    _etichetta(testo::Contesto::AREA, 24, 7, INCHIOSTRO_ETICHETTA, palette_testo),
     _palette_testo(palette_testo)
 {
     _giocatore.set_camera(_camera);

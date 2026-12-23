@@ -152,8 +152,15 @@ def palette_sfondo(incontro):
     return FB.fondale(SFONDO_DI.get(incontro, incontro))[1]
 
 
+RIBALTATO = 0x0800  # bit della cella di mappa: tile capovolto in verticale
+
+
 def tile_e_mappe():
-    """Per ogni fondale i suoi tile (senza doppioni) e la sua mappa 32x32: [(tile, mappa)]."""
+    """Per ogni fondale i suoi tile (senza doppioni) e la sua mappa 32x32: [(tile, mappa)].
+
+    Il campo e' alto 13 tile. La riga sotto e quella sopra (la 31, la mappa gira) sono il bordo del campo
+    capovolto: quando la scossa di un colpo sposta il fondale non si scopre una riga vuota.
+    """
     out = []
     for k in range(len(FB.PITTORI)):
         px = FB.fondale(k)[0]
@@ -162,6 +169,8 @@ def tile_e_mappe():
             for tx in range(32):
                 chiave = tuple(tuple(px[ty * 8 + y][tx * 8:tx * 8 + 8]) for y in range(8))
                 mappa.append(tile.setdefault(chiave, len(tile)))
+        mappa[13 * 32:14 * 32] = [c | RIBALTATO for c in mappa[12 * 32:13 * 32]]
+        mappa[31 * 32:] = [c | RIBALTATO for c in mappa[:32]]
         out.append((list(tile), mappa))
     return out
 

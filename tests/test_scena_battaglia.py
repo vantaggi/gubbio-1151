@@ -103,6 +103,12 @@ class Grafica(unittest.TestCase):
             self.assertEqual(fuori_guida(palette), [])
             self.assertEqual(palette[:3], FB.PANNELLO, "le voci del pannello sono le stesse in ogni fondale")
 
+    def test_la_scossa_non_scopre_il_bordo(self):
+        """La riga di tile sotto il campo e quella sopra sono il bordo capovolto, non celle vuote."""
+        for _, mappa in GB.tile_e_mappe():
+            self.assertEqual(mappa[13 * 32:14 * 32], [c | GB.RIBALTATO for c in mappa[12 * 32:13 * 32]])
+            self.assertEqual(mappa[31 * 32:], [c | GB.RIBALTATO for c in mappa[:32]])
+
     def test_negativa_sfondo_riusato_diverso(self):
         """Senza il riuso (SFONDO_DI) la fornace e l'infiltrato chiederebbero fondali che non esistono."""
         senza_riuso = tuple(range(len(GB.INCONTRI)))

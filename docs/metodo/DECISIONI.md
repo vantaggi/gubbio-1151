@@ -128,6 +128,10 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D122 | 2026-12-23 | Cutscene | Il tremolio della notte (colore 15 alternato col 14) non si applica ai piani col passo, dove il 14 è delle gambe o del legno; chi usa il 15 di notte mette nel 14 un tono vicino | Claude | G | valida |
 | D123 | 2026-12-23 | Battaglia | Barre, suoni e scritte cambiano nell'istante dell'impatto; la parata e lo scudo rotto stanno dentro il colpo che li provoca; il danno si scrive di lato al bersaglio, nella sua fila; chi è più vicino a chi guarda passa davanti | Claude | G | valida |
 | D124 | 2026-12-23 | Battaglia | Ogni figura ha 9 pose, tutte chiuse nel riquadro, con la luce da sinistra anche per chi è specchiato; ogni arma ha il suo effetto (stoccata, fendente, mazzata, raggio, dardo, palla di fuoco) che scoppia dove arriva il ferro. Corsa 14 vblank e ritorno 12, con partenza e frenata morbide | Claude | G | valida |
+| D125 | 2026-12-23 | Menu | I riquadri si compongono in memoria e arrivano a schermo al vblank insieme agli sprite, e la pausa ne usa uno solo per tutte le pagine: niente lampi cambiando pagina o chi parla. Al massimo due insieme | Claude | G | valida |
+| D126 | 2026-12-23 | Menu | Gli aiuti dei tasti e le voci non scelte sono in grigio leggibile (almeno 4,5:1); si mostrano solo i tasti che in quel momento funzionano; una battuta finita lo dice con la freccia ▼ | Claude | G | valida |
+| D127 | 2026-12-23 | Grafica | I quattro ritratti hanno viso a tre toni, naso e vesti ombreggiate, e le tre espressioni si distinguono a grandezza naturale; identità, misure e strati restano quelli di D049 | Claude | G | valida |
+| D128 | 2026-12-23 | Battaglia | La parte vuota delle barre è legno scuro (3:1 contro il rosso dei PV) e il fondale ha il bordo capovolto sopra e sotto, perché la scossa non scopra una riga vuota | Claude | G | valida |
 
 ## 7. Modo di lavorare
 
