@@ -563,7 +563,7 @@ def antonio(nome_posa, k=1, fiamma=None):
     BIANCO = M("bianco", ("neutri", 3), ("neutri", 4), ("pietra calcarea", 5))
     FUOCO = M("fuoco", ("oro e bronzo", 2), ("oro e bronzo", 3), ("oro e bronzo", 3))
     TAU = M("tau", ("cotto e coppi", 4), ("cotto e coppi", 4), ("cotto e coppi", 4))
-    pal, ind, sing = palette_di([PELLE, SAIO, BIANCO, FUOCO, TAU], [OCCHIO, ("corda", ("legno e cuoio", 3)),
+    pal, ind, sing = palette_di([PELLE, SAIO, BIANCO, FUOCO, TAU], [OCCHIO, ("rosa", ("cotto e coppi", 3)), ("corda", ("legno e cuoio", 3)),
                                                                    ("rosso", ("vermiglio comunale", 2))])
     f = Figura(32, pal, ind, sing, k)
     f.profondi = True
