@@ -74,7 +74,7 @@ namespace
     constexpr int PANNELLO_Y = 104;                     // il pannello dei comandi: il riquadro del dialogo della Guida
     constexpr int INCHIOSTRO_SCURO = 1;                 // sul fondo chiaro del riquadro
     // Le tre righe del pannello dentro la cornice (interno x 8-231, y 112-151), con 4 px di respiro dal
-    // piombo come i dialoghi: titolo, voce rientrata, aiuto.
+    // piombo come i dialoghi: titolo, voce, aiuto.
     constexpr int PANNELLO_X = 12;
     constexpr int PANNELLO_TITOLO_Y = PANNELLO_Y + 12;
     constexpr int PANNELLO_VOCE_Y = PANNELLO_Y + 23;
@@ -336,7 +336,7 @@ namespace
     // della cella, cosi' resta 1 px sopra e 1 px sotto (revisione del custode visivo, 5 nov).
     constexpr int MOSSE_RIGA_Y[RIGHE_ELENCO] = { PANNELLO_Y + 7, PANNELLO_Y + 17, PANNELLO_Y + 27, PANNELLO_Y + 37 };
     constexpr int MOSSE_CURSORE_X = 9;
-    constexpr int MOSSE_NOMI_X = 16;            // il cursore e' 10-14; la voce piu' larga e' 84 px: fino a 99
+    constexpr int MOSSE_NOMI_X = 16;            // il cursore e' 9-13; la voce piu' larga e' 84 px: fino a 99
     constexpr int MOSSE_FRECCE_X = 100;         // lo sprite delle frecce: i 5 px alla base (pixel 1-5) a 101-105, fuori dal testo
     constexpr int MOSSE_FILO_X = 107;
     constexpr int MOSSE_SCHEDA_X = 111;

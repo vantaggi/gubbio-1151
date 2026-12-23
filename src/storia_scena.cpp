@@ -254,7 +254,7 @@ namespace
 
                 // le coordinate degli sprite partono dal centro dello schermo; il triangolo e' alto 7 px e
                 // sta a meta' della riga di testo
-                cursore.set_position(MENU_X - 12 - 120 + 4, y0 + voce * MENU_PASSO + 2 - 80 + 4);
+                cursore.set_position(MENU_X - 12 - 120 + 4, y0 + voce * MENU_PASSO + 1 - 80 + 4);
 
                 cambiata = false;
             }
