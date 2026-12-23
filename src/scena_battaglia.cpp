@@ -64,6 +64,11 @@ namespace
     constexpr int X_BARRA_NEMICO = 100;
     constexpr int LARGHEZZA_BARRA = 30;                 // pixel pieni possibili, dentro il bordo
     constexpr int INCHIOSTRO_CHIARO = 2;                // sulla scena (numeri, IMMUNE, targhe)
+    constexpr int FERRO_CORRADO = 1;                    // dalla stella sul petto al ferro della mazza tesa
+    constexpr int PASSO_CORRADO = 8;                    // coi piedi ancora sopra il pannello nella fila bassa
+    constexpr int VUOTO_CORRADO = 4;                    // righe vuote sopra il cimiero: puo' salire di tanto
+    constexpr int NUMERO_DANNO = 3;                     // il danno e' giallo, la cura e la parata celesti (palette
+    constexpr int NUMERO_BUONO = 9;                     // degli effetti): non si confondono coi PV, bianchi
     constexpr int INCHIOSTRO_CONTORNO = 1;              // il contorno scuro dei numeri sulla scena (STANDARD C6)
     // La targa di un Santo, a sinistra della sua fila: la barra dei PV, sotto quella del Fervore (il bordo
     // in comune), e i PV in cifre a destra delle barre, alla loro altezza.
@@ -79,6 +84,11 @@ namespace
     constexpr int PANNELLO_TITOLO_Y = PANNELLO_Y + 12;
     constexpr int PANNELLO_VOCE_Y = PANNELLO_Y + 23;
     constexpr int PANNELLO_AIUTO_Y = PANNELLO_Y + 35;
+    #ifdef GUBBIO_LENTO
+        constexpr bool LENTO = true;
+    #else
+        constexpr bool LENTO = false;
+    #endif
     constexpr int FRAME_ESITO = 150;
     constexpr int FRAME_LIVELLO = 75;
     constexpr int FRECCIA_Y_MIN = -72;                  // la freccia del bersaglio resta tutta sullo schermo
@@ -131,26 +141,26 @@ namespace
 
     constexpr Figura FIGURE_SANTI[EROI] = {
         { G::SPRITE_UBALDO, G::TILE_PER_POSA_UBALDO, G::LATO_UBALDO, colori(G::PALETTE_UBALDO), A::Effetto::SCINTILLA, true },
-        { G::SPRITE_GIORGIO, G::TILE_PER_POSA_GIORGIO, G::LATO_GIORGIO, colori(G::PALETTE_GIORGIO), A::Effetto::SCIA, true },
-        { G::SPRITE_ANTONIO, G::TILE_PER_POSA_ANTONIO, G::LATO_ANTONIO, colori(G::PALETTE_ANTONIO), A::Effetto::SCIA, true },
+        { G::SPRITE_GIORGIO, G::TILE_PER_POSA_GIORGIO, G::LATO_GIORGIO, colori(G::PALETTE_GIORGIO), A::Effetto::AFFONDO, true },
+        { G::SPRITE_ANTONIO, G::TILE_PER_POSA_ANTONIO, G::LATO_ANTONIO, colori(G::PALETTE_ANTONIO), A::Effetto::SCINTILLA, true },
     };
 
     // Il Giudizio della Verga: con il Fervore il colpo di Ubaldo diventa la colonna di luce. Il fuoco di Antonio
     // e' solo il suo Fuoco: l'Attacco e' una bastonata (fisico come nelle regole), se no chi e' immune ai colpi
     // sembrava immune alle fiamme proprio mentre il testo consiglia il fuoco.
-    constexpr A::Effetto COLPO_FORTE_SANTI[EROI] = { A::Effetto::RAGGIO, A::Effetto::SCIA, A::Effetto::FIAMMA };
+    constexpr A::Effetto COLPO_FORTE_SANTI[EROI] = { A::Effetto::RAGGIO, A::Effetto::AFFONDO, A::Effetto::FIAMMA };
 
     // Nell'ordine di NemicoId.
     constexpr Figura FIGURE_NEMICI[int(NemicoId::CONTEGGIO)] = {
-        { G::SPRITE_FANTE, G::TILE_PER_POSA_FANTE, G::LATO_FANTE, colori(G::PALETTE_FANTE), A::Effetto::SCIA, true },
+        { G::SPRITE_FANTE, G::TILE_PER_POSA_FANTE, G::LATO_FANTE, colori(G::PALETTE_FANTE), A::Effetto::AFFONDO, true },
         { G::SPRITE_BALESTRIERE, G::TILE_PER_POSA_BALESTRIERE, G::LATO_BALESTRIERE, colori(G::PALETTE_BALESTRIERE),
           A::Effetto::SCINTILLA, false },
-        { G::SPRITE_CORRADO, G::TILE_PER_POSA_CORRADO, G::LATO_CORRADO, colori(G::PALETTE_CORRADO), A::Effetto::SCINTILLA, true },
-        { G::SPRITE_SPIA, G::TILE_PER_POSA_SPIA, G::LATO_SPIA, colori(G::PALETTE_SPIA), A::Effetto::SCIA, true },
+        { G::SPRITE_CORRADO, G::TILE_PER_POSA_CORRADO, G::LATO_CORRADO, colori(G::PALETTE_CORRADO), A::Effetto::URTO, true },
+        { G::SPRITE_SPIA, G::TILE_PER_POSA_SPIA, G::LATO_SPIA, colori(G::PALETTE_SPIA), A::Effetto::AFFONDO, true },
         { G::SPRITE_SPETTRO, G::TILE_PER_POSA_SPETTRO, G::LATO_SPETTRO, colori(G::PALETTE_SPETTRO), A::Effetto::SCINTILLA, true },
         { G::SPRITE_GUERRIERO, G::TILE_PER_POSA_GUERRIERO, G::LATO_GUERRIERO, colori(G::PALETTE_GUERRIERO), A::Effetto::SCIA, true },
         { G::SPRITE_INFILTRATO, G::TILE_PER_POSA_INFILTRATO, G::LATO_INFILTRATO, colori(G::PALETTE_INFILTRATO),
-          A::Effetto::SCIA, true },
+          A::Effetto::AFFONDO, true },
     };
 
     constexpr TestoId NOMI_SANTI[EROI] = { TestoId::BATT_UBALDO, TestoId::BATT_GIORGIO, TestoId::BATT_ANTONIO };
@@ -640,11 +650,13 @@ namespace
                                                    _palette_effetti)),
             _effetto_bersaglio(bn::sprite_ptr::create(0, 0, bn::sprite_shape_size(32, 32), _effetti_tiles.create_tiles(0),
                                                       _palette_effetti)),
+            _effetto_cielo(bn::sprite_ptr::create(0, 0, bn::sprite_shape_size(32, 32), _effetti_tiles.create_tiles(0),
+                                                  _palette_effetti)),
             _titolo(Contesto::DIALOGO, PANNELLO_X, PANNELLO_TITOLO_Y, INCHIOSTRO_SCURO, palette_testo),
             _voce(Contesto::DIALOGO, PANNELLO_X, PANNELLO_VOCE_Y, INCHIOSTRO_SCURO, palette_testo),
             _aiuto(Contesto::DIALOGO, PANNELLO_X, PANNELLO_AIUTO_Y, INCHIOSTRO_SCURO, palette_testo),
             _immune(Contesto::HUD, 120 + X_CORRADO - 20, 80 - 30 - 40, INCHIOSTRO_CHIARO, palette_testo),
-            _numero(0, 0, INCHIOSTRO_CHIARO, palette_testo, INCHIOSTRO_CONTORNO),
+            _numero(0, 0, NUMERO_DANNO, _palette_effetti, INCHIOSTRO_CONTORNO),
             _freccia_tiles(bn::sprite_tiles_item(bn::span<const bn::tile>(G::SPRITE_FRECCIA, 2 * G::TILE_PER_POSA_FRECCIA),
                                                  bn::bpp_mode::BPP_4, 2)),
             _freccia(bn::sprite_ptr::create(0, 0, bn::sprite_shape_size(16, 16), _freccia_tiles.create_tiles(0),
@@ -653,8 +665,11 @@ namespace
             _freccia.set_visible(false);
             _effetto_attore.set_visible(false);
             _effetto_bersaglio.set_visible(false);
-            _effetto_attore.set_z_order(-2);
-            _effetto_bersaglio.set_z_order(-2);
+            _effetto_cielo.set_visible(false);
+            _effetto_attore.set_z_order(-3);
+            _effetto_bersaglio.set_z_order(-3);
+            _effetto_cielo.set_z_order(-3);
+            _numero.porta_sopra(-4);
             _numero.nascondi();
             _riquadri.cornice(0, PANNELLO_Y, stile::DIALOGO_COLONNE, stile::DIALOGO_RIGHE);
             int nemici = GUBBIO_VOCE(INCONTRO, incontro).nemici;
@@ -687,6 +702,7 @@ namespace
                 _palette[s] = crea_palette(f.colori);
                 _colpo[s] = f.colpo;
                 _mischia[s] = f.mischia;
+                _vola[s] = GUBBIO_VOCE(INCONTRO, incontro).schieramento[n] == NemicoId::SPETTRO_DEL_DUBBIO;
                 bool grande = f.lato > 32;
                 _x[s] = grande ? X_CORRADO : GUBBIO_VOCE(X_NEMICI, n);
                 _y[s] = grande ? GUBBIO_VOCE(Y_FILA, 1) : GUBBIO_VOCE(Y_FILA, n);
@@ -745,7 +761,7 @@ namespace
                 if(_ombra[s] && _sprite[s])
                 {
                     int piedi = _terra[s] + _sprite[s]->shape_size().height() / 2 - 2;
-                    _ombra[s]->set_position(_sprite[s]->x().integer() + OMBRA_DX, piedi);
+                    _ombra[s]->set_position(_sprite[s]->x().integer() - _scarto[s] + OMBRA_DX, piedi);
                     _ombra[s]->set_visible(_sprite[s]->visible());
                 }
             }
@@ -778,8 +794,23 @@ namespace
                     const Evento& evento = g_scena.evento(i);
                     Mossa m = _vista.consuma(evento);
                     consuma_oggetto(evento);
-                    audio::evento(evento);
-                    aggiorna_barre();
+
+                    // il modello dice la barriera, il Bastione e lo scudo rotto prima del colpo; a schermo la
+                    // parata si vede all'impatto e lo scudo si rompe dopo che qualcuno l'ha colpito
+                    if(m.gesto == Gesto::PARATA && colpo_in_arrivo(i))
+                    {
+                        _parato = true;
+                        _parata = evento;
+                        continue;
+                    }
+
+                    if(m.gesto == Gesto::SCUDO_ROTTO && colpo_in_arrivo(i))
+                    {
+                        _rotto = evento;
+                        _rompe = true;
+                        continue;
+                    }
+
                     bool fotografa = false;
 
                     if(m.gesto == Gesto::COLPO && ! colpo_fotografato)
@@ -804,11 +835,18 @@ namespace
                         _forte_di = -1;
                     }
 
-                    anima(m, fotografa);
+                    anima(m, evento, fotografa);
+
+                    if(m.gesto == Gesto::COLPO)
+                    {
+                        _parato = false;
+                        _rompe = false;
+                    }
                 }
 
                 // le istantanee prese, il resto dello scontro (col pilota) va spedito
-                _veloce = _istantanee && colpo_fotografato && (immune_fotografato || _incontro != 2);
+                // (-DGUBBIO_LENTO: la revisione grafica vuole vedere ogni mossa)
+                _veloce = ! LENTO && _istantanee && colpo_fotografato && (immune_fotografato || _incontro != 2);
 
                 if(! g_scena.avanza())  // ESITO
                 {
@@ -860,6 +898,10 @@ namespace
         Guida _guida;
         bool _istantanee;
         bool _veloce = false;
+        bool _parato = false;               // il prossimo colpo lo prende uno scudo
+        bool _rompe = false;                // il prossimo colpo rompe uno scudo
+        Evento _parata = {};
+        Evento _rotto = {};
         bn::bg_palette_ptr _palette_sfondo;
         bn::regular_bg_tiles_ptr _tiles_sfondo;
         bn::regular_bg_ptr _sfondo;
@@ -869,6 +911,7 @@ namespace
         bn::sprite_tiles_item _effetti_tiles;
         bn::sprite_ptr _effetto_attore;
         bn::sprite_ptr _effetto_bersaglio;
+        bn::sprite_ptr _effetto_cielo;  // la cima della colonna di luce
         VistaTesto _titolo;
         VistaTesto _voce;
         VistaTesto _aiuto;
@@ -887,11 +930,14 @@ namespace
         bn::optional<bn::sprite_palette_ptr> _palette[SLOT_VISTA];
         A::Effetto _colpo[SLOT_VISTA] = {};
         bool _mischia[SLOT_VISTA] = {};
+        bool _vola[SLOT_VISTA] = {};        // lo spettro: non alza polvere
         bool _occupato[SLOT_VISTA] = {};    // chi sta recitando un gesto non respira da solo
+        int _a_morte = -1;                  // chi e' a zero e sta per cadere: barcolla finche' non cade
         int _tick = 0;
         int _forte_di = -1;                 // chi ha appena speso Fervore: i suoi colpi sono forti
         int _x[SLOT_VISTA] = {};
         int _y[SLOT_VISTA] = {};
+        int _scarto[SLOT_VISTA] = {};       // quanto la posa di adesso sposta lo sprite (A::scarto)
         int _terra[SLOT_VISTA] = {};        // la fila su cui poggia adesso (chi corre cambia fila)
         bn::vector<Barra, SLOT_VISTA> _pv;
         bn::vector<Barra, EROI> _fervore;
@@ -938,6 +984,21 @@ namespace
             }
         }
 
+        // Dopo l'evento 'i' (barriera, Bastione, scudo rotto) c'e' il colpo che l'ha provocato: il modello li emette
+        // sempre nello stesso giro.
+        [[nodiscard]] static bool colpo_in_arrivo(int i)
+        {
+            for(int k = i + 1; k < g_scena.eventi_round() && k <= i + 3; ++k)
+            {
+                if(g_scena.evento(k).kind == EventKind::HIT)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         // L'oggetto si toglie dall'inventario quando il suo effetto arriva a schermo, non quando si
         // sceglie: chi cade prima di agire non lo spreca.
         void consuma_oggetto(const Evento& e)
@@ -963,10 +1024,19 @@ namespace
         {
             if(p == A::Posa::LIBERA)
             {
-                p = _vista.caduto(s) ? A::Posa::CADUTO : A::respiro(_tick, s);
+                p = _vista.caduto(s) ? A::Posa::CADUTO : (s == _a_morte ? A::Posa::COLPITO : A::respiro(_tick, s));
             }
 
             _sprite[s]->set_tiles(*_figure[s], int(p));
+            // il posto dell'arma dentro lo sprite: chi chiama set_x lo aggiunge (il doppio per Corrado)
+            int v = A::scarto(p) * (_sprite[s]->shape_size().width() > 32 ? 2 : 1);
+            _scarto[s] = s >= EROI ? -v : v;
+        }
+
+        // Quanto il corpo di una figura sta a lato del centro del suo sprite.
+        [[nodiscard]] int corpo(int s) const
+        {
+            return s < EROI ? -3 : (_sprite[s]->shape_size().width() > 32 ? 8 : 3);
         }
 
         void lampo(int s, A::Lampo l)
@@ -976,7 +1046,8 @@ namespace
 
         // Un effetto sopra una figura: centrato sulla figura, coi piedi allineati; specchiato se viene
         // da un nemico.
-        void effetto(bn::sprite_ptr& sprite, int s, A::Effetto e, int fotogramma, bool specchiato, int dx, int dy)
+        void effetto(bn::sprite_ptr& sprite, int s, A::Effetto e, int fotogramma, bool specchiato, int dx, int dy,
+                     bool volo = false)
         {
             if(e == A::Effetto::NESSUNO || s < 0)
             {
@@ -986,7 +1057,12 @@ namespace
 
             int piedi = _y[s] + _sprite[s]->shape_size().height() / 2;
             sprite.set_tiles(_effetti_tiles, (int(e) - 1) * A::FOTOGRAMMI_EFFETTO + fotogramma);
-            sprite.set_position(_x[s] + dx, piedi - 16 + dy);
+            // le figure stanno indietro nel loro sprite (il posto dell'arma): l'effetto va sul corpo; sul colosso
+            // il ferro arriva al petto, non alle ginocchia
+            bool grande = _sprite[s]->shape_size().width() > 32;
+            bool colpo = e == A::Effetto::SCIA || e == A::Effetto::SCINTILLA || e == A::Effetto::SCHEGGE ||
+                         e == A::Effetto::AFFONDO || e == A::Effetto::SCUDO || e == A::Effetto::URTO;
+            sprite.set_position(_x[s] + (volo ? 0 : corpo(s)) + dx, piedi - 16 + dy - (grande && colpo ? 14 : 0));
             sprite.set_horizontal_flip(specchiato);
             sprite.set_visible(true);
         }
@@ -1239,7 +1315,7 @@ namespace
         {
             int s = slot_vista(mira == Puntamento::NEMICO, scelto);
             int alto = (_sprite[s]->shape_size().height()) / 2;
-            _freccia.set_position(_x[s], bn::max(_y[s] - alto - 6, FRECCIA_Y_MIN));
+            _freccia.set_position(_x[s] + corpo(s), bn::max(_y[s] - alto - 6, FRECCIA_Y_MIN));
             _freccia.set_tiles(_freccia_tiles, (f / 12) % 2);
             _freccia.set_visible(true);
         }
@@ -1279,13 +1355,24 @@ namespace
                 st.colpo = fervore && m.attore < EROI ? GUBBIO_VOCE(COLPO_FORTE_SANTI, m.attore) : _colpo[m.attore];
             }
 
+            if(m.gesto == Gesto::CADUTA && _sprite[m.bersaglio]->shape_size().width() > 32)
+            {
+                st.forte = true;
+            }
+
+            st.parato = _parato && m.gesto == Gesto::COLPO;
+            st.assorbito = st.parato && m.numero == 0;
+            // a chi e' gia' a zero non si rompe piu' niente: sarebbe un secondo colpo a un morto
+            st.rompe = _rompe && m.gesto == Gesto::COLPO && _vista.pv(m.bersaglio) > 0;
+            int in_moto = m.gesto == Gesto::CADUTA ? m.bersaglio : m.attore;
+            st.vola = in_moto >= 0 && _vola[in_moto];
             st.resta_a_terra = m.bersaglio >= 0 && m.bersaglio < EROI;
 
             // chi tira da lontano manda il colpo in volo: il fuoco di Antonio, il verrettone della balestra
             if(m.attore >= 0 && m.bersaglio >= 0 && m.attore != m.bersaglio && da_lontano(m.attore, st.colpo) &&
                (m.gesto == Gesto::COLPO || m.gesto == Gesto::IMMUNE))
             {
-                st.proiettile = st.colpo == A::Effetto::FIAMMA ? A::Effetto::FIAMMA : A::Effetto::DARDO;
+                st.proiettile = st.colpo == A::Effetto::FIAMMA ? A::Effetto::PALLA : A::Effetto::DARDO;
             }
 
             return st;
@@ -1297,21 +1384,16 @@ namespace
             return ! _mischia[attore] || colpo == A::Effetto::FIAMMA;
         }
 
-        // Il punto della corsa: 'avanti' fino ad AVANZATA e' la frazione del tragitto da 'da' a 'meta', oltre
-        // sono pixel in piu' nel verso del colpo (l'affondo).
-        [[nodiscard]] static int lungo_la_corsa(int da, int meta, int avanti, int verso)
+        // Il punto della corsa da 'da' a 'meta': 'avanti' in AVANZATA-esimi del tragitto.
+        [[nodiscard]] static int lungo_la_corsa(int da, int meta, int avanti)
         {
-            if(avanti <= A::AVANZATA)
-            {
-                return da + (meta - da) * avanti / A::AVANZATA;
-            }
-
-            return meta + verso * (avanti - A::AVANZATA);
+            static_assert(A::AVANZATA == 256);
+            return da + (((meta - da) * avanti) >> 8);
         }
 
         // Un evento a schermo, fotogramma per fotogramma dalla tabella di include/animazione_battaglia.h:
         // chi agisce fa il passo, carica, colpisce e torna; chi subisce lampeggia, arretra, cade.
-        void anima(const Mossa& m, bool fotografa)
+        void anima(const Mossa& m, const Evento& evento, bool fotografa)
         {
             A::Stile stile = stile_di(m);
             int durata = A::durata(m.gesto, stile);
@@ -1323,7 +1405,7 @@ namespace
             bool su_se_stesso = m.attore == m.bersaglio;
             // Dove arriva il passo: chi colpisce da vicino corre fino davanti al bersaglio, coi piedi alla
             // sua altezza; chi colpisce da lontano (la balestra, il fuoco, la luce della Verga) fa un passo.
-            int meta_x = m.attore >= 0 ? _x[m.attore] + verso * A::AVANZATA : 0;
+            int meta_x = m.attore >= 0 ? _x[m.attore] + verso * A::PASSO : 0;
             int meta_y = m.attore >= 0 ? _y[m.attore] : 0;
 
             if(colpo && m.attore >= 0 && m.bersaglio >= 0 && ! da_lontano(m.attore, stile.colpo) &&
@@ -1334,6 +1416,13 @@ namespace
                 meta_x = _x[m.bersaglio] - verso * (lato_b / 4 + lato_a / 4 + 6);
                 // coi piedi alla stessa altezza, ma senza uscire dallo schermo (Corrado e' alto 64 px)
                 meta_y = bn::max(_y[m.bersaglio] + (lato_b - lato_a) / 2, lato_a / 2 - 80);
+
+                if(lato_a > 32)
+                {
+                    // Corrado: contro la fila alta sale fin dove il cimiero resta nello schermo, contro le altre
+                    // si pianta un passo piu' avanti, se no la mazza passa sopra le teste
+                    meta_y = m.bersaglio < EROI && _y[m.bersaglio] == Y_FILA[0] ? meta_y - VUOTO_CORRADO : meta_y + PASSO_CORRADO;
+                }
             }
 
             if(m.attore >= 0)
@@ -1346,33 +1435,92 @@ namespace
                 _occupato[m.bersaglio] = true;
             }
 
-            if(m.gesto == Gesto::IMMUNE)
-            {
-                _immune.scrivi(TestoId::BATT_IMMUNE);
-                _immune.contorna(INCHIOSTRO_CONTORNO);
-                _titolo.scrivi(TestoId::BATT_INDIZIO);
-            }
+            // la stella della mazza scoppia dove arriva il ferro: Corrado e' alto 64 px e contro la fila di sopra
+            // non puo' salire quanto vorrebbe
+            int dy_colpo = colpo && m.attore >= EROI && stile.colpo == A::Effetto::URTO ? meta_y - _y[m.bersaglio] + FERRO_CORRADO : 0;
+
+            _numero.cambia_inchiostro(m.gesto == Gesto::CURA || stile.assorbito ? NUMERO_BUONO : NUMERO_DANNO);
+            int momento = A::momento(m.gesto, stile);
+            int rottura = stile.rompe ? A::rottura(stile) : durata;
+            bool successo = false;
+            bool in_pezzi = false;
 
             for(int f = da; f < durata; ++f)
             {
                 A::Quadro q = A::quadro(m.gesto, f, stile);
 
+                // le barre, il suono e le scritte arrivano quando il gesto succede, non quando chi colpisce parte
+                if(! successo && f >= momento)
+                {
+                    successo = true;
+
+                    if(stile.parato)
+                    {
+                        audio::evento(_parata);
+                    }
+
+                    if(! stile.assorbito)
+                    {
+                        audio::evento(evento);
+                    }
+
+                    aggiorna_barre();
+
+                    if(m.gesto == Gesto::IMMUNE)
+                    {
+                        _immune.scrivi(TestoId::BATT_IMMUNE);
+                        _immune.contorna(INCHIOSTRO_CONTORNO);
+                        _titolo.scrivi(TestoId::BATT_INDIZIO);
+                    }
+
+                    if((m.gesto == Gesto::COLPO || m.gesto == Gesto::USTIONE) && _vista.pv(m.bersaglio) == 0)
+                    {
+                        _a_morte = m.bersaglio;
+                    }
+                    else if(m.gesto == Gesto::CADUTA)
+                    {
+                        _a_morte = -1;
+                    }
+                }
+
+                if(! in_pezzi && f >= rottura)
+                {
+                    in_pezzi = true;
+                    audio::evento(_rotto);
+                }
+
+                // chi sta in una fila piu' vicina a chi guarda passa davanti a chi corre, fotogramma per fotogramma
+                if(colpo && m.attore >= 0)
+                {
+                    int piedi = lungo_la_corsa(_y[m.attore], meta_y, q.avanti_attore) +
+                                _sprite[m.attore]->shape_size().height() / 2;
+
+                    for(int s = 0; s < SLOT_VISTA; ++s)
+                    {
+                        if(_sprite[s] && s != m.attore)
+                        {
+                            _sprite[s]->set_z_order(_y[s] + _sprite[s]->shape_size().height() / 2 > piedi ? -2 : 0);
+                        }
+                    }
+                }
+
                 if(m.attore >= 0)
                 {
                     posa(m.attore, q.posa_attore);
                     lampo(m.attore, q.lampo_attore);
-                    _sprite[m.attore]->set_x(lungo_la_corsa(_x[m.attore], meta_x, q.avanti_attore, verso));
+                    int corsa_x = lungo_la_corsa(_x[m.attore], meta_x, q.avanti_attore) + verso * q.oltre_attore;
+                    _sprite[m.attore]->set_x(corsa_x + _scarto[m.attore]);
                     _sprite[m.attore]->set_z_order(-1);
                     if(q.volo >= 0 && m.bersaglio >= 0 && _sprite[m.bersaglio])
                     {
                         // il proiettile: dalla mano di chi tira al petto del bersaglio
-                        int a_x = lungo_la_corsa(_x[m.attore], meta_x, q.avanti_attore, verso) + verso * 12;
-                        int b_x = _x[m.bersaglio] - verso * 6;
+                        int a_x = corsa_x + verso * 12;
+                        int b_x = _x[m.bersaglio] + corpo(m.bersaglio) - verso * 8;
                         int piedi_a = _y[m.attore] + _sprite[m.attore]->shape_size().height() / 2;
                         int piedi_b = _y[m.bersaglio] + _sprite[m.bersaglio]->shape_size().height() / 2;
                         int k = q.volo + 1;
                         effetto(_effetto_attore, m.attore, q.effetto_attore, q.fotogramma_attore, verso < 0,
-                                a_x - _x[m.attore] + (b_x - a_x) * k / A::VOLO, (piedi_b - piedi_a) * k / A::VOLO - 6);
+                                a_x - _x[m.attore] + (b_x - a_x) * k / A::VOLO, (piedi_b - piedi_a) * k / A::VOLO - 6, true);
                     }
                     else
                     {
@@ -1389,12 +1537,25 @@ namespace
                     {
                         posa(m.bersaglio, q.posa_bersaglio);
                         lampo(m.bersaglio, q.lampo_bersaglio);
-                        _sprite[m.bersaglio]->set_x(_x[m.bersaglio] + via * q.indietro_bersaglio);
+                        _sprite[m.bersaglio]->set_x(_x[m.bersaglio] + via * q.indietro_bersaglio + _scarto[m.bersaglio]);
                     }
 
                     _sprite[m.bersaglio]->set_visible(q.bersaglio_visibile);
                     effetto(_effetto_bersaglio, m.bersaglio, sopra ? q.effetto_bersaglio : A::Effetto::NESSUNO,
-                            q.fotogramma_bersaglio, verso < 0, 0, 0);
+                            q.fotogramma_bersaglio, verso < 0, via * q.indietro_bersaglio,
+                            q.effetto_bersaglio == A::Effetto::URTO ? dy_colpo : 0);
+
+                    // la colonna di luce viene dal cielo: due pezzi sopra il primo arrivano al bordo dello schermo
+                    bool raggio = q.effetto_bersaglio == A::Effetto::RAGGIO;
+
+                    if(raggio)
+                    {
+                        int dx = via * q.indietro_bersaglio;
+                        effetto(_effetto_attore, m.bersaglio, A::Effetto::RAGGIO_ALTO, q.fotogramma_bersaglio, false, dx, -32);
+                        effetto(_effetto_cielo, m.bersaglio, A::Effetto::RAGGIO_ALTO, q.fotogramma_bersaglio, false, dx, -64);
+                    }
+
+                    _effetto_cielo.set_visible(raggio);
                 }
 
                 // il tremito: lo sfondo e le figure, insieme
@@ -1404,16 +1565,23 @@ namespace
                 {
                     if(_sprite[s])
                     {
-                        int y = s == m.attore ? lungo_la_corsa(_y[s], meta_y, bn::min(q.avanti_attore, A::AVANZATA), 0) : _y[s];
+                        int y = s == m.attore ? lungo_la_corsa(_y[s], meta_y, q.avanti_attore) : _y[s];
                         _terra[s] = y;
                         _sprite[s]->set_y(y + q.scossa);
                     }
                 }
 
-                if(m.numero > 0 && q.numero && m.bersaglio >= 0)
+                if((m.numero > 0 || stile.assorbito) && q.numero && m.bersaglio >= 0)
                 {
+                    // dalla parte di fuori del bersaglio, nella sua fila: sopra la testa finiva addosso a chi sta
+                    // nella fila dietro, e sembrava il danno di un altro
                     _numero.mostra(m.numero);
-                    _numero.colloca(120 + _x[m.bersaglio] - 8, bn::max(2, 80 + _y[m.bersaglio] - 22 - q.su_numero));
+                    bool eroe = m.bersaglio < EROI;
+                    bool grande = _sprite[m.bersaglio]->shape_size().width() > 32;
+                    int nx = 120 + _x[m.bersaglio] + (eroe ? -14 - _numero.larghezza() : (grande ? 34 : 17));
+                    int ny = 80 + _y[m.bersaglio] + (eroe ? 7 : (grande ? -18 : -10));
+                    // il salto degli eroi e' la meta': sopra ci sono le cifre dei PV
+                    _numero.colloca(nx, bn::max(2, ny - (eroe ? q.su_numero >> 1 : q.su_numero)));
                 }
 
                 if(fotografa && f == scatto_foto)
@@ -1434,13 +1602,22 @@ namespace
                     posa(s, A::Posa::LIBERA);
                     _sprite[s]->set_position(_x[s], _y[s]);
                     _terra[s] = _y[s];
-                    _sprite[s]->set_z_order(0);
                     _sprite[s]->set_visible(! _vista.caduto(s) || s < EROI);
                 }
             }
 
             _effetto_attore.set_visible(false);
             _effetto_bersaglio.set_visible(false);
+            _effetto_cielo.set_visible(false);
+
+            for(int s = 0; s < SLOT_VISTA; ++s)
+            {
+                if(_sprite[s])
+                {
+                    _sprite[s]->set_z_order(0);
+                }
+            }
+
             _sfondo.set_y(128 - 80);
             _numero.nascondi();
 

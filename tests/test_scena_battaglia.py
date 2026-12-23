@@ -40,6 +40,32 @@ def letture_dal_modello(sorgente):
             re.search(r"Barra.*g_scena\.(eroe|nemico)\(.*\.(pv|fervore)", r)]
 
 
+ANIMAZIONE = open(os.path.join(RADICE, "include", "animazione_battaglia.h"), encoding="utf-8").read()
+
+
+def tagliati(px):
+    """I pixel colorati (non il contorno) sul bordo dello sprite."""
+    n = len(px)
+    bordo = [px[0][x] for x in range(n)] + [px[n - 1][x] for x in range(n)] + [r[0] for r in px] + [r[-1] for r in px]
+    return sum(1 for c in bordo if c not in (SB.TRASPARENTE, SB.CONTORNO))
+
+
+def luce_a_sinistra(px, figura):
+    """Quante righe hanno il primo pixel della sagoma piu' chiaro dell'ultimo, meno quelle col contrario."""
+    lum = [S.luminanza(S.colore(PALETTE, r)) for r in figura.palette]
+    conto = 0
+    for r in px:
+        pieni = [c for c in r if c > 1]
+        if pieni:
+            conto += (lum[pieni[0]] > lum[pieni[-1]]) - (lum[pieni[0]] < lum[pieni[-1]])
+    return conto
+
+
+def scarti_cpp(sorgente):
+    corpo = sorgente[sorgente.index("constexpr int scarto(Posa p)"):sorgente.index("constexpr Posa corsa(")]
+    return {n.lower(): int(v) for n, v in re.findall(r"case Posa::([A-Z]+):\s+return (-?\d+);", corpo)}
+
+
 class Grafica(unittest.TestCase):
 
     def test_header_aggiornato(self):
@@ -120,14 +146,14 @@ class Grafica(unittest.TestCase):
         self.assertEqual(scuri, 0)
 
     def test_figure_riconoscibili(self):
-        """Ogni figura (tools/sagome_battaglia.py) ha sette pose, lo sfondo trasparente e il contorno; le
+        """Ogni figura (tools/sagome_battaglia.py) ha nove pose, lo sfondo trasparente e il contorno; le
         pose sono tutte diverse fra loro; nessuna figura e' uguale a un'altra; Corrado e' 64x64."""
         viste = set()
         for nome, pittore in SB.SANTI + SB.NEMICI:
             pose = SB.pose_di(pittore, False)
-            self.assertEqual(len(pose), 7, nome)
+            self.assertEqual(len(pose), 9, nome)
             griglie = [tuple(map(tuple, px)) for _, px in pose]
-            self.assertEqual(len(set(griglie)), 7, f"{nome}: due pose uguali")
+            self.assertEqual(len(set(griglie)), 9, f"{nome}: due pose uguali")
             riposo = pose[0][1]
             self.assertEqual(riposo[0][0], 0)
             self.assertIn(SB.CONTORNO, {c for r in riposo for c in r})
@@ -181,10 +207,42 @@ class Grafica(unittest.TestCase):
         pieni = [x for x, c in enumerate(px[24]) if c > 1]
         self.assertLess(lum(px[24][pieni[0]]), lum(px[24][pieni[-1]]))
 
+    def test_figure_chiuse_nel_riquadro(self):
+        """Nessuna figura tagliata: ogni pixel colorato sul bordo dello sprite sarebbe un'arma o un corpo che
+        continua fuori (prima del 23 dic le spade, i pastorali e chi era in ginocchio erano mozzati)."""
+        for nome, pittore in SB.SANTI + SB.NEMICI:
+            for posa, (_, px) in zip(SB.POSE, SB.pose_di(pittore, False)):
+                self.assertEqual(tagliati(px), 0, f"{nome} {posa}")
+
+    def test_negativa_figura_tagliata(self):
+        px = SB.giorgio("riposo").pixel()
+        self.assertGreater(tagliati([r[8:] + [0] * 8 for r in px]), 0)
+
+    def test_nemici_luce_da_sinistra(self):
+        """L1 anche per chi e' specchiato: a schermo il nemico ha la luce a sinistra, come gli eroi."""
+        for nome in ("CORRADO", "GUERRIERO", "SPIA"):
+            _, px = SB.pose_di(dict(SB.NEMICI)[nome], True)[0]
+            f = dict(SB.NEMICI)[nome]("riposo")
+            self.assertGreater(luce_a_sinistra(px, f), 0, nome)
+
+    def test_negativa_nemici_specchiati_dopo_la_luce(self):
+        for nome in ("CORRADO", "GUERRIERO", "SPIA"):
+            f = dict(SB.NEMICI)[nome]("riposo")
+            self.assertLess(luce_a_sinistra([list(reversed(r)) for r in f.pixel()], f), 0, nome)
+
+    def test_scarto_uguale_nella_scena(self):
+        """Lo scarto di ogni posa (il posto dell'arma nello sprite) e' lo stesso nel disegno e nella scena, col
+        segno opposto: se no i piedi scivolano a ogni cambio di posa."""
+        self.assertEqual(scarti_cpp(ANIMAZIONE), {n: -p.scarto for n, p in SB.POSE_BASE.items() if p.scarto})
+
+    def test_negativa_scarto_diverso(self):
+        self.assertNotEqual(scarti_cpp(ANIMAZIONE.replace("return 4;", "return 5;")),
+                            {n: -p.scarto for n, p in SB.POSE_BASE.items() if p.scarto})
+
     def test_effetti_quattro_fotogrammi(self):
         """Gli effetti nell'ordine di animazione::Effetto, quattro fotogrammi non vuoti ciascuno."""
         anim = open(os.path.join(RADICE, "include", "animazione_battaglia.h"), encoding="utf-8").read()
-        nomi_cpp = re.findall(r"^    ([A-Z]+),", anim[anim.index("enum class Effetto"):anim.index("CONTEGGIO")], re.M)
+        nomi_cpp = re.findall(r"^    ([A-Z_]+),", anim[anim.index("enum class Effetto"):anim.index("CONTEGGIO")], re.M)
         self.assertEqual(nomi_cpp[1:], [n for n, _ in SB.EFFETTI])
         for nome, pittore in SB.EFFETTI:
             for k in range(SB.FOTOGRAMMI_EFFETTO):
