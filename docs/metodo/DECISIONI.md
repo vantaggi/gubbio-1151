@@ -76,6 +76,7 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D059 | 2026-11-05 | Stile | Una figura, una forma: il controluce di una presentazione si ricava dalla figura a colori che segue, e ogni oggetto in primo piano si controlla perché non somigli a un simbolo d'interfaccia (bersagli, frecce, cursori) | Claude | G | valida |
 | D131 | 2026-12-23 | Stile | I personaggi in città si riconoscono da fermi, di spalle e senza leggere il nome: teste disegnate a mano per ogni vista, pelle negli stessi toni dei protagonisti, il blu del guado nella palette unica della folla, un costume proprio per ogni amico, un solo oggetto in mano leggibile e intero nelle 16 colonne | Claude | G | valida |
 | D132 | 2026-12-23 | Stile | Di notte le figure sulla mappa prendono la rampa di notte con un terzo di quella di giorno (`colore_figura_notte` in `stile/stile.py`): con la sola rampa di notte bianchi e visi diventavano blu e gli animali bruni sparivano nel selciato; fondali e cutscene restano come prima | Claude | G | valida |
+| D133 | 2026-12-23 | Stile | Gli oggetti dei mestieri si disegnano a mano pixel per pixel (`_disegno` in `tools/figure_popolo.py`), mai del color sabbia del selciato nelle parti sottili e senza coprire il viso di profilo; ogni giro di correzioni si prova alla cieca con un revisore nuovo. Chi non ha un attrezzo che dica il mestiere resta senza: basta che sia chiaro e diverso dagli altri | Claude | G | valida |
 
 ## 4. Mondo e mappa
 

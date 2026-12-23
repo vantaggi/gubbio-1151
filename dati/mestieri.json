@@ -24,7 +24,7 @@
   "Il Viandante":            {"figura": "viandante", "ancora": "varco A"},
   "La Guardia della sala":   {"figura": "fante", "ancora": "posto 28 8"},
   "L'Avventore":             {"figura": "anziano", "ancora": "posto 4 12"},
-  "Il Ricoverato dell'ospizio":{"figura": "anziano_glabro", "ancora": "posto 24 14"},
-  "Il Garzone del carradore":{"figura": "ragazzo", "ancora": "posto 10 16"}
+  "Il Ricoverato dell'ospizio":{"figura": "ricoverato", "ancora": "posto 24 14"},
+  "Il Garzone del carradore":{"figura": "garzone", "ancora": "posto 10 16"}
  }
 }
