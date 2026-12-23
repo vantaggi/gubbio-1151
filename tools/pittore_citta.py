@@ -1497,14 +1497,15 @@ def dipingi_paracarro(q, x, y, sotto):
     q.conta("paracarro")
 
 
-def dipingi_roccia(q, x, y, seme):
+def dipingi_roccia(q, x, y, seme, nella_ghiaia=False):
     """Un masso di calcare sulla scarpata (L1, L2): un grumo tondo e irregolare, la faccia in alto a sinistra chiara,
     la massa nel tono medio, il lato in basso a destra in ombra con il bordo un tono sotto (mai nero), una crepa."""
     X0, Y0 = x * 8, y * 8
     for yy in range(8):
         for xx in range(8):
             # il sottobosco intorno al masso: un motivo di 8 pixel (i tile dei massi si ripetono)
-            q.punto(X0 + xx, Y0 + yy, (V, 1) if (xx * 3 + yy * 5) % 7 == 0 else (V, 2))
+            q.punto(X0 + xx, Y0 + yy, colore_breccia(X0 + xx, Y0 + yy) if nella_ghiaia else
+                    (V, 1) if (xx * 3 + yy * 5) % 7 == 0 else (V, 2))
             q.tipo[Y0 + yy][X0 + xx] = "suolo"
             q.alto[Y0 + yy][X0 + xx] = 0
     cx, cy = X0 + 3.5 + (h32(seme, 118) - 0.5), Y0 + 4.2

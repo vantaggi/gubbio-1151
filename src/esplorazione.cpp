@@ -1389,6 +1389,13 @@ void Esplorazione::_crea_cartello(int varco)
     libero = { bn::min(libero.x0, varco_x - 8), bn::min(libero.y0, varco_y - 8), bn::max(libero.x1, varco_x + 8),
                bn::max(libero.y1, varco_y + 8) };
     aiuti::Rettangolo r = aiuti::posto_del_cartello(largo, due, libero);
+
+    if(r.y0 == aiuti::CARTELLO_MARGINE && _attesa_etichetta > 1)
+    {
+        _attesa_etichetta = 1;      // in alto c'e' ancora il nome dell'area: lascia il posto, si leggevano uno sull'altro
+        _etichetta_passo = 0;
+    }
+
     int w = r.x1 - r.x0 + 1;
     int h = r.y1 - r.y0 + 1;
     _cartello.reset();

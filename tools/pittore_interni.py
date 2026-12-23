@@ -823,6 +823,8 @@ def giara(st, cx, cy, dx=3, dy=0):
     def f():
         t = st.t
         t.ombra(x, y, 10, 14)
+        t.ellisse(x + 5, y + 8, 6, 7, LEGNO.bordo)                 # il contorno: cotto su cotto non si vedeva
+        t.r(x + 2, y - 1, 7, 5, LEGNO.bordo)
         t.ellisse(x + 5, y + 8, 5, 6, COTTO.base)
         t.ellisse(x + 4, y + 6, 2, 3, COTTO.luce)
         for yy in range(y + 3, y + 15):

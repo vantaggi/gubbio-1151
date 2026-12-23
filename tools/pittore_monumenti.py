@@ -1389,6 +1389,11 @@ def basilica(w, h, info):
     rosone(t, largo // 2, y0 + 12, 6)
     t.arco(largo // 2 - 10, y0 + 24, 20, facciata - 40, LEGNO_SCURO)
     t.rett(largo // 2 - 1, y0 + 30, 2, facciata - 46, LEGNO)
+    # le monofore ai lati: un muro chiaro senza aperture sembrava il lastrico del sagrato
+    for fx in (largo // 2 - 60, largo // 2 + 52):
+        if fx > 8 and fx + 8 < largo - 8:
+            t.arco(fx, y0 + 18, 8, 20, PIETRA_SCURA)
+            t.rett(fx - 1, y0 + 38, 10, 2, PIETRA_CHIARA)
     t.elementi["facciata"] += 1
     t.elementi["portale"] += 1
     # i gradini solo davanti al portale, larghi quanto la rampa del sagrato (S): lungo tutta la facciata sembrava che si

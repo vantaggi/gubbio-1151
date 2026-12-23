@@ -438,10 +438,13 @@ void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camer
     int alto = cy - BORDO_Y - y;
     int basso = y - cy - BORDO_Y;
 
-    // contro il bordo dello schermo finirebbe addosso a Ubaldo: allora gli sta di fianco
+    // contro il bordo dello schermo finirebbe addosso a Ubaldo: allora gli sta di fianco, dove c'e' la strada
     if(! _alla_meta && (alto > 6 || basso > 6) && _fx > -12 && _fx < 12)
     {
-        x += e.x - mezza_x > cx ? -18 : 18;
+        bool sinistra = e.x - mezza_x > cx;
+        int di_la = mondo::cella_x(e) + (sinistra ? -2 : 2);
+        bool muro = di_la < 0 || di_la >= a.larghezza || mondo::solida(mondo::cella(a, di_la, mondo::cella_y(e)));
+        x += sinistra != muro ? -18 : 18;
     }
 
     _freccia->set_position(bn::max(cx - BORDO_X, bn::min(cx + BORDO_X, x)), bn::max(cy - BORDO_Y, bn::min(cy + BORDO_Y, y)));

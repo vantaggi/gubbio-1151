@@ -2354,7 +2354,8 @@ def ridipingi_monte(q, g, w, h):
             elif c == "M":
                 # il capo di un gradone sul ciglio del sentiero: un masso nell'erba (due massi e i gradini di pietra
                 # in mezzo sembravano una colonna caduta)
-                PC.dipingi_roccia(q, x, y, (x + y) % 3)
+                nella_ghiaia = any(0 <= xx < w and g[y][xx] in "b," for xx in (x - 1, x + 1))
+                PC.dipingi_roccia(q, x, y, (x + y) % 3, nella_ghiaia)
             elif c == "m":
                 PC.dipingi_muretto(q, x, y, g)
             elif c == "S":
@@ -2465,7 +2466,8 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
         # il piede delle facciate dei monumenti sulla via
         for y in range(h - 1):
             for x in range(w):
-                if g[y][x] in "CP" and calpestabile(x, y + 1) and (x, y) in occupate:
+                murato = g[y][x] == "d" and all(q.px[y * 8 + yy][x * 8 + xx][0] == PC.P for yy in range(8) for xx in range(8))
+                if (g[y][x] in "CP" or murato) and calpestabile(x, y + 1) and (x, y) in occupate:
                     PC.zoccolo(q, x, y)
         fontana = [(x, y) for y in range(h) for x in range(w) if g[y][x] == "F"]
         if fontana:
