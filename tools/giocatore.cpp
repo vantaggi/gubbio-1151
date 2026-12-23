@@ -30,7 +30,7 @@
 #include "battaglia.h"
 #undef private
 #include "scheda_mosse.h"
-#include "aiuti.h"
+#include "segnavia.h"
 #include "menu_pagine.h"
 #include "negozio.h"
 #include "save_data.h"
@@ -728,6 +728,12 @@ bool cammina(const Meta& m)
             return true;
         }
 
+        // con le foto accese, la strada vista da chi cammina (una ogni due secondi)
+        if(f % 120 == 60)
+        {
+            foto("strada_" + std::to_string(frame_n) + "_area" + std::to_string(int(area)));
+        }
+
         int cx = mondo::cella_x(e), cy = mondo::cella_y(e);
         int qui = d[size_t(cx + cy * a.larghezza)];
 
@@ -1220,6 +1226,14 @@ void gioca()
 
             if(meta_della_scena(p, area, m))
             {
+                // il segnavia (la freccia d'oro) deve portare allo stesso posto
+                segnavia::Meta s = segnavia::meta(p, area);
+
+                if(s.tipo == segnavia::Meta::NIENTE)
+                {
+                    errore("il segnavia tace in area %d: %s", area, m.nome.c_str());
+                }
+
                 if(! raggiungibile(m, p))
                 {
                     errore("non raggiungibile: %s", m.nome.c_str());
@@ -1270,6 +1284,13 @@ void gioca()
         }
 
         int prossima = aiuti::prossima_area(area, verso);
+        segnavia::Meta s = segnavia::meta(p, area);
+
+        if(altra < 0 && (s.tipo != segnavia::Meta::VARCO || s.dove != prossima))
+        {
+            errore("il segnavia in area %d indica %d,%d e non l'area %d", area, int(s.tipo), int(s.dove), prossima);
+        }
+
         m = Meta();
         m.varco = mondo::varco_verso(mondo::AreaId(area), mondo::AreaId(prossima));
         m.nome = "varco verso " + std::to_string(prossima);

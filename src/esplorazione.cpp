@@ -1163,6 +1163,7 @@ int Esplorazione::schermo_y(int y) const
 
 void Esplorazione::_nascondi_aiuti()
 {
+    _segnavia.spegni();
     _promemoria_t = -1;
     _promemoria_scrivi = 0;
     _promemoria.reset();
@@ -1253,7 +1254,7 @@ void Esplorazione::_scrivi_promemoria()
         const mondo::Varco& v = mondo::varco_di(a, varco);
         testi::TestoId dove = v.destinazione >= 0 ? mondo::area(mondo::AreaId(v.destinazione)).etichetta : v.etichetta;
         aiuti::Punto c = _centri[varco];
-        _targa_verso = aiuti::verso_di(c.x - _e.x, c.y - _e.y);
+        _targa_verso = _segnavia.acceso() ? _segnavia.verso() : aiuti::verso_di(c.x - _e.x, c.y - _e.y);
         int largo = larghezza_testo(dove);
         aiuti::Rettangolo cartello = _cartello_fondo ? aiuti::Rettangolo{ _cartello_fondo->x(), _cartello_fondo->y(),
                 _cartello_fondo->x() + _cartello_fondo->larghezza() - 1, _cartello_fondo->y() + _cartello_fondo->altezza() - 1 } :
@@ -1501,6 +1502,12 @@ void Esplorazione::_aggiorna_aiuti()
         }
 
         _anima_promemoria();
+    }
+
+    // la freccia della storia: sempre, mentre si cammina (con l'area nuova gia' a schermo)
+    if(! _dissolvenza && _e.area == _area_caricata)
+    {
+        _segnavia.aggiorna(_e, _camera, _mezza_larghezza_mappa, _mezza_altezza_mappa, _aiuti_palette());
     }
 
     // il cartello del varco vicino: compare a CELLE_CARTELLO celle, sparisce allontanandosi (se le opzioni lo
