@@ -439,3 +439,22 @@ lo avevano visto, perché guardavano una schermata per inquadratura.
 quelli che non somigliano né al precedente né al successivo; le tavole ferme servono dopo, per il disegno.
 
 **Dove vive ora.** `tools/controlla_filmato.py`.
+
+## L22 · Lo sprite ingrandito non è un primo piano
+
+**Cosa è successo.** Le presentazioni dei protagonisti usavano lo sprite di battaglia ridisegnato due o tre volte più
+grande. Il corpo reggeva, il viso no: i dettagli di un pixel diventavano macchie, il braccio e l'asta passavano
+davanti al profilo. L'antagonista era un disegno a parte, senza gli emblemi della sua battaglia (D121).
+
+**Quanto è costato.** Sette settimane di primi piani in cui i personaggi non si riconoscevano bene, e un giro
+apposta su tutte le cutscene a due giorni dalla consegna.
+
+**Perché.** Ogni figura si controllava nella sua scena, mai accanto alla stessa figura nelle altre misure. I test
+misuravano disegni che nel gioco non comparivano più.
+
+**Cosa si doveva decidere prima.** Quali misure servono di ogni personaggio, e quali segni restano in tutte.
+
+**Regola nuova.** Il controllo delle figure si fa su una tavola con mappa, battaglia, ritratto e primo piano
+affiancati, e lo fa anche chi non ha disegnato. Il test guarda i segni che si vedono, non quanto è mosso il contorno.
+
+**Dove vive ora.** `tools/figure_grandi.py`, la classe `SegniC3` e i test sul viso libero in `tests/test_regia.py`.

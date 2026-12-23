@@ -50,7 +50,7 @@ Il giro corto e' per lavorare. **Prima di una fusione** si lancia `--tutte` (o l
 Un giocatore automatico (`tools/giocatore.cpp`, libmgba) gioca la ROM vera, quella del modo 0, da Nuova
 partita ai titoli di coda **coi soli tasti**: legge la memoria per sapere dove si trova, non la scrive mai.
 Le partite cambiano voci dei menu, incarichi, bravura in battaglia e seme. Per andare avanti segue la
-freccia di Select, come chi gioca la prima volta: le righe `GUIDA:` sono i punti dove la freccia non porta
+freccia della storia (il segnavia), come chi gioca la prima volta: le righe `GUIDA:` sono i punti dove la freccia non porta
 alla scena pronta (una scena che capita lungo la strada giusta non e' un problema). Con `salva=1` dopo ogni
 scena salva dal menu, spegne, riprende con Continua e confronta lo stato byte per byte; lo rifa' dopo il
 finale. `PERSI` conta i frame persi camminando, con area e posizione.
