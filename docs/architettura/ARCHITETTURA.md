@@ -12,7 +12,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Numeri
 
-- 104 file: 88 scritti a mano (25843 righe), 16 generati (69474 righe).
+- 104 file: 88 scritti a mano (26016 righe), 16 generati (69520 righe).
 - 286 include fra file del progetto.
 - 38 asset, 38 usati.
 - 25 aree, 7 interni con una sola porta; 62 varchi.
@@ -27,7 +27,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | `include/colonna_sonora.h` | `tools/genera_colonna_sonora.py` | 293 |
 | `include/compagni.h` | `tools/sagome_compagni.py` | 428 |
 | `include/folla.h` | `tools/genera_folla.py` | 1363 |
-| `include/mondo.h` | `tools/genera_mondo.py` | 19219 |
+| `include/mondo.h` | `tools/genera_mondo.py` | 19271 |
 | `include/regia.h` | `tools/genera_regia.py` | 22848 |
 | `include/stile/cornice.h` | `stile/esporta_cpp.py` | 77 |
 | `include/stile/font.h` | `stile/esporta_cpp.py` | 169 |
@@ -36,7 +36,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | `include/stile/palette.h` | `stile/esporta_cpp.py` | 45 |
 | `include/stile/pose.h` | `stile/esporta_cpp.py` | 80 |
 | `include/storia.h` | `tools/genera_storia.py` | 3592 |
-| `include/testi.h` | `tools/genera_testi.py` | 14662 |
+| `include/testi.h` | `tools/genera_testi.py` | 14656 |
 
 ## Gli header piu' inclusi
 
@@ -65,6 +65,6 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 - src/main.cpp: include 16 moduli del progetto
 - src/scena_battaglia.cpp: 1737 righe scritte a mano
 - src/scena_battaglia.cpp: include 14 moduli del progetto
-- src/storia_scena.cpp: 1777 righe scritte a mano
+- src/storia_scena.cpp: 1815 righe scritte a mano
 - src/storia_scena.cpp: include 20 moduli del progetto
 - src/titolo.cpp: include 14 moduli del progetto

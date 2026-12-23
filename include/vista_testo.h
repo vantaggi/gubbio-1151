@@ -192,10 +192,18 @@ static_assert(colonne_cartiglio(0) == 3 && colonne_cartiglio(61) == 10);
 
 // Un fondo 256x256 dove si compongono cornici 9-slice e cartigli in pixel dello schermo (multipli di 8).
 // Una sola implementazione per dialogo, menu di scelta, pannello della battaglia e schermata di prova.
+// Le celle si compongono in EWRAM e Butano le porta in VRAM al vblank, nello stesso istante degli sprite: scritte
+// subito, per un frame il cartiglio nuovo stava sotto il nome vecchio e la cornice del ritratto restava vuota.
+// Ce ne possono essere SCHERMI insieme (il dialogo e, sopra, un menu).
 class Riquadri
 {
 public:
+    static constexpr int SCHERMI = 2;
+
     Riquadri();
+    ~Riquadri();
+    Riquadri(const Riquadri&) = delete;
+    Riquadri& operator=(const Riquadri&) = delete;
 
     void cornice(int x, int y, int colonne, int righe);
     void cartiglio(int x, int y, int colonne);
@@ -205,6 +213,7 @@ public:
     [[nodiscard]] const bn::regular_bg_ptr& bg() const { return _bg; }
 
 private:
+    int _schermo;                   // quale dei SCHERMI banchi di celle in EWRAM
     bn::regular_bg_map_ptr _mappa;
     bn::regular_bg_ptr _bg;
 

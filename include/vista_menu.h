@@ -22,8 +22,11 @@ inline constexpr int VERMIGLIO = 3;         // vermiglio comunale 2: la tessera 
 inline constexpr int ORO = 4;               // oro e bronzo 2: la barra del Fervore
 inline constexpr int VERDE = 6;             // verde dei monti 3: la barra dei PV
 inline constexpr int TITOLO = 8;            // vermiglio comunale 1: i titoli dentro le pagine
+// Le maiuscole del font stanno nelle righe 2-8: il triangolo ha 7 righe sotto una vuota, le icone 8.
+inline constexpr int SU_RIGA_CURSORE = 1;
+inline constexpr int SU_RIGA_ICONA = 1;
 inline constexpr int NOTA = 10;             // pietra calcarea 1: il testo secondario (contrasto >= 4,5)
-inline constexpr int SPENTO = 11;           // neutri 2: gli aiuti dei tasti e le cose non ancora avute (>= 3)
+inline constexpr int SPENTO = 11;           // neutri 2: le voci che non si possono scegliere, il fondo delle barre (>= 3)
 inline constexpr int BORDO = 12;            // neutri 0: il bordo delle barre e delle tessere
 inline constexpr int GRIGIO = 13;           // neutri 3: il filo che divide, le tessere spente
 

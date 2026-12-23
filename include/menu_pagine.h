@@ -100,10 +100,22 @@ public:
     AiutoTasti(testo::TestoId a, testo::TestoId b, int x, int y, const bn::sprite_palette_ptr& palette);
     AiutoTasti(testo::TestoId solo, int x, int y, const bn::sprite_palette_ptr& palette);
 
+    void mostra();
+    void nascondi();
+
 private:
+    testo::TestoId _testo_a;
+    testo::TestoId _testo_b;
     VistaTesto _a;
     bn::optional<VistaTesto> _b;
 };
+
+// I riquadri della pausa: un fondo solo, aperto dalla pausa e condiviso da tutte le sue pagine. Ogni pagina ricompone
+// le cornici e fra una e l'altra il fondo chiaro resta: con un fondo per pagina si vedeva per 2-4 frame la scena
+// scurita (un lampo bianco, nero, bianco a ogni pagina girata).
+void apri_riquadri();
+void chiudi_riquadri();
+[[nodiscard]] Riquadri& riquadri_aperti();
 
 // Riquadro pieno, cartiglio col nome in alto a sinistra, in fondo il filo, gli aiuti dei tasti a sinistra e le
 // sei tessere delle pagine a destra fra L e R.
@@ -119,9 +131,14 @@ public:
     // si vede il fondo della mappa) con 'alto' righe di tile, in basso la scheda.
     void con_mappa(int alto);
 
+    // Gli aiuti A e B in basso spariscono mentre una domanda aspetta la risposta (sovrascrivere uno slot).
+    void nascondi_aiuti();
+    void mostra_aiuti();
+    ~Pagina();
+
 private:
     testo::TestoId _titolo_testo;
-    Riquadri _riquadri;
+    Riquadri& _riquadri;
     VistaTesto _titolo;
     AiutoTasti _aiuto;
     VistaTesto _l;

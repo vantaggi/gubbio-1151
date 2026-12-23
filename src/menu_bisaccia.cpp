@@ -138,7 +138,7 @@ namespace
     public:
         RigaViveri(const Viveri& v, int quanti, int y, const bn::sprite_palette_ptr& palette,
                    const bn::sprite_palette_ptr& icone) :
-            _icona(crea_icona(v.icona, 22, y, icone)),
+            _icona(crea_icona(v.icona, 22, y + SU_RIGA_ICONA, icone)),
             _nome(v.nome, 33, y, INCHIOSTRO, palette),
             _quanti(0, y, INCHIOSTRO, palette)
         {
@@ -157,8 +157,8 @@ namespace
     {
     public:
         RigaCosa(const Cosa& c, int y, const bn::sprite_palette_ptr& palette, const bn::sprite_palette_ptr& icone) :
-            _icona(crea_icona(c.icona, 22, y, icone)),
-            _bandiera(crea_icona(c.bandiera, 196, y, icone)),
+            _icona(crea_icona(c.icona, 22, y + SU_RIGA_ICONA, icone)),
+            _bandiera(crea_icona(c.bandiera, 196, y + SU_RIGA_ICONA, icone)),
             _nome(c.nome, 33, y, INCHIOSTRO, palette),
             _conto(0, y, INCHIOSTRO, palette)
         {
@@ -205,7 +205,7 @@ Esito pagina_bisaccia(const bn::sprite_palette_ptr& palette, bool istantanea)
         {
             Pagina pagina(PAGINA_BISACCIA, avuti.empty() ? TestoId::MENU_INDIETRO : TestoId::BISACCIA_AIUTO_A,
                           TestoId::MENU_INDIETRO, palette);
-            Scritta titolo_viveri(TestoId::BISACCIA_VIVERI, 13, 24, TITOLO, palette);
+            Scritta titolo_viveri(TestoId::BISACCIA_VIVERI, MARGINE_X, 24, TITOLO, palette);
             bn::optional<RigaViveri> righe[N_VIVERI];
             bn::optional<Scritta> vuota;
 
@@ -227,7 +227,7 @@ Esito pagina_bisaccia(const bn::sprite_palette_ptr& palette, bool istantanea)
 
             if(! roba.empty())
             {
-                titolo_cose.emplace(TestoId::BISACCIA_COSE, 13, y, TITOLO, palette);
+                titolo_cose.emplace(TestoId::BISACCIA_COSE, MARGINE_X, y, TITOLO, palette);
                 y += RIGA;
 
                 for(int i = 0; i < roba.size(); ++i)
@@ -253,18 +253,18 @@ Esito pagina_bisaccia(const bn::sprite_palette_ptr& palette, bool istantanea)
             {
                 if(cursore)
                 {
-                    colloca(*cursore, MARGINE_X, 35 + voce * RIGA, 8, 8);
+                    colloca(*cursore, MARGINE_X, 35 + voce * RIGA + SU_RIGA_CURSORE, 8, 8);
                 }
 
                 if(messaggio)
                 {
                     spiega.reset();
-                    spiega.emplace(*messaggio, 13, filo_y + 6, INCHIOSTRO, palette);
+                    spiega.emplace(*messaggio, MARGINE_X, filo_y + 6, INCHIOSTRO, palette);
                 }
                 else if(! avuti.empty())
                 {
                     spiega.reset();
-                    spiega.emplace(GUBBIO_VOCE(VIVERI, avuti[voce]).descrizione, 13, filo_y + 6, INCHIOSTRO, palette);
+                    spiega.emplace(GUBBIO_VOCE(VIVERI, avuti[voce]).descrizione, MARGINE_X, filo_y + 6, INCHIOSTRO, palette);
                 }
 
                 if(istantanea)
