@@ -375,7 +375,9 @@ def campo(momento):
     r = random.Random(5)
     for y in range(QUADRO - 14, H):
         for x in range(W):
-            t.punto(x, y, VERDE_M if (x // 24 + y // 4) % 3 else VERDE_S)
+            # i campi arati a solchi, col bordo di sbieco (prima erano rettangoli pieni, come tessere sbagliate)
+            arato = ((x + 3 * y) // 26 + y // 5) % 3 == 0 and y % 2
+            t.punto(x, y, VERDE_S if arato else VERDE_M)
     for k in range(22):
         x = 12 + k * 23 + r.randint(-4, 4)
         y = QUADRO - 6 + r.randint(-4, 2)
@@ -480,8 +482,10 @@ def figure_della_storia(t):
     t.rett(154, 64, 3, 3, V_PELLE)
     t.rett(137, 56, 7, 7, V_PELLE)
     t.trapezio(140, 46, 56, 2, 8, V_ORO)
-    t.rett(152, 48, 2, 42, V_ORO)
-    t.rett(150, 46, 4, 3, V_ORO)
+    for y in range(46, 90):                                     # il pastorale, tutto dentro il vetro
+        for x in (range(149, 154) if y < 57 else (152, 153)):
+            if y >= 53 and nel_vetro(x, y) and not (y in (55, 56) and x in (150, 151)):
+                t.punto(x, y, V_ORO)
     t.rett(138, 72, 5, 14, V_ORO)                               # la stola
     # l'oculo: la luce
     cx, cy, r = OCULO
@@ -781,7 +785,12 @@ def pergamena_con(battute):
     t.rett(gx - 1, gy - 1, 3, 3, 1)
     t.rett(gx - 5, gy - 22, 1, 20, P_ASTA)
     ST.drappo(t, gx - 23, gy - 22, ST.GUBBIO["gioco"], INDICI_PERGAMENA, 17, 11)
-    scrivi(t, gx - 6 - larghezza("Gubbio"), gy - 3, "Gubbio", 1)
+    nx, largo = gx - 6 - larghezza("Gubbio"), larghezza("Gubbio")
+    for y in range(gy - 5, gy + 9):                           # il fiume si ferma prima del nome
+        for x in range(nx - 2, nx + largo + 1):
+            if t.px[y][x] == P_FIUME:
+                t.punto(x, y, P_CARTA)
+    scrivi(t, nx, gy - 3, "Gubbio", 1)
     return t
 
 

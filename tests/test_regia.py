@@ -428,11 +428,11 @@ def santi_nel_piano(tela=None, colori=None):
 
 
 def fila_negli_stradoni(tela):
-    """I tre piccoli all'imbocco del primo stradone di C7S, letti dal colore della testa (righe 97-98, a
-    sinistra di x=80): l'oro della mitra di Ubaldo, il rosso di Giorgio, il legno del saio di Antonio."""
+    """I tre piccoli all'imbocco del primo stradone di C7S, letti dal loro segno (a sinistra
+    di x=80): l'oro nella mitra di Ubaldo (riga 95), la croce rossa di Giorgio e il saio di Antonio (riga 101)."""
     C7 = GR.PP.C7
-    colore = {"ubaldo": C7.ST_ORO, "giorgio": C7.ST_ROSSO, "antonio": C7.ST_LEGNO}
-    return {n: min(x for y in (97, 98) for x in range(30, 80) if tela.px[y][x] == c) for n, c in colore.items()}
+    colore = {"ubaldo": (95, C7.ST_ORO), "giorgio": (101, C7.ST_ROSSO), "antonio": (101, C7.ST_LEGNO)}
+    return {n: min(x for x in range(30, 80) if tela.px[y][x] == c) for n, (y, c) in colore.items()}
 
 
 def in_fila_verso_destra(x):
@@ -490,9 +490,52 @@ class C3(unittest.TestCase):
         for chi in ("ubaldo", "giorgio", "antonio"):
             tela, palette, _ = GR.PP.PITTORI[f"ritratto_{chi}_luce"]("giorno")
             self.assertTrue(figura_a_colori(tela), chi)
-        sagoma = GR.PP.C3.Sagoma()
-        GR.PP.C3.ubaldo(sagoma)
-        self.assertFalse(figura_a_colori(sagoma.t))
+        self.assertFalse(figura_a_colori(GR.PP.PITTORI["ritratto_ubaldo_ombra"]("giorno")[0]))
+
+    def test_il_viso_non_e_coperto(self):
+        """Davanti al profilo dei protagonisti in grande c'e' aria: nelle righe dell'occhio e del naso, dalla testa
+        in avanti, il primo pixel dopo il viso e' vuoto (23 dic 2026: il braccio di Giorgio e l'asta di Ubaldo
+        coprivano il viso). La negativa: con la spada nella posa di battaglia il profilo e' coperto."""
+        import figure_grandi as FG
+        DEL_VISO = ("testa", "barba", "capelli", "cappuccio", "mitria", "fascia")
+
+        def libero(f):
+            righe = [y for y in range(f.h) if any(p and p.startswith("testa#") for p in f.parte[y])]
+            for y in righe[len(righe) // 3:2 * len(righe) // 3]:
+                fine = max(x for x, p in enumerate(f.parte[y]) if p and p.startswith("testa#"))
+                if any(p and p.split("#")[0] not in DEL_VISO for p in f.parte[y][fine + 1:fine + 1 + f.k]):
+                    return False
+            return True
+
+        for chi, disegna in FG.FIGURE.items():
+            for k in (2, 3):
+                self.assertTrue(libero(disegna(k)), (chi, k))
+        for chi, gesto in GR.PP.C3.GESTO.items():
+            self.assertTrue(libero(FG.FIGURE[chi](3, **gesto)), chi)
+        coperto = FG.giorgio(3)
+        coperto.parte_nuova("braccio", "ferro").rett(17, 4, 3, 12)
+        self.assertFalse(libero(coperto))
+
+    def test_la_luce_resta_a_sinistra(self):
+        """Specchiare la figura non specchia la luce (L1): nella mitria di Ubaldo il bordo sinistro e' piu' chiaro
+        del destro, da una parte e dall'altra."""
+        import figure_grandi as FG
+
+        def chiaro_a_sinistra(f, px):
+            ombra, _, luce = f.indici["bianco"]
+            sinistra = destra = 0
+            for y, r in enumerate(f.parte):
+                x = [i for i, p in enumerate(r) if p and p.startswith("mitria#")]
+                if x:
+                    sinistra += px[y][x[0]] == luce
+                    destra += px[y][x[-1]] == luce
+            return sinistra > destra
+
+        dritta, girata = FG.ubaldo(3), FG.specchia(FG.ubaldo(3))
+        self.assertTrue(chiaro_a_sinistra(dritta, dritta.pixel()))
+        self.assertTrue(chiaro_a_sinistra(girata, girata.pixel()))
+        # la negativa: i pixel specchiati dopo l'ombreggiatura portano la luce a destra
+        self.assertFalse(chiaro_a_sinistra(girata, [list(reversed(r)) for r in dritta.pixel()]))
 
     def test_in_controluce(self):
         for chi in self.PERSONAGGI.values():
@@ -527,50 +570,64 @@ class C3(unittest.TestCase):
         self.assertEqual(GS.PARLANTI["UBALDO"], GR.PP.C3.NOMI["ubaldo"])
 
 
-class SagomeX3(unittest.TestCase):
-    """Pezzo X3: Giorgio, Corrado e il maialino di Antonio rifatti. La misura: i vertici del contorno
-    (dove il bordo cambia pendenza di piu' di un pixel, per righe e per colonne). Le sagome a blocchi di
-    X2 (tests/_sagome_x2.py) sono le negative."""
+class SegniC3(unittest.TestCase):
+    """Le figure in grande (tools/figure_grandi.py) hanno i segni che il giocatore conosce dal resto del gioco, e in
+    C3 si vedono. Prima qui si contavano i vertici del contorno di quattro sagome disegnate a mano, che dal 5
+    novembre non comparivano piu' (tranne Corrado, che non somigliava a quello della battaglia)."""
 
-    SOGLIE = {"giorgio": 56, "corrado": 58, "antonio": 60}
+    SEGNI = {"ubaldo": ("mitria", "fascia", "barba", "piviale", "asta", "ricciolo"),
+             "giorgio": ("capelli", "sopravveste", "scudo", "lama", "guardia"),
+             "antonio": ("cappuccio", "barba", "veste", "tau", "traverso", "campanello", "fiamma"),
+             "corrado": ("elmo", "cimiero", "scudo", "mazza", "manico", "spallaccio", "gonnella")}
+
+    @staticmethod
+    def mancanti(f, segni, minimo=8):
+        """I segni che si vedono in meno di 'minimo' pixel."""
+        visti = [p.split("#")[0] for r in f.parte for p in r if p]
+        return [s for s in segni if visti.count(s) < minimo]
+
+    def figura(self, chi):
+        import figure_grandi as FG
+        return FG.corrado() if chi == "corrado" else FG.FIGURE[chi](3, **GR.PP.C3.GESTO[chi])
+
+    def test_i_segni_si_vedono(self):
+        for chi, segni in self.SEGNI.items():
+            self.assertEqual(self.mancanti(self.figura(chi), segni), [], chi)
+
+    def test_negativa_corrado_senza_cimiero(self):
+        f = self.figura("corrado")
+        f.parte = [[None if p and p.startswith("cimiero#") else p for p in r] for r in f.parte]
+        self.assertEqual(self.mancanti(f, self.SEGNI["corrado"]), ["cimiero"])
+
+    def test_la_croce_dello_scudo_di_corrado_si_accende(self):
+        C3 = GR.PP.C3
+        figura, accesi = C3.sagoma_corrado()
+        self.assertGreater(sum(1 for c in accesi.values() if c == C3.R_LINEA), 150)
+        self.assertGreater(sum(1 for c in accesi.values() if c == C3.R_FERITOIA), 20)
+        self.assertLessEqual(set(accesi), figura)
 
     @staticmethod
     def pixel(disegno):
-        s = GR.PP.C3.Sagoma()
-        disegno(s)
-        return s.pixel()
-
-    def vertici(self, disegno):
-        px = self.pixel(disegno)
-        tot = 0
-        for asse in (0, 1):
-            linee = {}
-            for p in px:
-                linee.setdefault(p[asse], []).append(p[1 - asse])
-            for bordo in (min, max):
-                seq = [bordo(linee[k]) for k in sorted(linee)]
-                d = [b - a for a, b in zip(seq, seq[1:])]
-                tot += sum(1 for a, b in zip(d, d[1:]) if abs(b - a) > 1)
-        return tot
-
-    def test_contorni_con_i_dettagli(self):
-        for chi, soglia in self.SOGLIE.items():
-            self.assertGreaterEqual(self.vertici(getattr(GR.PP.C3, chi)), soglia, chi)
-
-    def test_negativa_le_sagome_a_blocchi(self):
-        for chi, soglia in self.SOGLIE.items():
-            self.assertLess(self.vertici(getattr(V, chi + "_a_blocchi")), soglia, chi)
+        """I pixel della sagoma vera di C3 (il nome) o di un disegno a blocchi (la funzione), fino a terra."""
+        if isinstance(disegno, str):
+            t = GR.PP.PITTORI[f"ritratto_{disegno}_ombra"]("giorno")[0]
+        else:
+            t = GR.PP.Tela(512, 256)
+            t.t = t                                            # i disegni vecchi volevano una Sagoma
+            disegno(t)
+        return {(x, y) for y in range(GR.PP.C3.SUOLO) for x in range(240) if t.px[y][x]}
 
     def maialino(self, disegno):
-        zona = {(x, y) for x, y in self.pixel(disegno) if x >= 166 and y >= 74}
-        corpo = min(y for x, y in zona if 182 <= x <= 190)
+        dx = 17 if isinstance(disegno, str) else 0             # il maialino vero sta un po' piu' a destra
+        zona = {(x, y) for x, y in self.pixel(disegno) if x >= 166 + dx and y >= 74}
+        corpo = min(y for x, y in zona if 182 + dx <= x <= 190 + dx)
         orecchio = min(y for _, y in zona)
         punta = sum(1 for _, y in zona if y == orecchio)
         zampe = sorted(x for x, y in zona if y == GR.PP.C3.SUOLO - 2)
         return corpo - orecchio, punta, 1 + sum(1 for a, b in zip(zampe, zampe[1:]) if b - a > 1)
 
     def test_il_maialino_ha_orecchio_a_punta_e_quattro_zampe(self):
-        sopra, punta, zampe = self.maialino(GR.PP.C3.antonio)
+        sopra, punta, zampe = self.maialino("antonio")
         self.assertGreaterEqual(sopra, 4)
         self.assertLessEqual(punta, 2)
         self.assertEqual(zampe, 4)
