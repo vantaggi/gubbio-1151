@@ -125,8 +125,9 @@ namespace
                     _palette[k]->set_color(14, bn::color(_colori[k][l.posa() ? 13 : 14]));
                 }
 
-                // di notte i fuochi e le finestre tremano: il colore 15 alterna l'oro e l'alone
-                if(_notte[k])
+                // di notte i fuochi e le finestre tremano: il colore 15 alterna l'oro e l'alone. Non dove il 14
+                // e' del passo: l'oro prenderebbe il colore del legno o delle gambe
+                if(_notte[k] && ! _passo[k])
                 {
                     int fase = (frame / 5) % 3;
                     _palette[k]->set_color(15, bn::color(_colori[k][fase == 1 ? 14 : 15]));

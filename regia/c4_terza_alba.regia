@@ -4,7 +4,7 @@
 cutscene C4 | La terza alba
 inquadratura 6 | cielo:alba monte:alba gubbio:alba campo:alba | 12
 narratore R_E_02_00
-# i tre sulle mura guardano la conca vuota (pezzo SAG: i protagonisti nelle cutscene); per restare
+# i tre sulle mura guardano la conca col campo che si svuota (pezzo SAG: i protagonisti nelle cutscene); per restare
 # lunga quanto il brano (terza_alba, 27 s) la prima e la terza inquadratura hanno ceduto 2 s ciascuna
 inquadratura 4 | cielo:alba monte:alba campo:alba mura_trio:alba | 0
 inquadratura 4 | cielo:alba monte:alba gubbio:alba | 8
