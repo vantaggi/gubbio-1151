@@ -126,7 +126,8 @@ Si parte dal modello di repo (vedi [GENERICO_E_SPECIFICO.md](GENERICO_E_SPECIFIC
 - Animazioni e cutscene registrate fotogramma per fotogramma e controllate da uno script (L21, D118).
 - Ogni personaggio ha una tavola sola coi suoi segni (viso, veste, emblemi) alle misure che servono: mappa,
   battaglia, ritratto, primo piano (L22, D121).
-- Ogni controllo grafico ha la sua prova negativa e non può restare con un elenco vuoto (L23, D123).
+- Per ogni evento del modello, l'istante dell'animazione in cui si vede e si sente (L23, D123).
+- Ogni controllo grafico ha la sua prova negativa e non può restare con un elenco vuoto (L24, D125).
 - Generatori: testi e font, storia, regia, mondo, stile, audio; salvataggio con versione e CRC (D097).
 - Test dei nomi coerenti e dei crediti dal primo giorno (D076, L13).
 

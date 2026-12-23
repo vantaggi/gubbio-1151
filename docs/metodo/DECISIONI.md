@@ -74,8 +74,8 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D057 | 2026-11-05 | Stile | Fedeltà col metodo dei professionisti: comprimere le distanze e non i segni, 3 segni per edificio, prima la silhouette, direzioni vere fra i luoghi | Cioti | G | valida |
 | D058 | 2026-11-04 | Stile | Sagome e animazioni di battaglia rifatte con un generatore a parti; protagonisti presenti nelle cutscene | Cioti | G | valida |
 | D059 | 2026-11-05 | Stile | Una figura, una forma: il controluce di una presentazione si ricava dalla figura a colori che segue, e ogni oggetto in primo piano si controlla perché non somigli a un simbolo d'interfaccia (bersagli, frecce, cursori) | Claude | G | valida |
-| D123 | 2026-12-23 | Stile | I personaggi in città si riconoscono da fermi, di spalle e senza leggere il nome: teste disegnate a mano per ogni vista, pelle negli stessi toni dei protagonisti, il blu del guado nella palette unica della folla, un costume proprio per ogni amico, un solo oggetto in mano leggibile e intero nelle 16 colonne | Claude | G | valida |
-| D124 | 2026-12-23 | Stile | Di notte le figure sulla mappa prendono la rampa di notte con un terzo di quella di giorno (`colore_figura_notte` in `stile/stile.py`): con la sola rampa di notte bianchi e visi diventavano blu e gli animali bruni sparivano nel selciato; fondali e cutscene restano come prima | Claude | G | valida |
+| D125 | 2026-12-23 | Stile | I personaggi in città si riconoscono da fermi, di spalle e senza leggere il nome: teste disegnate a mano per ogni vista, pelle negli stessi toni dei protagonisti, il blu del guado nella palette unica della folla, un costume proprio per ogni amico, un solo oggetto in mano leggibile e intero nelle 16 colonne | Claude | G | valida |
+| D126 | 2026-12-23 | Stile | Di notte le figure sulla mappa prendono la rampa di notte con un terzo di quella di giorno (`colore_figura_notte` in `stile/stile.py`): con la sola rampa di notte bianchi e visi diventavano blu e gli animali bruni sparivano nel selciato; fondali e cutscene restano come prima | Claude | G | valida |
 
 ## 4. Mondo e mappa
 
@@ -128,6 +128,8 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D120 | 2026-12-21 | Mondo | Chi esce da un edificio si ritrova davanti alla sua porta, a 6-10 caselle: il generatore rifiuta un arrivo più lontano (Palazzo dei Consoli e basilica erano a 17 e 23) | Claude | G | valida |
 | D121 | 2026-12-23 | Cutscene | I protagonisti in grande si disegnano per la scena (`tools/figure_grandi.py`), coi tratti dei ritratti del dialogo e gli emblemi della battaglia: mai lo sprite di battaglia ingrandito, mai un braccio o un'asta davanti al viso; anche una sagoma in controluce viene dalla figura vera | Claude | G | valida |
 | D122 | 2026-12-23 | Cutscene | Il tremolio della notte (colore 15 alternato col 14) non si applica ai piani col passo, dove il 14 è delle gambe o del legno; chi usa il 15 di notte mette nel 14 un tono vicino | Claude | G | valida |
+| D123 | 2026-12-23 | Battaglia | Barre, suoni e scritte cambiano nell'istante dell'impatto; la parata e lo scudo rotto stanno dentro il colpo che li provoca; il danno si scrive di lato al bersaglio, nella sua fila; chi è più vicino a chi guarda passa davanti | Claude | G | valida |
+| D124 | 2026-12-23 | Battaglia | Ogni figura ha 9 pose, tutte chiuse nel riquadro, con la luce da sinistra anche per chi è specchiato; ogni arma ha il suo effetto (stoccata, fendente, mazzata, raggio, dardo, palla di fuoco) che scoppia dove arriva il ferro. Corsa 14 vblank e ritorno 12, con partenza e frenata morbide | Claude | G | valida |
 
 ## 7. Modo di lavorare
 

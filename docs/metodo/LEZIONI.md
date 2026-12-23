@@ -459,10 +459,27 @@ affiancati, e lo fa anche chi non ha disegnato. Il test guarda i segni che si ve
 
 **Dove vive ora.** `tools/figure_grandi.py`, la classe `SegniC3` e i test sul viso libero in `tests/test_regia.py`.
 
-## L23 · Una regola che si svuota da sola
+## L23 · Lo schermo deve dire le cose nell'ordine in cui succedono
+
+**Cosa è successo.** In battaglia le barre calavano quando chi attacca partiva, non quando colpiva; la parata si
+vedeva prima del colpo e lo scudo si rompeva mezzo secondo dopo, anche addosso a chi era già caduto (D123).
+
+**Quanto è costato.** Un terzo delle mosse riscritto a dicembre; il difetto c'era dal primo motore delle battaglie.
+
+**Perché.** La scena recitava gli eventi nell'ordine in cui li calcola il modello, che è l'ordine delle regole e non
+quello di chi guarda. Le schermate prese all'impatto sembravano giuste.
+
+**Cosa si doveva decidere prima.** Per ogni evento del modello, in quale istante dell'animazione si vede e si sente.
+
+**Regola nuova.** Ogni gesto ha un «momento»: numeri, barre e suoni cambiano lì e in nessun altro punto. Gli eventi
+che fanno parte di un colpo si recitano dentro il colpo.
+
+**Dove vive ora.** `momento()`, `rottura()` e gli `static_assert` di `src/autotest_animazione.cpp` (non compila).
+
+## L24 · Una regola che si svuota da sola
 
 **Cosa è successo.** Il controllo delle luci orfane (P3) ricavava l'elenco delle luci dalla palette, scartando i
-toni che erano anche la base di un altro materiale. Rivista la palette della folla (D123), ogni luce era anche una
+toni che erano anche la base di un altro materiale. Rivista la palette della folla (D125), ogni luce era anche una
 base: l'elenco è rimasto vuoto, il controllo passava sempre e nelle figure c'erano una sessantina di pixel orfani.
 
 **Quanto è costato.** Poco, perché la prova negativa (un orfano messo apposta) è diventata rossa.

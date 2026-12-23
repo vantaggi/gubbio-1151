@@ -50,13 +50,13 @@ namespace
     template<typename Q>
     consteval bool fermo_tenuto(const Stile& s, Q q)
     {
-        int x = q(impatto(s), s).avanti_attore;
+        int x = q(impatto(s), s).oltre_attore;
 
         for(int f = impatto(s); f < impatto(s) + fermo(s); ++f)
         {
             Quadro k = q(f, s);
 
-            if(k.posa_bersaglio != Posa::COLPITO || k.indietro_bersaglio != RINCULO_PIXEL || k.avanti_attore != x)
+            if(k.posa_bersaglio != Posa::COLPITO || k.indietro_bersaglio != RINCULO_PIXEL || k.oltre_attore != x || k.avanti_attore != AVANZATA)
             {
                 return false;
             }
@@ -89,7 +89,7 @@ namespace
     consteval bool tutti_a_posto(Gesto g, const Stile& s, Q q)
     {
         Quadro k = q(g, durata(g, s) - 1, s);
-        return k.avanti_attore == 0 && k.indietro_bersaglio == 0 && k.scossa == 0 && k.lampo_attore == Lampo::NESSUNO &&
+        return k.avanti_attore == 0 && k.oltre_attore == 0 && k.indietro_bersaglio == 0 && k.scossa == 0 && k.lampo_attore == Lampo::NESSUNO &&
                k.lampo_bersaglio == Lampo::NESSUNO;
     }
 
@@ -202,7 +202,7 @@ namespace
 
         for(int f = 0; f < durata(Gesto::COLPO, FORTE); ++f)
         {
-            int n = quadro(Gesto::COLPO, f, NORMALE).scossa;
+            int n = f < durata(Gesto::COLPO, NORMALE) ? quadro(Gesto::COLPO, f, NORMALE).scossa : 0;
             int k = quadro(Gesto::COLPO, f, FORTE).scossa;
             tremito_normale = n > tremito_normale ? n : tremito_normale;
             tremito_forte = k > tremito_forte ? k : tremito_forte;
@@ -222,8 +222,84 @@ namespace
     static_assert(caduta());
     static_assert(effetti_validi());
     static_assert(forte_piu_pesante());
+
+    // La corsa e' liscia: nessun vblank fa piu' di un ottavo del tragitto (prima il primo ne faceva un quinto e
+    // sembrava un teletrasporto), e chi carica arretra di pochi pixel, non di una parte della strada fatta.
+    consteval bool corsa_liscia()
+    {
+        int prima = 0;
+
+        for(int f = 0; f < CORSA + ANTICIPA; ++f)
+        {
+            Quadro q = quadro(Gesto::COLPO, f, NORMALE);
+
+            if(q.avanti_attore < prima || q.avanti_attore - prima > AVANZATA / 8 || q.oltre_attore < -CARICA)
+            {
+                return false;
+            }
+
+            prima = q.avanti_attore;
+        }
+
+        return prima == AVANZATA;
+    }
+
+    static_assert(corsa_liscia());
+
+    // Il colpo assorbito: l'alone dello scudo all'impatto, il numero (0), nessun lampo e nessun barcollio.
+    consteval bool colpo_assorbito()
+    {
+        Stile s = {};
+        s.parato = true;
+        s.assorbito = true;
+        bool alone = false;
+
+        for(int f = 0; f < durata(Gesto::COLPO, s); ++f)
+        {
+            Quadro q = quadro(Gesto::COLPO, f, s);
+
+            if(q.lampo_bersaglio != Lampo::NESSUNO || q.posa_bersaglio != Posa::LIBERA || q.indietro_bersaglio != 0)
+            {
+                return false;
+            }
+
+            alone = alone || (q.effetto_bersaglio == Effetto::SCUDO && f >= impatto(s));
+        }
+
+        return alone && tutti_a_posto(Gesto::COLPO, s, quadro_vero);
+    }
+
+    static_assert(colpo_assorbito());
+
+    // Lo scudo rotto: le schegge si vedono dopo l'impatto e prima che chi ha colpito torni indietro.
+    consteval bool scudo_in_pezzi(Stile s)
+    {
+        s.rompe = true;
+        int schegge = 0;
+
+        for(int f = 0; f < durata(Gesto::COLPO, s); ++f)
+        {
+            Quadro q = quadro(Gesto::COLPO, f, s);
+
+            if(q.effetto_bersaglio == Effetto::SCHEGGE)
+            {
+                if(f < rottura(s) || q.posa_bersaglio != Posa::COLPITO)
+                {
+                    return false;
+                }
+
+                ++schegge;
+            }
+        }
+
+        return schegge == 16 && rottura(s) < inizio_ritorno(s) && tutti_a_posto(Gesto::COLPO, s, quadro_vero);
+    }
+
+    static_assert(scudo_in_pezzi(NORMALE) && scudo_in_pezzi(FORTE));
+    // il danno, le barre e il suono arrivano con l'impatto
+    static_assert(momento(Gesto::COLPO, NORMALE) == impatto(NORMALE) && ! quadro(Gesto::COLPO, impatto(NORMALE) - 1).numero);
     static_assert(respiro(0, 0) == Posa::RIPOSO && respiro(30, 0) == Posa::RESPIRO && respiro(0, 0) != respiro(0, 2));
-    static_assert(int(Effetto::CONTEGGIO) - 1 == 9 && POSE_DISEGNATE == 7);
+    static_assert(int(Effetto::CONTEGGIO) - 1 == 13 && POSE_DISEGNATE == 9);
 
     // Il colpo da lontano: il proiettile vola per tutto il VOLO, l'impatto arriva quando arriva lui, l'effetto
     // sul bersaglio parte solo allora; il resto del colpo (fermo, ritorno) e' quello di sempre.
