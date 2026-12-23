@@ -127,31 +127,64 @@ class Figure(unittest.TestCase):
                 px = FP.figura(c, d)
                 for y in range(32):
                     for x in range(16):
-                        v = px[y][x]
-                        if v in FP.LUCI:
-                            vicini = [px[y + j][x + i] for j in (-1, 0, 1) for i in (-1, 0, 1)
-                                      if (i or j) and 0 <= x + i < 16 and 0 <= y + j < 32]
-                            self.assertIn(v, vicini, f"{nome} {d} ({x}, {y})")
+                        self.assertIsNone(FP.base_se_orfana(px, x, y), f"{nome} {d} ({x}, {y})")
+
+    def test_p3_le_luci_ci_sono(self):
+        """Con la palette condivisa una luce e' anche la base di un altro materiale: la regola non deve svuotarsi."""
+        for m in ("cuoio", "lana", "lino", "verde", "blu"):
+            _, base, luce = FP.MATERIALI[m]
+            if luce != base:
+                self.assertIn(base, FP.LUCI[luce], m)
+
+    def test_nuca_senza_viso(self):
+        """Di spalle la testa e' di capelli o di stoffa: la pelle non passa la meta' della testa, e occhi non ce ne sono."""
+        for nome, c in FP.COSTUMI.items():
+            if c.capelli[1] == "calvo":
+                continue
+            px = FP.figura(c, "su")
+            cima = min(y for y in range(32) if any(px[y]))
+            testa = [px[y][x] for y in range(cima, cima + 7) for x in range(16)]
+            self.assertLess(sum(v in FP.MATERIALI["pelle"] for v in testa), 12, nome)
 
     def test_negativa_p3_luce_orfana(self):
         px = [[0] * 5 for _ in range(5)]
         for y in range(5):
             for x in range(5):
-                px[y][x] = 13
-        px[2][2] = 14
-        self.assertEqual(FP.senza_orfani(px)[2][2], 13)
+                px[y][x] = 6
+        px[2][2] = 7
+        self.assertEqual(FP.senza_orfani(px)[2][2], 6)
 
     def test_barba_sotto_la_bocca(self):
         """La barba non copre il viso: sotto gli occhi resta una riga di pelle (revisione del custode visivo)."""
         for nome in ("anziano", "fabbro", "pastore", "carbonaio", "viandante"):
             px = FP.figura(FP.COSTUMI[nome])
             occhi = min(y for y in range(32) for x in range(16) if px[y][x] == 1 and 0 < x < 15
-                        and px[y][x - 1] in (2, 3, 4) and px[y][x + 1] in (2, 3, 4))
-            self.assertTrue(any(v in (2, 3, 4) for v in px[occhi + 2]), nome)
+                        and px[y][x - 1] in FP.MATERIALI["pelle"] and px[y][x + 1] in FP.MATERIALI["pelle"])
+            self.assertTrue(any(v in FP.MATERIALI["pelle"] for v in px[occhi + 2]), nome)
 
     def test_negativa_figura_troppo_alta(self):
         alta = FP.COSTUMI["popolana"].con(giu=-6)
         self.assertGreater(altezza(FP.figura(alta))[0], 24)
+
+    def test_niente_tagliato_al_bordo(self):
+        """Le colonne 0 e 15 tengono solo il contorno: un colore li' vuol dire un oggetto tagliato."""
+        for nome, c in FP.COSTUMI.items():
+            for d in FP.DIREZIONI:
+                for an, k in (("riposo", 0), ("camminata", 0), ("camminata", 3)):
+                    px = FP.figura(c, d, an, k)
+                    tagli = [(x, y) for x in (0, 15) for y in range(30) if px[y][x] not in (0, 1)]
+                    self.assertEqual(tagli, [], f"{nome} {d} {an} {k}")
+
+    def test_amici_tutti_diversi(self):
+        """Ogni amico si riconosce anche senza l'oggetto in mano: due amici non hanno mai la stessa figura."""
+        with open(os.path.join(RADICE, "dati", "amici.json"), encoding="utf-8") as f:
+            dati = json.load(f)
+        amici = {v["nome"]: v for v in dati["amici"].values()}
+        viste = {}
+        for nome, a in amici.items():
+            px = str(FP.figura(FP.costume_npc(a["base"], None, nome).con(accessorio=None)))
+            self.assertNotIn(px, viste, f"{nome} e' uguale a {viste.get(px)}")
+            viste[px] = nome
 
     def test_vesti_diverse_per_nome(self):
         """Chi ha la stessa figura base non veste uguale (le tinte dal nome)."""

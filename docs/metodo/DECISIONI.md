@@ -74,6 +74,8 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D057 | 2026-11-05 | Stile | Fedeltà col metodo dei professionisti: comprimere le distanze e non i segni, 3 segni per edificio, prima la silhouette, direzioni vere fra i luoghi | Cioti | G | valida |
 | D058 | 2026-11-04 | Stile | Sagome e animazioni di battaglia rifatte con un generatore a parti; protagonisti presenti nelle cutscene | Cioti | G | valida |
 | D059 | 2026-11-05 | Stile | Una figura, una forma: il controluce di una presentazione si ricava dalla figura a colori che segue, e ogni oggetto in primo piano si controlla perché non somigli a un simbolo d'interfaccia (bersagli, frecce, cursori) | Claude | G | valida |
+| D131 | 2026-12-23 | Stile | I personaggi in città si riconoscono da fermi, di spalle e senza leggere il nome: teste disegnate a mano per ogni vista, pelle negli stessi toni dei protagonisti, il blu del guado nella palette unica della folla, un costume proprio per ogni amico, un solo oggetto in mano leggibile e intero nelle 16 colonne | Claude | G | valida |
+| D132 | 2026-12-23 | Stile | Di notte le figure sulla mappa prendono la rampa di notte con un terzo di quella di giorno (`colore_figura_notte` in `stile/stile.py`): con la sola rampa di notte bianchi e visi diventavano blu e gli animali bruni sparivano nel selciato; fondali e cutscene restano come prima | Claude | G | valida |
 
 ## 4. Mondo e mappa
 
@@ -133,7 +135,7 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D127 | 2026-12-23 | Grafica | I quattro ritratti hanno viso a tre toni, naso e vesti ombreggiate, e le tre espressioni si distinguono a grandezza naturale; identità, misure e strati restano quelli di D049 | Claude | G | valida |
 | D128 | 2026-12-23 | Battaglia | La parte vuota delle barre è legno scuro (3:1 contro il rosso dei PV) e il fondale ha il bordo capovolto sopra e sotto, perché la scossa non scopra una riga vuota | Claude | G | valida |
 | D130 | 2026-12-23 | Mondo | Una freccia d'oro accanto al protagonista indica sempre, camminando, da che parte va la storia (segnavia, `include/segnavia.h`): segue la strada a piedi svolta per svolta, fino al varco o al posto dove la storia riparte, senza scrivere niente. Select resta per rileggere l'obiettivo | Cioti | G | valida |
-| D131 | 2026-12-23 | Mappa | Ogni superficie dice se ci si cammina: sotto le porte della città continua il suolo della strada, facciate più chiare della strada, gradini di traverso a chi passa, prati chiusi con la siepe su tutti i lati, sentieri di ghiaia nei prati aperti, portoni finti coi battenti chiusi e ingressi veri con la luce. Si controlla con un quiz alla cieca su chi non conosce la mappa | Claude | G | valida |
+| D133 | 2026-12-23 | Mappa | Ogni superficie dice se ci si cammina: sotto le porte della città continua il suolo della strada, facciate più chiare della strada, gradini di traverso a chi passa, prati chiusi con la siepe su tutti i lati, sentieri di ghiaia nei prati aperti, portoni finti coi battenti chiusi e ingressi veri con la luce. Si controlla con un quiz alla cieca su chi non conosce la mappa | Claude | G | valida |
 
 ## 7. Modo di lavorare
 

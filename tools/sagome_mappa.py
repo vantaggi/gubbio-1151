@@ -37,7 +37,7 @@ BIANCO = M("bianco", ("neutri", 3), ("neutri", 4), ("pietra calcarea", 5))
 ORO = M("oro", ("oro e bronzo", 1), ("oro e bronzo", 2), ("oro e bronzo", 3))
 CAMICE = M("camice", ("neutri", 1), ("neutri", 2), ("neutri", 3))
 CAPELLI = M("capelli", ("neutri", 2), ("neutri", 3), ("neutri", 4))
-SCARPE = M("scarpe", ("legno e cuoio", 0), ("legno e cuoio", 1), ("legno e cuoio", 1))
+SCARPE = M("scarpe", ("legno e cuoio", 1), ("legno e cuoio", 2), ("legno e cuoio", 2))   # chiare: il passo si vede
 PALETTE, INDICI, SINGOLI = SB.palette_di([SB.PELLE, BIANCO, ORO, CAMICE, CAPELLI, SCARPE],
                                          [SB.OCCHIO, ("ombra", OMBRA), ("rosso", ("vermiglio comunale", 2))])
 
@@ -64,6 +64,7 @@ def giu(f):
     else:
         piede, su = 0, (1 if f == RESPIRO else 0)
     dy = -su if f < CAMMINATA else su            # la camminata sale nei passaggi, il respiro abbassa
+    da = 0 if f == RESPIRO else dy              # l'asta poggia a terra: nel respiro resta ferma
     c = X0 + 8                                   # il centro della figura
     # i piedi sotto l'orlo: quello avanti sporge di un pixel in basso
     t.parte_nuova("scarpe", "scarpe")
@@ -73,26 +74,29 @@ def giu(f):
     t.parte_nuova("camice", "camice").poligono([(c - 4, 20 + dy), (c + 4, 20 + dy), (c + 5, 30), (c - 5, 30)])
     # il piviale: dalle spalle a campana, aperto al centro; l'orlo ondeggia verso il piede che avanza
     o = piede
-    t.parte_nuova("piviale_s", "bianco").poligono([(c - 1, 17 + dy), (c - 4, 17 + dy), (c - 6 + o, 29 + dy // 2),
+    t.parte_nuova("piviale_s", "bianco").poligono([(c - 1, 17 + dy), (c - 4, 17 + dy), (c - 6 + max(o, 0), 29 + dy // 2),
                                                  (c - 1 + o, 29 + dy // 2)])
     t.parte_nuova("piviale_d", "bianco").poligono([(c, 17 + dy), (c + 4, 17 + dy), (c + 6 + o, 29 + dy // 2),
                                                  (c + 1 + o, 29 + dy // 2)])
     t.dettaglio_linea(c - 1, 18 + dy, c - 2 + o, 28 + dy // 2, ("oro", 2))   # lo stolone d'oro
     t.dettaglio_linea(c + 1, 18 + dy, c + 2 + o, 28 + dy // 2, ("oro", 1))
     # le mani giunte davanti al petto: la sinistra regge il pastorale
-    t.parte_nuova("mano", "pelle").rett(c - 6, 21 + dy, 2, 2)
+    t.parte_nuova("mano", "pelle").rett(c - 6, 21 + da, 2, 2)
     # il pastorale d'oro: l'asta e il riccio in cima
     t.parte_nuova("pastorale", "oro")
-    for y in range(8 + dy, 31):
+    for y in range(8 + da, 31):
         t.punto(c - 6, y)
+        t.dettaglio(c - 6, y, ("oro", 1))
     for x, y in ((-6, 7), (-6, 6), (-5, 5), (-4, 5), (-3, 6), (-3, 7), (-4, 8)):
-        t.punto(c + x, y + dy)
+        t.punto(c + x, y + da)
+        t.dettaglio(c + x, y + da, ("oro", 2))
     # la testa: il viso, la barba corta canuta sotto la bocca, gli occhi
     t.parte_nuova("testa", "pelle").ellisse(c + 0.5, 14 + dy, 3, 3.2)
     t.parte_nuova("barba", "camice").poligono([(c - 2.4, 15.6 + dy), (c + 3.4, 15.6 + dy), (c + 2.4, 17.6 + dy),
                                              (c - 1.4, 17.6 + dy)])
-    t.dettaglio(c - 1, 13 + dy, "occhio")
-    t.dettaglio(c + 2, 13 + dy, "occhio")
+    t.dettaglio_rett(c + 1, 12 + dy, 1, 3, ("pelle", 1))   # in ombra solo l'ultima colonna del viso
+    t.dettaglio(c - 1, 13 + dy, "occhio")                    # gli occhi simmetrici sul viso di 5 pixel
+    t.dettaglio(c + 1, 13 + dy, "occhio")
     t.dettaglio(c + 0.5, 15 + dy, ("pelle", 0))
     # la mitria: due punte bianche, la fascia e la croce d'oro
     t.parte_nuova("mitria", "bianco").poligono([(c - 3, 11.5 + dy), (c + 4, 11.5 + dy), (c + 3, 7 + dy),
@@ -111,15 +115,18 @@ def su(f):
     else:
         piede, sale = 0, (1 if f == RESPIRO else 0)
     dy = -sale if f < CAMMINATA else sale
+    da = 0 if f == RESPIRO else dy              # l'asta poggia a terra: nel respiro resta ferma
     c = X0 + 8
     t.parte_nuova("scarpe", "scarpe")
     for lato in (-1, 1):
         t.rett(c - 3 + (lato > 0) * 4, 30 - (1 if piede == lato else 0), 2, 1)
     t.parte_nuova("pastorale", "oro")
-    for y in range(8 + dy, 31):
+    for y in range(8 + da, 31):
         t.punto(c + 6, y)
+        t.dettaglio(c + 6, y, ("oro", 1))
     for x, y in ((6, 7), (6, 6), (5, 5), (4, 5), (3, 6), (3, 7), (4, 8)):
-        t.punto(c + x, y + dy)
+        t.punto(c + x, y + da)
+        t.dettaglio(c + x, y + da, ("oro", 2))
     o = piede
     t.parte_nuova("piviale", "bianco").poligono([(c - 4, 17 + dy), (c + 4, 17 + dy), (c + 6 + o, 30), (c - 6 + o, 30)])
     # il cappuccio a scudo sulle spalle, d'oro, e lo stolone che scende al centro
@@ -148,6 +155,7 @@ def destra(f):
     else:
         piede, sale = 0, (1 if f == RESPIRO else 0)
     dy = -sale if f < CAMMINATA else sale
+    da = 0 if f == RESPIRO else dy              # l'asta poggia a terra: nel respiro resta ferma
     c = X0 + 7
     apre = abs(piede) * 2                                                   # le gambe a forbice nei contatti
     t.parte_nuova("scarpe", "scarpe")
@@ -158,16 +166,22 @@ def destra(f):
                                                (c - 5 - apre // 2, 29), (c - 4, 21 + dy)])
     t.dettaglio_linea(c + 2, 17 + dy, c + 1 + apre // 2, 28, ("oro", 2))      # lo stolone sul davanti
     # il braccio avanti col pastorale
-    t.parte_nuova("braccio", "bianco").arto([(c + 1, 18 + dy), (c + 3, 21 + dy), (c + 5, 21 + dy)], 2)
-    t.parte_nuova("mano", "pelle").rett(c + 5, 20 + dy, 2, 2)
+    t.parte_nuova("braccio", "bianco").arto([(c + 1, 18 + dy), (c + 3, 21 + dy), (c + 4, 21 + dy)], 2)
+    t.parte_nuova("mano", "pelle").rett(c + 4, 20 + da, 2, 2)
+    # l'asta dritta e il ricciolo, tutto dentro le 16 colonne (prima il ricciolo era tagliato dal bordo)
     t.parte_nuova("pastorale", "oro")
-    for y in range(8 + dy, 31):
-        t.punto(c + 6 + (1 if y > 24 and piede else 0), y)
-    for x, y in ((6, 7), (6, 6), (7, 5), (8, 5), (9, 6), (9, 7), (8, 8)):
-        t.punto(c + x, y + dy)
+    for y in range(7 + da, 31):
+        t.punto(c + 5, y)
+        t.dettaglio(c + 5, y, ("oro", 1))
+    for x, y in ((5, 6), (5, 5), (6, 4), (7, 5), (7, 6)):
+        t.punto(c + x, y + da)
+        t.dettaglio(c + x, y + da, ("oro", 2))
     t.parte_nuova("testa", "pelle").ellisse(c + 1, 14 + dy, 2.8, 3.2)
     t.rett(c + 3.5, 14 + dy, 1, 1)                                            # il naso
     t.parte_nuova("barba", "camice").poligono([(c, 15.6 + dy), (c + 3.4, 15.8 + dy), (c + 2.4, 17.6 + dy), (c + 0.6, 17.6 + dy)])
+    # la nuca canuta: la pelle fin dietro sembrava una seconda faccia
+    t.dettaglio_rett(c - 2, 11 + dy, 2, 5, ("capelli", 1))
+    t.dettaglio_rett(c - 2, 11 + dy, 1, 5, ("capelli", 0))
     t.dettaglio(c + 2, 13 + dy, "occhio")
     t.parte_nuova("mitria", "bianco").poligono([(c - 2, 11.5 + dy), (c + 4, 11.5 + dy), (c + 3, 7 + dy),
                                               (c + 1, 4.5 + dy), (c - 1, 7 + dy)])
