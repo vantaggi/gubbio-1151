@@ -24,7 +24,7 @@ namespace
     // La strada di ogni cella verso la meta: mezzo byte per cella (0 non ancora raggiunta, 1-4 il passo da fare, 5 la
     // meta). Si riempie a onda dalla meta in poi, poche celle per frame.
     constexpr int CELLE_MAX = 107 * 128;
-    constexpr int CODA = 256;               // l'onda piu' larga e' di 116 celle (tests/test_segnavia.py)
+    constexpr int CODA = 256;               // l'onda piu' larga e' di 116 celle (tests/test_mappa_leggibile.py)
     constexpr int ONDA_PER_FRAME = 56;
     constexpr int LETTE_PER_FRAME = 384;
     constexpr int CONTROLLO_OGNI = 24;
