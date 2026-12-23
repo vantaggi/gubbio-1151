@@ -124,6 +124,10 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | D118 | 2026-12-21 | Cutscene | Stacchi senza fotogrammi neri; i colpi mostrano prima com'era e poi il danno, le figure entrano in quadro, le inquadrature dello stesso luogo sono una carrellata sola coi colori che passano dal giorno alla notte (effetti dei copioni di regia) | Claude | G | valida |
 | D119 | 2026-12-21 | Battaglia | L'animazione dice la verità sulle regole: l'attacco fisico di chi usa il fuoco è una bastonata, le fiamme si vedono solo nella mossa di fuoco; chi attacca resta intero nello schermo con l'ombra sotto i piedi | Claude | G | valida |
 | D120 | 2026-12-21 | Mondo | Chi esce da un edificio si ritrova davanti alla sua porta, a 6-10 caselle: il generatore rifiuta un arrivo più lontano (Palazzo dei Consoli e basilica erano a 17 e 23) | Claude | G | valida |
+| D121 | 2026-12-23 | Menu | I riquadri si compongono in memoria e arrivano a schermo al vblank insieme agli sprite, e la pausa ne usa uno solo per tutte le pagine: niente lampi cambiando pagina o chi parla. Al massimo due insieme | Claude | G | valida |
+| D122 | 2026-12-23 | Menu | Gli aiuti dei tasti e le voci non scelte sono in grigio leggibile (almeno 4,5:1); si mostrano solo i tasti che in quel momento funzionano; una battuta finita lo dice con la freccia ▼ | Claude | G | valida |
+| D123 | 2026-12-23 | Grafica | I quattro ritratti hanno viso a tre toni, naso e vesti ombreggiate, e le tre espressioni si distinguono a grandezza naturale; identità, misure e strati restano quelli di D049 | Claude | G | valida |
+| D124 | 2026-12-23 | Battaglia | La parte vuota delle barre è legno scuro (3:1 contro il rosso dei PV) e il fondale ha il bordo capovolto sopra e sotto, perché la scossa non scopra una riga vuota | Claude | G | valida |
 
 ## 7. Modo di lavorare
 

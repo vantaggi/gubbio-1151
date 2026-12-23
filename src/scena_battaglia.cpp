@@ -641,7 +641,7 @@ namespace
             _effetto_bersaglio(bn::sprite_ptr::create(0, 0, bn::sprite_shape_size(32, 32), _effetti_tiles.create_tiles(0),
                                                       _palette_effetti)),
             _titolo(Contesto::DIALOGO, PANNELLO_X, PANNELLO_TITOLO_Y, INCHIOSTRO_SCURO, palette_testo),
-            _voce(Contesto::DIALOGO, PANNELLO_X + 8, PANNELLO_VOCE_Y, INCHIOSTRO_SCURO, palette_testo),
+            _voce(Contesto::DIALOGO, PANNELLO_X, PANNELLO_VOCE_Y, INCHIOSTRO_SCURO, palette_testo),
             _aiuto(Contesto::DIALOGO, PANNELLO_X, PANNELLO_AIUTO_Y, INCHIOSTRO_SCURO, palette_testo),
             _immune(Contesto::HUD, 120 + X_CORRADO - 20, 80 - 30 - 40, INCHIOSTRO_CHIARO, palette_testo),
             _numero(0, 0, INCHIOSTRO_CHIARO, palette_testo, INCHIOSTRO_CONTORNO),

@@ -12,7 +12,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Numeri
 
-- 102 file: 86 scritti a mano (24796 righe), 16 generati (67237 righe).
+- 102 file: 86 scritti a mano (24969 righe), 16 generati (67237 righe).
 - 280 include fra file del progetto.
 - 38 asset, 38 usati.
 - 25 aree, 7 interni con una sola porta; 62 varchi.
@@ -65,6 +65,6 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 - src/main.cpp: include 16 moduli del progetto
 - src/scena_battaglia.cpp: 1560 righe scritte a mano
 - src/scena_battaglia.cpp: include 14 moduli del progetto
-- src/storia_scena.cpp: 1777 righe scritte a mano
+- src/storia_scena.cpp: 1815 righe scritte a mano
 - src/storia_scena.cpp: include 20 moduli del progetto
 - src/titolo.cpp: include 14 moduli del progetto
