@@ -1145,6 +1145,9 @@ def dipingi_soglia(q, x, y, griglia, traverso=False, suoli={}):
     passi = ((-1, 0), (1, 0)) if traverso else ((0, -1), (0, 1))
     if "S" in [di_qua(*p) for p in passi]:
         dipingi_scala(q, x, y, [r.replace(varco, "S") for r in griglia], traverso, suoli)
+        for yy in range(y * 8, y * 8 + 8):          # in ombra come le altre uscite
+            for xx in range(x * 8, x * 8 + 8):
+                q.punto(xx, yy, scuro(q.px[yy][xx], 1))
         return
     X0, Y0 = x * 8, y * 8
     suolo = suolo_accanto(griglia, x, y, traverso, suoli)
