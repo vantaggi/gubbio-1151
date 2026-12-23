@@ -50,7 +50,10 @@ class Porte(unittest.TestCase):
             a0, a1 = passaggio[0] * 8, passaggio[1] * 8 + 8
             for y in range(h * 8):
                 for x in range(w * 8):
-                    if a0 <= (x if lato == "basso" else y) < a1:
+                    if lato != "basso" and x in (4, w * 8 - 5):
+                        soglia = t.px[y][x] == PM.PIETRA_CHIARA
+                        self.assertEqual(soglia or not a0 <= y < a1, True, (lato, x, y))
+                    elif a0 <= (x if lato == "basso" else y) < a1:
                         base = PC.colore_suolo("strada", x, y)
                         self.assertIn(t.px[y][x], (base, PC.scuro(base, 1)), (lato, x, y))
             self.assertEqual(t.elementi["spalle"], 2)

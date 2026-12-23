@@ -347,6 +347,9 @@ def dipingi_tetto(q, px0, px1, py0, py1, tono, n, luce_sx=True, gronda=True, ver
                 c = scuro(c, 1)
             if gronda and y == py1:
                 c = (T, max(0, tono - 3))
+            elif y <= py0 + 1 and not verticale and colmo - py0 >= 8:
+                # l'orlo di coppi chiari in cima alla falda lontana: stacca il tetto dalla strada che gli sta dietro
+                c = (T, min(5, tono + 1)) if y == py0 else (T, max(0, tono - 2))
             elif gronda and y == py1 - 1:
                 c = (T, max(1, tono - 2))
             q.punto(x, y, c)
@@ -1766,6 +1769,25 @@ def dipingi_ingressi(q, a, griglia):
                 tx = x * 8 + 8 if verso > 0 else x * 8 - 6
                 dipingi_tenda(q, tx, tx + 6, y0 - 1, tenda)
             pozza_di_luce(q, y0, y1, x * 8 + 8 if verso > 0 else x * 8 - 1, (verso, 0))
+
+
+def lumi_delle_porte(q, a):
+    """Alle porte della citta' viste di fianco o di spalle, dove l'arco non si vede: una lanterna accesa sulla faccia
+    della torre, ai due capi del passaggio, e la sua luce sul selciato. Di notte la sola fascia d'ombra spariva."""
+    for _, lato, piloni, arco in a.get("porte", {}).values():
+        if lato == "alto":
+            continue
+        x0, x1 = min(x for x, _ in piloni) * 8, max(x for x, _ in piloni) * 8 + 7
+        ax0, ax1 = min(x for x, _ in arco) * 8, max(x for x, _ in arco) * 8 + 7
+        ay0, ay1 = min(y for _, y in arco) * 8, max(y for _, y in arco) * 8 + 7
+        if lato == "basso":
+            _lanterna(q, ax0 - 10, ay1 - 11)
+            _lanterna(q, ax1 + 5, ay1 - 11)
+        else:
+            _lanterna(q, x0 + 4, ay0 - 15)
+            _lanterna(q, x1 - 11, ay0 - 15)
+            pozza_di_luce(q, x0 + 2, x0 + 13, ay0, (0, 1))
+            pozza_di_luce(q, x1 - 13, x1 - 2, ay0, (0, 1))
 
 
 def _solida_cella(c):

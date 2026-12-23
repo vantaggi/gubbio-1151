@@ -772,7 +772,7 @@ def tile_erba(x, y):
     # la sponda: terra e ciuffi d'erba
     if (x + y * 3) % 6 in (0, 1) and y % 3 != 2:
         return 11 if x % 2 else 10
-    return 3 if (x * 2 + y) % 4 else 15
+    return 3 if (x * 2 + y) % 4 else 4
 
 
 def tile_erba_2(x, y):
@@ -2586,6 +2586,7 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
         PC.contorno_selettivo(q)
     PI.apri_portali(q, a)                 # i portoni da cui si entra negli interni: aperti, col vano buio
     if citta:
+        PC.lumi_delle_porte(q, a)
         PC.dipingi_ingressi(q, a, g)      # e il disegno unico degli ingressi: vano luminoso, soglia, lanterna
     elementi["citta"] = dict(q.elementi)
     return q

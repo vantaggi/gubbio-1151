@@ -1048,6 +1048,8 @@ def porta_passante(w, h, lato, passaggio, suolo="strada", origine=(0, 0)):
             c = PC.colore_breccia(X, Y) if suolo == "breccia" else PC.colore_suolo(suolo, X, Y)
             if lungo >= (fondo // 2 if lato == "basso" else 4) and lungo < fondo - 4:
                 c = PC.scuro(c, 1)                        # sotto la volta, col bordo netto
+            if lato != "basso" and lungo in (4, fondo - 5):
+                c = PIETRA_CHIARA                         # la soglia, ai due capi
             t.punto(x, y, c)
     if lato == "basso":
         _torre_di_fronte(t, 0, 0, a0, H, 16)

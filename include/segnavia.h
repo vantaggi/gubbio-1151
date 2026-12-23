@@ -173,14 +173,19 @@ private:
     int _dondola = 0;
     int _attesa_verso = 0;          // i frame prima del prossimo sguardo avanti
     aiuti::Verso _verso = aiuti::Verso::GIU;
+    int8_t _vista = 0;              // fin dove la strada va dritta nel verso indicato, in celle
     int8_t _disegno = -1;           // il verso disegnato, -1 nessuno
     bool _acceso = false;
-    bool _sopra = false;            // un compagno sta dove andrebbe la freccia: sta sopra la testa di Ubaldo
+    int16_t _fx = 0;                // il centro della freccia: dai piedi di Ubaldo o, se _alla_meta, sulla mappa
+    int16_t _fy = 0;
+    aiuti::Verso _indica = aiuti::Verso::GIU;       // il verso disegnato: alla meta quello del varco
+    bool _alla_meta = false;        // il varco si vede: la freccia sta li' sopra
     bool _da_pulire = false;        // la meta e' cambiata: g_strada va azzerata
 
     void _ricomincia(const mondo::Area& a);
     void _allarga(const mondo::Area& a);
     [[nodiscard]] bool _guarda_avanti(const mondo::Esploratore& e, const mondo::Area& a);
+    void _scegli_posto(const mondo::Esploratore& e, const bn::ivector<aiuti::Punto>& compagni);
 };
 
 }

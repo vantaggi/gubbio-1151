@@ -31,6 +31,7 @@ namespace
     constexpr int RESPIRO = 14;             // i frame dopo un cambio d'area o un dialogo: li' il gioco ha gia' da fare
     constexpr int ARRIVO = 5;
     constexpr int PASSI_AVANTI = 7;         // quanto guarda avanti: una svolta si annuncia, non si taglia
+    constexpr int PASSI_STANZA = 40;        // in una stanza la strada si segue fino alla porta
     constexpr int PASSI_VICINO = 2;         // a due celle dalla meta la freccia ha finito
     constexpr int SGUARDO_OGNI = 8;         // i frame fra due sguardi avanti (e fra due cambi di verso)
 
@@ -223,7 +224,8 @@ void Segnavia::_allarga(const mondo::Area& a)
 }
 
 // La strada da qui per al piu' PASSI_AVANTI passi, fin dove si vede dritto: dietro un angolo la freccia indica prima
-// l'angolo, non il muro. False se l'onda non e' ancora arrivata o se si e' gia' alla meta.
+// l'angolo, non il muro. False se l'onda non e' ancora arrivata o se si e' gia' alla meta. Se la meta e' un varco che
+// si vede (in una stanza, che sta tutta sullo schermo, sempre) la freccia va sul varco.
 bool Segnavia::_guarda_avanti(const mondo::Esploratore& e, const mondo::Area& a)
 {
     int w = a.larghezza;
@@ -233,37 +235,97 @@ bool Segnavia::_guarda_avanti(const mondo::Esploratore& e, const mondo::Area& a)
     int vista_x = 0;
     int vista_y = 0;
     int passi = 0;
+    int ultimo = 0;
+    bool dritto = true;
+    bool stanza = w <= 32 && a.altezza <= 22;
+    int limite = stanza ? PASSI_STANZA : PASSI_AVANTI;
+    int s = strada(i);
+    _alla_meta = false;
 
-    if(strada(i) == 0)
+    if(s == 0)
     {
         return false;
     }
 
-    for(int s = strada(i); passi < PASSI_AVANTI && s != ARRIVO; ++passi)
+    for(; passi < limite && s != ARRIVO; ++passi)
     {
+        ultimo = s;
         x += s == 1 ? -1 : (s == 2 ? 1 : 0);
         y += s == 3 ? -1 : (s == 4 ? 1 : 0);
         i += s == 1 ? -1 : (s == 2 ? 1 : (s == 3 ? -w : w));
         s = strada(i);
 
-        if(in_vista(a, mondo::cella_x(e), mondo::cella_y(e), x, y))
+        if(dritto && passi < PASSI_AVANTI)
         {
-            vista_x = x;
-            vista_y = y;
-        }
-        else
-        {
-            passi = PASSI_AVANTI;
+            dritto = in_vista(a, mondo::cella_x(e), mondo::cella_y(e), x, y);
+
+            if(dritto)
+            {
+                vista_x = x;
+                vista_y = y;
+            }
+            else if(! stanza)
+            {
+                break;
+            }
         }
     }
 
-    if(passi < PASSI_VICINO)
+    if(s == ARRIVO && passi < PASSI_VICINO)
     {
         return false;
     }
 
     _verso = aiuti::verso_di(vista_x, vista_y);
+    _vista = int8_t(bn::max(vista_x < 0 ? -vista_x : vista_x, vista_y < 0 ? -vista_y : vista_y));
+
+    if(s == ARRIVO && _meta.tipo == segnavia::Meta::VARCO && (dritto || stanza))
+    {
+        _alla_meta = true;
+        _indica = ultimo == 1 ? aiuti::Verso::SINISTRA : (ultimo == 2 ? aiuti::Verso::DESTRA :
+                  (ultimo == 3 ? aiuti::Verso::SU : aiuti::Verso::GIU));
+        _fx = int16_t((mondo::cella_x(e) + x) * 8 + 4);
+        _fy = int16_t((mondo::cella_y(e) + y) * 8 + 4);
+    }
+
     return true;
+}
+
+// Accanto a Ubaldo, dalla parte della strada; se li' c'e' un compagno un passo piu' in la', finche' la strada va
+// dritta, e solo se non c'e' posto sopra la testa (sulle facciate sembrerebbe indicare una porta).
+void Segnavia::_scegli_posto(const mondo::Esploratore& e, const bn::ivector<aiuti::Punto>& compagni)
+{
+    const Posa& p = POSA[int(_verso)];
+    _indica = _verso;
+
+    for(int k = 0; k < 4; ++k)
+    {
+        int x = p.x + p.dx * k * 14;
+        int y = p.y + p.dy * k * 14;
+        bool libero = true;
+
+        for(const aiuti::Punto& c : compagni)
+        {
+            int dx = c.x - e.x - x;
+            int dy = c.y - 14 - e.y - y;
+            libero = libero && ! (dx > -14 && dx < 14 && dy > -20 && dy < 20);
+        }
+
+        if(libero)
+        {
+            _fx = int16_t(x);
+            _fy = int16_t(y);
+            return;
+        }
+
+        if(k * 14 + 14 > _vista * 8)
+        {
+            break;
+        }
+    }
+
+    _fx = 0;
+    _fy = SOPRA_LA_TESTA;
 }
 
 void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camera, int mezza_x, int mezza_y,
@@ -312,15 +374,10 @@ void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camer
         {
             _attesa_verso = SGUARDO_OGNI;
             _acceso = _guarda_avanti(e, a);
-            // se li' c'e' un compagno la freccia sale sopra la testa di Ubaldo, per non coprirlo
-            const Posa& p = POSA[int(_verso)];
-            _sopra = false;
 
-            for(const aiuti::Punto& c : compagni)
+            if(_acceso && ! _alla_meta)
             {
-                int dx = c.x - e.x - p.x;
-                int dy = c.y - 14 - e.y - p.y;
-                _sopra = _sopra || (dx > -14 && dx < 14 && dy > -20 && dy < 20);
+                _scegli_posto(e, compagni);
             }
         }
     }
@@ -339,7 +396,7 @@ void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camer
         return;
     }
 
-    const Posa& p = POSA[int(_verso)];
+    const Posa& p = POSA[int(_indica)];
 
     if(! _freccia)
     {
@@ -350,9 +407,9 @@ void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camer
         _disegno = -1;
     }
 
-    if(_disegno != int(_verso))
+    if(_disegno != int(_indica))
     {
-        _disegno = int8_t(_verso);
+        _disegno = int8_t(_indica);
         bn::sprite_tiles_ptr tiles = _freccia->tiles();
         bn::span<bn::tile> vram = *tiles.vram();
 
@@ -372,8 +429,8 @@ void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camer
     // sempre intera sullo schermo, anche quando la camera sta ancora raggiungendo Ubaldo
     int cx = camera.x().right_shift_integer();
     int cy = camera.y().right_shift_integer();
-    int x = e.x + (_sopra ? 0 : p.x) + p.dx * k - mezza_x;
-    int y = e.y + (_sopra ? SOPRA_LA_TESTA : p.y) + p.dy * k - mezza_y;
+    int x = (_alla_meta ? 0 : e.x) + _fx + p.dx * k - mezza_x;
+    int y = (_alla_meta ? 0 : e.y) + _fy + p.dy * k - mezza_y;
     _freccia->set_position(bn::max(cx - BORDO_X, bn::min(cx + BORDO_X, x)), bn::max(cy - BORDO_Y, bn::min(cy + BORDO_Y, y)));
     _freccia->set_visible(true);
 }

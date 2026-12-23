@@ -1382,7 +1382,13 @@ void Esplorazione::_crea_cartello(int varco)
         largo = l2 > largo ? l2 : largo;
     }
 
-    aiuti::Rettangolo r = aiuti::posto_del_cartello(largo, due, _rettangolo_del_giocatore());
+    // non copre ne' Ubaldo ne' il varco verso cui sta andando
+    aiuti::Rettangolo libero = _rettangolo_del_giocatore();
+    int varco_x = schermo_x(_centri[varco].x);
+    int varco_y = schermo_y(_centri[varco].y);
+    libero = { bn::min(libero.x0, varco_x - 8), bn::min(libero.y0, varco_y - 8), bn::max(libero.x1, varco_x + 8),
+               bn::max(libero.y1, varco_y + 8) };
+    aiuti::Rettangolo r = aiuti::posto_del_cartello(largo, due, libero);
     int w = r.x1 - r.x0 + 1;
     int h = r.y1 - r.y0 + 1;
     _cartello.reset();
