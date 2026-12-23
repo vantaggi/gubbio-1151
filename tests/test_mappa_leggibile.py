@@ -98,6 +98,25 @@ class Prati(unittest.TestCase):
         G.chiudi_aiuole(a)
         self.assertEqual(prati_senza_siepe(a), [])
 
+    def test_l_aiuola_non_sembra_prato(self):
+        def scuri(colore):
+            return sum(colore(x, y)[1] <= 1 for y in range(16) for x in range(16)) / 256
+        q = PC.Quadro(2, 2)
+        for y in range(2):
+            for x in range(2):
+                PC.dipingi_aiuola(q, x, y)
+        self.assertGreater(scuri(lambda x, y: q.px[y][x]), scuri(lambda x, y: PC.colore_verde("prato", x, y)) + 0.25)
+
+    def test_le_uscite_della_gola_hanno_il_cordolo(self):
+        for nome in sorted(G.AREE_GOLA):
+            g = aree()[nome]["griglia"]
+            for y, r in enumerate(g):
+                for x, c in enumerate(r):
+                    if c in G.VARCHI and c != "I":
+                        dentro = [xx for xx in (x - 1, x + 1) if 0 <= xx < len(r) and r[xx] != c]
+                        nome_tile = G.TILE_FONDALI[G.tile_per_cella(g, x, y, "gola")][0]
+                        self.assertEqual(nome_tile.startswith("GHIAIA_SOGLIA"), bool(dentro), (nome, x, y, nome_tile))
+
     def test_i_sentieri_arrivano(self):
         con_sentiero = [a for a in aree().values() if a.get("sentieri")]
         self.assertGreaterEqual(len(con_sentiero), 2)
