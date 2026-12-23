@@ -71,7 +71,7 @@ def gioca(nome, argomenti, giocatore, rom, dove, foto=None):
                                stderr=subprocess.STDOUT)
     testo = open(log, encoding="utf-8", errors="replace").read()
     esito = re.search(r"ESITO (.*)", testo)
-    buona = r.returncode == 0 and esito is not None and "finita 1 titoli 1 errori 0" in esito.group(1)
+    buona = r.returncode == 0 and esito is not None and "finita 1 titoli 1 errori 0 guida 0 " in esito.group(1)
     return nome, buona, esito.group(1) if esito else "non finita", testo, time.perf_counter() - t0
 
 

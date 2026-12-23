@@ -12,8 +12,8 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Numeri
 
-- 102 file: 86 scritti a mano (25335 righe), 16 generati (69111 righe).
-- 280 include fra file del progetto.
+- 104 file: 88 scritti a mano (26050 righe), 16 generati (69481 righe).
+- 286 include fra file del progetto.
 - 38 asset, 38 usati.
 - 25 aree, 7 interni con una sola porta; 62 varchi.
 
@@ -27,7 +27,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | `include/colonna_sonora.h` | `tools/genera_colonna_sonora.py` | 293 |
 | `include/compagni.h` | `tools/sagome_compagni.py` | 428 |
 | `include/folla.h` | `tools/genera_folla.py` | 1365 |
-| `include/mondo.h` | `tools/genera_mondo.py` | 18860 |
+| `include/mondo.h` | `tools/genera_mondo.py` | 19230 |
 | `include/regia.h` | `tools/genera_regia.py` | 22848 |
 | `include/stile/cornice.h` | `stile/esporta_cpp.py` | 77 |
 | `include/stile/font.h` | `stile/esporta_cpp.py` | 169 |
@@ -42,7 +42,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 | Header | Inclusi da |
 | :-- | --: |
-| `include/game_state.h` | 19 |
+| `include/game_state.h` | 20 |
 | `include/storia_logica.h` | 19 |
 | `include/tabella.h` | 17 |
 | `include/audio.h` | 14 |
@@ -61,7 +61,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 - include/battaglia.h: 1101 righe scritte a mano
 - include/storia_logica.h: 1225 righe scritte a mano
-- src/esplorazione.cpp: 1529 righe scritte a mano
+- src/esplorazione.cpp: 1580 righe scritte a mano
 - src/main.cpp: include 16 moduli del progetto
 - src/scena_battaglia.cpp: 1737 righe scritte a mano
 - src/scena_battaglia.cpp: include 14 moduli del progetto

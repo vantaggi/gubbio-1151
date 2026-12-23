@@ -11,6 +11,8 @@ mura alto
 mura destra
 # Il Teatro sta nel prato, fuori dalla citta'.
 prato
+# La strada bianca fra le due porte, che passa davanti alla cavea.
+sentiero A B
 # Gli alberi a macchie e radure, mai in fila.
 alberi 0.3
 riferimento 31 31

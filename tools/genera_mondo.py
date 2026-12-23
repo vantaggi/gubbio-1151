@@ -67,6 +67,7 @@ a un varco, e dopo averli posati ogni varco resta raggiungibile da ogni spawn.
 """
 import glob
 import hashlib
+import heapq
 import io
 import math
 import pickle
@@ -328,6 +329,13 @@ def tile_varco(x, y):
     return 4 if (x + y) % 2 else 3
 
 
+def tile_tappeto_uscita(x, y):
+    # il tappeto davanti all'uscita di una chiesa, come negli altri interni: da li' si torna fuori
+    if y == 0:
+        return 9
+    return 6 if y == 7 else (8 if (x + y * 2) % 4 == 0 else 7)
+
+
 def tile_ingresso(x, y):
     # gradini che scendono nel buio della gola
     return [2, 1, 1, 1][(y + x // 4) % 4] if y < 6 else 1
@@ -429,14 +437,13 @@ def tile_lastrico(x, y):
     sfalsa = 4 if (y // 8) % 2 else 0
     if y % 8 == 7 or (x + sfalsa) % 8 == 7:
         return 3
-    return 5 if (x + y) % 11 == 0 else 4
+    return 4
 
 
 def tile_corso(x, y):
-    # un corso di pietra piu' scura, a conci stretti, che taglia il lastricato
-    if y in (0, 7):
-        return 2
-    return 3 if x % 4 == 3 else 2 if (x + y) % 5 == 0 else 3
+    # un corso di lastre strette che taglia il pavimento della chiesa: solo il filo un tono sotto (a fascia scura
+    # sembrava un gradino o una parete bassa)
+    return 3 if y in (0, 7) or x % 8 == 7 else 4
 
 
 def tile_vialetto(x, y):
@@ -533,8 +540,8 @@ def tile_lastrico_2(x, y):
 def tile_lastrico_3(x, y):
     sfalsa = 4 if (y // 8) % 2 else 0
     if y % 8 == 7 or (x + sfalsa) % 8 == 7:
-        return 2
-    return 3 if (x * 3 + y * 5) % 13 == 0 else 4
+        return 3
+    return 4
 
 
 def tile_prato(x, y):
@@ -595,12 +602,14 @@ def tile_chiostro(x, y):
 
 
 def tile_panca(x, y):
-    # una panca di legno vista dall'alto: seduta e schienale, l'ombra sotto
-    if y in (1, 2):
+    # una panca di legno in 3/4: la seduta chiara, la faccia davanti scura, l'ombra a terra
+    if y == 0:
         return 14
-    if 3 <= y <= 5:
+    if y <= 3:
         return 15
-    return 2 if y == 6 else 4
+    if y <= 6:
+        return 1 if y == 6 or x == 7 else 14
+    return 2
 
 
 def tile_candeliere(x, y):
@@ -633,12 +642,14 @@ def tile_roccia(x, y):
 
 
 def tile_miasma(x, y):
-    # la nebbia verde bassa sul selciato: fitta, a fiocchi di due verdi, le pietre si vedono appena
-    if (x * 3 + y * 5) % 4 == 0 or (x + 2 * y) % 5 == 0:
+    # la nebbia verde bassa sulla via: fiocchi chiari a onde, e sotto la ghiaia si vede (piena sembrava la sponda
+    # d'erba, dove non si va)
+    onda = (y + (1 if x in (2, 3, 4, 5) else 0)) % 4
+    if onda == 0:
         return 11
-    if (x + y) % 2 == 0:
-        return 10
-    return tile_strada(x, y)
+    if onda == 1 and x % 4 != 3:
+        return 10 if x % 2 else 11
+    return tile_ghiaia(x, y)
 
 
 def _strati(x, y, rossa):
@@ -646,10 +657,10 @@ def _strati(x, y, rossa):
     giunto_1 = 2 + (1 if 3 <= x <= 5 else 0)
     giunto_2 = 6 - (1 if x <= 1 else 0)
     if y in (giunto_1, giunto_2):
-        return 6 if rossa else 3
-    if rossa:
-        return 8 if y < giunto_1 else (7 if (x + y) % 5 else 9)
-    return 5 if y < giunto_1 else (4 if (x * 3 + y) % 7 else 9)
+        return 6
+    if not rossa and y == giunto_1 + 1:
+        return 3 if (x * 3 + y) % 7 else 15       # la bianca e' una vena sottile: a fasce intere sembrava acqua
+    return 8 if y < giunto_1 else (7 if (x + y) % 5 else 9)
 
 
 def tile_rupe(x, y):
@@ -677,6 +688,15 @@ def tile_rupe_piede(x, y):
         return 1 if y == 7 and x % 3 == 0 else 14
     if y >= 4:
         return 11 if (x + y) % 2 else 10
+    return _strati(x, y, True)
+
+
+def tile_rupe_ciglio(x, y):
+    # il ciglio sotto la via: l'orlo di pietra in luce, poi la rupe che scende in ombra: di li' non si passa
+    if y == 0:
+        return 5 if x % 5 else 4
+    if y <= 2:
+        return 1
     return _strati(x, y, True)
 
 
@@ -723,10 +743,28 @@ def tile_lapide(x, y):
 
 
 def tile_ghiaia(x, y):
-    # la ghiaia della via, nell'ombra della gola: un tono sotto la scaglia bianca, coi sassi chiari
-    if (x * 5 + y * 3) % 7 == 0:
+    # la ghiaia della via: la superficie piu' chiara della gola, cosi' si vede dove si cammina (23 dic 2026)
+    return 3 if (x * 3 + y * 7) % 5 == 0 else 4
+
+
+def tile_ghiaia_ombra(x, y):
+    # il varco della gola: la stessa ghiaia in ombra, come alle uscite della citta' (a strisce in piedi sembrava una
+    # palizzata, e quattro revisori su quattro l'hanno presa per un muro: 23 dic 2026)
+    # coi sassi della via, che senza sembrava una pozza d'acqua
+    if (x, y) in ((2, 2), (3, 2), (6, 6), (7, 6)):
+        return 1
+    if (x, y) in ((2, 1), (6, 5)):
         return 4
-    return 3 if (x * 3 + y * 7) % 4 else 2
+    return 2 if (x * 3 + y * 7) % 5 == 0 else 3
+
+
+def tile_ghiaia_soglia_d(x, y):
+    # dove comincia l'ombra del varco, il cordolo chiaro delle uscite della citta' (varco a destra)
+    return 5 if x == 0 else 1 if x == 1 else tile_ghiaia_ombra(x, y)
+
+
+def tile_ghiaia_soglia_s(x, y):
+    return 5 if x == 7 else 1 if x == 6 else tile_ghiaia_ombra(x, y)
 
 
 def tile_ghiaia_2(x, y):
@@ -734,31 +772,30 @@ def tile_ghiaia_2(x, y):
     if (x, y) in ((2, 2), (5, 5), (6, 1), (3, 2), (6, 5)):
         return 2
     if (x, y) in ((1, 2), (2, 1), (4, 5), (5, 4), (5, 1)):
-        return 4
-    return 3 if (x + y * 3) % 5 else 2
+        return 5
+    return 4 if (x + y * 3) % 7 else 3
 
 
 def tile_terra(x, y):
     # la terra battuta, coi sassolini
     if (x * 7 + y * 5) % 11 == 0:
         return 4
-    return 15 if (x + y * 2) % 5 else 14
+    return 4 if (x + y * 2) % 3 else 3
 
 
 def tile_erba(x, y):
     # la sponda: terra e ciuffi d'erba
-    if (x + y * 3) % 6 in (0, 1) and y % 3 != 2:
-        return 11 if x % 2 else 10
-    return 15 if (x * 2 + y) % 4 else 14
+    # (la stessa ghiaia della via con pochi ciuffi: piu' fitta sembrava il piede della rupe, dove non si va)
+    if (x, y) in ((1, 2), (2, 1), (2, 2), (3, 2), (5, 6), (6, 5), (6, 6), (7, 6)):
+        return 10 if y in (2, 6) else 11
+    return tile_ghiaia(x, y)
 
 
 def tile_erba_2(x, y):
-    # la sponda piu' fitta: felci a ventaglio
-    if abs(x - 3.5) + (7 - y) * 0.6 < 4 and (x + y) % 2 == 0:
-        return 11
-    if (x * 3 + y) % 4 == 0:
-        return 10
-    return 15 if (x + y) % 3 else 14
+    # la stessa sponda con una felce a ventaglio
+    if 3 <= y <= 6 and abs(x - 3.5) + (6 - y) * 0.6 < 3 and (x + y) % 2 == 0:
+        return 11 if y < 5 else 10
+    return tile_ghiaia(x, y)
 
 
 def tile_acqua(x, y):
@@ -797,24 +834,22 @@ def tile_canaletta(x, y):
 
 def tile_ponte(x, y):
     # il ponticello di legno: le assi di traverso alla via, la luce a sinistra, il giunto scuro
-    if x % 3 == 2:
+    if x % 4 == 3:
         return 14
-    if (x // 3 * 3 + y) % 7 == 0:
-        return 15
-    return 9 if x % 3 == 0 else 15
+    return 15 if x % 4 == 2 or (x // 4 * 3 + y) % 7 == 0 else 9
 
 
 def tile_ponte_sponda(x, y):
     # il corrimano del ponticello a monte: un tronco scuro, sotto le assi
-    if y <= 1:
-        return 1 if y == 0 else 14
+    if y <= 2:
+        return (13, 1, 14)[y]             # l'acqua sotto, poi il tronco
     return tile_ponte(x, y)
 
 
 def tile_ponte_sponda_giu(x, y):
     # il corrimano a valle, coi pioli che scendono nell'acqua
-    if y >= 6:
-        return 14 if y == 6 else 1
+    if y >= 5:
+        return (14, 1, 13)[y - 5]
     return tile_ponte(x, y)
 
 
@@ -852,16 +887,11 @@ def tile_contrafforte(x, y):
 
 
 def _arco_gola(x, y, lato):
-    """L'arco del contrafforte visto dall'alto: i conci della ghiera di traverso, la luce da sinistra."""
-    if lato < 0 and x <= 1:
-        return 5 if x == 1 else 2
-    if lato > 0 and x >= 6:
-        return 3 if x == 6 else 1
-    if y % 4 == 0 and (x + (y // 4) * 3) % 6 != 0:
-        return 3
-    if (x + (y // 4) * 3) % 6 == 0:
-        return 3
-    return 4 if (x + y) % 7 else 5
+    """Sotto l'arco del contrafforte la via continua: la stessa ghiaia, un tono sotto, col bordo netto dell'ombra. A
+    conci sembrava un muro che tagliava la strada (23 dic 2026)."""
+    if (lato < 0 and x == 0) or (lato > 0 and x == 7):
+        return 2
+    return 3 if (x * 3 + y * 7) % 5 == 0 or (x + y) % 2 else 4
 
 
 def tile_arco_gola(x, y):
@@ -955,10 +985,10 @@ def tile_cero(x, y):
 
 
 def tile_muro_interno(x, y):
-    # la parete di una chiesa vista dall'alto: conci chiari e grossi
+    # la parete di una chiesa vista dall'alto: conci un tono piu' scuri del pavimento, cosi' si vede dove finisce
     if y % 4 == 3 or (x + (y // 4) * 4) % 8 == 7:
-        return 3
-    return 4
+        return 2
+    return 3
 
 
 def tile_vuoto(x, y):
@@ -1059,6 +1089,11 @@ TILE_FONDALI = [
     ("ACQUEDOTTO_CORNICE", tile_acquedotto_cornice),
     ("ACQUEDOTTO_PILASTRO", tile_acquedotto_pilastro),
     ("ACQUEDOTTO_BASE", tile_acquedotto_base),
+    ("RUPE_CIGLIO", tile_rupe_ciglio),
+    ("GHIAIA_OMBRA", tile_ghiaia_ombra),
+    ("GHIAIA_SOGLIA_S", tile_ghiaia_soglia_s),
+    ("GHIAIA_SOGLIA_D", tile_ghiaia_soglia_d),
+    ("TAPPETO_USCITA", tile_tappeto_uscita),
 ] + [(f"ACQUEDOTTO_ARCO_{c}{r}", _tile_arco_acquedotto(c, r)) for r in range(2) for c in range(3)] + [
     (f"ACQUEDOTTO_LONTANO_{p}", _tile_lontano(p)) for p in range(2, 8)
 ]
@@ -1079,6 +1114,8 @@ def tile_della_gola(griglia, x, y, c):
     if c == "#":
         if g(x, y + 1) in CALPESTABILI_GOLA:
             return "RUPE_PIEDE"
+        if g(x, y - 1) in CALPESTABILI_GOLA:
+            return "RUPE_CIGLIO"
         vicino_alla_via = any(g(x, y + k) in CALPESTABILI_GOLA for k in (1, 2, 3))
         if caso < (0.22 if vicino_alla_via else 0.05):
             return "EDERA"
@@ -1157,6 +1194,14 @@ def tile_per_cella(griglia, x, y, del_monte=False, monte=None):
         mx, my = {"alto": (x, y - 1), "basso": (x, y + 1)}.get(monte, (x + 1, y))
         if 0 <= my < len(griglia) and mx < len(griglia[0]) and griglia[my][mx] == "M":
             return INDICE_TILE["SUOLO_OMBRA" if c == "." else "STRADA_OMBRA"]
+    if del_monte == "gola" and c in VARCHI and c != "I":
+        if x > 0 and griglia[y][x - 1] != c:
+            return INDICE_TILE["GHIAIA_SOGLIA_D"]
+        if x + 1 < len(griglia[0]) and griglia[y][x + 1] != c:
+            return INDICE_TILE["GHIAIA_SOGLIA_S"]
+        return INDICE_TILE["GHIAIA_OMBRA"]
+    if del_monte == "gola" and c == "S":
+        return INDICE_TILE["GHIAIA_2" if pseudo(x, y, 24) < 0.4 else "GHIAIA"]
     if c in VARCHI:
         return INDICE_TILE["INGRESSO" if c == "I" else "VARCO"]
     nome = CELLE[c][0]
@@ -1323,6 +1368,9 @@ def leggi_area(nome_file, testo):
                 a["alberi"] = float(t[1])
                 if len(t) > 2:
                     a["alberi_margine"] = int(t[2])
+            elif t[0] == "sentiero":
+                # "sentiero A B": la ghiaia nel prato dal varco A al varco B; "sentiero A sagrato": fino al lastricato
+                a.setdefault("sentieri", []).append((t[1], t[2]))
             elif t[0] == "sagrato":
                 a["sagrato"] = int(t[1])
             elif t[0] == "a_mano":
@@ -2189,18 +2237,27 @@ def _disegna_area(a, mondo):
         for ty, riga in enumerate(tela.tagli()):
             for tx, pix in enumerate(riga):
                 tile_di[(fx0 + tx, fy0 + ty)] = pix
+    suoli = {"b": "breccia", **SUOLI_RIDIPINTI}
+    if a["id"] in AREE_DEL_MONTE:
+        suoli[","] = "breccia"
     for lettera, (nome, lato, piloni, arco) in a.get("porte", {}).items():
         celle = piloni + arco
+        # il suolo della strada che arriva alla porta: sotto la volta continua quello
+        davanti = [a["griglia"][y + dy][x + dx] for x, y in arco for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))
+                   if 0 <= x + dx < w and 0 <= y + dy < h and (x + dx, y + dy) not in celle]
+        davanti = [suoli[c] for c in davanti if c in suoli]
+        suolo = max(sorted(set(davanti)), key=davanti.count) if davanti else "strada"
         x0, y0 = min(x for x, _ in celle), min(y for _, y in celle)
         pw, ph = max(x for x, _ in celle) - x0 + 1, max(y for _, y in celle) - y0 + 1
-        if lato == "alto":
-            # giro 7 della fedelta': la torre di fronte, col grande arco; copre anche il varco sotto l'arco
-            xs = [x for x, _ in arco]
-            tela = PM.porta_frontale(pw, ph, (min(xs) - x0, max(xs) - x0))
-            celle = celle + [(x, y) for y in range(y0, y0 + ph) for x in range(x0, x0 + pw)
-                             if a["griglia"][y][x] == lettera]
+        # la torre copre anche il varco sotto l'arco
+        celle = celle + [(x, y) for y in range(y0, y0 + ph) for x in range(x0, x0 + pw) if a["griglia"][y][x] == lettera]
+        if lato in ("alto", "basso"):
+            xs = [x - x0 for x, _ in arco]
+            tela = (PM.porta_frontale(pw, ph, (min(xs), max(xs))) if lato == "alto"      # giro 7 della fedelta'
+                    else PM.porta_passante(pw, ph, lato, (min(xs), max(xs)), suolo, (x0, y0)))
         else:
-            tela = PM.porta_della_citta(pw, ph, lato)
+            ys = [y - y0 for _, y in arco]
+            tela = PM.porta_passante(pw, ph, lato, (min(ys), max(ys)), suolo, (x0, y0))
         elementi["porta:" + nome] = tela.elementi
         for ty, riga in enumerate(tela.tagli()):
             for tx, pix in enumerate(riga):
@@ -2244,6 +2301,8 @@ def _disegna_area(a, mondo):
                 indice = tile_per_cella(a["griglia"], x, y, del_monte(a), a.get("monte"))
                 if a.get("interno") and TILE_FONDALI[indice][0] not in ("MURO_FRONTE",) and a["griglia"][y][x] == "#":
                     indice = INDICE_TILE["MURO_INTERNO"]
+                if a.get("interno") and a["griglia"][y][x] in VARCHI:
+                    indice = INDICE_TILE["TAPPETO_USCITA"]
                 pix = _tile(TILE_FONDALI[indice][1])
             celle[(x, y)] = pix
     # lo standard grafico (pezzo EDI, tools/pittore_citta.py): case, suolo, vita, ombre e contorni, in pixel
@@ -2307,10 +2366,15 @@ def ridipingi_monte(q, g, w, h):
             if c in "b,":
                 # la ghiaia degli stradoni e la strada bianca del Bottaccione
                 PC.dipingi_breccia(q, x, y, g)
-            elif c in "mM":
+            elif c == "M":
+                # il capo di un gradone sul ciglio del sentiero: un masso nell'erba (due massi e i gradini di pietra
+                # in mezzo sembravano una colonna caduta)
+                nella_ghiaia = any(0 <= xx < w and g[y][xx] in "b," for xx in (x - 1, x + 1))
+                PC.dipingi_roccia(q, x, y, (x + y) % 3, nella_ghiaia)
+            elif c == "m":
                 PC.dipingi_muretto(q, x, y, g)
             elif c == "S":
-                PC.dipingi_scala(q, x, y, g)
+                PC.dipingi_scala(q, x, y, g, "sterrato" if PC.di_traverso(g, x, y, "SM", lambda xx, yy: not solida(g[yy][xx])) else False)
     for y in range(h):
         for x in range(w):
             c = g[y][x]
@@ -2352,6 +2416,8 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
             c = g[y][x]
             if not solida(c):
                 tipo, alto = "suolo", 0
+            elif c in "Tur":
+                tipo, alto = TIPO_CELLA[c]     # anche dentro il rettangolo di un monumento (il prato del Teatro)
             elif (x, y) in occupate:
                 tipo, alto = "edificio", 32
             elif c == "#" and citta:
@@ -2392,17 +2458,17 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
                     dettaglio = PC.DETTAGLI_SUOLO[int(PC.h32(x, y, 42) * len(PC.DETTAGLI_SUOLO))]
                     dettaglio(q, x * 8 + 2, y * 8 + 3)
                     q.conta("dettaglio_suolo")
-        # scale, soglie, bracieri, fontana (il varco sotto l'arco di una torre di fronte lo dipinge la torre)
-        sotto_le_torri = {(x, y) for _, (_, lato, piloni, arco) in a.get("porte", {}).items() if lato == "alto"
+        # scale, soglie, bracieri, fontana (il varco sotto l'arco di una porta lo dipinge la sua torre)
+        sotto_le_torri = {(x, y) for _, (_, lato, piloni, arco) in a.get("porte", {}).items()
                           for x in range(min(c[0] for c in piloni + arco), max(c[0] for c in piloni + arco) + 1)
                           for y in range(min(c[1] for c in piloni + arco), max(c[1] for c in piloni + arco) + 1)}
         for y in range(h):
             for x in range(w):
                 c = g[y][x]
                 if c == "S":
-                    PC.dipingi_scala(q, x, y, g)
+                    PC.dipingi_scala(q, x, y, g, PC.di_traverso(g, x, y, "S", calpestabile, VARCHI), SUOLI_RIDIPINTI)
                 elif c in VARCHI and c != "I" and (x, y) not in sotto_le_torri:
-                    PC.dipingi_soglia(q, x, y)
+                    PC.dipingi_soglia(q, x, y, g, PC.di_traverso(g, x, y, c, calpestabile), SUOLI_RIDIPINTI)
                 elif c == "Q":
                     PC.dipingi_lampione(q, x, y)
                 elif c == "V":
@@ -2411,22 +2477,41 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
                     PC.dipingi_parapetto(q, x, y, g, calpestabile)
                 elif c == "W" and (x, y) not in occupate:
                     PC.dipingi_mura(q, x, y, g, calpestabile)
+        PC.tetti_sotto_il_belvedere(q, g)
+        # il piede delle facciate dei monumenti sulla via
+        for y in range(h - 1):
+            for x in range(w):
+                murato = g[y][x] == "d" and all(q.px[y * 8 + yy][x * 8 + xx][0] == PC.P for yy in range(8) for xx in range(8))
+                if (g[y][x] in "CP" or murato) and calpestabile(x, y + 1) and (x, y) in occupate:
+                    PC.zoccolo(q, x, y)
         fontana = [(x, y) for y in range(h) for x in range(w) if g[y][x] == "F"]
         if fontana:
             fx0, fy0 = min(x for x, _ in fontana), min(y for _, y in fontana)
             PC.dipingi_fontana(q, fx0, fy0, max(x for x, _ in fontana) - fx0 + 1, max(y for _, y in fontana) - fy0 + 1)
-        # il verde dei giardini
+        # il verde dei giardini (la ghiaia dei sentieri nel prato ha un motivo di 16 pixel: i cigli costano tile)
         for y in range(h):
             for x in range(w):
                 c = g[y][x]
                 if c in "NZ":
+                    passo = 32
+                    if c == "Z" and a.get("sentieri"):
+                        ciglio = any(g[y + dy][x + dx] == "N" for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                                     if 0 <= x + dx < w and 0 <= y + dy < h)
+                        passo = 8 if ciglio else 16
                     for yy in range(y * 8, y * 8 + 8):
                         for xx in range(x * 8, x * 8 + 8):
-                            q.px[yy][xx] = PC.colore_verde("prato" if c == "N" else "ghiaia", xx, yy)
+                            q.px[yy][xx] = PC.colore_verde("prato", xx, yy) if c == "N" else \
+                                PC.colore_verde("ghiaia", xx % passo, yy % passo)
+                    if c == "Z":
+                        PC.dipingi_bordo_sentiero(q, x, y, g)
                 elif c == "Y":
                     PC.dipingi_siepe(q, x, y, g)
                 elif c == "D":
                     PC.dipingi_aiuola(q, x, y)
+        vasca = [(x, y) for y in range(h) for x in range(w) if g[y][x] == "v"]
+        if vasca:
+            vx0, vy0 = min(x for x, _ in vasca), min(y for _, y in vasca)
+            PC.dipingi_vasca(q, vx0, vy0, max(x for x, _ in vasca) - vx0 + 1, max(y for _, y in vasca) - vy0 + 1)
         # 2. le case: prima tutti i tetti, poi le facciate
         case = PC.dividi_in_case(g, case_celle, calpestabile, PC.VIE_DEL_MORTO.get(a["id"], 0.3))
         coperte = set()
@@ -2492,9 +2577,16 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
         PC.ombre_dei_tetti(q)
         # 3. la vita
         PC.vita_delle_case(q, case, a["id"], len(a["id"]))
-        PC.panni_stesi(q, g, calpestabile, case_celle, a["id"])
+        PC.festoni_agli_imbocchi(q, g, calpestabile, case_celle, a["id"])
     if a["id"] in AREE_DEL_MONTE:
         ridipingi_monte(q, g, w, h)
+        torri = {c for _, _, piloni, arco in a.get("porte", {}).values() for c in piloni + arco}
+        for y in range(h):
+            for x in range(w):
+                # il varco aperto in cima o in fondo a una strada; quello sotto una porta lo dipinge la torre
+                if g[y][x] in VARCHI and not any((x + i, y + j) in torri for i, j in
+                                                 [(k, 0) for k in range(-7, 8)] + [(0, k) for k in range(-7, 8)]):
+                    PC.dipingi_scala(q, x, y, [r.replace(g[y][x], "S") for r in g])
     # gli alberi, in citta' e sul monte: sul suolo che c'e' sotto (prato, lastrico, bosco)
     for k, (x0, y0, aw, ah, c) in enumerate(alberi_dell_area(g)):
         for y in range(y0, y0 + ah):
@@ -2517,6 +2609,9 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
     if citta:
         PC.contorno_selettivo(q)
     PI.apri_portali(q, a)                 # i portoni da cui si entra negli interni: aperti, col vano buio
+    PC.lumi_delle_porte(q, a)
+    if "banco_montano" in a.get("edifici", {}):
+        PC.muro_sopra_il_banco(q, *a["edifici"]["banco_montano"][:3])
     if citta:
         PC.dipingi_ingressi(q, a, g)      # e il disegno unico degli ingressi: vano luminoso, soglia, lanterna
     elementi["citta"] = dict(q.elementi)
@@ -2576,14 +2671,14 @@ def indicizza_tile(q, x, y, a):
         if not mancano:
             migliore = (0, b, {})
             break
-        mappa = {c: min(banco[1:], key=lambda k: _distanza(c, k)) for c in mancano}
-        costo = sum(_distanza(c, m) for c, m in mappa.items())
+        mappa = {c: min(banco[1:], key=lambda k: _distanza(c, k) * (1 if k[0] == c[0] else 4)) for c in mancano}
+        costo = sum(_distanza(c, m) * (1 if m[0] == c[0] else 4) for c, m in mappa.items())   # C1: prima la stessa rampa
         if migliore is None or costo < migliore[0]:
             migliore = (costo, b, mappa)
     costo, b, mappa = migliore
     if mappa:
         chiave = a["id"] + (":" + a["variante"] if a.get("variante") else "")     # le varianti contano a parte
-        COMPROMESSI.setdefault(chiave, []).append((x, y, costo))
+        COMPROMESSI.setdefault(chiave, []).append((x, y, sum(_distanza(c, m) for c, m in mappa.items())))
     banco = BANCHI_FONDALI[b]
     indice = {c: banco.index(c, 1) for c in banco[1:]}
     return b, [[indice[mappa.get(c, c)] for c in r] for r in pix]
@@ -2763,6 +2858,11 @@ def controlla(aree, mondo):
                 if not vicini & visti:
                     raise ErroreMondo(f"{a['file']}:{n}: il varco '{lettera}' non si raggiunge "
                                       f"camminando dallo spawn {s}")
+
+    # i sentieri dichiarati si vedono tutti
+    for a in aree:
+        for da, verso in a.get("sentieri_mancati", []):
+            raise ErroreMondo(f"{a['file']}: il sentiero {da} {verso} non arriva")
 
 
 def controlla_vicinanze(a):
@@ -3216,6 +3316,78 @@ def apri_ingressi(a):
     a["griglia"] = ["".join(r) for r in g]
 
 
+def traccia_sentieri(a):
+    """Le righe 'sentiero': nel prato aperto la strada di ghiaia ('Z', si cammina come sull'erba) dice da che parte
+    andare. Larga 4 come i varchi, la piu' corta con meno svolte; toglie i pochi alberi che incontra."""
+    g = [list(r) for r in a["griglia"]]
+    w, h = a["larghezza"], a["altezza"]
+
+    def centro(lettera):
+        celle = [(x, y) for y in range(h) for x in range(w) if g[y][x] == lettera]
+        xs, ys = sorted(x for x, _ in celle), sorted(y for _, y in celle)
+        return (xs[len(xs) // 2], ys[len(ys) // 2]) if celle else None
+    lato = (-2, -1, 0, 1)                     # largo 4, come i varchi
+
+    def intralci(x, y):
+        # le celle solide sotto il sentiero: gli alberi si tolgono (costa), i muri no
+        sotto = [g[y + j][x + i] for i in lato for j in lato if 0 <= x + i < w and 0 <= y + j < h]
+        if any(solida(c) and c not in "Tur" for c in sotto):
+            return 99
+        # due tile di prato fra la strada e un edificio: se lo sfiora sembra che ci entri
+        intorno = [g[y + j][x + i] for i in range(-4, 4) for j in range(-4, 4) if 0 <= x + i < w and 0 <= y + j < h]
+        return sum(c in "Tur" for c in sotto) + 6 * any(solida(c) and c not in "Tur" for c in intorno)
+    alberi = alberi_dell_area(a["griglia"])
+    for da, verso in a.get("sentieri", []):
+        partenza = centro(da)
+        meta = None if verso == "sagrato" else centro(verso)
+        if partenza is None or (verso != "sagrato" and meta is None):
+            a.setdefault("sentieri_mancati", []).append((da, verso))    # lo dice controlla()
+            continue
+        coda, prima, fine = [(0, partenza, (0, 0))], {(partenza, (0, 0)): None}, None
+        costi = {(partenza, (0, 0)): 0}
+        while coda:
+            costo, (x, y), d = heapq.heappop(coda)
+            if costo > costi[((x, y), d)]:
+                continue
+            if (x, y) == meta or (meta is None and g[y][x] == "L"):
+                fine = ((x, y), d)
+                break
+            for nd in ((0, 1), (1, 0), (-1, 0), (0, -1)):
+                n = (x + nd[0], y + nd[1])
+                if not (0 <= n[0] < w and 0 <= n[1] < h) or (solida(g[n[1]][n[0]]) and g[n[1]][n[0]] not in "Tur"):
+                    continue
+                nuovo = costo + 1 + intralci(*n) + (12 if d != (0, 0) and nd != d else 0)
+                if nuovo < costi.get((n, nd), 1 << 30):
+                    costi[(n, nd)] = nuovo
+                    prima[(n, nd)] = ((x, y), d)
+                    heapq.heappush(coda, (nuovo, n, nd))
+        if fine is None:
+            a.setdefault("sentieri_mancati", []).append((da, verso))    # lo dice controlla()
+            continue
+        via = set()
+        while fine:
+            (x, y), _ = fine
+            via |= {(x + i, y + j) for i in lato for j in lato if 0 <= x + i < w and 0 <= y + j < h}
+            fine = prima[fine]
+        for x0, y0, aw, ah, _ in alberi:
+            pianta = {(x, y) for x in range(x0, x0 + aw) for y in range(y0, y0 + ah)}
+            if pianta & via:
+                for x, y in pianta:
+                    g[y][x] = "N"             # l'albero sulla strada si toglie intero
+        for x, y in via:
+            if g[y][x] == "N":
+                g[y][x] = "Z"
+    a["griglia"] = ["".join(r) for r in g]
+
+
+def chiudi_aiuole(a):
+    """Il prato fiorito ('D') non si calpesta: dove tocca una cella libera, anche solo d'angolo, ci va la siepe."""
+    g, w, h = a["griglia"], a["larghezza"], a["altezza"]
+    a["griglia"] = ["".join("Y" if g[y][x] == "D" and any(
+        not solida(g[j][i]) for j in range(max(0, y - 1), min(h, y + 2)) for i in range(max(0, x - 1), min(w, x + 2))
+    ) else g[y][x] for x in range(w)) for y in range(h)]
+
+
 def scava_torrente(a):
     """Il torrente della riga 'torrente': scorre fra le case ('#' diventa '~', l'acqua che non si attraversa) e
     passa sotto le strade, dove la cella diventa ponte ('+', si cammina). Le altre celle restano com'erano."""
@@ -3241,6 +3413,8 @@ def prepara_area(a, mondo):
     scava_torrente(a)
     applica_dislivello(a, mondo["grafo"])
     costruisci_porte(a, mondo["grafo"])
+    traccia_sentieri(a)
+    chiudi_aiuole(a)
 
 
 def genera(sorgenti, palette_stile, mondo=None):

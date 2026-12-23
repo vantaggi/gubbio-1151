@@ -30,6 +30,20 @@ void istantanee(Esplorazione& esplorazione)
         aspetta(esplorazione, FRAME_PER_ASSESTARSI);
         BN_LOG("Istantanea ", a);
         aspetta(esplorazione, FRAME_PER_LO_SCATTO);
+
+        // e da ogni altro arrivo: quello che vede chi entra da quella parte (tools/banco.sh 2, "Arrivo area spawn")
+        for(int i = 1; i < mondo::SPAWN_PER_AREA; ++i)
+        {
+            const mondo::Area& area = mondo::area(mondo::AreaId(a));
+
+            // gli arrivi che non ci sono ripetono il primo
+            if(area.spawn[i].x != area.spawn[0].x || area.spawn[i].y != area.spawn[0].y)
+            {
+                esplorazione.entra(mondo::AreaId(a), i);
+                aspetta(esplorazione, FRAME_PER_ASSESTARSI);
+                BN_LOG("Arrivo ", a, " ", i);
+            }
+        }
     }
 
     BN_LOG("Istantanee finite");

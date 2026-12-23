@@ -261,7 +261,9 @@ class Stanza:
         # la soglia chiara e il tappeto davanti all'uscita (F6)
         self.t.r(ux0, Y + h, ux1 - ux0, 4, C("pietra calcarea", 4))
         self.t.r(ux0, Y + h + 3, ux1 - ux0, 1, C("pietra calcarea", 3))
-        self.tappeto(ux0 + 2, Y + h - 12, ux1 - ux0 - 4, 10)
+        # il tappeto a tile interi (16 pixel): coi bordi a meta' tile il cotto e il vermiglio finivano nello stesso
+        # tile, e un tile ha un banco solo: in tre stanze il tappeto usciva slavato (23 dic 2026)
+        self.tappeto(ux0, (Y + h) // 8 * 8 - 16, ux1 - ux0, 16)
         for i in range(uscita):
             self.marchi[ch - 1][mezzo - uscita // 2 + i] = "A"
 
@@ -331,6 +333,9 @@ class Stanza:
         t = self.t
         t.r(x, y, w, h, C("vermiglio comunale", 1))
         t.r(x + 1, y + 1, w - 2, h - 2, C("vermiglio comunale", 2))
+        if h >= 16:
+            t.r(x + 2, y + 2, w - 4, 1, C("oro e bronzo", 1))
+            t.r(x + 2, y + h - 3, w - 4, 1, C("oro e bronzo", 1))
         for xx in range(x + 3, x + w - 3, 4):
             t.p(xx, y + h // 2, C("oro e bronzo", 2))
         t.r(x, y, w, 1, C("vermiglio comunale", 3))
@@ -818,6 +823,8 @@ def giara(st, cx, cy, dx=3, dy=0):
     def f():
         t = st.t
         t.ombra(x, y, 10, 14)
+        t.ellisse(x + 5, y + 8, 6, 7, LEGNO.bordo)                 # il contorno: cotto su cotto non si vedeva
+        t.r(x + 2, y - 1, 7, 5, LEGNO.bordo)
         t.ellisse(x + 5, y + 8, 5, 6, COTTO.base)
         t.ellisse(x + 4, y + 6, 2, 3, COTTO.luce)
         for yy in range(y + 3, y + 15):

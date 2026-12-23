@@ -30,7 +30,7 @@
 #include "battaglia.h"
 #undef private
 #include "scheda_mosse.h"
-#include "aiuti.h"
+#include "segnavia.h"
 #include "menu_pagine.h"
 #include "negozio.h"
 #include "save_data.h"
@@ -651,10 +651,18 @@ struct Meta
 };
 
 // Le distanze in celle dalla meta: si cammina scendendo. Gli altri varchi non si attraversano.
-std::vector<int> campo(const mondo::Area& a, const Meta& m, int chiuso)
+// muro: celle da non attraversare (per sapere se una strada le evita).
+std::vector<int> campo(const mondo::Area& a, const Meta& m, int chiuso, const std::vector<std::pair<int, int>>& muro = {})
 {
     int w = a.larghezza, h = a.altezza;
     std::vector<int> d(size_t(w * h), -1);
+    std::vector<char> vietata(size_t(w * h), 0);
+
+    for(auto& c : muro)
+    {
+        vietata[size_t(c.first + c.second * w)] = 1;
+    }
+
     std::vector<int> coda;
 
     for(int i = 0; i < w * h; ++i)
@@ -683,7 +691,7 @@ std::vector<int> campo(const mondo::Area& a, const Meta& m, int chiuso)
             int nx = x + p[0], ny = y + p[1];
             int c = mondo::cella(a, nx, ny);
 
-            if(! mondo::solida(c) && ! mondo::varco(c) && d[size_t(nx + ny * w)] < 0)
+            if(! mondo::solida(c) && ! mondo::varco(c) && d[size_t(nx + ny * w)] < 0 && ! vietata[size_t(nx + ny * w)])
             {
                 d[size_t(nx + ny * w)] = d[size_t(i)] + 1;
                 coda.push_back(nx + ny * w);
@@ -718,6 +726,12 @@ bool cammina(const Meta& m)
         if(e.area != area || ! si_cammina())
         {
             return true;
+        }
+
+        // con le foto accese, la strada vista da chi cammina (una ogni due secondi)
+        if(f % 120 == 60)
+        {
+            foto("strada_" + std::to_string(frame_n) + "_area" + std::to_string(int(area)));
         }
 
         int cx = mondo::cella_x(e), cy = mondo::cella_y(e);
@@ -1086,6 +1100,31 @@ bool meta_della_scena(const GameState& p, int area, Meta& m)
     return false;
 }
 
+// Chi segue la freccia trova da solo la scena pronta qui: parte da sola, o non c'e' modo di raggiungere il varco
+// verso l'obiettivo senza passarci sopra (la nebbia che chiude la gola, la strada d'ingresso).
+bool sulla_strada_della_freccia(const GameState& p, int area, int obiettivo)
+{
+    Meta scena;
+
+    if(! meta_della_scena(p, area, scena))
+    {
+        return true;
+    }
+
+    int prossima = aiuti::prossima_area(area, obiettivo);
+
+    if(prossima < 0)
+    {
+        return false;
+    }
+
+    Meta varco;
+    varco.varco = mondo::varco_verso(mondo::AreaId(area), mondo::AreaId(prossima));
+    mondo::Esploratore e = piedi();
+    const mondo::Area& a = mondo::area(e.area);
+    return campo(a, varco, -1, scena.celle)[size_t(mondo::cella_x(e) + mondo::cella_y(e) * a.larghezza)] < 0;
+}
+
 void racconta(const char* titolo)
 {
     GameState p = stato();
@@ -1176,7 +1215,8 @@ void gioca()
 
         if(altra < 0 && (obiettivo < 0 || area == obiettivo || prossima_scena(p, area) >= 0))
         {
-            if(prossima_scena(p, area) >= 0 && obiettivo != area && gia_detto != area + 100 * p.obiettivo)
+            if(prossima_scena(p, area) >= 0 && obiettivo >= 0 && obiettivo != area &&
+               gia_detto != area + 100 * p.obiettivo && ! sulla_strada_della_freccia(p, area, obiettivo))
             {
                 gia_detto = area + 100 * p.obiettivo;
                 ++conta_guida;
@@ -1186,6 +1226,14 @@ void gioca()
 
             if(meta_della_scena(p, area, m))
             {
+                // il segnavia (la freccia d'oro) deve portare allo stesso posto
+                segnavia::Meta s = segnavia::meta(p, area);
+
+                if(s.tipo == segnavia::Meta::NIENTE)
+                {
+                    errore("il segnavia tace in area %d: %s", area, m.nome.c_str());
+                }
+
                 if(! raggiungibile(m, p))
                 {
                     errore("non raggiungibile: %s", m.nome.c_str());
@@ -1236,6 +1284,13 @@ void gioca()
         }
 
         int prossima = aiuti::prossima_area(area, verso);
+        segnavia::Meta s = segnavia::meta(p, area);
+
+        if(altra < 0 && (s.tipo != segnavia::Meta::VARCO || s.dove != prossima))
+        {
+            errore("il segnavia in area %d indica %d,%d e non l'area %d", area, int(s.tipo), int(s.dove), prossima);
+        }
+
         m = Meta();
         m.varco = mondo::varco_verso(mondo::AreaId(area), mondo::AreaId(prossima));
         m.nome = "varco verso " + std::to_string(prossima);

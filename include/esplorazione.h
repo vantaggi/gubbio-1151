@@ -13,6 +13,7 @@
 #include "vista_testo.h"
 #include "aiuti.h"
 #include "pannello.h"
+#include "segnavia.h"
 
 namespace gubbio
 {
@@ -221,6 +222,7 @@ private:
     int _promemoria_alto = 0;
     int _promemoria_scrivi = 0;     // i pezzi ancora da scrivere (sprite, lettere, targa), uno per frame
     int _promemoria_varco = -1;
+    Segnavia _segnavia;             // la freccia della storia accanto a Ubaldo (segnavia.h)
     testi::TestoId _promemoria_testo = testi::TestoId(0);
     bn::optional<pannello::Pannello> _cartello_fondo;
     bn::optional<VistaTesto> _cartello;
@@ -315,6 +317,7 @@ private:
     void _anima_promemoria();
     void _crea_cartello(int varco);
     void _scrivi_cartello();
+    void _disegna_freccia_del_cartello();
     void _anima_cartello();
 };
 

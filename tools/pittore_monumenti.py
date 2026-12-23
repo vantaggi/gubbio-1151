@@ -49,6 +49,11 @@ TINTE = [(PIETRA_CHIARA, PIETRA, PIETRA_LUCE), (PIETRA, PIETRA_SCURA, PIETRA_CHI
 VUOTI_BUI = (CONTORNO, LEGNO_SCURO, ("neutri", 0))
 
 
+# Il muro dei monumenti: chiaro, un tono sopra il selciato. Coi conci medi (il motivo "muro") le grandi facciate cieche
+# (Duomo, San Domenico, San Francesco) avevano gli stessi toni della strada e sembravano una piazza (23 dic 2026).
+MURO_MEDIO = "muro_chiaro"
+
+
 class Tela:
     def __init__(self, w, h, fondo=COTTO):
         self.w, self.h = w * 8, h * 8
@@ -69,7 +74,7 @@ class Tela:
         """Muro di conci irregolari (STANDARD_GRAFICO F2, pezzo EDI): il motivo del muro di
         tools/pittore_citta.py a coordinate della tela, file di 3-4 pixel e conci di 5-10, il giunto nel tono
         d'ombra; la tinta sceglie il motivo chiaro (pietra luce o chiara) o quello medio."""
-        nome = "muro_chiaro" if tinta[0] in (PIETRA_CHIARA, PIETRA_LUCE) else "muro"
+        nome = "muro_chiaro" if tinta[0] in (PIETRA_CHIARA, PIETRA_LUCE) else MURO_MEDIO
         for y in range(y0, y0 + h):
             for x in range(x0, x0 + w):
                 self.punto(x, y, PC.colore_suolo(nome, x, y))
@@ -161,7 +166,24 @@ def portale_in_scala(t, cx, base, cima_libera, largo=16, alto=28):
     if abs(cx - t.w / 2) <= 8:
         # il portale al centro sta sulle due celle 'd' del generatore (w//2 - 1 e w//2): li' si entra
         cx = (t.w // 16) * 8
-    t.arco(cx - largo // 2, base - hp, largo, hp, LEGNO_SCURO)
+    x0 = cx - largo // 2
+    t.arco(x0, base - hp, largo, hp, LEGNO_SCURO)
+    # chiuso: due battenti di assi chiare, la fessura in mezzo, due bandelle di ferro. Un vano marrone liscio non si
+    # capiva se era aperto (23 dic 2026). Dove si entra davvero lo riapre pittore_interni.apri_portali
+    for y in range(base - hp + 1, base - 1):
+        for x in range(x0 + 1, x0 + largo - 1):
+            if t.px[y][x] != LEGNO_SCURO:
+                continue
+            u = x - x0
+            if u == largo // 2:
+                t.px[y][x] = CONTORNO
+            elif (base - y) % 11 not in (5, 6) and u % 3 != (0 if u < largo // 2 else 2):
+                t.px[y][x] = LEGNO
+    # la stanga di traverso: chiuso, si vede da lontano
+    if hp >= 20:
+        for x in range(x0 + 1, x0 + largo - 1):
+            for y, c in ((base - 13, LEGNO), (base - 12, LEGNO), (base - 11, CONTORNO)):
+                t.px[y][x] = c
     return hp
 
 
@@ -331,7 +353,7 @@ def san_domenico(w, h, info):
     y0 = (h - fh) * 8
     largo = w * 8
     for x in range(largo):
-        dente = (x * 7 + (x // 5) * 3) % 11
+        dente = (6, 2, 4, 8, 3, 7, 2, 5)[(x // 6) % 8]    # a corsi di mattoni: a punte sembrava vernice colata
         for y in range(y0, y0 + dente):
             t.punto(x, y, COTTO)
     for k in range(0, largo, 24):
@@ -733,7 +755,9 @@ def san_pietro(w, h, info):
             continue
         t.arco(k * passo + 3, base - 26, passo - 6, 22, PIETRA_SCURA)
         t.elementi["arcata_cieca"] += 1
-    t.arco(2 * passo + 1, base - 30, passo - 2, 30, LEGNO_SCURO)
+    # la campata di mezzo: l'arcata piu' alta e dentro il portone chiuso, in scala con chi gioca
+    t.arco(2 * passo + 1, base - 34, passo - 2, 34, PIETRA_SCURA)
+    portale_in_scala(t, 2 * passo + passo // 2, base, base - 28)
     t.elementi["portale"] += 1
     t.contorno()
     return t
@@ -984,58 +1008,81 @@ def porta_frontale(w, h, passaggio):
     return t
 
 
-def porta_della_citta(w, h, lato):
-    """Una porta della citta' vista dall'alto: la torre di conci a cavallo del varco, con i merli sul
-    lato di fuori e l'arco sopra il passaggio. w x h tile nell'orientamento dello schermo; il lato e'
-    quello del varco (il fuori)."""
-    lungo = w if lato in ("alto", "basso") else h
-    base = Tela(lungo, 3, PIETRA)
-    tinta = TINTE[1]
-    base.conci(0, 0, lungo * 8, 24, tinta)
-    # i merli sul bordo di fuori (riga 2 nel riferimento canonico, quello del varco in basso)
-    for x in range(lungo * 8):
-        if (x // 4) % 2 == 0:
-            base.rett(x, 20, 1, 4, PIETRA_LUCE)
-    base.rett(0, 19, lungo * 8, 1, CONTORNO)
-    base.elementi["merlatura"] += 1
-    # l'arco: sopra il passaggio (fra i piloni da 2 tile), nella riga verso dentro
-    largo = (lungo - 4) * 8
-    for x in range(largo):
-        for y in range(8):
-            dx = (x - largo / 2 + 0.5) / (largo / 2)
-            curva = int(6 * (1 - dx * dx) ** 0.5)
-            px = 16 + x
-            if y >= 7 - curva:
-                base.punto(px, y, CONTORNO if y > 7 - curva else PIETRA_LUCE)
-            else:
-                base.punto(px, y, PIETRA_CHIARA)
-    base.elementi["arco"] += 1
+def _torre_di_fronte(t, x0, y0, w, h, sopra):
+    """Una spalla di torre in 3/4 (M2): il piano coi merli visto dall'alto ('sopra' pixel), poi la faccia di conci
+    in piedi con la feritoia, lo spigolo sinistro in luce, il destro e il piede in ombra (L1, F2)."""
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            t.punto(x, y, PC.colore_suolo("muro_chiaro", x, y))
+    if sopra > 8:
+        t.rett(x0, y0, w, sopra, PIETRA)
+        for x in range(w):                                # i merli dietro, visti da dentro
+            t.rett(x0 + x, y0, 1, 3, PIETRA_LUCE if (x // 4) % 2 == 0 else PIETRA_SCURA)
+        t.rett(x0, y0 + 3, w, 1, PIETRA_SCURA)
+        t.rett(x0, y0, 2, sopra, PIETRA_LUCE)
+        t.rett(x0 + w - 2, y0, 2, sopra, PIETRA_CHIARA)
+    m = y0 + max(0, sopra - 5)
+    for x in range(w):                                    # i merli davanti: denti di 4 su 8, fra i denti l'ombra
+        t.rett(x0 + x, m, 1, 4, PIETRA_LUCE if (x // 4) % 2 == 0 else PIETRA_SCURA)
+    t.rett(x0, m + 4, w, 1, PIETRA_LUCE)
+    t.rett(x0, m + 5, w, 1, PIETRA)
+    t.rett(x0, m + 4, 1, y0 + h - m - 4, PIETRA_LUCE)
+    t.rett(x0 + w - 2, m + 5, 2, y0 + h - m - 5, PIETRA)
+    alto = y0 + h - m - 6
+    if alto >= 12:
+        fx, fy = x0 + w // 2 - 1, m + 6 + max(1, alto // 2 - 5)
+        t.rett(fx - 1, fy - 1, 4, 1, PIETRA_LUCE)
+        t.rett(fx, fy, 2, min(7, alto - 5), CONTORNO)
+    t.rett(x0, y0 + h - 2, w, 2, PIETRA_SCURA)            # lo zoccolo
+
+
+def porta_passante(w, h, lato, passaggio, suolo="strada", origine=(0, 0)):
+    """La porta della citta' sui lati dove non si vede la faccia di dentro (destra, sinistra, basso): due spalle di
+    torre in piedi e in mezzo il selciato che continua fino all'uscita, con la fascia d'ombra della volta. Prima era
+    la torre vista dall'alto e girata di 90 gradi: una fessura nera, e chi gioca non capiva da dove si usciva
+    (23 dic 2026). passaggio = (prima, ultima) riga o colonna di tile del varco, dentro la tela; suolo = quello
+    della strada che ci arriva; origine = il tile dell'area in alto a sinistra."""
     t = Tela(w, h, PIETRA)
-    t.elementi = base.elementi
-    for y in range(3 * 8):
-        for x in range(lungo * 8):
-            c = base.px[y][x]
-            if lato == "basso":
-                t.punto(x, y, c)
-            elif lato == "alto":
-                t.punto(x, 23 - y, c)
-            elif lato == "sinistra":
-                t.punto(23 - y, x, c)
-            else:
-                t.punto(y, x, c)
+    W, H = w * 8, h * 8
+    a0, a1 = passaggio[0] * 8, passaggio[1] * 8 + 8
+    fondo = {"basso": H, "destra": W, "sinistra": W}[lato]
+    for y in range(H):
+        for x in range(W):
+            lungo = {"basso": y, "destra": x, "sinistra": W - 1 - x}[lato]     # 0 dentro la citta', in fondo l'uscita
+            X, Y = origine[0] * 8 + x, origine[1] * 8 + y
+            c = PC.colore_breccia(X, Y) if suolo == "breccia" else PC.colore_suolo(suolo, X, Y)
+            if lungo >= (fondo // 2 if lato == "basso" else 4) and lungo < fondo - 4:
+                c = PC.scuro(c, 1)                        # sotto la volta, col bordo netto
+            if lato != "basso" and lungo in (4, fondo - 5):
+                c = PIETRA_CHIARA                         # la soglia, ai due capi
+            t.punto(x, y, c)
+    if lato == "basso":
+        _torre_di_fronte(t, 0, 0, a0, H, 16)
+        _torre_di_fronte(t, a1, 0, W - a1, H, 16)
+    else:
+        _torre_di_fronte(t, 0, 0, W, a0, 5)
+        _torre_di_fronte(t, 0, a1, W, H - a1, 11)
+    t.elementi["merlatura"] += 1
+    t.elementi["spalle"] += 2
+    t.elementi["feritoie"] += 1
     return t
 
 
 def pozzo(w, h):
-    """Un pozzo di pietra visto dall'alto: la vera tonda, l'acqua scura, la carrucola."""
-    t = Tela(w, h, PIETRA)
-    cx, cy = t.w / 2 - 0.5, t.h / 2 - 0.5
+    """Un pozzo di pietra in 3/4 (M6d): la vera tonda che si alza da terra coi suoi conci e l'acqua in fondo. Visto
+    dritto dall'alto sembrava un tombino. Solo pietra e acqua: ogni tile sta in un banco."""
+    pietra, luce, ombra = ("pietra calcarea", 3), ("pietra calcarea", 4), ("pietra calcarea", 1)
+    t = Tela(w, h, pietra)
+    cx, cy, rx = t.w / 2 - 0.5, 5, t.w / 2 - 1
     for y in range(t.h):
         for x in range(t.w):
-            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-            if d <= t.w / 2 - 1:
-                t.punto(x, y, PIETRA_LUCE if d > t.w / 2 - 4 else ACQUA_SCURA)
-    t.rett(1, int(cy), t.w - 2, 2, LEGNO)
+            u = ((x - cx) / rx) ** 2
+            if u + ((y - cy) / 4.4) ** 2 <= 1:
+                dentro = ((x - cx) / (rx - 2)) ** 2 + ((y - cy) / 2.8) ** 2 <= 1
+                t.punto(x, y, (("cielo e acqua", 1) if y < cy else ("cielo e acqua", 2)) if dentro else luce)
+            elif u <= 1 and cy < y <= cy + 6 + 3.4 * (1 - u) ** 0.5:
+                giunto = y % 4 == 3 or (x + (y // 4) * 3) % 6 == 5
+                t.punto(x, y, ombra if giunto or x > cx + rx * 0.7 else ("pietra calcarea", 2 if x > cx else 3))
     t.elementi["pozzo"] += 1
     return t
 
@@ -1080,9 +1127,10 @@ def teatro_romano(w, h, info):
                 c = PC.colore_suolo("lastrico", x, y)
             elif d <= R:
                 k = (d - RI) % 5
-                c = ("pietra calcarea", 4) if k < 1 else (("pietra calcarea", 3) if k < 4 else ("pietra calcarea", 1))
-                if k >= 1 and k < 4 and (int(d) * 7 + int(abs(_m.atan2(y - cy, x - cx)) * 40)) % 23 == 0:
-                    c = ("pietra calcarea", 2)
+                # un tono sotto le scale vere, col bordo d'ombra largo: qui non si sale
+                c = ("pietra calcarea", 3) if k < 1 else (("pietra calcarea", 2) if k < 3 else ("pietra calcarea", 0))
+                if k >= 1 and k < 3 and (int(d) * 7 + int(abs(_m.atan2(y - cy, x - cx)) * 40)) % 23 == 0:
+                    c = ("pietra calcarea", 1)
             elif d <= RA:
                 ang = abs(_m.atan2(y - cy, x - cx))
                 u = (ang * RA) % 12
@@ -1211,6 +1259,10 @@ def loggia_tiratori(w, h, info):
     # l'ospedale sotto: portico ad archi di pietra
     for x in range(4, w * 8 - 16, 16):
         t.arco(x, y0 + 22, 12, 24, PIETRA_SCURA)
+        for yy in range(y0 + 23, y0 + 46):                    # murati a corsi: vuoti e grigi sembravano un portico
+            for xx in range(x + 1, x + 11):
+                if t.px[yy][xx] == PIETRA_SCURA:
+                    t.px[yy][xx] = PC.scuro(PC.colore_suolo("muro_scuro", xx, yy), 1) if (yy - y0) % 4 else PIETRA_SCURA
     t.elementi["ospedale"] += 1
     if w < h:
         # coricata in verticale (la citta' di prima, tag citta-v1) si vedeva anche il fianco destro
@@ -1337,12 +1389,21 @@ def basilica(w, h, info):
     rosone(t, largo // 2, y0 + 12, 6)
     t.arco(largo // 2 - 10, y0 + 24, 20, facciata - 40, LEGNO_SCURO)
     t.rett(largo // 2 - 1, y0 + 30, 2, facciata - 46, LEGNO)
+    # le monofore ai lati: un muro chiaro senza aperture sembrava il lastrico del sagrato
+    for fx in (largo // 2 - 60, largo // 2 + 52):
+        if fx > 8 and fx + 8 < largo - 8:
+            t.arco(fx, y0 + 18, 8, 20, PIETRA_SCURA)
+            t.rett(fx - 1, y0 + 38, 10, 2, PIETRA_CHIARA)
     t.elementi["facciata"] += 1
     t.elementi["portale"] += 1
+    # i gradini solo davanti al portale, larghi quanto la rampa del sagrato (S): lungo tutta la facciata sembrava che si
+    # salisse ovunque; di fianco il muro coi conci e lo zoccolo
+    t.conci(0, alto - 16, largo, 16, TINTE[0])
+    t.rett(0, alto - 3, largo, 3, PIETRA)
     for k in range(4):
         y = alto - 16 + k * 4
-        t.rett(0, y, largo, 3, PIETRA_LUCE)
-        t.rett(0, y + 3, largo, 1, PIETRA)
+        t.rett(largo // 2 - 36, y, 72, 3, PIETRA_LUCE)
+        t.rett(largo // 2 - 36, y + 3, 72, 1, PIETRA)
     t.elementi["scalinata"] += 1
     t.contorno()
     return t
@@ -1356,7 +1417,10 @@ def chiostro(w, h):
     t.falde(0, 0, largo, alto)
     gx0, gy0, gx1, gy1 = 16, 16, largo - 16, alto - 16
     t.rett(gx0 - 6, gy0 - 6, gx1 - gx0 + 12, gy1 - gy0 + 12, PIETRA)
-    t.rett(gx0, gy0, gx1 - gx0, gy1 - gy0, VERDE)
+    for y in range(gy0, gy1):                 # l'erba come negli altri prati, coi vialetti a croce verso il pozzo
+        for x in range(gx0, gx1):
+            vialetto = abs(x - largo // 2) < 4 or abs(y - alto // 2) < 4
+            t.punto(x, y, PC.colore_breccia(x, y) if vialetto else PC.colore_verde("prato", x, y))
     for x in range(gx0 - 4, gx1 + 4, 7):
         for y in (gy0 - 4, gy1 + 1):
             t.rett(x, y, 3, 3, PIETRA_LUCE)
@@ -1373,8 +1437,6 @@ def chiostro(w, h):
             if d <= 7:
                 t.punto(x, y, PIETRA_LUCE if d > 4 else ACQUA_SCURA)
     t.rett(cx - 7, cy, 15, 1, LEGNO)
-    t.rett(gx0 + 2, cy - 1, cx - 9 - gx0, 2, PIETRA_CHIARA)
-    t.rett(cx + 8, cy - 1, gx1 - cx - 10, 2, PIETRA_CHIARA)
     t.elementi["pozzo"] += 1
     t.elementi["giardino"] += 1
     t.contorno()
@@ -1382,13 +1444,22 @@ def chiostro(w, h):
 
 
 def pilastro(w, h):
-    """Un pilastro della navata visto dall'alto: la base quadrata e il fusto a fascio con l'ombra."""
+    """Un pilastro della navata in 3/4 (M6): il capitello largo in alto, il fusto in piedi con la luce a sinistra,
+    la base che poggia a terra e la sua ombra. Visto dall'alto sembrava una lastra del pavimento."""
     t = Tela(w, h, PIETRA_CHIARA)
     largo, alto = w * 8, h * 8
-    t.rett(1, 1, largo - 2, alto - 2, PIETRA)
-    t.rett(3, 3, largo - 6, alto - 6, PIETRA_LUCE)
-    t.rett(largo - 4, 4, 2, alto - 6, PIETRA_SCURA)
-    t.rett(4, alto - 4, largo - 6, 2, PIETRA_SCURA)
+    t.rett(0, 0, largo, alto, PIETRA)
+    t.rett(1, 1, largo - 2, 3, PIETRA_LUCE)               # il capitello
+    t.rett(0, 4, largo - 1, 1, PIETRA_SCURA)
+    t.rett(2, 5, largo - 5, alto - 8, PIETRA_CHIARA)      # il fusto a fascio
+    t.rett(2, 5, 2, alto - 8, PIETRA_LUCE)
+    t.rett(largo // 2 - 1, 5, 1, alto - 8, PIETRA)
+    t.rett(largo - 6, 5, 3, alto - 8, PIETRA_SCURA)
+    t.rett(1, 5, 1, alto - 8, PIETRA_SCURA)
+    t.rett(0, alto - 4, largo - 1, 3, PIETRA)             # la base
+    t.rett(0, alto - 4, largo - 1, 1, PIETRA_LUCE)
+    t.rett(0, alto - 1, largo, 1, PIETRA_SCURA)
+    t.rett(largo - 1, 3, 1, alto - 3, PIETRA_SCURA)
     t.elementi["base"] += 1
     t.elementi["fusto"] += 1
     return t
@@ -1496,11 +1567,6 @@ def bottega_carradore(w, h, info):
         t.rett(x + 1, y + fh // 2 - 8, 6, 16, LEGNO_SCURO)
         for cy in (y + 6, y + fh - 7):
             _ruota(t, x + 4, cy, 3)
-    # il carro sul tetto del cortile: il pianale e due ruote
-    t.rett(8, 6, 18, 5, LEGNO)
-    t.rett(8, 6, 18, 1, LEGNO_SCURO)
-    _ruota(t, 11, 13, 3)
-    _ruota(t, 23, 13, 3)
     t.elementi["ruote"] += 1
     t.contorno()
     return t
@@ -1565,22 +1631,36 @@ def bottega_conti(w, h, info):
 
 
 def calcara(w, h, info):
-    """La calcara fuori Porta Romana, di Ragnetto: il forno tondo di pietre a secco dove si cuoce il
-    calcare, la bocca accesa in basso e il fumo chiaro dalla cima."""
-    t = Tela(w, h)
-    cx, cy, r = w * 4, h * 4 + 2, min(w, h) * 4 - 2
-    _cerchio(t, cx, cy, r, PIETRA)
-    for y in range(int(cy - r), int(cy + r)):
-        for x in range(int(cx - r), int(cx + r)):
-            if t.px[y][x] == PIETRA and (x // 3 + y // 2) % 4 == 0:
-                t.punto(x, y, PIETRA_SCURA)
-            elif t.px[y][x] == PIETRA and x < cx - 2 and y < cy - 2 and (x + y) % 5 == 0:
-                t.punto(x, y, PIETRA_CHIARA)
-    _cerchio(t, cx, cy - r // 3, r // 3, CONTORNO)
-    for k in range(5):
-        t.punto(cx - 2 + k, cy - r // 3 - 3 - k, PIETRA_LUCE)
-    t.arco(cx - 4, cy + r - 9, 8, 9, COTTO_LUCE)
-    t.rett(cx - 2, cy + r - 5, 4, 4, COTTO_CHIARO)
+    """La calcara fuori Porta Romana, di Ragnetto: il forno di pietre a secco dove si cuoce il calcare, visto di
+    fronte come le case: la cupola di conci, la bocca accesa in basso, il fumo in cima. Prima era visto dall'alto, un
+    disco grigio con una macchia bianca che nessuno riconosceva (23 dic 2026)."""
+    t = Tela(w, h, PIETRA_SCURA)                          # il cortile in ombra dietro il forno
+    W, H = w * 8, h * 8
+    cx, alto, mezza = W // 2, H - 8, W // 2 - 2
+    for y in range(H - alto, H):
+        v = (H - 1 - y) / (alto - 1)                      # 0 a terra, 1 in cima
+        largo = int(mezza * (1 - v ** 2.6) ** 0.5) if v < 1 else 3
+        for x in range(cx - largo, cx + largo):
+            riga = (H - 1 - y) // 4
+            giunto = (H - 1 - y) % 4 == 3 or (x + riga * 3) % 7 == 0
+            c = PIETRA if giunto else PIETRA_CHIARA
+            if x < cx - largo + 2:
+                c = PIETRA_LUCE
+            elif x > cx + largo * 0.55:
+                c = PIETRA_SCURA if giunto or x > cx + largo - 3 else PIETRA
+            t.punto(x, y, c)
+    # il camino e due sbuffi di fumo
+    t.rett(cx - 4, H - alto - 1, 8, 3, CONTORNO)
+    for sx, sy, r in ((cx + 1, H - alto - 4, 2), (cx + 4, H - alto - 7, 1)):
+        _cerchio(t, sx, max(r, sy), r, PIETRA_LUCE)
+    # la bocca: il vano nero col fuoco basso
+    # (rialzata e piena di fuoco: raso terra e nera sembrava una porta aperta)
+    t.arco(cx - 5, H - 17, 10, 10, CONTORNO)
+    for x in range(cx - 4, cx + 4):
+        fiamma = 5 + (x * 5) % 3
+        t.rett(x, H - 7 - fiamma, 1, fiamma, COTTO_CHIARO)
+        t.rett(x, H - 10, 1, 3, COTTO_LUCE)
+    t.rett(cx - 7, H - 7, 14, 2, PIETRA_LUCE)
     t.elementi["bocca"] += 1
     t.contorno()
     return t

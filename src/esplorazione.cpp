@@ -1163,6 +1163,7 @@ int Esplorazione::schermo_y(int y) const
 
 void Esplorazione::_nascondi_aiuti()
 {
+    _segnavia.spegni();
     _promemoria_t = -1;
     _promemoria_scrivi = 0;
     _promemoria.reset();
@@ -1253,7 +1254,7 @@ void Esplorazione::_scrivi_promemoria()
         const mondo::Varco& v = mondo::varco_di(a, varco);
         testi::TestoId dove = v.destinazione >= 0 ? mondo::area(mondo::AreaId(v.destinazione)).etichetta : v.etichetta;
         aiuti::Punto c = _centri[varco];
-        _targa_verso = aiuti::verso_di(c.x - _e.x, c.y - _e.y);
+        _targa_verso = _segnavia.acceso() ? _segnavia.verso() : aiuti::verso_di(c.x - _e.x, c.y - _e.y);
         int largo = larghezza_testo(dove);
         aiuti::Rettangolo cartello = _cartello_fondo ? aiuti::Rettangolo{ _cartello_fondo->x(), _cartello_fondo->y(),
                 _cartello_fondo->x() + _cartello_fondo->larghezza() - 1, _cartello_fondo->y() + _cartello_fondo->altezza() - 1 } :
@@ -1381,7 +1382,20 @@ void Esplorazione::_crea_cartello(int varco)
         largo = l2 > largo ? l2 : largo;
     }
 
-    aiuti::Rettangolo r = aiuti::posto_del_cartello(largo, due, _rettangolo_del_giocatore());
+    // non copre ne' Ubaldo ne' il varco verso cui sta andando
+    aiuti::Rettangolo libero = _rettangolo_del_giocatore();
+    int varco_x = schermo_x(_centri[varco].x);
+    int varco_y = schermo_y(_centri[varco].y);
+    libero = { bn::min(libero.x0, varco_x - 8), bn::min(libero.y0, varco_y - 8), bn::max(libero.x1, varco_x + 8),
+               bn::max(libero.y1, varco_y + 8) };
+    aiuti::Rettangolo r = aiuti::posto_del_cartello(largo, due, libero);
+
+    if(r.y0 == aiuti::CARTELLO_MARGINE && _attesa_etichetta > 1)
+    {
+        _attesa_etichetta = 1;      // in alto c'e' ancora il nome dell'area: lascia il posto, si leggevano uno sull'altro
+        _etichetta_passo = 0;
+    }
+
     int w = r.x1 - r.x0 + 1;
     int h = r.y1 - r.y0 + 1;
     _cartello.reset();
@@ -1407,6 +1421,14 @@ void Esplorazione::_crea_cartello(int varco)
     _cartello_esce = false;
 }
 
+void Esplorazione::_disegna_freccia_del_cartello()
+{
+    aiuti::Verso verso = _cartello_verso;
+    // oro spento: quella accesa e' la strada della storia (segnavia.h)
+    _cartello_fondo->disegno_da([verso](int x, int y) { return aiuti::pixel_freccia(verso, x, y); }, 5,
+                                 (_cartello_fondo->altezza() - 8) / 2, true);
+}
+
 // Un pezzo del cartello a frame: i bordi con la freccia, poi di ogni riga gli sprite e le lettere.
 void Esplorazione::_scrivi_cartello()
 {
@@ -1416,10 +1438,9 @@ void Esplorazione::_scrivi_cartello()
     {
         int w = _cartello_fondo->larghezza();
         int h = _cartello_fondo->altezza();
-        aiuti::Verso verso = _cartello_verso;
         _cartello_fondo->bordo(0, 0, w - 1, h - 1, pannello::PIOMBO);
         _cartello_fondo->bordo(2, 2, w - 3, h - 3, pannello::LEGNO_LUCE);
-        _cartello_fondo->disegno_da([verso](int x, int y) { return aiuti::pixel_freccia(verso, x, y); }, 5, (h - 8) / 2);
+        _disegna_freccia_del_cartello();
     }
     else if(pezzo & 1)
     {
@@ -1476,9 +1497,26 @@ void Esplorazione::_anima_cartello()
             _cartello_fondo.reset();
         }
     }
-    else if(_cartello_k > 0 && _cartello_scrivi == 0)
+    else if(_cartello_scrivi == 0)
     {
-        --_cartello_k;
+        if(_cartello_k > 0)
+        {
+            --_cartello_k;
+        }
+        else if(_varco_cartello >= 0)
+        {
+            // passandoci davanti la porta cambia lato: la freccia la segue
+            aiuti::Punto c = _centri[_varco_cartello];
+            aiuti::Verso verso = aiuti::verso_di(c.x - _e.x, c.y - _e.y);
+
+            if(verso != _cartello_verso)
+            {
+                int y0 = (_cartello_fondo->altezza() - 8) / 2;
+                _cartello_verso = verso;
+                _cartello_fondo->rett(5, y0, 12, y0 + 7, pannello::LEGNO);
+                _disegna_freccia_del_cartello();
+            }
+        }
     }
 }
 
@@ -1501,6 +1539,19 @@ void Esplorazione::_aggiorna_aiuti()
         }
 
         _anima_promemoria();
+    }
+
+    // la freccia della storia: sempre, mentre si cammina (con l'area nuova gia' a schermo)
+    if(! _dissolvenza && _e.area == _area_caricata)
+    {
+        bn::vector<aiuti::Punto, COMPAGNI_MAX> compagni;
+
+        for(const Compagno& c : _fila)
+        {
+            compagni.push_back({ c.x, c.y });
+        }
+
+        _segnavia.aggiorna(_e, _camera, _mezza_larghezza_mappa, _mezza_altezza_mappa, _aiuti_palette(), compagni);
     }
 
     // il cartello del varco vicino: compare a CELLE_CARTELLO celle, sparisce allontanandosi (se le opzioni lo
