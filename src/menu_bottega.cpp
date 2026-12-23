@@ -73,9 +73,9 @@ namespace
             _filo_alto(DENTRO_X, y0 + DENARI_Y + 11, DENTRO_DESTRA - DENTRO_X + 1, palette),
             _filo_basso(DENTRO_X, y0 + RESTANO_Y - 4, DENTRO_DESTRA - DENTRO_X + 1, palette),
             _restano(TestoId::BOTTEGA_RESTANO, DENTRO_X, y0 + RESTANO_Y, NOTA, palette),
-            _quante{ VistaNumero(0, y0 + RESTANO_Y, NOTA, palette), VistaNumero(0, y0 + RESTANO_Y, NOTA, palette) },
-            _icone{ crea_icona(ICONA[0], DENTRO_X + 10, y0 + RIGA_Y, icone),
-                    crea_icona(ICONA[1], DENTRO_X + 10, y0 + RIGA_Y + RIGA_PASSO, icone) },
+            _quante(0, y0 + RESTANO_Y, NOTA, palette),
+            _icone{ crea_icona(ICONA[0], DENTRO_X + 10, y0 + RIGA_Y + SU_RIGA_ICONA, icone),
+                    crea_icona(ICONA[1], DENTRO_X + 10, y0 + RIGA_Y + RIGA_PASSO + SU_RIGA_ICONA, icone) },
             _prezzi{ VistaNumero(0, y0 + RIGA_Y, INCHIOSTRO, palette),
                      VistaNumero(0, y0 + RIGA_Y + RIGA_PASSO, INCHIOSTRO, palette) },
             _y0(y0),
@@ -98,26 +98,21 @@ namespace
             _denari.mostra(p.denari);
             _denari.colloca_a_destra(DENTRO_DESTRA, _y0 + DENARI_Y);
 
-            // le merci finite in grigio; «Ne restano 2 e 3» composto a pezzi
-            int x = DENTRO_X + larghezza_testo(TestoId::BOTTEGA_RESTANO) + 4;
-
+            // le merci finite in grigio
             for(int m = 0; m < negozio::MERCI; ++m)
             {
                 bool c_e = negozio::restano(p, m) > 0;
                 _nomi[m].reset();
                 _nomi[m].emplace(GUBBIO_VOCE(NOME, m), DENTRO_X + 21, _y0 + RIGA_Y + m * RIGA_PASSO,
                                  c_e ? INCHIOSTRO : SPENTO, _palette);
-                _quante[m].mostra(negozio::restano(p, m));
-                _quante[m].colloca(x, _y0 + RESTANO_Y);
-                x += _quante[m].larghezza() + 4;
-
-                if(m == 0)
-                {
-                    _e.reset();
-                    _e.emplace(TestoId::BOTTEGA_E, x, _y0 + RESTANO_Y, NOTA, _palette);
-                    x += larghezza_testo(TestoId::BOTTEGA_E) + 4;
-                }
             }
+        }
+
+        // «Ne restano 2»: della merce scelta (prima era «Ne restano 2 e 3», e non si capiva di cosa)
+        void scegli(const GameState& p, int m)
+        {
+            _quante.mostra(negozio::restano(p, m));
+            _quante.colloca(DENTRO_X + larghezza_testo(TestoId::BOTTEGA_RESTANO) + 4, _y0 + RESTANO_Y);
         }
 
         [[nodiscard]] int y_riga(int m) const
@@ -131,8 +126,7 @@ namespace
         Striscia _filo_alto;
         Striscia _filo_basso;
         Scritta _restano;
-        bn::optional<Scritta> _e;
-        VistaNumero _quante[negozio::MERCI];
+        VistaNumero _quante;
         bn::sprite_ptr _icone[negozio::MERCI];
         VistaNumero _prezzi[negozio::MERCI];
         bn::optional<Scritta> _nomi[negozio::MERCI];
@@ -169,7 +163,8 @@ void bottega(bool dialogo_in_alto, bool istantanea)
 
     while(true)
     {
-        colloca(cursore, DENTRO_X, merce.y_riga(voce), 8, 8);
+        merce.scegli(p, voce);
+        colloca(cursore, DENTRO_X, merce.y_riga(voce) + SU_RIGA_CURSORE, 8, 8);
 
         if(istantanea)
         {

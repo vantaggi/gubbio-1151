@@ -79,7 +79,7 @@ namespace
     constexpr int PANNELLO_Y = 104;                     // il pannello dei comandi: il riquadro del dialogo della Guida
     constexpr int INCHIOSTRO_SCURO = 1;                 // sul fondo chiaro del riquadro
     // Le tre righe del pannello dentro la cornice (interno x 8-231, y 112-151), con 4 px di respiro dal
-    // piombo come i dialoghi: titolo, voce rientrata, aiuto.
+    // piombo come i dialoghi: titolo, voce, aiuto.
     constexpr int PANNELLO_X = 12;
     constexpr int PANNELLO_TITOLO_Y = PANNELLO_Y + 12;
     constexpr int PANNELLO_VOCE_Y = PANNELLO_Y + 23;
@@ -95,7 +95,7 @@ namespace
 
     // Indici della palette dei Santi usati dalle barre (tools/genera_battaglia.py).
     constexpr int BARRA_BORDO = 1;
-    constexpr int BARRA_VUOTA = 7;
+    constexpr int BARRA_VUOTA = 12;                 // legno scuro: contro il grigio di prima il rosso si perdeva
     constexpr int BARRA_PV = 9;
     constexpr int BARRA_FERVORE = 5;
 
@@ -345,8 +345,8 @@ namespace
     // Le quattro righe riempiono i 40 px dell'interno: l'inchiostro va dalla riga 2 (maiuscole) alla 9 (discendenti)
     // della cella, cosi' resta 1 px sopra e 1 px sotto (revisione del custode visivo, 5 nov).
     constexpr int MOSSE_RIGA_Y[RIGHE_ELENCO] = { PANNELLO_Y + 7, PANNELLO_Y + 17, PANNELLO_Y + 27, PANNELLO_Y + 37 };
-    constexpr int MOSSE_CURSORE_X = 10;
-    constexpr int MOSSE_NOMI_X = 16;            // il cursore e' 10-14; la voce piu' larga e' 84 px: fino a 99
+    constexpr int MOSSE_CURSORE_X = 9;
+    constexpr int MOSSE_NOMI_X = 16;            // il cursore e' 9-13; la voce piu' larga e' 84 px: fino a 99
     constexpr int MOSSE_FRECCE_X = 100;         // lo sprite delle frecce: i 5 px alla base (pixel 1-5) a 101-105, fuori dal testo
     constexpr int MOSSE_FILO_X = 107;
     constexpr int MOSSE_SCHEDA_X = 111;
@@ -539,7 +539,7 @@ namespace
                 _giu.set_visible(prima + RIGHE_ELENCO < v.quante);
             }
 
-            menu::colloca(_cursore, MOSSE_CURSORE_X, MOSSE_RIGA_Y[scelta - prima] + 1, 8, 8);
+            menu::colloca(_cursore, MOSSE_CURSORE_X, MOSSE_RIGA_Y[scelta - prima] + menu::SU_RIGA_CURSORE, 8, 8);
             _cursore.set_visible(true);
             return riscritto;
         }
@@ -653,7 +653,7 @@ namespace
             _effetto_cielo(bn::sprite_ptr::create(0, 0, bn::sprite_shape_size(32, 32), _effetti_tiles.create_tiles(0),
                                                   _palette_effetti)),
             _titolo(Contesto::DIALOGO, PANNELLO_X, PANNELLO_TITOLO_Y, INCHIOSTRO_SCURO, palette_testo),
-            _voce(Contesto::DIALOGO, PANNELLO_X + 8, PANNELLO_VOCE_Y, INCHIOSTRO_SCURO, palette_testo),
+            _voce(Contesto::DIALOGO, PANNELLO_X, PANNELLO_VOCE_Y, INCHIOSTRO_SCURO, palette_testo),
             _aiuto(Contesto::DIALOGO, PANNELLO_X, PANNELLO_AIUTO_Y, INCHIOSTRO_SCURO, palette_testo),
             _immune(Contesto::HUD, 120 + X_CORRADO - 20, 80 - 30 - 40, INCHIOSTRO_CHIARO, palette_testo),
             _numero(0, 0, NUMERO_DANNO, _palette_effetti, INCHIOSTRO_CONTORNO),

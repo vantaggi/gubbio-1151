@@ -124,29 +124,73 @@ namespace
     }
 }
 
-AiutoTasti::AiutoTasti(TestoId a, TestoId b, int x, int y, const bn::sprite_palette_ptr& palette) :
-    _a(testo::dati(a).contesto, x, y, SPENTO, palette)
+namespace
 {
-    _a.mostra(a);
-    _a.rivela_tutto();
-    _b.emplace(testo::dati(b).contesto, x + larghezza_testo(a) + AIUTI_STACCO, y, SPENTO, palette);
-    _b->mostra(b);
-    _b->rivela_tutto();
+    bn::optional<Riquadri> s_riquadri;
+}
+
+void apri_riquadri()
+{
+    s_riquadri.emplace();
+}
+
+void chiudi_riquadri()
+{
+    s_riquadri.reset();
+}
+
+Riquadri& riquadri_aperti()
+{
+    BN_ASSERT(s_riquadri, "I riquadri della pausa non sono aperti");
+    return *s_riquadri;
+}
+
+AiutoTasti::AiutoTasti(TestoId a, TestoId b, int x, int y, const bn::sprite_palette_ptr& palette) :
+    _testo_a(a),
+    _testo_b(b),
+    _a(testo::dati(a).contesto, x, y, NOTA, palette)
+{
+    _b.emplace(testo::dati(b).contesto, x + larghezza_testo(a) + AIUTI_STACCO, y, NOTA, palette);
+    mostra();
 }
 
 AiutoTasti::AiutoTasti(TestoId solo, int x, int y, const bn::sprite_palette_ptr& palette) :
-    _a(testo::dati(solo).contesto, x, y, SPENTO, palette)
+    _testo_a(solo),
+    _testo_b(solo),
+    _a(testo::dati(solo).contesto, x, y, NOTA, palette)
 {
-    _a.mostra(solo);
+    mostra();
+}
+
+void AiutoTasti::mostra()
+{
+    _a.mostra(_testo_a);
     _a.rivela_tutto();
+
+    if(_b)
+    {
+        _b->mostra(_testo_b);
+        _b->rivela_tutto();
+    }
+}
+
+void AiutoTasti::nascondi()
+{
+    _a.nascondi();
+
+    if(_b)
+    {
+        _b->nascondi();
+    }
 }
 
 Pagina::Pagina(int indice, TestoId aiuto_a, TestoId aiuto_b, const bn::sprite_palette_ptr& palette) :
     _titolo_testo(GUBBIO_VOCE(VOCI, indice)),
+    _riquadri(riquadri_aperti()),
     _titolo(Contesto::HUD, titolo_x(GUBBIO_VOCE(VOCI, indice)), CARTIGLIO_Y + 4, CHIARO, palette),
     _aiuto(aiuto_a, aiuto_b, MARGINE_X, PIEDE_Y, palette),
-    _l(Contesto::HUD, l_x(), PIEDE_Y, SPENTO, palette),
-    _r(Contesto::HUD, r_x(), PIEDE_Y, SPENTO, palette),
+    _l(Contesto::HUD, l_x(), PIEDE_Y, NOTA, palette),
+    _r(Contesto::HUD, r_x(), PIEDE_Y, NOTA, palette),
     _filo(MARGINE_X, PIEDE_Y - 3, DESTRA_X - MARGINE_X + 1, palette),
     _tessere(tessere_x(), PIEDE_Y + 2, 64, palette)
 {
@@ -160,14 +204,21 @@ Pagina::Pagina(int indice, TestoId aiuto, const bn::sprite_palette_ptr& palette)
 
 Pagina::Pagina(int indice, TestoId aiuto, const bn::sprite_palette_ptr& palette, TestoId titolo) :
     _titolo_testo(titolo),
+    _riquadri(riquadri_aperti()),
     _titolo(Contesto::HUD, titolo_x(titolo), CARTIGLIO_Y + 4, CHIARO, palette),
     _aiuto(aiuto, MARGINE_X, PIEDE_Y, palette),
-    _l(Contesto::HUD, l_x(), PIEDE_Y, SPENTO, palette),
-    _r(Contesto::HUD, r_x(), PIEDE_Y, SPENTO, palette),
+    _l(Contesto::HUD, l_x(), PIEDE_Y, NOTA, palette),
+    _r(Contesto::HUD, r_x(), PIEDE_Y, NOTA, palette),
     _filo(MARGINE_X, PIEDE_Y - 3, DESTRA_X - MARGINE_X + 1, palette),
     _tessere(tessere_x(), PIEDE_Y + 2, 64, palette)
 {
     _componi(indice);
+}
+
+Pagina::~Pagina()
+{
+    // il fondo resta pieno finche' la prossima pagina non lo ricompone (la mappa lascia il suo buco)
+    _riquadri.cornice(0, 0, 30, 20);
 }
 
 void Pagina::con_mappa(int alto)
@@ -178,8 +229,19 @@ void Pagina::con_mappa(int alto)
     _riquadri.cartiglio(8, CARTIGLIO_Y, colonne_titolo(_titolo_testo));
 }
 
+void Pagina::nascondi_aiuti()
+{
+    _aiuto.nascondi();
+}
+
+void Pagina::mostra_aiuti()
+{
+    _aiuto.mostra();
+}
+
 void Pagina::_componi(int indice)
 {
+    _riquadri.svuota();
     _riquadri.cornice(0, 0, 30, 20);
     _riquadri.cartiglio(8, CARTIGLIO_Y, colonne_titolo(_titolo_testo));
     _titolo.mostra(_titolo_testo);

@@ -78,7 +78,7 @@ namespace
             for(int k = 0; k < r.scelte; ++k)
             {
                 TestoId t = GUBBIO_VOCE(r.parole, k);
-                _parole.emplace_back(t, x, y, k == scelta ? INCHIOSTRO : SPENTO, palette);
+                _parole.emplace_back(t, x, y, k == scelta ? INCHIOSTRO : NOTA, palette);
                 x += larghezza_testo(t) + SCELTE_STACCO;
             }
         }
@@ -121,7 +121,7 @@ Esito pagina_opzioni(const bn::sprite_palette_ptr& palette, bool istantanea)
         }
         else
         {
-            tacche[i].emplace(SCELTE_X, y, (opzioni::TACCHE - 1) * TACCA_PASSO + 9, palette);
+            tacche[i].emplace(SCELTE_X, y + 1, (opzioni::TACCHE - 1) * TACCA_PASSO + 9, palette);
             disegna_tacche(*tacche[i], valore(o, i));
         }
     }
@@ -133,7 +133,7 @@ Esito pagina_opzioni(const bn::sprite_palette_ptr& palette, bool istantanea)
 
     while(true)
     {
-        colloca(cursore, MARGINE_X, RIGA_Y + voce * RIGA_PASSO, 8, 8);
+        colloca(cursore, MARGINE_X, RIGA_Y + voce * RIGA_PASSO + SU_RIGA_CURSORE, 8, 8);
 
         if(istantanea)
         {

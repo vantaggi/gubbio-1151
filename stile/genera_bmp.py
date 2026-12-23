@@ -229,6 +229,12 @@ def _poligono(tela, punti, c):
         _linea(tela, a, b, c)
 
 
+BAYER_4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+# Le stelle del titolo (x, y, tono della pietra di notte, che il fondo ha gia'): lontane dal logo e dalle scritte.
+STELLE = [(17, 6, 3), (48, 3, 4), (97, 7, 3), (141, 4, 3), (188, 8, 4), (226, 5, 3), (14, 52, 4), (37, 61, 3),
+          (52, 49, 3), (24, 74, 3), (45, 88, 4), (205, 52, 3), (222, 64, 4), (212, 76, 3), (232, 88, 3), (190, 47, 3)]
+
+
 def titolo_fondo():
     p = S.carica("palette")
 
@@ -239,9 +245,14 @@ def titolo_fondo():
         return S.colore(p, [rampa, tono])
 
     tela = vuota(LATO_BG, LATO_BG)
-    _rett(tela, 0, 0, 239, 159, g("neutri", 0))
-    _rett(tela, 0, 112, 239, 159, n("neutri", 0))
-    _rett(tela, 0, 126, 239, 159, n("cielo e acqua", 0))
+    # il cielo: dal nero al blu della notte coi passaggi retinati (STANDARD P5), non a fasce col bordo netto
+    cielo = [(0, g("neutri", 0)), (112, n("neutri", 0)), (126, n("cielo e acqua", 0))]
+    for y in range(160):
+        for x in range(240):
+            quanto = 8 * sum(min(1, max(0, (y - inizio + 8) / 16)) for inizio, _ in cielo[1:])
+            tela[y][x] = cielo[int(quanto + BAYER_4[y % 4][x % 4] / 2) // 8][1]
+    for x, y, tono in STELLE:
+        _punto(tela, x, y, n("pietra calcarea", tono))
     _poligono(tela, MONTE, n("verde dei monti", 1))
     for (xa, ya), (xb, yb) in zip(MONTE, MONTE[1:]):
         if xb > xa and yb < ya:

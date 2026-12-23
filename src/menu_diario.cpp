@@ -65,9 +65,9 @@ namespace
     {
     public:
         Riga(int q, int y, const bn::sprite_palette_ptr& palette, const bn::sprite_palette_ptr& icone) :
-            _bandiera(crea_icona(bandiera(g_game_state, q), 22, y, icone)),
-            _pezzo(crea_icona(INCARICHI[q].pezzo, 196, y, icone)),
-            _titolo(INCARICHI[q].titolo, 33, y, consegnata(g_game_state, q) ? SPENTO : INCHIOSTRO, palette),
+            _bandiera(crea_icona(bandiera(g_game_state, q), 22, y + SU_RIGA_ICONA, icone)),
+            _pezzo(crea_icona(INCARICHI[q].pezzo, 196, y + SU_RIGA_ICONA, icone)),
+            _titolo(INCARICHI[q].titolo, 33, y, consegnata(g_game_state, q) ? NOTA : INCHIOSTRO, palette),
             _nota(nota(g_game_state, q), 33, y + 10, NOTA, palette),
             _conto(0, y, INCHIOSTRO, palette)
         {
@@ -89,7 +89,7 @@ namespace
         const GameState& p = g_game_state;
         const Incarico& inc = INCARICHI[q];
         Pagina pagina(PAGINA_DIARIO, TestoId::MENU_INDIETRO, palette);
-        bn::sprite_ptr ban = crea_icona(bandiera(p, q), 13, 24, icone);
+        bn::sprite_ptr ban = crea_icona(bandiera(p, q), 13, 24 + SU_RIGA_ICONA, icone);
         Scritta titolo(inc.titolo, 24, 24, TITOLO, palette);
         Scritta da(nota(p, q), 24, 35, NOTA, palette);
         Scritta storia_q(inc.storia, MARGINE_X, 52, INCHIOSTRO, palette);
@@ -152,16 +152,25 @@ Esito pagina_diario(const bn::sprite_palette_ptr& palette, bool istantanea)
         bool apri = false;
 
         {
-            Pagina pagina(PAGINA_DIARIO, prese.empty() ? TestoId::MENU_INDIETRO : TestoId::MENU_SCHEDA,
-                          TestoId::MENU_INDIETRO, palette);
+            bn::optional<Pagina> pagina;
+
+            if(prese.empty())
+            {
+                pagina.emplace(PAGINA_DIARIO, TestoId::MENU_INDIETRO, palette);
+            }
+            else
+            {
+                pagina.emplace(PAGINA_DIARIO, TestoId::MENU_SCHEDA, TestoId::MENU_INDIETRO, palette);
+            }
+
             // la cronaca: l'obiettivo della storia, come nella pausa
-            bn::sprite_ptr stella = crea_icona(IconaMenu::OBIETTIVO, 13, 24, icone);
+            bn::sprite_ptr stella = crea_icona(IconaMenu::OBIETTIVO, 13, 24 + SU_RIGA_ICONA, icone);
             Scritta cronaca(TestoId::DIARIO_CRONACA, 24, 24, TITOLO, palette);
             bool con_obiettivo = storia::area_dell_obiettivo(p) >= 0;
             TestoId obiettivo = con_obiettivo ? storia::OBIETTIVO[p.obiettivo].testo : TestoId::PROMEMORIA_NESSUNO;
             Scritta testo_obiettivo(obiettivo, MARGINE_X, 35, INCHIOSTRO, palette);
             int incarichi_y = 35 + testo::dati(obiettivo).righe * 10 + 5;
-            Scritta incarichi(TestoId::DIARIO_INCARICHI, 13, incarichi_y, TITOLO, palette);
+            Scritta incarichi(TestoId::DIARIO_INCARICHI, MARGINE_X, incarichi_y, TITOLO, palette);
             bn::optional<Riga> righe[storia::QUEST];
             bn::optional<Scritta> nessuno;
 
@@ -186,7 +195,7 @@ Esito pagina_diario(const bn::sprite_palette_ptr& palette, bool istantanea)
             {
                 if(cursore)
                 {
-                    colloca(*cursore, MARGINE_X, incarichi_y + 12, 8, 8);
+                    colloca(*cursore, MARGINE_X, incarichi_y + 12 + SU_RIGA_CURSORE, 8, 8);
                 }
 
                 attendi(30);
@@ -198,7 +207,7 @@ Esito pagina_diario(const bn::sprite_palette_ptr& palette, bool istantanea)
             {
                 if(cursore)
                 {
-                    colloca(*cursore, MARGINE_X, incarichi_y + 12 + voce * 22, 8, 8);
+                    colloca(*cursore, MARGINE_X, incarichi_y + 12 + voce * 22 + SU_RIGA_CURSORE, 8, 8);
                 }
 
                 attendi(1);

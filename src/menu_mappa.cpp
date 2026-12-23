@@ -575,13 +575,14 @@ namespace
 
         constexpr Voce VOCI_LEGENDA[] = {
             { IconaMenu::SEI_QUI, TestoId::LEGENDA_SEI_QUI }, { IconaMenu::OBIETTIVO, TestoId::LEGENDA_CRONACA },
-            { IconaMenu::INCARICO_SM, TestoId::LEGENDA_INCARICO }, { IconaMenu::CONSEGNA_SA, TestoId::DIARIO_COMPIUTO },
+            { IconaMenu::INCARICO_SM, TestoId::LEGENDA_INCARICO }, { IconaMenu::CONSEGNA_SM, TestoId::DIARIO_COMPIUTO },
             { IconaMenu::VENDITORE, TestoId::LEGENDA_VENDITORE }, { IconaMenu::BOTTEGA, TestoId::LEGENDA_BOTTEGA },
             { IconaMenu::TAVERNA, TestoId::LEGENDA_TAVERNA }, { IconaMenu::PORTA, TestoId::LEGENDA_PORTA },
         };
 
         constexpr int N = int(sizeof(VOCI_LEGENDA) / sizeof(VOCI_LEGENDA[0]));
-        Riquadri riquadri;
+        Riquadri& riquadri = riquadri_aperti();
+        riquadri.svuota();
         riquadri.cornice(8, 8, 28, 18);
         riquadri.cartiglio(16, 0, colonne_cartiglio(larghezza_testo(TestoId::LEGENDA_TITOLO)));
         Scritta titolo(TestoId::LEGENDA_TITOLO,
@@ -592,11 +593,12 @@ namespace
 
         for(int i = 0; i < N; ++i)
         {
-            segni[i] = crea_icona(VOCI_LEGENDA[i].icona, 23, 24 + i * 11, icone);
+            segni[i] = crea_icona(VOCI_LEGENDA[i].icona, 23, 24 + i * 11 + SU_RIGA_ICONA, icone);
             scritte[i].emplace(VOCI_LEGENDA[i].testo, 34, 24 + i * 11, INCHIOSTRO, palette);
         }
 
-        Scritta grigio(TestoId::LEGENDA_GRIGIO, 23, 24 + N * 11 + 5, NOTA, palette);
+        Scritta grigio(TestoId::LEGENDA_GRIGIO, 23, 24 + N * 11 + 2, NOTA, palette);
+        AiutoTasti aiuto(TestoId::MENU_INDIETRO, 23, 131, palette);
 
         if(istantanea)
         {

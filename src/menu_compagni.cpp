@@ -89,7 +89,7 @@ namespace
     {
     public:
         RigaAbilita(TestoId nome, int costo, int y, const bn::sprite_palette_ptr& palette) :
-            _nome(nome, 15, y, INCHIOSTRO, palette),
+            _nome(nome, 12, y, INCHIOSTRO, palette),
             _fe(TestoId::MENU_FE, COSTO_DESTRA + 1 - larghezza_testo(TestoId::MENU_FE), y, INCHIOSTRO, palette),
             _costo(0, y, INCHIOSTRO, palette)
         {
@@ -140,7 +140,7 @@ namespace
             statistiche[i].emplace(i, f, palette);
         }
 
-        Scritta titolo_abilita(TestoId::COMP_ABILITA, 15, 104, TITOLO, palette);
+        Scritta titolo_abilita(TestoId::COMP_ABILITA, 12, 104, TITOLO, palette);
         const Proprie& proprie = GUBBIO_VOCE(PROPRIE, e);
         bn::optional<RigaAbilita> abilita[2];
 

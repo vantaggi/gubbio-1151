@@ -5,6 +5,7 @@
 #include "bn_color.h"
 #include "bn_memory.h"
 #include "bn_regular_bg_map_cell_info.h"
+#include "bn_regular_bg_map_item.h"
 #include "bn_regular_bg_map_ptr.h"
 #include "bn_regular_bg_tiles_ptr.h"
 #include "bn_size.h"
@@ -553,6 +554,34 @@ namespace
         return tiles;
     }
 
+    constexpr int CELLE = 32 * 32;
+
+    // Le celle dei riquadri a schermo (2 KB per banco): in EWRAM, Butano le copia al vblank.
+    BN_DATA_EWRAM_BSS alignas(int) bn::regular_bg_map_cell s_celle[Riquadri::SCHERMI][CELLE];
+    bool s_occupato[Riquadri::SCHERMI] = {};
+
+    int prendi_schermo()
+    {
+        for(int k = 0; k < Riquadri::SCHERMI; ++k)
+        {
+            if(! s_occupato[k])
+            {
+                s_occupato[k] = true;
+                return k;
+            }
+        }
+
+        BN_ERROR("Riquadri: piu' di ", Riquadri::SCHERMI, " insieme");
+        return 0;
+    }
+
+    bn::regular_bg_map_ptr mappa_riquadri(int schermo)
+    {
+        return bn::regular_bg_map_ptr::create(
+            bn::regular_bg_map_item(s_celle[schermo][0], bn::size(32, 32)), tiles_riquadri(),
+            bn::bg_palette_ptr::create(bn::bg_palette_item(bn::span<const bn::color>(COLORI_CORNICE.colori),
+                                                           bn::bpp_mode::BPP_4)));
+    }
 }
 
 int larghezza_testo(testo::TestoId id)
@@ -562,10 +591,8 @@ int larghezza_testo(testo::TestoId id)
 }
 
 Riquadri::Riquadri() :
-    _mappa(bn::regular_bg_map_ptr::allocate(
-        bn::size(32, 32), tiles_riquadri(),
-        bn::bg_palette_ptr::create(bn::bg_palette_item(bn::span<const bn::color>(COLORI_CORNICE.colori),
-                                                       bn::bpp_mode::BPP_4)))),
+    _schermo(prendi_schermo()),
+    _mappa(mappa_riquadri(_schermo)),
     // Una mappa 256x256 centrata sullo schermo ha l'angolo in (-8, -48): si sposta in (0, 0).
     _bg(bn::regular_bg_ptr::create(256 / 2 - LARGHEZZA_SCHERMO / 2, 256 / 2 - ALTEZZA_SCHERMO / 2, _mappa))
 {
@@ -573,17 +600,17 @@ Riquadri::Riquadri() :
     svuota();
 }
 
+Riquadri::~Riquadri()
+{
+    s_occupato[_schermo] = false;
+}
+
 // Scrive un rettangolo di celle (in tile, tagliato ai 32x32 della mappa): tile(cx, cy) dice che tile va nella cella.
 template<typename Tile>
 void Riquadri::_riempi(int tx, int ty, int colonne, int righe, Tile tile)
 {
-    // La radice del vecchio bug della cornice: le celle scritte a mano in VRAM vogliono l'indice ASSOLUTO del
-    // tile, cioe' quello nel blocco piu' tiles_offset(). Il blocco dei riquadri sta all'inizio della VRAM solo se
-    // e' il primo fondo creato (la schermata di prova, la storia); in battaglia viene dopo il fondale, e senza
-    // l'offset la cornice prendeva i tile del fondale. Offset, palette e mappa si chiedono una volta, non per cella.
-    bn::regular_bg_map_cell* celle = _mappa.vram()->data();
-    int offset = _mappa.tiles_offset();
-    int palette = _mappa.palette().id();
+    // gli indici sono quelli dei tile dei riquadri: offset in VRAM e palette li aggiunge Butano copiando le celle
+    bn::regular_bg_map_cell* celle = s_celle[_schermo];
 
     for(int cy = 0; cy < righe; ++cy)
     {
@@ -602,23 +629,24 @@ void Riquadri::_riempi(int tx, int ty, int colonne, int righe, Tile tile)
             {
                 TileRiquadro t = tile(cx, cy);
                 bn::regular_bg_map_cell_info info;
-                info.set_tile_index(t.tile + offset);
+                info.set_tile_index(t.tile);
                 info.set_horizontal_flip(t.hflip);
                 info.set_vertical_flip(t.vflip);
-                info.set_palette_id(palette);
                 celle[y * 32 + x] = info.cell();
             }
         }
     }
+
+    _mappa.reload_cells_ref();
 }
 
 void Riquadri::svuota()
 {
     bn::regular_bg_map_cell_info info;
-    info.set_tile_index(TILE_VUOTO + _mappa.tiles_offset());
-    info.set_palette_id(_mappa.palette().id());
+    info.set_tile_index(TILE_VUOTO);
     unsigned cella = info.cell();
-    bn::memory::set_words(cella | (cella << 16), 32 * 32 / 2, _mappa.vram()->data());
+    bn::memory::set_words(cella | (cella << 16), CELLE / 2, s_celle[_schermo]);
+    _mappa.reload_cells_ref();
 }
 
 void Riquadri::buca(int x, int y, int colonne, int righe)
