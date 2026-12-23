@@ -529,7 +529,7 @@ TILE_CALPESTABILI = {"SUOLO", "STRADA", "SCALINATA", "PORTONE", "VARCO", "INGRES
                      "BRECCIA", "BRECCIA_2", "BRECCIA_SOLCO",
                      # la gola (T2): la via di ghiaia e terra, le sponde d'erba, la nebbia, il ponticello
                      "GHIAIA", "GHIAIA_2", "TERRA", "ERBA", "ERBA_2", "MIASMA", "PONTE", "PONTE_SPONDA",
-                     "PONTE_SPONDA_GIU", "ARCO_GOLA", "ARCO_GOLA_S", "ARCO_GOLA_D"}
+                     "PONTE_SPONDA_GIU", "ARCO_GOLA", "ARCO_GOLA_S", "ARCO_GOLA_D", "GRADONE_DI_LATO", "TAPPETO_USCITA"}
 
 
 def errori_fondale(griglia, mappa):

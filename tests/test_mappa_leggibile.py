@@ -115,7 +115,7 @@ class Toni(unittest.TestCase):
 
     def test_sotto_l_arco_della_gola_si_vede_la_via(self):
         for tile in (G.tile_arco_gola, G.tile_arco_gola_s, G.tile_arco_gola_d):
-            self.assertLessEqual({tile(x, y) for y in range(8) for x in range(8)}, {2, 3})
+            self.assertLessEqual({tile(x, y) for y in range(8) for x in range(8)}, {2, 3, 4})
 
     def test_la_parete_della_chiesa_e_piu_scura_del_pavimento(self):
         media = lambda f: sum(f(x, y) for y in range(8) for x in range(8)) / 64  # noqa: E731

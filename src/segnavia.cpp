@@ -10,6 +10,7 @@
 #include "bn_sprite_tiles_ptr.h"
 #include "bn_sprites.h"
 #include "bn_tile.h"
+#include "bn_vector.h"
 
 #include "aritmetica.h"
 #include "game_state.h"
@@ -31,7 +32,7 @@ namespace
     constexpr int ARRIVO = 5;
     constexpr int PASSI_AVANTI = 7;         // quanto guarda avanti: una svolta si annuncia, non si taglia
     constexpr int PASSI_VICINO = 2;         // a due celle dalla meta la freccia ha finito
-    constexpr int TENUTA = 10;              // i frame fra due cambi di verso
+    constexpr int SGUARDO_OGNI = 8;         // i frame fra due sguardi avanti (e fra due cambi di verso)
 
     BN_DATA_EWRAM_BSS uint32_t g_strada[CELLE_MAX / 8 + 1];
     BN_DATA_EWRAM_BSS uint16_t g_coda[CODA];
@@ -72,6 +73,41 @@ namespace
         return t;
     }
 
+    // Da una cella all'altra in linea d'aria senza toccare un muro? Una lettura per passo del lato lungo.
+    bool in_vista(const mondo::Area& a, int x0, int y0, int dx, int dy)
+    {
+        int ax = dx < 0 ? -dx : dx;
+        int ay = dy < 0 ? -dy : dy;
+        int lungo = ax > ay ? ax : ay;
+        int ex = lungo >> 1;
+        int ey = ex;
+
+        for(int n = 0; n < lungo; ++n)
+        {
+            ex += ax;
+            ey += ay;
+
+            if(ex >= lungo)
+            {
+                ex -= lungo;
+                x0 += dx < 0 ? -1 : 1;
+            }
+
+            if(ey >= lungo)
+            {
+                ey -= lungo;
+                y0 += dy < 0 ? -1 : 1;
+            }
+
+            if(mondo::solida(mondo::cella(a, x0, y0)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     constexpr Tile16 FORMA[3] = { disegna(0), disegna(1), disegna(2) };
 
     struct Posa
@@ -85,13 +121,15 @@ namespace
         int8_t dy;
     };
 
+    constexpr int SOPRA_LA_TESTA = -43;
+
     // nell'ordine di aiuti::Verso
     constexpr Posa POSA[8] = {
-        { 0, false, false, 24, -12, 1, 0 },
+        { 0, false, false, 24, -9, 1, 0 },
         { 2, false, false, 20, 6, 1, 1 },
         { 1, false, false, 0, 13, 0, 1 },
         { 2, true, false, -20, 6, -1, 1 },
-        { 0, true, false, -24, -12, -1, 0 },
+        { 0, true, false, -24, -9, -1, 0 },
         { 2, true, true, -20, -32, -1, -1 },
         { 1, false, true, 0, -43, 0, -1 },
         { 2, false, true, 20, -32, 1, -1 },
@@ -184,13 +222,16 @@ void Segnavia::_allarga(const mondo::Area& a)
     }
 }
 
-// La strada da qui per PASSI_AVANTI passi: false se l'onda non e' ancora arrivata o se si e' gia' alla meta.
+// La strada da qui per al piu' PASSI_AVANTI passi, fin dove si vede dritto: dietro un angolo la freccia indica prima
+// l'angolo, non il muro. False se l'onda non e' ancora arrivata o se si e' gia' alla meta.
 bool Segnavia::_guarda_avanti(const mondo::Esploratore& e, const mondo::Area& a)
 {
     int w = a.larghezza;
     int i = mondo::cella_x(e) + mondo::cella_y(e) * w;
     int x = 0;
     int y = 0;
+    int vista_x = 0;
+    int vista_y = 0;
     int passi = 0;
 
     if(strada(i) == 0)
@@ -204,6 +245,16 @@ bool Segnavia::_guarda_avanti(const mondo::Esploratore& e, const mondo::Area& a)
         y += s == 3 ? -1 : (s == 4 ? 1 : 0);
         i += s == 1 ? -1 : (s == 2 ? 1 : (s == 3 ? -w : w));
         s = strada(i);
+
+        if(in_vista(a, mondo::cella_x(e), mondo::cella_y(e), x, y))
+        {
+            vista_x = x;
+            vista_y = y;
+        }
+        else
+        {
+            passi = PASSI_AVANTI;
+        }
     }
 
     if(passi < PASSI_VICINO)
@@ -211,24 +262,12 @@ bool Segnavia::_guarda_avanti(const mondo::Esploratore& e, const mondo::Area& a)
         return false;
     }
 
-    aiuti::Verso v = aiuti::verso_di(x, y);
-
-    if(_attesa_verso > 0)
-    {
-        --_attesa_verso;
-    }
-
-    if(! _acceso || (v != _verso && _attesa_verso == 0))
-    {
-        _verso = v;
-        _attesa_verso = TENUTA;
-    }
-
+    _verso = aiuti::verso_di(vista_x, vista_y);
     return true;
 }
 
 void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camera, int mezza_x, int mezza_y,
-                        const bn::sprite_palette_ptr& palette)
+                        const bn::sprite_palette_ptr& palette, const bn::ivector<aiuti::Punto>& compagni)
 {
     const mondo::Area& a = mondo::area(e.area);
 
@@ -268,7 +307,22 @@ void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camer
     else if(_meta.tipo != segnavia::Meta::NIENTE)
     {
         _allarga(a);
-        _acceso = _guarda_avanti(e, a);
+
+        if(--_attesa_verso <= 0)
+        {
+            _attesa_verso = SGUARDO_OGNI;
+            _acceso = _guarda_avanti(e, a);
+            // se li' c'e' un compagno la freccia sale sopra la testa di Ubaldo, per non coprirlo
+            const Posa& p = POSA[int(_verso)];
+            _sopra = false;
+
+            for(const aiuti::Punto& c : compagni)
+            {
+                int dx = c.x - e.x - p.x;
+                int dy = c.y - 14 - e.y - p.y;
+                _sopra = _sopra || (dx > -14 && dx < 14 && dy > -20 && dy < 20);
+            }
+        }
     }
     else
     {
@@ -318,8 +372,8 @@ void Segnavia::aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camer
     // sempre intera sullo schermo, anche quando la camera sta ancora raggiungendo Ubaldo
     int cx = camera.x().right_shift_integer();
     int cy = camera.y().right_shift_integer();
-    int x = e.x + p.x + p.dx * k - mezza_x;
-    int y = e.y + p.y + p.dy * k - mezza_y;
+    int x = e.x + (_sopra ? 0 : p.x) + p.dx * k - mezza_x;
+    int y = e.y + (_sopra ? SOPRA_LA_TESTA : p.y) + p.dy * k - mezza_y;
     _freccia->set_position(bn::max(cx - BORDO_X, bn::min(cx + BORDO_X, x)), bn::max(cy - BORDO_Y, bn::min(cy + BORDO_Y, y)));
     _freccia->set_visible(true);
 }

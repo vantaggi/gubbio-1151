@@ -1632,11 +1632,13 @@ def calcara(w, h, info):
     for sx, sy, r in ((cx + 1, H - alto - 4, 2), (cx + 4, H - alto - 7, 1)):
         _cerchio(t, sx, max(r, sy), r, PIETRA_LUCE)
     # la bocca: il vano nero col fuoco basso
-    t.arco(cx - 6, H - 15, 12, 15, CONTORNO)
+    # (rialzata e piena di fuoco: raso terra e nera sembrava una porta aperta)
+    t.arco(cx - 5, H - 17, 10, 10, CONTORNO)
     for x in range(cx - 4, cx + 4):
-        fiamma = 3 + (x * 5) % 4
-        t.rett(x, H - 1 - fiamma, 1, fiamma, COTTO_CHIARO)
-        t.rett(x, H - 3, 1, 2, COTTO_LUCE)
+        fiamma = 5 + (x * 5) % 3
+        t.rett(x, H - 7 - fiamma, 1, fiamma, COTTO_CHIARO)
+        t.rett(x, H - 10, 1, 3, COTTO_LUCE)
+    t.rett(cx - 7, H - 7, 14, 2, PIETRA_LUCE)
     t.elementi["bocca"] += 1
     t.contorno()
     return t

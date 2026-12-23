@@ -10,6 +10,9 @@ namespace bn
 {
     class camera_ptr;
     class sprite_palette_ptr;
+
+    template<typename Type>
+    class ivector;
 }
 
 // Il segnavia (Cioti, 23 dic 2026): la freccia d'oro accanto a Ubaldo che dice da che parte va la storia, sempre
@@ -141,9 +144,9 @@ namespace segnavia
 class Segnavia
 {
 public:
-    // Un frame. e: il giocatore; mezza_x, mezza_y: mezza mappa in pixel (la camera ha lo zero in mezzo alla mappa).
+    // Un frame. compagni: i piedi di chi segue Ubaldo, da non coprire. e: il giocatore; mezza_x, mezza_y: mezza mappa in pixel (la camera ha lo zero in mezzo alla mappa).
     void aggiorna(const mondo::Esploratore& e, const bn::camera_ptr& camera, int mezza_x, int mezza_y,
-                  const bn::sprite_palette_ptr& palette);
+                  const bn::sprite_palette_ptr& palette, const bn::ivector<aiuti::Punto>& compagni);
 
     // Toglie la freccia (dialogo, battaglia, pausa, cambio d'area); al prossimo aggiorna() la meta si ricontrolla.
     void spegni();
@@ -168,10 +171,11 @@ private:
     int _fine = 0;
     int _prossimo_controllo = 0;    // i frame prima di richiedere la meta alla storia
     int _dondola = 0;
-    int _attesa_verso = 0;          // i frame prima di poter cambiare verso
+    int _attesa_verso = 0;          // i frame prima del prossimo sguardo avanti
     aiuti::Verso _verso = aiuti::Verso::GIU;
     int8_t _disegno = -1;           // il verso disegnato, -1 nessuno
     bool _acceso = false;
+    bool _sopra = false;            // un compagno sta dove andrebbe la freccia: sta sopra la testa di Ubaldo
     bool _da_pulire = false;        // la meta e' cambiata: g_strada va azzerata
 
     void _ricomincia(const mondo::Area& a);

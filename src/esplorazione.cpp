@@ -1420,7 +1420,8 @@ void Esplorazione::_scrivi_cartello()
         aiuti::Verso verso = _cartello_verso;
         _cartello_fondo->bordo(0, 0, w - 1, h - 1, pannello::PIOMBO);
         _cartello_fondo->bordo(2, 2, w - 3, h - 3, pannello::LEGNO_LUCE);
-        _cartello_fondo->disegno_da([verso](int x, int y) { return aiuti::pixel_freccia(verso, x, y); }, 5, (h - 8) / 2);
+        _cartello_fondo->disegno_da([verso](int x, int y) { return aiuti::pixel_freccia(verso, x, y); }, 5, (h - 8) / 2,
+                                     true);      // oro spento: quella accesa e' la strada della storia (segnavia.h)
     }
     else if(pezzo & 1)
     {
@@ -1507,7 +1508,14 @@ void Esplorazione::_aggiorna_aiuti()
     // la freccia della storia: sempre, mentre si cammina (con l'area nuova gia' a schermo)
     if(! _dissolvenza && _e.area == _area_caricata)
     {
-        _segnavia.aggiorna(_e, _camera, _mezza_larghezza_mappa, _mezza_altezza_mappa, _aiuti_palette());
+        bn::vector<aiuti::Punto, COMPAGNI_MAX> compagni;
+
+        for(const Compagno& c : _fila)
+        {
+            compagni.push_back({ c.x, c.y });
+        }
+
+        _segnavia.aggiorna(_e, _camera, _mezza_larghezza_mappa, _mezza_altezza_mappa, _aiuti_palette(), compagni);
     }
 
     // il cartello del varco vicino: compare a CELLE_CARTELLO celle, sparisce allontanandosi (se le opzioni lo

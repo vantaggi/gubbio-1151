@@ -329,6 +329,13 @@ def tile_varco(x, y):
     return 4 if (x + y) % 2 else 3
 
 
+def tile_tappeto_uscita(x, y):
+    # il tappeto davanti all'uscita di una chiesa, come negli altri interni: da li' si torna fuori
+    if y == 0:
+        return 9
+    return 6 if y == 7 else (8 if (x + y * 2) % 4 == 0 else 7)
+
+
 def tile_ingresso(x, y):
     # gradini che scendono nel buio della gola
     return [2, 1, 1, 1][(y + x // 4) % 4] if y < 6 else 1
@@ -635,12 +642,14 @@ def tile_roccia(x, y):
 
 
 def tile_miasma(x, y):
-    # la nebbia verde bassa sul selciato: fitta, a fiocchi di due verdi, le pietre si vedono appena
-    if (x * 3 + y * 5) % 4 == 0 or (x + 2 * y) % 5 == 0:
+    # la nebbia verde bassa sulla via: fiocchi chiari a onde, e sotto la ghiaia si vede (piena sembrava la sponda
+    # d'erba, dove non si va)
+    onda = (y + (1 if x in (2, 3, 4, 5) else 0)) % 4
+    if onda == 0:
         return 11
-    if (x + y) % 2 == 0:
-        return 10
-    return tile_strada(x, y)
+    if onda == 1 and x % 4 != 3:
+        return 10 if x % 2 else 11
+    return tile_ghiaia(x, y)
 
 
 def _strati(x, y, rossa):
@@ -738,6 +747,11 @@ def tile_ghiaia(x, y):
     return 3 if (x * 3 + y * 7) % 5 == 0 else 4
 
 
+def tile_gradone_di_lato(x, y):
+    # nella gola si entra e si esce sempre di lato: la ghiaia che continua, e a ogni cella lo scalino in piedi
+    return 5 if x == 0 else 2 if x == 7 else tile_ghiaia(x, y)
+
+
 def tile_ghiaia_2(x, y):
     # la stessa ghiaia con sassi piu' grossi e l'ombra sotto a destra
     if (x, y) in ((2, 2), (5, 5), (6, 1), (3, 2), (6, 5)):
@@ -806,24 +820,22 @@ def tile_canaletta(x, y):
 
 def tile_ponte(x, y):
     # il ponticello di legno: le assi di traverso alla via, la luce a sinistra, il giunto scuro
-    if x % 3 == 2:
+    if x % 4 == 3:
         return 14
-    if (x // 3 * 3 + y) % 7 == 0:
-        return 15
-    return 9 if x % 3 == 0 else 15
+    return 15 if x % 4 == 2 or (x // 4 * 3 + y) % 7 == 0 else 9
 
 
 def tile_ponte_sponda(x, y):
     # il corrimano del ponticello a monte: un tronco scuro, sotto le assi
-    if y <= 1:
-        return 1 if y == 0 else 14
+    if y <= 2:
+        return (13, 1, 14)[y]             # l'acqua sotto, poi il tronco
     return tile_ponte(x, y)
 
 
 def tile_ponte_sponda_giu(x, y):
     # il corrimano a valle, coi pioli che scendono nell'acqua
-    if y >= 6:
-        return 14 if y == 6 else 1
+    if y >= 5:
+        return (14, 1, 13)[y - 5]
     return tile_ponte(x, y)
 
 
@@ -865,7 +877,7 @@ def _arco_gola(x, y, lato):
     conci sembrava un muro che tagliava la strada (23 dic 2026)."""
     if (lato < 0 and x == 0) or (lato > 0 and x == 7):
         return 2
-    return 3 if (x * 3 + y * 7) % 5 else 2
+    return 3 if (x * 3 + y * 7) % 5 == 0 or (x + y) % 2 else 4
 
 
 def tile_arco_gola(x, y):
@@ -1064,6 +1076,8 @@ TILE_FONDALI = [
     ("ACQUEDOTTO_PILASTRO", tile_acquedotto_pilastro),
     ("ACQUEDOTTO_BASE", tile_acquedotto_base),
     ("RUPE_CIGLIO", tile_rupe_ciglio),
+    ("GRADONE_DI_LATO", tile_gradone_di_lato),
+    ("TAPPETO_USCITA", tile_tappeto_uscita),
 ] + [(f"ACQUEDOTTO_ARCO_{c}{r}", _tile_arco_acquedotto(c, r)) for r in range(2) for c in range(3)] + [
     (f"ACQUEDOTTO_LONTANO_{p}", _tile_lontano(p)) for p in range(2, 8)
 ]
@@ -1164,6 +1178,8 @@ def tile_per_cella(griglia, x, y, del_monte=False, monte=None):
         mx, my = {"alto": (x, y - 1), "basso": (x, y + 1)}.get(monte, (x + 1, y))
         if 0 <= my < len(griglia) and mx < len(griglia[0]) and griglia[my][mx] == "M":
             return INDICE_TILE["SUOLO_OMBRA" if c == "." else "STRADA_OMBRA"]
+    if del_monte == "gola" and (c == "S" or c in VARCHI and c != "I"):
+        return INDICE_TILE["GRADONE_DI_LATO"]
     if c in VARCHI:
         return INDICE_TILE["INGRESSO" if c == "I" else "VARCO"]
     nome = CELLE[c][0]
@@ -2263,6 +2279,8 @@ def _disegna_area(a, mondo):
                 indice = tile_per_cella(a["griglia"], x, y, del_monte(a), a.get("monte"))
                 if a.get("interno") and TILE_FONDALI[indice][0] not in ("MURO_FRONTE",) and a["griglia"][y][x] == "#":
                     indice = INDICE_TILE["MURO_INTERNO"]
+                if a.get("interno") and a["griglia"][y][x] in VARCHI:
+                    indice = INDICE_TILE["TAPPETO_USCITA"]
                 pix = _tile(TILE_FONDALI[indice][1])
             celle[(x, y)] = pix
     # lo standard grafico (pezzo EDI, tools/pittore_citta.py): case, suolo, vita, ombre e contorni, in pixel
@@ -2425,9 +2443,9 @@ def ridipingi(a, celle, tile_di, mondo, elementi):
             for x in range(w):
                 c = g[y][x]
                 if c == "S":
-                    PC.dipingi_scala(q, x, y, g, PC.di_traverso(g, x, y, "S", calpestabile, VARCHI))
+                    PC.dipingi_scala(q, x, y, g, PC.di_traverso(g, x, y, "S", calpestabile, VARCHI), SUOLI_RIDIPINTI)
                 elif c in VARCHI and c != "I" and (x, y) not in sotto_le_torri:
-                    PC.dipingi_soglia(q, x, y, g, PC.di_traverso(g, x, y, c, calpestabile))
+                    PC.dipingi_soglia(q, x, y, g, PC.di_traverso(g, x, y, c, calpestabile), SUOLI_RIDIPINTI)
                 elif c == "Q":
                     PC.dipingi_lampione(q, x, y)
                 elif c == "V":
