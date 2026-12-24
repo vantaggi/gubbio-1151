@@ -35,6 +35,17 @@ class Regia(unittest.TestCase):
         with open(GR.USCITA, encoding="utf-8") as f:
             self.assertNotEqual(f.read(), GR.genera(altri, PALETTE))
 
+    def test_una_cutscene_nuova_va_in_coda(self):
+        percorsi = ["regia/%s.regia" % n for n in reversed(GR.ORDINE)]
+        self.assertEqual([os.path.basename(p)[:-6] for p in GR.in_ordine(percorsi)], list(GR.ORDINE))
+
+    def test_negativa_cutscene_senza_posto_o_senza_file(self):
+        percorsi = ["regia/%s.regia" % n for n in GR.ORDINE]
+        with self.assertRaisesRegex(GR.ErroreRegia, "c10_nuova"):
+            GR.in_ordine(percorsi + ["regia/c10_nuova.regia"])
+        with self.assertRaisesRegex(GR.ErroreRegia, GR.ORDINE[2]):
+            GR.in_ordine(percorsi[:2] + percorsi[3:])
+
     def test_ogni_cutscene_entro_il_minuto(self):
         for nome, testo in GR.sorgenti_del_repo():
             c = GR.leggi(nome, testo)

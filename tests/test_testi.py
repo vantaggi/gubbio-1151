@@ -39,6 +39,21 @@ class Generatore(unittest.TestCase):
         self.assertIn("SALUTO,", h)
         self.assertIn('"Ciao"', h)
 
+    def test_glifi_oltre_i_16_bit(self):
+        """Coi tre atti i glifi passano i 65535: l'indice esce intero e i campi che lo tengono sono a 32 bit."""
+        frase = " ".join(["Mura"] * 16)
+        t = G.componi([(f"X{i}", "DIALOGO", frase, "prova") for i in range(1000)], FONT)
+        self.assertGreater(t["testi"][-1]["primo_glifo"], 0xFFFF)
+        self.assertEqual(G.scrivi_header(t).count("int32_t primo_glifo;"), 2)
+
+    def test_negativa_troppe_righe_per_l_indice(self):
+        vecchio, G.INDICE_MAX = G.INDICE_MAX, 2
+        try:
+            with self.assertRaisesRegex(G.ErroreTesti, "16 bit"):
+                genera("A | HUD | uno", "B | HUD | due", "C | HUD | tre")
+        finally:
+            G.INDICE_MAX = vecchio
+
     def test_a_capo_come_la_guida(self):
         """Le righe sono quelle di stile.a_capo: la stessa funzione dei test della Guida."""
         frase = ("È l'anno 1151. Undici città marciano su Gubbio, e il vescovo Ubaldo sale sulle mura: "
