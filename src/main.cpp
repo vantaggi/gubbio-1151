@@ -8,6 +8,7 @@
 #include "bn_timers.h"
 
 #include "audio.h"
+#include "crediti.h"
 #include "esplorazione.h"
 #include "game_state.h"
 #include "limiti.h"
@@ -118,6 +119,12 @@ int main()
     if(GUBBIO_AVVIO == 15)
     {
         gubbio::prepara_slot_di_prova();
+    }
+
+    // la firma, poi il titolo
+    if(COL_TITOLO && ! (SVILUPPO && (bn::keypad::select_held() || bn::keypad::r_held())))
+    {
+        gubbio::firma();
     }
 
     // il titolo solo nel gioco vero (e per le sue istantanee): i modi di prova partono subito

@@ -1,0 +1,18 @@
+# La firma all'accensione e i crediti in fondo alla cronaca (src/crediti.cpp). Il nome dello studio e' gia'
+# scritto nel marchio (graphics/stemma_mad_town.bmp). Formato come testi/prova.testi; ogni riga sta su una riga di schermo.
+FIRMA_PRESENTA            | AREA    | presenta
+FIRMA_AUTORE              | AREA    | un gioco di Cioti
+CREDITI_GIOCO             | AREA    | Gubbio 1151
+CREDITI_AUTORE            | AREA    | Un gioco di Cioti
+CREDITI_IDEA              | AREA    | Idea e prove
+CREDITI_IDEA_CHI          | AREA    | Cioti
+CREDITI_LAVORO            | AREA    | Codice, grafica, musica e testi
+CREDITI_LAVORO_CHI        | AREA    | Cioti con Claude, di Anthropic
+CREDITI_STRUMENTI         | AREA    | Fatto con
+CREDITI_BUTANO            | AREA    | Butano, di Gustavo Valiente
+CREDITI_DEVKIT            | AREA    | devkitARM e maxmod
+CREDITI_MISURE            | AREA    | Misure della città
+CREDITI_MISURE_CHI        | AREA    | Contributori di OpenStreetMap
+CREDITI_GRAZIE            | AREA    | Grazie
+CREDITI_GRAZIE_AMICI      | AREA    | agli amici che vivono in città
+CREDITI_GRAZIE_TE         | AREA    | e a te, che hai giocato.
