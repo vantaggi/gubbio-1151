@@ -1,4 +1,4 @@
-"""Lo stemma di Mad Town Games: allineato al generatore, 16 colori della Guida, doppio contorno, pagina web."""
+"""Lo stemma di Mad Town Games: allineato al generatore, sprite 64x64, a posto sul nero dell'accensione."""
 import os
 import sys
 import unittest
@@ -11,8 +11,10 @@ import genera_stemma as G  # noqa: E402
 
 def sul_bordo(t):
     """I colori dei pixel dello stemma che toccano il trasparente."""
-    return {c for (x, y), c in t.px.items()
-            if any((x + a, y + b) not in t.px for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+    def opaco(x, y):
+        return 0 <= y < len(t) and 0 <= x < len(t[0]) and t[y][x] is not None
+    return {t[y][x] for y in range(len(t)) for x in range(len(t[0])) if opaco(x, y)
+            and not all(opaco(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
 
 
 class Stemma(unittest.TestCase):
@@ -21,17 +23,16 @@ class Stemma(unittest.TestCase):
             with open(nome, "rb") as f:
                 self.assertEqual(f.read().replace(b"\r\n", b"\n"), dati.replace(b"\r\n", b"\n"), nome)
 
-    def test_sprite_64_a_16_colori(self):
-        for proposta in G.PROPOSTE.values():
-            indici, palette = B.indicizza(G.colori(proposta()))
-            self.assertEqual((len(indici), len(indici[0])), (64, 64))
-            self.assertLessEqual(len(palette), 16)
+    def test_sprite_64_con_tre_colori(self):
+        w, h, _, palette = B.leggi_bmp_4bpp(G.file_gioco()[G.BASE + ".bmp"])
+        self.assertEqual((w, h), (64, 64))
+        self.assertEqual(set(palette[1:4]), {G.BIANCO, G.ROSSO, G.INCHIOSTRO})
 
     def test_stacca_dal_nero(self):
-        t = G.PROPOSTE[G.SCELTA]()
-        self.assertEqual(sul_bordo(t), {"n4"})
-        t.bordo("n0")       # prova negativa: un contorno nero sul nero si vede
-        self.assertNotEqual(sul_bordo(t), {"n4"})
+        t = G.stemma()
+        self.assertEqual(sul_bordo(t), {G.BIANCO, G.ROSSO})
+        t[0][0] = G.INCHIOSTRO       # prova negativa: un pixel scuro sul nero si vede
+        self.assertNotEqual(sul_bordo(t), {G.BIANCO, G.ROSSO})
 
 
 if __name__ == "__main__":
