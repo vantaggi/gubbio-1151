@@ -12,9 +12,9 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Numeri
 
-- 106 file: 90 scritti a mano (26304 righe), 16 generati (69606 righe).
+- 106 file: 90 scritti a mano (26313 righe), 16 generati (69599 righe).
 - 293 include fra file del progetto.
-- 38 asset, 38 usati.
+- 39 asset, 39 usati.
 - 25 aree, 7 interni con una sola porta; 62 varchi.
 
 ## Header generati e il loro script
@@ -36,7 +36,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | `include/stile/palette.h` | `stile/esporta_cpp.py` | 45 |
 | `include/stile/pose.h` | `stile/esporta_cpp.py` | 80 |
 | `include/storia.h` | `tools/genera_storia.py` | 3592 |
-| `include/testi.h` | `tools/genera_testi.py` | 14781 |
+| `include/testi.h` | `tools/genera_testi.py` | 14774 |
 
 ## Gli header piu' inclusi
 

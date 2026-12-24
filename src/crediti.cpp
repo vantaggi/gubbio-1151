@@ -5,8 +5,11 @@
 #include "bn_fixed.h"
 #include "bn_keypad.h"
 #include "bn_log.h"
+#include "bn_optional.h"
+#include "bn_sprite_items_stemma_mad_town.h"
 #include "bn_sprite_palette_ptr.h"
 #include "bn_sprite_palettes.h"
+#include "bn_sprite_ptr.h"
 #include "bn_vector.h"
 
 #include "game_state.h"
@@ -32,19 +35,18 @@ namespace
     {
         int prima;
         int righe;
+        bool stemma;    // il marchio dello studio in alto, col nome gia' scritto (graphics/stemma_mad_town.bmp)
     };
 
     // I nomi e le parole stanno in testi/crediti.testi: qui solo il posto. In oro le voci, in chiaro i nomi.
     constexpr Riga RIGHE[] = {
         // la firma all'accensione
-        { TestoId::FIRMA_NOME, 56, menu::ORO },
-        { TestoId::FIRMA_PRESENTA, 74, menu::CHIARO },
-        { TestoId::FIRMA_AUTORE, 92, menu::CHIARO },
+        { TestoId::FIRMA_PRESENTA, 92, menu::CHIARO },
+        { TestoId::FIRMA_AUTORE, 110, menu::CHIARO },
         // i crediti
         { TestoId::STORIA_FINE, 72, menu::CHIARO },
-        { TestoId::CREDITI_GIOCO, 52, menu::ORO },
-        { TestoId::CREDITI_AUTORE, 70, menu::CHIARO },
-        { TestoId::FIRMA_NOME, 88, menu::CHIARO },
+        { TestoId::CREDITI_GIOCO, 92, menu::ORO },
+        { TestoId::CREDITI_AUTORE, 110, menu::CHIARO },
         { TestoId::CREDITI_IDEA, 44, menu::ORO },
         { TestoId::CREDITI_IDEA_CHI, 58, menu::CHIARO },
         { TestoId::CREDITI_LAVORO, 84, menu::ORO },
@@ -59,9 +61,10 @@ namespace
         { TestoId::CREDITI_GRAZIE_TE, 86, menu::CHIARO },
     };
 
-    constexpr Schermata FIRMA = { 0, 3 };
-    constexpr Schermata PAGINE[] = { { 3, 1 }, { 4, 3 }, { 7, 4 }, { 11, 5 }, { 16, 3 } };
+    constexpr Schermata FIRMA = { 0, 2, true };
+    constexpr Schermata PAGINE[] = { { 2, 1, false }, { 3, 2, true }, { 5, 4, false }, { 9, 5, false }, { 14, 3, false } };
     constexpr int RIGHE_MAX = 5;
+    constexpr int STEMMA_Y = -32;           // dal centro dello schermo: 64x64, da y 16 a 80
     constexpr int FRAME_FIRMA = 90;
     constexpr int FRAME_PAGINA = 270;
     constexpr int PASSI = 16;               // la dissolvenza: un sedicesimo a frame
@@ -103,6 +106,12 @@ namespace
     {
         buio(subito ? 0 : PASSI);
         bn::vector<menu::Scritta, RIGHE_MAX> scritte;
+        bn::optional<bn::sprite_ptr> stemma;
+
+        if(s.stemma)
+        {
+            stemma = bn::sprite_items::stemma_mad_town.create_sprite(0, STEMMA_Y);
+        }
 
         for(int i = 0; i < s.righe; ++i)
         {

@@ -9,6 +9,8 @@
 <meta property="og:title" content="Gubbio 1151">
 <meta property="og:description" content="Un gioco di Cioti, ambientato nella nostra città. Gratis, si gioca anche dal telefono.">
 <meta property="og:image" content="https://vantaggi.github.io/gubbio-1151/img/titolo.png">
+<link rel="icon" href="img/icona.png">
+<link rel="apple-touch-icon" href="img/icona.png">
 <style>
 /* Grafica e font escono da tools/genera_pagina.py. Un pixel del gioco vale 2px qui (3px sugli schermi larghi). */
 @font-face { font-family:"Gubbio 5x7"; src:url(img/gubbio.woff2) format("woff2"); font-display:swap; }
@@ -23,9 +25,11 @@ a:focus-visible { outline:calc(2 * var(--px)) solid #ffe68b; outline-offset:var(
 
 /* il titolo, di notte */
 header { background:#101010; color:#fff; text-align:center; }
-.cielo { max-width:calc(240 * var(--px)); margin:auto; aspect-ratio:240/160; background:url(img/notte.png) 0 0/100% 100%;
-         padding-top:calc(14 * var(--px)); }
+.cielo { max-width:calc(240 * var(--px)); margin:auto; background:#101010 url(img/notte.png) 0 100%/100% auto no-repeat;
+         padding:calc(16 * var(--px)) 0 calc(96 * var(--px)); }
 .cielo h1 img { width:min(calc(224 * var(--px)), 92%); height:auto; margin:auto; }
+.cielo .firma { margin:0 0 calc(18 * var(--px)); }
+.firma img { width:calc(64 * var(--px)); height:auto; margin:0 auto calc(8 * var(--px)); }
 .cielo p { margin-top:calc(6 * var(--px)); }
 
 main { max-width:calc(240 * var(--px)); margin:0 auto; padding:0 calc(4 * var(--px)) calc(24 * var(--px)); }
@@ -54,12 +58,13 @@ ul li::before { content:""; position:absolute; left:0; top:calc(3 * var(--px)); 
 .scarica:active { transform:translateY(var(--px)); }
 
 .foto { width:100%; height:auto; margin-top:calc(26 * var(--px)); border:calc(2 * var(--px)) solid var(--inchiostro); }
+.marchio { width:calc(90 * var(--px)); height:auto; margin:calc(4 * var(--px)) auto calc(12 * var(--px)); }
 footer p + p { margin-top:calc(5 * var(--px)); }
 
 @media (min-width:760px) {
   :root { --px:3px; }
   header { background:none; padding-top:calc(16 * var(--px)); }
-  .cielo { box-sizing:content-box; height:calc(146 * var(--px)); aspect-ratio:auto; background-origin:padding-box;
+  .cielo { box-sizing:content-box; background-origin:padding-box;
            border:calc(8 * var(--px)) solid; border-image:url(img/vetrata.png) 8 / calc(8 * var(--px)) / 0 round; }
 }
 </style>
@@ -67,6 +72,7 @@ footer p + p { margin-top:calc(5 * var(--px)); }
 <body>
 <header>
   <div class="cielo">
+    <p class="firma"><img src="img/marchio_chiaro.svg" width="417" height="316" alt="Mad Town Games"> presenta</p>
     <h1><img src="img/logo.png" alt="Gubbio 1151"></h1>
     <p>Un gioco di Cioti</p>
   </div>
@@ -121,7 +127,7 @@ footer p + p { margin-top:calc(5 * var(--px)); }
   </section>
 
   <footer>
-    <h2>Mad Town Games</h2>
+    <img class="marchio" src="img/marchio.svg" width="417" height="316" alt="Mad Town Games">
     <p>Idea e prove di Cioti. Codice, grafica, musica e testi di Cioti con Claude, di Anthropic.</p>
     <p>Fatto con <a href="https://github.com/GValiente/butano">Butano</a>. Misure della città: <a href="https://www.openstreetmap.org/copyright">© contributori OpenStreetMap</a>. Storia, grafica e musica: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.it">CC BY-NC 4.0</a>. <a href="licenze.txt">Altre licenze</a>.</p>
     <p>Gioco amatoriale, non legato a Nintendo. Game Boy Advance è un marchio di Nintendo.</p>

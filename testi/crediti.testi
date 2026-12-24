@@ -1,6 +1,5 @@
-# La firma all'accensione e i crediti in fondo alla cronaca (src/crediti.cpp). Per cambiare nome allo studio basta
-# FIRMA_NOME. Formato come testi/prova.testi; ogni riga sta su una riga di schermo.
-FIRMA_NOME                | AREA    | Mad Town Games
+# La firma all'accensione e i crediti in fondo alla cronaca (src/crediti.cpp). Il nome dello studio e' gia'
+# scritto nel marchio (graphics/stemma_mad_town.bmp). Formato come testi/prova.testi; ogni riga sta su una riga di schermo.
 FIRMA_PRESENTA            | AREA    | presenta
 FIRMA_AUTORE              | AREA    | un gioco di Cioti
 CREDITI_GIOCO             | AREA    | Gubbio 1151

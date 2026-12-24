@@ -4,6 +4,7 @@ graphics/ritratto_antonio.bmp,src/menu_pagine.cpp src/storia_scena.cpp
 graphics/ritratto_giorgio.bmp,src/menu_pagine.cpp src/storia_scena.cpp
 graphics/ritratto_guido.bmp,src/storia_scena.cpp
 graphics/ritratto_ubaldo.bmp,src/menu_pagine.cpp src/storia_scena.cpp
+graphics/stemma_mad_town.bmp,src/crediti.cpp
 graphics/titolo_fondo.bmp,src/titolo.cpp
 audio/annulla.wav,include/colonna_sonora.h
 audio/bandiere.xm,include/colonna_sonora.h
