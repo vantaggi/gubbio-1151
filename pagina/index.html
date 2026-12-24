@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gubbio 1151 · un gioco di Cioti</title>
+<meta name="description" content="Un gioco di ruolo per Game Boy Advance ambientato a Gubbio. Gratis, si gioca anche dal telefono.">
+<meta property="og:title" content="Gubbio 1151">
+<meta property="og:description" content="Un gioco di Cioti, ambientato nella nostra città. Gratis, si gioca anche dal telefono.">
+<meta property="og:image" content="https://vantaggi.github.io/gubbio-1151/img/titolo.png">
+<style>
+  :root { --notte:#14131c; --carta:#1f1d2b; --filo:#3a364c; --testo:#f3efe6; --tenue:#c3bccb; --oro:#e6bd4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--notte); color:var(--testo); font:17px/1.55 system-ui,sans-serif; }
+  main, footer { max-width:42rem; margin:0 auto; padding:0 1.25rem; }
+  img { display:block; width:100%; height:auto; image-rendering:pixelated; border-radius:6px; }
+  h1 { font-size:2rem; line-height:1.15; margin:1.5rem 0 .25rem; }
+  h2 { font-size:1.25rem; margin:2.75rem 0 .75rem; }
+  p { margin:.5rem 0; }
+  .firma { color:var(--tenue); margin:0; }
+  a { color:var(--oro); text-underline-offset:3px; }
+  a:focus-visible, summary:focus-visible { outline:3px solid var(--testo); outline-offset:3px; border-radius:4px; }
+  .scarica { display:block; margin:1.5rem 0 .5rem; padding:1rem; background:var(--oro); color:#1a1406; font-weight:700;
+             font-size:1.15rem; text-align:center; text-decoration:none; border-radius:10px; }
+  .nota { color:var(--tenue); font-size:.95rem; }
+  details { background:var(--carta); border:1px solid var(--filo); border-radius:10px; margin:.75rem 0; }
+  summary { padding:.9rem 1rem; font-weight:600; cursor:pointer; }
+  details > ol { margin:0; padding:0 1rem 1rem 2.25rem; }
+  li { margin:.45rem 0; }
+  .scene { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:.75rem; }
+  footer { margin-top:3rem; padding-top:1.25rem; padding-bottom:2.5rem; border-top:1px solid var(--filo); color:var(--tenue);
+           font-size:.95rem; }
+</style>
+</head>
+<body>
+<main>
+  <img src="img/titolo.png" width="960" height="640" alt="La schermata del titolo: Gubbio di notte sotto la scritta Gubbio 1151">
+  <h1>Gubbio 1151</h1>
+  <p class="firma">Un gioco di Cioti · Mad Town Games</p>
+  <p>Un gioco di ruolo per Game Boy Advance ambientato nella nostra città. È gratis e si gioca anche dal telefono, con un'app che fa da Game Boy.</p>
+
+  <a class="scarica" href="Gubbio-1151.gba" download="Gubbio-1151.gba">Scarica il gioco</a>
+  <p class="nota">Un file da 2,6 MB. Se il telefono chiede con quale app aprirlo, è normale: prima serve l'app qui sotto.</p>
+
+  <h2>Come si gioca</h2>
+  <details open>
+    <summary>Android</summary>
+    <ol>
+      <li>Installa <a href="https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboygba">Pizza Boy A</a> dal Play Store, è gratis.</li>
+      <li>Torna qui e tocca «Scarica il gioco». Il file finisce nella cartella Download.</li>
+      <li>Apri Pizza Boy A e scegli il file Gubbio-1151.gba da lì.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>iPhone</summary>
+    <ol>
+      <li>Installa <a href="https://apps.apple.com/it/app/delta-game-emulator/id1048524688">Delta</a> dall'App Store, è gratis.</li>
+      <li>Torna qui e tocca «Scarica il gioco». Il file finisce nell'app File, in Download.</li>
+      <li>Apri Delta, tocca +, poi File, e scegli Gubbio-1151.gba.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Computer</summary>
+    <ol>
+      <li>Scarica <a href="https://mgba.io/downloads.html">mGBA</a> per Windows, Mac o Linux, è gratis.</li>
+      <li>Scarica il gioco da questa pagina.</li>
+      <li>Apri mGBA e trascinaci dentro il file.</li>
+    </ol>
+  </details>
+
+  <h2>Tre cose da sapere</h2>
+  <ul>
+    <li><strong>Non sai dove andare?</strong> Fermati un attimo: una freccia d'oro indica la strada. Con Select rileggi l'obiettivo.</li>
+    <li><strong>Salva spesso:</strong> Start, poi Salva.</li>
+    <li><strong>In battaglia</strong> non usare sempre Attacco: prova anche le altre mosse.</li>
+  </ul>
+
+  <h2>Qualche schermata</h2>
+  <div class="scene">
+    <img src="img/piazza.png" width="960" height="640" loading="lazy" alt="Un personaggio vestito di bianco cammina in Piazza Grande">
+    <img src="img/gente.png" width="960" height="640" loading="lazy" alt="Gente in una piazza della città">
+    <img src="img/giardini.png" width="960" height="640" loading="lazy" alt="I giardini con la fontana">
+  </div>
+</main>
+<footer>
+  <p>Ideato e provato da Cioti, fatto con Claude di Anthropic. Usa <a href="https://github.com/GValiente/butano">Butano</a> di Gustavo Valiente; le misure della città vengono da <a href="https://www.openstreetmap.org/copyright">© contributori OpenStreetMap</a>. <a href="licenze.txt">Licenze</a>.</p>
+  <p>Storia, grafica e musica: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.it">CC BY-NC 4.0</a>. Gioco amatoriale, non ufficiale e non approvato da Nintendo. Game Boy Advance è un marchio di Nintendo.</p>
+</footer>
+</body>
+</html>

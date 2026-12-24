@@ -12,8 +12,8 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Numeri
 
-- 104 file: 88 scritti a mano (26100 righe), 16 generati (69481 righe).
-- 286 include fra file del progetto.
+- 106 file: 90 scritti a mano (26304 righe), 16 generati (69606 righe).
+- 293 include fra file del progetto.
 - 38 asset, 38 usati.
 - 25 aree, 7 interni con una sola porta; 62 varchi.
 
@@ -36,19 +36,19 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | `include/stile/palette.h` | `stile/esporta_cpp.py` | 45 |
 | `include/stile/pose.h` | `stile/esporta_cpp.py` | 80 |
 | `include/storia.h` | `tools/genera_storia.py` | 3592 |
-| `include/testi.h` | `tools/genera_testi.py` | 14656 |
+| `include/testi.h` | `tools/genera_testi.py` | 14781 |
 
 ## Gli header piu' inclusi
 
 | Header | Inclusi da |
 | :-- | --: |
-| `include/game_state.h` | 20 |
+| `include/game_state.h` | 21 |
 | `include/storia_logica.h` | 19 |
-| `include/tabella.h` | 17 |
+| `include/tabella.h` | 18 |
 | `include/audio.h` | 14 |
-| `include/vista_testo.h` | 13 |
+| `include/vista_testo.h` | 14 |
+| `include/menu_pagine.h` | 12 |
 | `include/progressione.h` | 12 |
-| `include/menu_pagine.h` | 11 |
 | `include/battaglia.h` | 10 |
 | `include/stile/cornice.h` | 10 |
 | `include/esplorazione.h` | 9 |
@@ -62,9 +62,9 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 - include/battaglia.h: 1101 righe scritte a mano
 - include/storia_logica.h: 1225 righe scritte a mano
 - src/esplorazione.cpp: 1581 righe scritte a mano
-- src/main.cpp: include 16 moduli del progetto
+- src/main.cpp: include 17 moduli del progetto
 - src/scena_battaglia.cpp: 1737 righe scritte a mano
 - src/scena_battaglia.cpp: include 14 moduli del progetto
-- src/storia_scena.cpp: 1815 righe scritte a mano
-- src/storia_scena.cpp: include 20 moduli del progetto
+- src/storia_scena.cpp: 1826 righe scritte a mano
+- src/storia_scena.cpp: include 21 moduli del progetto
 - src/titolo.cpp: include 14 moduli del progetto

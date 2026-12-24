@@ -162,3 +162,5 @@ serve al prossimo gioco: che cosa si è deciso, chi l'ha deciso, se vale per qua
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | D110 | 2026-11-04 | Rilascio | Materiale pronto ma rilascio in pausa: checklist con persone vere, beni culturali (artt. 107-108), dichiarazione IA, «No payments», crediti | Cioti | G | valida |
 | D111 | 2026-11-01 | Rilascio | Prima del rilascio verificare la norma sui beni culturali per l'uso non commerciale delle immagini dei monumenti | Claude | G | da rivedere |
+| D136 | 2026-12-24 | Rilascio | Firma all'accensione (Mad Town Games presenta, un gioco di Cioti) e crediti a pagine in fondo alla cronaca (`src/crediti.cpp`, nomi in `testi/crediti.testi`) | Cioti | G | valida |
+| D137 | 2026-12-24 | Rilascio | Gli amici scaricano il gioco da una pagina (`pagina/`) col link e i passi per telefono e computer: mandato nel gruppo, il file `.gba` non si apre da solo. Niente trama nella pagina | Cioti | S | valida |

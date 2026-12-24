@@ -20,6 +20,7 @@
 #include "aiuti.h"
 #include "audio.h"
 #include "battaglia_grafica.h"
+#include "crediti.h"
 #include "esplorazione.h"
 #include "menu_pagine.h"
 #include "negozio.h"
@@ -68,7 +69,6 @@ namespace
         s_dialogo_in_alto = esplorazione && esplorazione->giocatore_in_basso();
     }
     constexpr int FRAME_CARTELLO = 90;
-    constexpr int FRAME_TITOLI = 300;
     constexpr int FRAME_AUTOMATICA = 3;
     constexpr int DISTANZA_PAROLA = 14;     // pixel fra i piedi del giocatore e quelli dell'NPC per parlarci
 
@@ -863,10 +863,21 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
     if(! finita_prima && accesa(g_game_state, Bandiera::CRONACA_V1_FINITA))
     {
         BN_LOG("Titoli di coda");
-        VistaTesto fine(Contesto::DIALOGO, 16, 72, INCHIOSTRO_CHIARO, palette_testo);
-        fine.mostra(testi::TestoId::STORIA_FINE);
-        fine.rivela_tutto();
-        attendi(automatica ? FRAME_AUTOMATICA : FRAME_TITOLI);
+
+        // su nero, senza la mappa (come le cutscene)
+        if(esplorazione)
+        {
+            svuota();
+            esplorazione->sospendi();
+            attendi(1);
+        }
+
+        crediti(automatica);
+
+        if(esplorazione)
+        {
+            esplorazione->ricompari();
+        }
     }
 
     return true;
