@@ -6,7 +6,7 @@ TITOLO_SLOT_2             | DIALOGO | Continua dallo slot 2
 TITOLO_AIUTO              | DIALOGO | Su e giù per scegliere, A per confermare.
 TITOLO_SOTTOTITOLO        | AREA    | L'assedio delle Undici Città
 # il numero della ROM data agli amici: lo stesso della pagina (pagina/index.html, tests/test_versione.py)
-TITOLO_VERSIONE           | HUD     | Versione 1.1
+TITOLO_VERSIONE           | HUD     | Versione 1.2
 TITOLO_AIUTO_SCEGLI       | HUD     | Su e giù: scegli
 TITOLO_AIUTO_SLOT         | HUD     | Destra: slot
 TITOLO_AIUTO_CONFERMA     | HUD     | A: conferma
@@ -21,6 +21,8 @@ PAUSA_SALVA_2             | DIALOGO | Salva nello slot 2
 PAUSA_AIUTO               | DIALOGO | Su e giù per scegliere, A per confermare, Start per riprendere.
 PAUSA_SALVATO             | DIALOGO | Partita salvata.
 PAUSA_NON_SALVATO         | DIALOGO | Il salvataggio non è riuscito.
+# dopo i titoli di coda, tornati in citta': poi si apre la pagina Salva (Storia::prendi_invito)
+INVITO_A_SALVARE          | DIALOGO | Il primo atto è finito. Salva: da qui comincerà il secondo.
 STORIA_FINE               | DIALOGO | Fine del primo atto. La cronaca continua...
 # T2, la gola del Bottaccione: i forzieri negli slarghi e l'uscita del Condotto chiusa durante il duello
 FORZIERE_CRESCIA          | DIALOGO | Un forziere fra i sassi. Ricevi 2 fette di Crescia di Pasqua.

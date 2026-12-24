@@ -43,6 +43,14 @@ public:
 
     void svuota();
 
+    // True una volta sola, dopo i titoli di coda e l'invito a salvare: main apre la pagina Salva.
+    [[nodiscard]] bool prendi_invito()
+    {
+        bool invito = _apri_salva;
+        _apri_salva = false;
+        return invito;
+    }
+
 private:
     // false se la cutscene era gia' vista e non e' ripartita
     bool recita_regia(int regia, Esplorazione* esplorazione, const bn::sprite_palette_ptr& palette_testo,
@@ -66,6 +74,8 @@ private:
     int _area = -1;
     int _ingresso = -1;     // l'area di cui all_ingresso ha gia' acceso le bandiere
     int _caricata = -1;     // il fondale su cui sono state messe le persone (le coordinate dipendono dai suoi lati)
+    bool _invito = false;       // finiti ora i titoli di coda: appena torna la mappa si invita a salvare
+    bool _apri_salva = false;
     int _respiro = 0;           // i frame di fila di corsa nella nebbia (storia::respira_i_miasmi)
     uint32_t _ultimo_urto = 0;  // il frame dell'ultimo avviso dell'uscita chiusa (uno ogni due secondi)
 

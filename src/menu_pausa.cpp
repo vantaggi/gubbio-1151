@@ -113,7 +113,8 @@ namespace
     };
 }
 
-Esito pagina_salva(Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette, bool istantanea)
+Esito pagina_salva(Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette, bool istantanea,
+                   bool slot_libero)
 {
     constexpr int RIGA_Y[2] = { 26, 78 };
     constexpr int FILO_Y = 66;
@@ -130,7 +131,7 @@ Esito pagina_salva(Esplorazione& esplorazione, const bn::sprite_palette_ptr& pal
 
     VistaTesto messaggio(Contesto::DIALOGO, 23, MESSAGGIO_Y, menu::INCHIOSTRO, palette);
     bn::sprite_ptr cursore = menu::crea_cursore(palette);
-    int voce = 0;
+    int voce = slot_libero && righe[0]->valido() && ! righe[1]->valido() ? 1 : 0;
     bool conferma = false;
     Esito esito = Esito::INDIETRO;
 
@@ -474,7 +475,7 @@ void partita_d_esempio(GameState& p)
     p.ferite[0] = 40;
 }
 
-void pausa(Esplorazione& esplorazione, const bn::sprite_palette_ptr&, bool istantanea)
+void pausa(Esplorazione& esplorazione, const bn::sprite_palette_ptr&, bool istantanea, bool solo_salva)
 {
     bn::sprite_palette_ptr palette = menu::crea_palette();
     esplorazione.nascondi_etichetta();
@@ -482,7 +483,12 @@ void pausa(Esplorazione& esplorazione, const bn::sprite_palette_ptr&, bool istan
     apri_riquadri();
     int voce = 0;
 
-    while(true)
+    if(solo_salva)
+    {
+        [[maybe_unused]] Esito esito = pagina_salva(esplorazione, palette, istantanea, true);
+    }
+
+    while(! solo_salva)
     {
         int p = schermata_pausa(voce, palette, istantanea);
 

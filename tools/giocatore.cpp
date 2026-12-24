@@ -58,6 +58,8 @@ long frame_n = 0;
 long massimo = 3000000;
 bool crollato = false;
 bool titoli = false;
+bool slot_usato[2] = {};
+int invito = 0;                 // l'invito a salvare dopo i titoli: 0 mai, 1 da servire, 2 servito
 bool duello_perso = false;
 int ultima_scelta = -1;
 int scelte_di_fila = 0;              // dall'ultima scena finita
@@ -106,6 +108,16 @@ void logga(mLogger*, int cat, mLogLevel lv, const char* f, va_list a)
     }
 
     titoli = titoli || strstr(r, "Titoli di coda");
+
+    if(strstr(r, "Invito a salvare"))
+    {
+        invito = 1;
+    }
+    else if(const char* s = strstr(r, "SALVA: slot "); s && invito == 1)
+    {
+        invito = 2;
+        slot_usato[s[12] - '0'] = true;
+    }
 
     if(strstr(r, "Duello perso: il menu"))
     {
@@ -487,6 +499,18 @@ void avanti_col_dialogo()
         return;
     }
 
+    if(invito == 1 || invito == 2)
+    {
+        foto("invito_" + std::to_string(frame_n));
+    }
+
+    // salvata la partita dopo i titoli di coda, dalla pagina Salva si esce con B
+    if(invito == 2)
+    {
+        tocca(B, 10);
+        return;
+    }
+
     int voce = voce_voluta > 1 ? int(caso(2)) : voce_voluta;
 
     // chi dice sempre di no a una domanda che il gioco ripete, prima o poi dice di si'
@@ -535,7 +559,6 @@ void fino_a_camminare()
 // --- I salvataggi -------------------------------------------------------------------------------------------
 
 int slot_voluto = 0;
-bool slot_usato[2] = {};
 int prove_salvataggio = 0;
 
 // Le parti di GameState che devono tornare identiche (non i contatori di frame).
@@ -1365,6 +1388,13 @@ int main(int argc, char** argv)
     if(accesa(p, Bandiera::CRONACA_V1_FINITA))
     {
         fino_a_camminare();
+
+        if(invito != 2)
+        {
+            errore("dopo i titoli di coda il gioco non ha fatto salvare");
+        }
+
+        invito = 3;
         foto("dopo_il_finale");
         salva_spegni_continua("dopo_il_finale");
 

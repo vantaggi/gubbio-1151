@@ -17,7 +17,9 @@ struct GameState;
 // La pausa (Start durante l'esplorazione, MPA, src/menu_pausa.cpp): i compagni, le sei voci e l'obiettivo; A apre
 // la pagina della voce. Ritorna quando il giocatore riprende.
 // Con istantanea=true non aspetta tasti: mostra la pausa e ogni pagina, con "Istantanea pausa..." nel log.
-void pausa(Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette_testo, bool istantanea = false);
+// Con solo_salva si apre dritta la pagina Salva, col cursore su uno slot libero se c'e', e uscendone si torna al gioco.
+void pausa(Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette_testo, bool istantanea = false,
+           bool solo_salva = false);
 
 // «Dove eravamo» (MAI): dopo «Continua», una volta, area, fase della cronaca, obiettivo, incarichi aperti e
 // tempo di gioco sullo sfondo scurito; A (o B, o Start) per riprendere. Con istantanea=true non aspetta tasti.
