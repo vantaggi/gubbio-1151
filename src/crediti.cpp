@@ -64,7 +64,7 @@ namespace
     constexpr Schermata FIRMA = { 0, 2, true };
     constexpr Schermata PAGINE[] = { { 2, 1, false }, { 3, 2, true }, { 5, 4, false }, { 9, 5, false }, { 14, 3, false } };
     constexpr int RIGHE_MAX = 5;
-    constexpr int STEMMA_Y = -32;           // dal centro dello schermo: 64x64, da y 16 a 80
+    constexpr int STEMMA_Y = -36;           // dal centro dello schermo: 64x64, da y 12 a 76
     constexpr int FRAME_FIRMA = 90;
     constexpr int FRAME_PAGINA = 270;
     constexpr int PASSI = 16;               // la dissolvenza: un sedicesimo a frame
