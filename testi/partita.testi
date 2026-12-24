@@ -6,14 +6,17 @@ TITOLO_SLOT_2             | DIALOGO | Continua dallo slot 2
 TITOLO_AIUTO              | DIALOGO | Su e giù per scegliere, A per confermare.
 TITOLO_SOTTOTITOLO        | AREA    | L'assedio delle Undici Città
 # il numero della ROM data agli amici: lo stesso della pagina (pagina/index.html, tests/test_versione.py)
-TITOLO_VERSIONE           | HUD     | Versione 1.2
+TITOLO_VERSIONE           | HUD     | Versione 1.3
 TITOLO_AIUTO_SCEGLI       | HUD     | Su e giù: scegli
 TITOLO_AIUTO_SLOT         | HUD     | Destra: slot
 TITOLO_AIUTO_CONFERMA     | HUD     | A: conferma
 TITOLO_AIUTO_COMINCIA     | HUD     | A: comincia
 SLOT_VUOTO                | DIALOGO | Lo slot è vuoto.
-SLOT_CORROTTO             | DIALOGO | Il salvataggio di questo slot non si legge più.
-SLOT_ALTRA_VERSIONE       | DIALOGO | Questo salvataggio è di un'altra versione del gioco.
+SLOT_CORROTTO             | DIALOGO | Questa partita non si legge più.
+TITOLO_ALTRA_VERSIONE_1   | DIALOGO | Slot 1: serve la versione più nuova del gioco.
+TITOLO_ALTRA_VERSIONE_2   | DIALOGO | Slot 2: serve la versione più nuova del gioco.
+TITOLO_ALTRA_VERSIONE     | DIALOGO | Slot 1 e 2: serve la versione più nuova del gioco.
+SLOT_ALTRA_VERSIONE       | DIALOGO | Questa partita è di un'altra versione.
 PAUSA_TITOLO              | DIALOGO | Pausa
 PAUSA_RIPRENDI            | DIALOGO | Riprendi
 PAUSA_SALVA_1             | DIALOGO | Salva nello slot 1
