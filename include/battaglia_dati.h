@@ -237,11 +237,24 @@ inline constexpr Nemico NEMICI[int(NemicoId::CONTEGGIO)] = {
 
 inline constexpr int NEMICI_MAX = 6;
 
-struct Incontro
+struct Ondata
 {
     int nemici;
     NemicoId schieramento[NEMICI_MAX];
 };
+
+// Uno scontro: chi c'e' all'inizio (la prima ondata, i campi di Ondata) e chi arriva quando tutti i nemici sono
+// caduti. Negli scontri dell'Atto I arriva solo la prima. PV e Fervore dei Santi restano da un'ondata all'altra.
+struct Incontro : Ondata
+{
+    int altre_ondate = 0;
+    const Ondata* seguono = nullptr;
+};
+
+[[nodiscard]] constexpr const Ondata& ondata_dell_incontro(const Incontro& incontro, int k)
+{
+    return k ? incontro.seguono[k - 1] : incontro;
+}
 
 inline constexpr int INCONTRI = 7;
 inline constexpr Incontro INCONTRO[INCONTRI] = {
@@ -258,6 +271,14 @@ inline constexpr Incontro INCONTRO[INCONTRI] = {
 inline constexpr int INCONTRO_GUERRIERI = 4;
 inline constexpr int INCONTRO_FORNACE = 5;
 inline constexpr int INCONTRO_INFILTRATO = 6;
+
+// Uno scontro finto a tre ondate, fuori da INCONTRO: nel gioco non c'e'. Lo giocano le prove (src/autotest_battaglia.cpp,
+// il mirror, e la scena con -DGUBBIO_PROVA_ONDATE).
+inline constexpr Ondata ONDATE_DI_PROVA[] = {
+    { 3, { NemicoId::FANTE_DI_PERUGIA, NemicoId::SPIA_UMBRA, NemicoId::FANTE_DI_PERUGIA } },
+    { 2, { NemicoId::BALESTRIERE_PESANTE, NemicoId::SPIA_UMBRA } },
+};
+inline constexpr Incontro INCONTRO_DI_PROVA = { { 1, { NemicoId::FANTE_DI_PERUGIA } }, 2, ONDATE_DI_PROVA };
 
 // I consumabili (dal prototipo, include/item_data.h, Sezione 8E del GDD), nell'ordine dei posti
 // di GameState::oggetti. In battaglia per ora si usano la Crescia (cura) e i Biscotti (purificano
@@ -289,7 +310,7 @@ inline constexpr Oggetto OGGETTI[int(OggettoId::CONTEGGIO)] = {
     { false, 0, false, 6, 3 },      // Vino (il potenziamento: piu' avanti)
 };
 
-inline constexpr int ROUND_MAX = 40;            // oltre, la battaglia finisce in parita'
+inline constexpr int ROUND_MAX = 40;            // per ondata: oltre, la battaglia finisce in parita'
 
 }
 

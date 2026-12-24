@@ -190,7 +190,7 @@ inline constexpr int INCONTRI = 7;
 // Il brano di ogni incontro (battaglia::INCONTRO): la battaglia, o il duello.
 inline constexpr Brano BRANO_INCONTRO[INCONTRI] = { Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA };
 
-inline constexpr int EVENTI = 16;
+inline constexpr int EVENTI = 17;
 // L'effetto di ogni evento della battaglia (battaglia::EventKind), o NESSUNO.
 inline constexpr int8_t EFFETTO_EVENTO[EVENTI] = {
     int8_t(Effetto::COLPO),   // HIT
@@ -209,6 +209,7 @@ inline constexpr int8_t EFFETTO_EVENTO[EVENTI] = {
     int8_t(Effetto::SCUDO),   // DEF_UP
     int8_t(Effetto::CURA),   // CURA
     int8_t(Effetto::CURA),   // PURIFICA
+    int8_t(Effetto::SCUDO),   // NUOVA_ONDATA
 };
 
 // Il colpo di questo eroe non e' 'colpo': e' il suo fuoco.

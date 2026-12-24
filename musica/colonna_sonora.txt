@@ -96,6 +96,7 @@ evento FERVOR_SPEND    -
 evento DEF_UP          scudo
 evento CURA            cura
 evento PURIFICA        cura
+evento NUOVA_ONDATA    scudo
 fuoco_di   ANTONIO  fuoco
 
 # --- Effetti dell'interfaccia ----------------------------------------------------------------------

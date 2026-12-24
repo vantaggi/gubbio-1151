@@ -36,6 +36,7 @@ enum class EventKind : uint8_t
     DEF_UP,           // Scudo di Forgia: quantita = percento di Difesa in piu'
     CURA,             // un consumabile cura un alleato: quantita = PV restituiti, pv_dopo = PV dopo
     PURIFICA,         // un consumabile toglie l'ustione a un alleato
+    NUOVA_ONDATA,     // caduti tutti i nemici ne arrivano altri: quantita = quale ondata (da 1), pv_dopo = quanti sono
     COUNT,
 };
 
@@ -62,7 +63,7 @@ struct Evento
 inline constexpr int EVENTI_PER_COLPO = 7;
 inline constexpr int AZIONI_MAX = EROI + NEMICI_MAX * 2;
 inline constexpr int EVENTI_ROUND_MAX =
-        EROI * NEMICI_MAX * EVENTI_PER_COLPO + NEMICI_MAX * 2 * EVENTI_PER_COLPO + AZIONI_MAX * 3 + (EROI + NEMICI_MAX) * 3;
+        EROI * NEMICI_MAX * EVENTI_PER_COLPO + NEMICI_MAX * 2 * EVENTI_PER_COLPO + AZIONI_MAX * 3 + (EROI + NEMICI_MAX) * 3 + 1;     // e l'ondata
 
 enum class Esito : uint8_t
 {
@@ -261,6 +262,12 @@ public:
         ricomincia(incontro, seme, pilota_debole);
     }
 
+    constexpr Battaglia(const Incontro& incontro, uint32_t seme, bool pilota_debole = false) :
+        _caso(seme)
+    {
+        ricomincia(incontro, seme, pilota_debole);
+    }
+
     // Una battaglia nuova sul posto: la ROM tiene una sola Battaglia in EWRAM e la riusa.
     // Il pilota debole sceglie male apposta (solo l'Attacco): serve a mostrare che si puo' perdere.
     // 'eroi': le statistiche dei tre Santi al loro livello (include/progressione.h); senza, quelle
@@ -276,6 +283,14 @@ public:
     // 'ceri': i Ceri risvegliati (storia::ceri_accesi()): il Fervore iniziale di ogni Santo sale di
     // FERVORE_CERI punti percentuali del massimo, mai oltre; il mirror Python ha la stessa manopola.
     constexpr void ricomincia(int incontro, uint32_t seme, bool pilota_debole = false,
+                              const Statistiche* eroi = nullptr, uint8_t presenti = TUTTI_PRESENTI,
+                              int scudi_in_meno = 0, uint8_t a_digiuno = 0, const uint8_t* ferite = nullptr,
+                              bool ceri = false)
+    {
+        ricomincia(INCONTRO[incontro], seme, pilota_debole, eroi, presenti, scudi_in_meno, a_digiuno, ferite, ceri);
+    }
+
+    constexpr void ricomincia(const Incontro& incontro, uint32_t seme, bool pilota_debole = false,
                               const Statistiche* eroi = nullptr, uint8_t presenti = TUTTI_PRESENTI,
                               int scudi_in_meno = 0, uint8_t a_digiuno = 0, const uint8_t* ferite = nullptr,
                               bool ceri = false)
@@ -306,24 +321,9 @@ public:
             }
         }
 
-        const Incontro& i = INCONTRO[incontro];
-        _n_nemici = i.nemici;
-
-        for(int n = 0; n < NEMICI_MAX; ++n)
-        {
-            _nemici[n] = Unita();
-        }
-
-        for(int n = 0; n < _n_nemici; ++n)
-        {
-            const Nemico& dati = NEMICI[int(i.schieramento[n])];
-            _nemici[n] = da_statistiche(dati.statistiche, true);
-            _nemici[n].azioni = dati.azioni_per_turno;
-            _nemici[n].immune_al_taglio = dati.immune_al_taglio;
-            _nemici[n].script = dati.script;
-            int scudo = dati.statistiche.scudo - scudi_in_meno;
-            _nemici[n].scudo = _nemici[n].scudo_max = scudo > 0 ? scudo : 0;
-        }
+        _incontro = &incontro;
+        _scudi_in_meno = scudi_in_meno;
+        schiera(0);
     }
 
     // I comandi degli eroi per il round che sta per cominciare, scelti da fuori (la scena, il
@@ -341,6 +341,7 @@ public:
 
         case Fase::SCELTA_COMANDI:
             ++_firma.round;
+            ++_round_ondata;
             _n_eventi_round = 0;
             pilota();
             _fase = Fase::CODA;
@@ -376,11 +377,19 @@ public:
                 fine_round(_eroi[e], false, e);
             }
 
+            // caduti tutti i nemici, arrivano gli altri: i Santi restano come sono, coi PV e il Fervore che hanno
+            if(_ondata < _incontro->altre_ondate && tutti_morti(true) && ! tutti_morti(false))
+            {
+                schiera(_ondata + 1);
+                emetti(EventKind::NUOVA_ONDATA, true, 0, true, 0, _ondata, _n_nemici);
+            }
+
             _fase = Fase::ESITO;
             return true;
 
         case Fase::ESITO:
-            if(tutti_morti(true))
+            // con altre ondate da battere, chi cade insieme all'ultimo nemico ha perso
+            if(tutti_morti(true) && _ondata == _incontro->altre_ondate)
             {
                 _firma.esito = Esito::VITTORIA;
             }
@@ -388,7 +397,7 @@ public:
             {
                 _firma.esito = Esito::SCONFITTA;
             }
-            else if(_firma.round >= ROUND_MAX)
+            else if(_round_ondata >= ROUND_MAX)
             {
                 _firma.esito = Esito::PARITA;
             }
@@ -441,17 +450,32 @@ public:
         return _nemici[i];
     }
 
+    [[nodiscard]] constexpr int nemici() const
+    {
+        return _n_nemici;
+    }
+
+    // L'ondata in campo, 0 la prima.
+    [[nodiscard]] constexpr int ondata() const
+    {
+        return _ondata;
+    }
+
 private:
     Caso _caso;
     Unita _eroi[EROI];
     Unita _nemici[NEMICI_MAX];
     int _n_nemici = 0;
+    const Incontro* _incontro = nullptr;
+    int _ondata = 0;
+    int _round_ondata = 0;
+    int _scudi_in_meno = 0;
     Comando _comandi[EROI];
     Azione _azioni[AZIONI_MAX];
     int _n_azioni = 0;
-    Evento _eventi[EVENTI_ROUND_MAX] = {};
     int _n_eventi_round = 0;
     Firma _firma;
+    Evento _eventi[EVENTI_ROUND_MAX] = {};
     Fase _fase = Fase::SCELTA_COMANDI;
     bool _pilota_debole = false;
 
@@ -470,6 +494,31 @@ private:
         u.resiste = s.resiste;
         u.nemico = nemico;
         return u;
+    }
+
+    // I nemici dell'ondata 'k' prendono il posto di quelli di prima.
+    constexpr void schiera(int k)
+    {
+        const Ondata& o = ondata_dell_incontro(*_incontro, k);
+        _ondata = k;
+        _round_ondata = 0;
+        _n_nemici = o.nemici;
+
+        for(int n = 0; n < NEMICI_MAX; ++n)
+        {
+            _nemici[n] = Unita();
+        }
+
+        for(int n = 0; n < _n_nemici; ++n)
+        {
+            const Nemico& dati = NEMICI[int(o.schieramento[n])];
+            _nemici[n] = da_statistiche(dati.statistiche, true);
+            _nemici[n].azioni = dati.azioni_per_turno;
+            _nemici[n].immune_al_taglio = dati.immune_al_taglio;
+            _nemici[n].script = dati.script;
+            int scudo = dati.statistiche.scudo - _scudi_in_meno;
+            _nemici[n].scudo = _nemici[n].scudo_max = scudo > 0 ? scudo : 0;
+        }
     }
 
     constexpr Unita& unita(bool nemico, int slot)

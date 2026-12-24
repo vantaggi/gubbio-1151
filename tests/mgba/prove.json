@@ -214,18 +214,19 @@
     },
     {
       "nome": "palette_battaglie",
-      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 7 incontri col pilota e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
+      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 7 incontri col pilota, lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
       "modo": 5,
       "flag": [
         "-DGUBBIO_PALETTE",
         "-DGUBBIO_LIMITI",
         "-DGUBBIO_FRAME"
       ],
-      "impuntamenti": 7,
+      "impuntamenti": 8,
       "copione": [
         "finche Istantanee 200000"
       ],
       "attese": [
+        "^Ondate di prova: esito 1 ondata 2",
         "^Istantanee finite"
       ],
       "limiti": [

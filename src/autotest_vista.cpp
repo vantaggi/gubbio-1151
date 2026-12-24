@@ -20,11 +20,11 @@ namespace
 {
     using namespace battaglia;
 
-    consteval bool prova_vista(int incontro, uint32_t seme)
+    consteval bool prova_vista(int incontro, uint32_t seme, const Incontro* prova = nullptr)
     {
-        Battaglia b(incontro, seme);
+        Battaglia b(prova ? *prova : INCONTRO[incontro], seme);
         VistaBattaglia v;
-        v.inizia(b, INCONTRO[incontro].nemici);
+        v.inizia(b, b.nemici());
         int colpi = 0;
 
         while(b.avanza())
@@ -37,6 +37,22 @@ namespace
             for(int i = 0; i < b.eventi_round(); ++i)
             {
                 const Evento& e = b.evento(i);
+
+                if(e.kind == EventKind::NUOVA_ONDATA)
+                {
+                    // prima di farli entrare, a schermo quelli di prima sono tutti caduti
+                    for(int n = 0; n < v.nemici(); ++n)
+                    {
+                        if(! v.caduto(EROI + n) || v.pv(EROI + n))
+                        {
+                            vista_diversa_dal_modello_a_fine_round(incontro);
+                        }
+                    }
+
+                    v.nuova_ondata(b);
+                    continue;
+                }
+
                 int pv_prima[SLOT_VISTA] = {};
                 int fervore_prima[EROI] = {};
 
@@ -82,7 +98,7 @@ namespace
                 }
             }
 
-            for(int n = 0; n < INCONTRO[incontro].nemici; ++n)
+            for(int n = 0; n < b.nemici(); ++n)
             {
                 if(v.pv(EROI + n) != b.nemico(n).pv)
                 {
@@ -125,7 +141,8 @@ namespace
     }
 
     static_assert(prova_vista(0, 1) && prova_vista(0, 7) && prova_vista(1, 3) && prova_vista(1, 11) &&
-                  prova_vista(2, 1) && prova_vista(2, 5),
+                  prova_vista(2, 1) && prova_vista(2, 5) &&
+                  prova_vista(0, 1, &INCONTRO_DI_PROVA) && prova_vista(0, 4, &INCONTRO_DI_PROVA),
                   "la vista della battaglia cambia una barra fuori dal suo evento, o non torna con il modello");
     static_assert(barra_dal_modello_sbaglia(0, 1) && barra_dal_modello_sbaglia(2, 1),
                   "la negativa non regge: il modello non e' gia' risolto quando la vista mostra il colpo");

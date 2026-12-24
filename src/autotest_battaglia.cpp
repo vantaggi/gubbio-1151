@@ -13,6 +13,7 @@ namespace gubbio
 void battaglia_diversa_dal_mirror(int indice);
 void scudo_in_meno_diverso_dal_mirror(int indice);
 void ceri_diversi_dal_mirror(int indice);
+void ondate_diverse_dal_mirror(int indice);
 
 namespace
 {
@@ -127,6 +128,89 @@ namespace
                   scudi_di_corrado(0, 4) && scudi_di_corrado(1, 3) && scudi_di_corrado(9, 0),
                   "gli scudi di Corrado");
     static_assert(! scudi_di_corrado(1, 4), "negativa: con uno scudo in meno Corrado non ne ha 4");
+
+    // Le ondate, su uno scontro finto a tre ondate (INCONTRO_DI_PROVA): le firme sono quelle del mirror.
+    consteval int verifica_ondate()
+    {
+        for(int i = 0; i < battaglia::ATTESE_ONDATE_CONTEGGIO; ++i)
+        {
+            const battaglia::Attesa& a = battaglia::ATTESE_ONDATE[i];
+            battaglia::Firma f = battaglia::Battaglia(battaglia::INCONTRO_DI_PROVA, a.seme, a.pilota_debole).gioca();
+
+            if(f.hash != a.hash || f.eventi != a.eventi || f.round != a.round || f.esito != a.esito ||
+               f.tipi != a.tipi || f.traboccato)
+            {
+                ondate_diverse_dal_mirror(i);
+            }
+        }
+
+        return battaglia::ATTESE_ONDATE_CONTEGGIO;
+    }
+
+    static_assert(verifica_ondate() == 100, "autotest delle ondate");
+
+    // Quando entra un'ondata i Santi hanno i PV e il Fervore di un attimo prima, i nemici sono quelli giusti e interi,
+    // con gli scudi in meno dello scontro; l'evento e' l'ultimo del round; la vittoria arriva solo dopo la terza.
+    consteval bool ondate_in_fila(int scudi_in_meno)
+    {
+        battaglia::Battaglia b(battaglia::INCONTRO_DI_PROVA, 3);
+        b.ricomincia(battaglia::INCONTRO_DI_PROVA, 3, false, nullptr, battaglia::TUTTI_PRESENTI, scudi_in_meno);
+        int entrate = 0;
+        bool santi_provati = false;
+
+        while(b.avanza())
+        {
+            if(b.fase() != battaglia::Fase::ESITO || b.ondata() == entrate)
+            {
+                continue;
+            }
+
+            ++entrate;
+            const battaglia::Evento& e = b.evento(b.eventi_round() - 1);
+            const battaglia::Ondata& o = battaglia::ondata_dell_incontro(battaglia::INCONTRO_DI_PROVA, entrate);
+
+            if(e.kind != battaglia::EventKind::NUOVA_ONDATA || e.quantita != entrate || e.pv_dopo != o.nemici ||
+               b.ondata() != entrate || b.nemici() != o.nemici)
+            {
+                return false;
+            }
+
+            for(int n = 0; n < o.nemici; ++n)
+            {
+                const battaglia::Statistiche& s = battaglia::NEMICI[int(o.schieramento[n])].statistiche;
+
+                if(b.nemico(n).pv != s.pv || b.nemico(n).scudo != s.scudo - scudi_in_meno || b.nemico(n).ustione_turni)
+                {
+                    return false;
+                }
+            }
+
+            for(int eroe = 0; eroe < battaglia::EROI; ++eroe)
+            {
+                santi_provati = santi_provati || (b.eroe(eroe).pv > 0 && b.eroe(eroe).pv < b.eroe(eroe).pv_max);
+            }
+        }
+
+        return entrate == 2 && santi_provati && b.firma().esito == battaglia::Esito::VITTORIA && b.nemici() == 2;
+    }
+
+    static_assert(ondate_in_fila(0) && ondate_in_fila(1), "le ondate non arrivano come devono");
+
+    // Negativa: negli scontri dell'Atto I non arriva nessuna ondata.
+    consteval bool atto_uno_senza_ondate()
+    {
+        for(const battaglia::Incontro& i : battaglia::INCONTRO)
+        {
+            if(i.altre_ondate)
+            {
+                return false;
+            }
+        }
+
+        return ! (battaglia::gioca(0, 1).tipi & (1u << int(battaglia::EventKind::NUOVA_ONDATA)));
+    }
+
+    static_assert(atto_uno_senza_ondate(), "uno scontro dell'Atto I ha preso un'ondata");
 
     // I Ceri risvegliati (CERI_RISVEGLIATI, storia::ceri_accesi()): Corrado e i Guerrieri di B-03 con il Fervore
     // iniziale piu' alto. Le firme del C++ con ceri = true sono quelle del mirror con la stessa manopola.

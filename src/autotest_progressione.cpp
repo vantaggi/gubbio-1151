@@ -41,18 +41,20 @@ namespace
     static_assert(curva_buona(ESPERIENZA_PER_LIVELLO), "la curva dell'esperienza non e' crescente e convessa");
 
     // Negativa: una curva coi salti che si accorciano viene rifiutata.
-    constexpr int CURVA_SBAGLIATA[LIVELLO_MAX] = { 0, 100, 150, 190, 220, 240, 250, 255 };
+    constexpr int CURVA_SBAGLIATA[LIVELLO_MAX] = { 0, 100, 150, 190, 220, 240, 250, 255, 258, 260, 261, 262 };
     static_assert(! curva_buona(CURVA_SBAGLIATA), "la negativa della curva non regge");
 
     static_assert(livello_da_esperienza(0) == 1 && livello_da_esperienza(39) == 1 && livello_da_esperienza(40) == 2 &&
                   livello_da_esperienza(949) == 7 && livello_da_esperienza(950) == 8 &&
+                  livello_da_esperienza(1289) == 8 && livello_da_esperienza(1290) == 9 && livello_da_esperienza(2829) == 11 &&
+                  livello_da_esperienza(2830) == 12 &&
                   livello_da_esperienza(ESPERIENZA_MASSIMA) == LIVELLO_MAX, "i livelli dall'esperienza");
 
     // La crescita: al livello 1 le statistiche di base (cosi' le battaglie del mirror non cambiano),
-    // poi sempre in salita, e all'8 non oltre i due terzi in piu'.
+    // poi sempre in salita, al massimo i due terzi in piu' all'8 e 2,2 volte al 12.
     consteval bool crescita_buona()
     {
-        if(CRESCITA_PERCENTO[0] != 100 || CRESCITA_PERCENTO[LIVELLO_MAX - 1] > 170)
+        if(CRESCITA_PERCENTO[0] != 100 || CRESCITA_PERCENTO[7] > 170 || CRESCITA_PERCENTO[LIVELLO_MAX - 1] > 220)
         {
             return false;
         }
@@ -69,7 +71,7 @@ namespace
         {
             battaglia::Statistiche base = STATISTICHE_EROI[e];
             battaglia::Statistiche uno = statistiche_al_livello(base, 1);
-            battaglia::Statistiche otto = statistiche_al_livello(base, LIVELLO_MAX);
+            battaglia::Statistiche massimo = statistiche_al_livello(base, LIVELLO_MAX);
 
             if(uno.pv != base.pv || uno.attacco != base.attacco || uno.difesa != base.difesa ||
                uno.mistico != base.mistico || uno.fervore != base.fervore || uno.resistenza != base.resistenza ||
@@ -78,7 +80,7 @@ namespace
                 return false;
             }
 
-            if(otto.pv <= base.pv || otto.velocita != base.velocita)
+            if(massimo.pv <= base.pv || massimo.velocita != base.velocita)
             {
                 return false;
             }
@@ -92,6 +94,10 @@ namespace
     // Il passo dell'atto: vinti i tre scontri della mappa, i Santi sono al livello 4.
     static_assert(esperienza_incontro(0) == 115 && esperienza_incontro(1) == 81 && esperienza_incontro(2) == 200 &&
                   esperienza_incontro(3) == 120, "l'esperienza degli scontri (F8, docs/bilanciamento.md)");
+    // Le ondate sommano: lo scontro finto (battaglia::INCONTRO_DI_PROVA) da' un Fante, poi due Fanti e una Spia, poi un
+    // Balestriere e una Spia.
+    static_assert(esperienza_incontro(battaglia::INCONTRO_DI_PROVA) == 35 + (35 + 27 + 35) + (45 + 27),
+                  "l'esperienza delle ondate");
     // F10: i Guerrieri della Roccia di B-03, la guardia di una fornace, l'infiltrato con le sue due spie.
     static_assert(esperienza_incontro(battaglia::INCONTRO_GUERRIERI) == 40 && esperienza_incontro(battaglia::INCONTRO_FORNACE) == 20 &&
                   esperienza_incontro(battaglia::INCONTRO_INFILTRATO) == 84, "l'esperienza degli scontri di F10 (docs/bilanciamento.md)");
@@ -157,7 +163,7 @@ namespace
 
         for(int e = 0; e < EROI; ++e)
         {
-            otto[e] = statistiche_al_livello(STATISTICHE_EROI[e], LIVELLO_MAX);
+            otto[e] = statistiche_al_livello(STATISTICHE_EROI[e], 8);
         }
 
         for(uint32_t seme = 1; seme <= 60; ++seme)

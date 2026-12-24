@@ -473,9 +473,9 @@ namespace
     consteval bool livelli_come(int a, int b, int c, const char* atteso)
     {
         char t[LIVELLI_CARATTERI + 1] = {};
-        formatta_livelli(a, b, c, t);
+        int n = formatta_livelli(a, b, c, t);
 
-        for(int i = 0; i <= LIVELLI_CARATTERI; ++i)
+        for(int i = 0; i <= n; ++i)
         {
             if(t[i] != atteso[i])
             {
@@ -486,8 +486,38 @@ namespace
         return true;
     }
 
-    static_assert(livelli_come(4, 4, 3, "4 4 3") && livelli_come(0, 12, 8, "1 9 8") && ! livelli_come(4, 4, 3, "4 4 4"),
+    static_assert(livelli_come(4, 4, 3, "4 4 3") && livelli_come(0, 12, 8, "1 12 8") && livelli_come(10, 12, 12, "10 12 12") && ! livelli_come(4, 4, 3, "4 4 4"),
                   "i livelli dell'anteprima non sono «4 4 3»");
+
+    // Tre livelli da due cifre stanno in uno sprite (32 px): le cifre fino a 12 sono larghe al massimo cosi'.
+    consteval int larghezza_livelli(int a, int b, int c)
+    {
+        char t[LIVELLI_CARATTERI + 1] = {};
+        int n = formatta_livelli(a, b, c, t);
+        int x = 0;
+
+        for(int i = 0; i < n; ++i)
+        {
+            x += stile::trova_glifo(char32_t(t[i]))->larghezza + stile::FONT_SPAZIATURA;
+        }
+
+        return x - stile::FONT_SPAZIATURA;
+    }
+
+    consteval bool livelli_nello_sprite()
+    {
+        for(int l = 1; l <= progressione::LIVELLO_MAX; ++l)
+        {
+            if(larghezza_livelli(l, l, l) > 32)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static_assert(livelli_nello_sprite() && larghezza_livelli(20, 20, 20) > 32, "i livelli dell'anteprima escono dallo sprite");
 
     // --- La strada piu' breve: da ogni area a ogni altra, ogni passo la accorcia di uno ----------------------
     consteval bool vicine(int a, int b)

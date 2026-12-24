@@ -45,8 +45,8 @@ class VistaBattaglia
 {
 
 public:
-    // All'inizio della battaglia vista e modello coincidono: e' l'unica volta che la vista legge
-    // i PV e il Fervore dal modello.
+    // All'inizio della battaglia vista e modello coincidono: la vista legge
+    // i PV e il Fervore dal modello solo qui, e i PV dei nemici quando entra un'ondata.
     constexpr void inizia(const Battaglia& b, int nemici)
     {
         _nemici = nemici;
@@ -65,6 +65,20 @@ public:
             _pv[EROI + n] = b.nemico(n).pv;
             _pv_max[EROI + n] = b.nemico(n).pv_max;
             _caduto[EROI + n] = n >= nemici;
+        }
+    }
+
+    // Un'altra ondata (EventKind::NUOVA_ONDATA, l'ultimo evento del suo round): i nemici nuovi sono appena entrati e
+    // nessuno li ha toccati, quindi le loro barre si leggono dal modello come all'inizio. I Santi restano com'erano.
+    constexpr void nuova_ondata(const Battaglia& b)
+    {
+        _nemici = b.nemici();
+
+        for(int n = 0; n < NEMICI_MAX; ++n)
+        {
+            _pv[EROI + n] = b.nemico(n).pv;
+            _pv_max[EROI + n] = b.nemico(n).pv_max;
+            _caduto[EROI + n] = n >= _nemici;
         }
     }
 

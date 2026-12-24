@@ -91,6 +91,10 @@ NEMICI = [
 ]
 NEMICI_MAX = 6
 INCONTRO = [[0, 0, 1], [3, 3, 3], [2], [4, 4], [5, 5], [5], [6, 3, 3]]
+# Gli incontri a ondate: la prima e' quella di INCONTRO, le altre in fila (Incontro::seguono). Nell'Atto I nessuno.
+ONDATE = {}
+# Lo scontro finto a tre ondate di battaglia_dati.h (INCONTRO_DI_PROVA): fuori da INCONTRO, nel gioco non c'e'.
+INCONTRO_DI_PROVA = [[0], [0, 3, 0], [1, 3]]
 NOMI_INCONTRI = ["Pattuglia perugina", "Imboscata agli Stradoni", "Duello con Corrado", "Il rito della Basilica",
                  "Guerrieri della Roccia", "Guardia della fornace", "L'infiltrato delle Logge"]
 
@@ -99,7 +103,10 @@ NOMI_INCONTRI = ["Pattuglia perugina", "Imboscata agli Stradoni", "Duello con Co
 EVENT_KINDS = ["HIT", "SHIELD_BREAK", "BARRIER_ABSORB", "GUARD_REDIRECT", "FERVOR_GAIN", "BURN_TICK", "DEFEAT",
                "BARRIER_UP", "GUARD_UP", "CHARGE", "BREAK_SKIP", "IMMUNE", "FERVOR_SPEND", "DEF_UP",
                # i consumabili: li usa solo il giocatore, il pilota mai (il mirror non li gioca)
-               "CURA", "PURIFICA"]
+               "CURA", "PURIFICA",
+               # caduti tutti i nemici ne arrivano altri: solo negli incontri a ondate
+               "NUOVA_ONDATA"]
+NUOVA_ONDATA = EVENT_KINDS.index("NUOVA_ONDATA")
 TIPI_DEL_PILOTA = EVENT_KINDS.index("CURA")
 IN_CORSO, VITTORIA, SCONFITTA, PARITA = range(4)
 T_ABILITA, T_CARICA, T_SUPREMA, T_OGGETTO = range(4)
@@ -214,18 +221,26 @@ class Battaglia:
             u = Unita(STATISTICHE_EROI[e], False)
             u.fervore = idiv(u.fervore_max * min(100, FERVORE_INIZIALE[e] + (FERVORE_CERI if ceri else 0)), 100)
             self.eroi.append(u)
+        # un incontro per indice, o la lista delle sue ondate
+        self.ondate = [INCONTRO[incontro]] + ONDATE.get(incontro, []) if isinstance(incontro, int) else incontro
+        self.scudi_in_meno = scudi_in_meno
+        self.firma = Firma()
+        self.comandi = [None] * EROI
+        self.azioni = []
+        self.schiera(0)
+
+    def schiera(self, k):
+        self.ondata = k
+        self.round_ondata = 0
         self.nemici = []
-        for n in INCONTRO[incontro]:
+        for n in self.ondate[k]:
             s, azioni, immune, script = NEMICI[n]
             u = Unita(s, True)
             u.azioni = azioni
             u.immune_al_taglio = immune
             u.script = script
-            u.scudo = u.scudo_max = max(0, u.scudo - scudi_in_meno)
+            u.scudo = u.scudo_max = max(0, u.scudo - self.scudi_in_meno)
             self.nemici.append(u)
-        self.firma = Firma()
-        self.comandi = [None] * EROI
-        self.azioni = []
 
     def unita(self, nemico, slot):
         return self.nemici[slot] if nemico else self.eroi[slot]
@@ -515,6 +530,7 @@ class Battaglia:
     def gioca(self):
         while True:
             self.firma.round += 1
+            self.round_ondata += 1
             self.pilota()
             self.prepara_coda()
             for azione in self.azioni:
@@ -525,11 +541,15 @@ class Battaglia:
                 self.fine_round(u, True, n)
             for e, u in enumerate(self.eroi):
                 self.fine_round(u, False, e)
-            if self.tutti_morti(True):
+            ultima = len(self.ondate) - 1
+            if self.ondata < ultima and self.tutti_morti(True) and not self.tutti_morti(False):
+                self.schiera(self.ondata + 1)
+                self.emetti(NUOVA_ONDATA, True, 0, True, 0, self.ondata, len(self.nemici))
+            if self.tutti_morti(True) and self.ondata == ultima:
                 self.firma.esito = VITTORIA
             elif self.tutti_morti(False):
                 self.firma.esito = SCONFITTA
-            elif self.firma.round >= ROUND_MAX:
+            elif self.round_ondata >= ROUND_MAX:
                 self.firma.esito = PARITA
             if self.firma.esito != IN_CORSO:
                 return self.firma
@@ -564,6 +584,10 @@ INCONTRI_CON_I_CERI = (INCONTRO_CORRADO, 4)
 def firme_ceri():
     return {(i, s, d): gioca(i, s, pilota_debole=d, ceri=True)
             for d in PILOTI for i in INCONTRI_CON_I_CERI for s in SEMI}
+
+
+def firme_ondate():
+    return {(0, s, d): gioca(INCONTRO_DI_PROVA, s, pilota_debole=d) for d in PILOTI for s in SEMI}
 
 
 def righe_attese(firme):
@@ -611,6 +635,12 @@ def header(firme, scudo_in_meno=None, ceri=None):
             f"inline constexpr int ATTESE_CERI_CONTEGGIO = {len(ceri)};",
             "inline constexpr Attesa ATTESE_CERI[ATTESE_CERI_CONTEGGIO] = {"]
     out += righe_attese(ceri)
+    ondate = firme_ondate()
+    out += ["};", "",
+            "// Lo scontro finto a tre ondate (INCONTRO_DI_PROVA, non un indice di INCONTRO: il primo numero e' sempre 0).",
+            f"inline constexpr int ATTESE_ONDATE_CONTEGGIO = {len(ondate)};",
+            "inline constexpr Attesa ATTESE_ONDATE[ATTESE_ONDATE_CONTEGGIO] = {"]
+    out += righe_attese(ondate)
     out += ["};", "", "}", "", "#endif", ""]
     return "\n".join(out)
 

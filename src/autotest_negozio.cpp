@@ -29,6 +29,7 @@ namespace
 
     // la pattuglia: due fanti e un balestriere; Corrado non da' denari
     static_assert(denari_incontro(0) == 12 + 12 + 15, "i denari della pattuglia");
+    static_assert(denari_incontro(battaglia::INCONTRO_DI_PROVA) == 12 + (12 + 9 + 12) + (15 + 9), "i denari delle ondate");
     static_assert(denari_incontro(2) == 0, "Corrado non da' denari");
 
     constexpr bool tetto()
