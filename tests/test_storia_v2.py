@@ -17,6 +17,10 @@ _spec = importlib.util.spec_from_file_location("genera_storia", os.path.join(RAD
 GS = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(GS)
 
+_spec_g = importlib.util.spec_from_file_location("grafo_trama", os.path.join(RADICE, "tools", "grafo_trama.py"))
+GT = importlib.util.module_from_spec(_spec_g)
+_spec_g.loader.exec_module(GT)
+
 SCENE, NPC = GS.leggi_copione()
 PER_CODICE = {s["codice"]: s for s in SCENE}
 TESTI = open(os.path.join(RADICE, "testi", "copione.testi"), encoding="utf-8").read()
@@ -28,6 +32,7 @@ def recita(scena, accese, voce):
     dette, scelta = [], -1
     for b in scena["battute"]:
         if not vale(b["guardia"], accese, scelta):
+            scelta = -1 if b["voci"] else scelta
             continue
         if b["voci"]:
             scelta = voce
@@ -50,6 +55,8 @@ def vale(g, accese, scelta):
         return scelta == a
     if tipo == "ALMENO_DUE":
         return sum(GS.TUTTE[x] in accese for x in (a, b, c)) >= 2
+    if tipo == "TUTTE":
+        return all(GS.condizione_vale(x, accese) for x in (a, b, c))
     raise AssertionError(tipo)
 
 
@@ -79,6 +86,47 @@ class BattaglieAlLoroPosto(unittest.TestCase):
     def test_negativa(self):
         self.assertEqual(self.sbagliate({**GS.BATTAGLIA_A_META, "A1-04": 6}), ["A1-04"])
         self.assertEqual(self.sbagliate({"B-03": 8}), [c for c in GS.BATTAGLIE if c != "B-03"])
+
+
+class GuardieComposte(unittest.TestCase):
+    """«Se `A` e non `B`:» e i menu dentro un blocco: l'Atto I non ne ha, servono agli atti II e III."""
+
+    @staticmethod
+    def leggi(*righe):
+        v, battute = GS.Varianti("prova"), []
+        for n, r in enumerate(righe, 1):
+            m = GS.RIGA_BATTUTA.match(r)
+            if m:
+                v.aggiungi(GS.battuta(*m.groups(), f"prova:{n}"), battute)
+            else:
+                v.riga(r, n, battute)
+        return {"battute": battute}
+
+    def test_a_e_non_b(self):
+        s = self.leggi("Se `BORGO_DENTRO` e non `PANE_DATO`:", "- UBALDO: Uno.", "", "- UBALDO: Due.")
+        for accese, attese in ((set(), ["Due."]), ({"BORGO_DENTRO"}, ["Uno.", "Due."]),
+                               ({"BORGO_DENTRO", "PANE_DATO"}, ["Due."])):
+            self.assertEqual(recita(s, accese, 0)[0], attese)
+            self.assertEqual([b["frase"] for b in s["battute"] if GT.vale(b["guardia"], accese, -1)], attese)
+        self.assertEqual(GT.bandiere_della_guardia(s["battute"][0]["guardia"]), ["BORGO_DENTRO", "PANE_DATO"])
+
+    def test_un_menu_nel_blocco_ha_la_sua_guardia(self):
+        s = self.leggi("- SCELTA: Destra / Sinistra", "", "Se «Destra»:", "- UBALDO: A destra.", "",
+                       "Se `BORGO_DENTRO`:", "- SCELTA: Pane / Acqua", "", "Se «Pane»:", "- UBALDO: Pane.")
+        self.assertEqual(recita(s, set(), 0)[0], ["A destra."])             # la voce del primo menu non apre il secondo
+        self.assertEqual(recita(s, {"BORGO_DENTRO"}, 0)[0], ["A destra.", "Pane."])
+        for i, b in enumerate(s["battute"]):
+            b["id"] = i
+        self.assertEqual([dette for _, dette, voci in GT.recita(s["battute"], set()) if voci[0][1] == "Destra"],
+                         [[0, 1]])
+
+    def test_negativa_guardie_non_capite(self):
+        for riga in ("Se `BORGO_DENTRO` o `PANE_DATO`:", "Se non `BORGO_DENTRO`:",
+                     "Se `BORGO_DENTRO` e `PANE_DATO` e `BORGO_FUORI` e `ESULE_LIBERATO`:"):
+            with self.assertRaises(GS.ErroreStoria, msg=riga):
+                self.leggi(riga, "- UBALDO: Uno.")
+        with self.assertRaisesRegex(GS.ErroreStoria, "Altrimenti"):
+            self.leggi("Se `BORGO_DENTRO` e non `PANE_DATO`:", "- UBALDO: Uno.", "", "Altrimenti:", "- UBALDO: Due.")
 
 
 class Scelte(unittest.TestCase):

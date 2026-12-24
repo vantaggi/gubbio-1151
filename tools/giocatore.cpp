@@ -1159,36 +1159,33 @@ void racconta(const char* titolo)
 void gioca()
 {
     GameState p = stato();
-    uint32_t fatte = 0;
-    memcpy(&fatte, p.scene_fatte, 4);
+    GameState prima = p;
     int gia_detto = -1;
     int fermate = 0;
 
-    while(! accesa(p, Bandiera::CRONACA_V1_FINITA))
+    while(! accesa(p, FINE_DEL_GIOCO))
     {
         fino_a_camminare();
         p = stato();
-        uint32_t adesso = 0;
-        memcpy(&adesso, p.scene_fatte, 4);
 
-        if(adesso != fatte)
+        if(memcmp(p.scene_fatte, prima.scene_fatte, sizeof(p.scene_fatte)) != 0)
         {
             for(int k = 0; k < SCENE; ++k)
             {
-                if(((adesso ^ fatte) >> k) & 1)
+                if(fatta(p, k) != fatta(prima, k))
                 {
                     printf("[%ld] FATTA %s\n", frame_n, SCENA[k].codice);
                     racconta("STATO");
                     foto(std::string("dopo_") + SCENA[k].codice);
 
-                    if(con_salva && ! accesa(p, Bandiera::CRONACA_V1_FINITA))
+                    if(con_salva && ! accesa(p, FINE_DEL_GIOCO))
                     {
                         salva_spegni_continua(SCENA[k].codice);
                     }
                 }
             }
 
-            fatte = adesso;
+            prima = p;
             fermate = 0;
             scelte_di_fila = 0;
             continue;
@@ -1382,10 +1379,10 @@ int main(int argc, char** argv)
     GameState p = stato();
     racconta("FINALE");
     printf("[%ld] ESITO finita %d titoli %d errori %d guida %d persi %d salvataggi %d conversazioni %d\n", frame_n,
-           int(accesa(p, Bandiera::CRONACA_V1_FINITA)), int(titoli), conta_errori, conta_guida, persi, prove_salvataggio, conversazioni);
+           int(accesa(p, FINE_DEL_GIOCO)), int(titoli), conta_errori, conta_guida, persi, prove_salvataggio, conversazioni);
 
     // dopo il finale: si torna alla mappa, si salva, si spegne, si continua e si gira ancora
-    if(accesa(p, Bandiera::CRONACA_V1_FINITA))
+    if(accesa(p, FINE_DEL_GIOCO))
     {
         fino_a_camminare();
 

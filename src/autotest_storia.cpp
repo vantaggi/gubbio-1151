@@ -331,6 +331,8 @@ namespace
                     }
                     break;
                 }
+                case TipoGuardia::TUTTE:
+                    break;      // tutte_le_condizioni(), qui sotto: il copione dell'Atto I non ne ha
                 default:
                     return false;
             }
@@ -340,6 +342,61 @@ namespace
     }
 
     static_assert(guardie(), "una guardia del copione v2 non fa quel che dice");
+
+    // La guardia composta («Se `A` e non `B`:»), anche con una bandiera delle quest (da 64 in poi).
+    consteval bool tutte_le_condizioni()
+    {
+        constexpr Guardia G = { TipoGuardia::TUTTE, 3, uint8_t(70 | NEGATA), NESSUNA_BANDIERA };
+        GameState p = {};
+
+        if(vale(p, G, -1))
+        {
+            return false;
+        }
+
+        accendi_una(p, 3);
+
+        if(! vale(p, G, -1))
+        {
+            return false;
+        }
+
+        accendi_una(p, 70);
+        return ! vale(p, G, -1);
+    }
+
+    static_assert(tutte_le_condizioni(), "la guardia composta non fa quel che dice");
+
+    // Un menu saltato azzera la voce scelta prima; un'altra battuta saltata no.
+    consteval bool menu_saltato()
+    {
+        Battuta b = {};
+        b.tipo = TipoBattuta::SCELTA;
+        bool azzera = scelta_dopo_il_salto(b, 1) == -1;
+        b.tipo = TipoBattuta::PERSONAGGIO;
+        return azzera && scelta_dopo_il_salto(b, 1) == 1;
+    }
+
+    static_assert(menu_saltato(), "la voce di un menu resta a quello dopo");
+
+    // Un intervallo che comincia con una scena fatta e finisce con un'altra; la notte dell'Atto I e' la fase NOTTE.
+    consteval bool intervalli()
+    {
+        constexpr Intervallo I = { { Tappa::Tipo::FATTA, 2 }, { Tappa::Tipo::FATTA, 4 } };
+        GameState p = {};
+        bool prima = dentro(p, I);
+        p.scene_fatte[0] = uint8_t(p.scene_fatte[0] | (1 << 2));
+        bool durante = dentro(p, I);
+        p.scene_fatte[0] = uint8_t(p.scene_fatte[0] | (1 << 4));
+        GameState n = {};
+        bool giorno = di_notte(n);
+        accendi_una(n, int(Bandiera::RIENTRO_PORTA_METAURO));
+        bool notte = di_notte(n) && fase_npc(n) == Fase::NOTTE;
+        accendi_una(n, int(Bandiera::CRONACA_V1_FINITA));
+        return ! prima && durante && ! dentro(p, I) && ! giorno && notte && ! di_notte(n);
+    }
+
+    static_assert(intervalli(), "la notte a intervalli");
 
     // Negativa: un solo indizio non basta per la conferma della visione (A1-09).
     consteval bool guardie_guaste()

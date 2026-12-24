@@ -81,11 +81,15 @@ constexpr void accendi_una(GameState& p, int b)
     return n;
 }
 
-// La guardia di una battuta vale? 'scelta' e' la voce scelta nell'ultimo menu della recita (-1 nessuno).
-[[nodiscard]] constexpr bool vale(const GameState& p, int guardia, int scelta)
+// Una condizione di una guardia TUTTE: una bandiera accesa, o spenta col bit NEGATA; NESSUNA_BANDIERA vale sempre.
+[[nodiscard]] constexpr bool condizione(const GameState& p, uint8_t c)
 {
-    const Guardia& g = GUARDIA[guardia];
+    return c == NESSUNA_BANDIERA || accesa(p, c & ~NEGATA) == ! (c & NEGATA);
+}
 
+// La guardia di una battuta vale? 'scelta' e' la voce scelta nell'ultimo menu della recita (-1 nessuno).
+[[nodiscard]] constexpr bool vale(const GameState& p, const Guardia& g, int scelta)
+{
     switch(g.tipo)
     {
         case TipoGuardia::SEMPRE:
@@ -106,11 +110,25 @@ constexpr void accendi_una(GameState& p, int b)
             return pezzi_raccolti(p, g.a) == g.b && (g.c == NESSUNA_BANDIERA || accesa(p, int(g.c)));
         case TipoGuardia::CONTEGGIO_E_NON_BANDIERA:
             return pezzi_raccolti(p, g.a) == g.b && ! accesa(p, int(g.c));
+        case TipoGuardia::TUTTE:
+            return condizione(p, g.a) && condizione(p, g.b) && condizione(p, g.c);
         default:
             break;
     }
 
     return false;
+}
+
+[[nodiscard]] constexpr bool vale(const GameState& p, int guardia, int scelta)
+{
+    return vale(p, GUARDIA[guardia], scelta);
+}
+
+// La voce scelta dopo una battuta che non vale: un menu saltato la azzera, se no i suoi blocchi («Se «voce»:»)
+// seguirebbero la risposta del menu di prima.
+[[nodiscard]] constexpr int scelta_dopo_il_salto(const Battuta& b, int scelta)
+{
+    return b.tipo == TipoBattuta::SCELTA ? -1 : scelta;
 }
 
 [[nodiscard]] constexpr bool variante(int guardia)
@@ -222,11 +240,15 @@ constexpr bool segna_obiettivo(GameState& p, const Battuta& b)
     return true;
 }
 
+// La bandiera che chiude il gioco intero: da li' in poi niente obiettivi ne' freccia. Oggi e' anche la fine dell'Atto I
+// (titoli di coda, mattino in citta'): quelle restano su CRONACA_V1_FINITA, questa si sposta quando arriva l'atto dopo.
+inline constexpr Bandiera FINE_DEL_GIOCO = Bandiera::CRONACA_V1_FINITA;
+
 // L'area dove porta l'obiettivo della cronaca (mondo::AreaId), -1 se non c'e' obiettivo. Dopo i titoli di coda non ce
 // n'e' piu': l'ultimo, gia' fatto, continuava a dire «raggiungi Piazza Grande».
 [[nodiscard]] constexpr int area_dell_obiettivo(const GameState& p)
 {
-    return p.obiettivo < OBIETTIVI && ! accesa(p, Bandiera::CRONACA_V1_FINITA) ? int(OBIETTIVO[p.obiettivo].area) : -1;
+    return p.obiettivo < OBIETTIVI && ! accesa(p, FINE_DEL_GIOCO) ? int(OBIETTIVO[p.obiettivo].area) : -1;
 }
 
 // La voce di un menu SCELTA gia' fatto, ricavata dalle bandiere: quella la cui bandiera e' accesa, o quella
@@ -282,6 +304,10 @@ constexpr void scegli_tutto(GameState& p, int k, int voce, const Scena* tabella 
         else if(b.tipo == TipoBattuta::OBIETTIVO && vale(p, b.guardia, scelta))
         {
             segna_obiettivo(p, b);      // come nella recita (Storia::recita_battute)
+        }
+        else if(! vale(p, b.guardia, scelta))
+        {
+            scelta = scelta_dopo_il_salto(b, scelta);
         }
     }
 }
@@ -341,6 +367,10 @@ constexpr void all_ingresso(GameState& p, int area)
             {
                 int o = obiettivo_del_testo(b.testo);
                 trovato = o >= 0 && OBIETTIVO[o].quest < 0 ? uint8_t(o) : trovato;
+            }
+            else if(! vale(p, b.guardia, scelta))
+            {
+                scelta = scelta_dopo_il_salto(b, scelta);
             }
         }
     }
@@ -454,9 +484,10 @@ constexpr void vinta_a_meta(GameState& p, int k)
 }
 
 // I Guerrieri di B-03 non sono uno scontro sulla mappa (SCONTRI_SULLA_MAPPA): la scena parte sotto l'arco
-// (INNESCO), e Storia::aggiorna lo riconosce perche' il suo incontro sta oltre progressione::SCONTRI.
-static_assert(battaglia::INCONTRO_GUERRIERI >= progressione::SCONTRI && battaglia::INCONTRO_FORNACE >= progressione::SCONTRI &&
-              battaglia::INCONTRO_INFILTRATO >= progressione::SCONTRI, "un incontro di F10 si scambia per uno sulla mappa");
+// (INNESCO), e Storia::aggiorna lo riconosce perche' il suo incontro non e' in quella tabella.
+static_assert(progressione::scontro_dell_incontro(battaglia::INCONTRO_GUERRIERI) < 0 &&
+              progressione::scontro_dell_incontro(battaglia::INCONTRO_FORNACE) < 0 &&
+              progressione::scontro_dell_incontro(battaglia::INCONTRO_INFILTRATO) < 0, "un incontro di F10 si scambia per uno sulla mappa");
 
 // Ogni battaglia di una scena sta fra due battute: prima le parole che la aprono, dopo quelle della vittoria. Una
 // battaglia dopo l'ultima battuta vorrebbe dire leggere com'e' finita prima di combatterla.
@@ -509,16 +540,20 @@ constexpr void chiudi_scena(GameState& p, int k, const Scena* tabella = SCENA)
 // la storia ci porti, niente doppia battaglia dopo. Toccarlo fa partire la scena (con la battaglia).
 // La bandiera della storia che dice uno scontro vinto: con lei accesa il nemico non torna, anche se
 // la scena fosse ancora da chiudere (un salvataggio a meta').
-[[nodiscard]] constexpr Bandiera bandiera_dello_scontro(int incontro)
-{
-    return incontro == 0 ? Bandiera::ANTONIO_NEL_GRUPPO :
-           (incontro == 1 ? Bandiera::IMBOSCATA_STRADONI : Bandiera::CORRADO_SCONFITTO);
-}
+inline constexpr Bandiera BANDIERA_DELLO_SCONTRO[] = {      // nell'ordine di progressione::SCONTRI_SULLA_MAPPA
+    Bandiera::ANTONIO_NEL_GRUPPO,
+    Bandiera::IMBOSCATA_STRADONI,
+    Bandiera::CORRADO_SCONFITTO,
+};
+
+static_assert(int(sizeof(BANDIERA_DELLO_SCONTRO) / sizeof(BANDIERA_DELLO_SCONTRO[0])) == progressione::SCONTRI,
+              "uno scontro sulla mappa senza la bandiera che lo dice vinto");
 
 [[nodiscard]] constexpr bool scontro_attivo(const GameState& p, int incontro)
 {
     int k = scena_dello_scontro(incontro);
-    return k >= 0 && pronta(p, k, SCENA[k].area) && ! accesa(p, bandiera_dello_scontro(incontro));
+    int s = progressione::scontro_dell_incontro(incontro);
+    return k >= 0 && s >= 0 && pronta(p, k, SCENA[k].area) && ! accesa(p, BANDIERA_DELLO_SCONTRO[s]);
 }
 
 inline constexpr int INCONTRO_DEL_TEATRO = 0;     // la Pattuglia Perugina che circonda Antonio (A1-04)
@@ -548,6 +583,50 @@ inline constexpr int INCONTRO_DEL_TEATRO = 0;     // la Pattuglia Perugina che c
     }
 
     return accesa(p, Bandiera::CITTA_IN_DIGIUNO) ? Fase::DIGIUNO : Fase::ULTIMATUM;
+}
+
+// Quando in citta' e' notte: da una tappa della storia a un'altra. La tappa e' una bandiera accesa o una scena
+// fatta. Non e' la fase degli NPC: negli atti II e III la notte cade dentro una fase, e una fase ha giorno e notte.
+struct Tappa
+{
+    enum class Tipo : uint8_t { ACCESA, FATTA };
+
+    Tipo tipo;
+    uint8_t indice;         // Bandiera (0-127), o l'indice in SCENA
+};
+
+struct Intervallo
+{
+    Tappa da;
+    Tappa a;                // escluso: arrivati qui l'intervallo e' finito
+};
+
+inline constexpr Intervallo NOTTE[] = {
+    { { Tappa::Tipo::ACCESA, uint8_t(Bandiera::RIENTRO_PORTA_METAURO) },
+      { Tappa::Tipo::ACCESA, uint8_t(Bandiera::CRONACA_V1_FINITA) } },
+};
+
+[[nodiscard]] constexpr bool passato(const GameState& p, const Tappa& m)
+{
+    return m.tipo == Tappa::Tipo::FATTA ? fatta(p, int(m.indice)) : accesa(p, int(m.indice));
+}
+
+[[nodiscard]] constexpr bool dentro(const GameState& p, const Intervallo& i)
+{
+    return passato(p, i.da) && ! passato(p, i.a);
+}
+
+[[nodiscard]] constexpr bool di_notte(const GameState& p)
+{
+    for(const Intervallo& i : NOTTE)
+    {
+        if(dentro(p, i))
+        {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 inline constexpr int INCONTRO_DI_CORRADO = 2;     // il duello sul Condotto (B-04)
@@ -1210,14 +1289,13 @@ constexpr bool dai_dono(GameState& p, int k)
 // sui tavoli), la bottega dei conti dalla notte in poi con BORGO_FUORI («l'hanno rovesciata»).
 [[nodiscard]] constexpr int variante_dell_area(const GameState& p, int area)
 {
-    Fase f = fase_npc(p);
-
-    if(area == int(mondo::AreaId::TAVERNA_INTERNO) && f == Fase::DIGIUNO)
+    if(area == int(mondo::AreaId::TAVERNA_INTERNO) && fase_npc(p) == Fase::DIGIUNO)
     {
         return int(mondo::VarianteId::TAVERNA_INTERNO_DIGIUNO);
     }
 
-    if(area == int(mondo::AreaId::BOTTEGA_CONTI_INTERNO) && f >= Fase::NOTTE && accesa(p, Bandiera::BORGO_FUORI))
+    if(area == int(mondo::AreaId::BOTTEGA_CONTI_INTERNO) && accesa(p, Bandiera::RIENTRO_PORTA_METAURO) &&
+       accesa(p, Bandiera::BORGO_FUORI))
     {
         return int(mondo::VarianteId::BOTTEGA_CONTI_INTERNO_ROVESCIATA);
     }

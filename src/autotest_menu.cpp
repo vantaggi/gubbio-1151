@@ -263,7 +263,7 @@ namespace
         GameState p = partita();
         p.obiettivo = obiettivo_finale(0);
         bool prima = area_dell_obiettivo(p) >= 0;
-        accendi(p, uint64_t(1) << int(Bandiera::CRONACA_V1_FINITA));
+        accendi(p, uint64_t(1) << int(FINE_DEL_GIOCO));
         return prima && area_dell_obiettivo(p) == -1;
     }
 

@@ -65,6 +65,13 @@ class Mappa(unittest.TestCase):
         self.assertTrue(any(GT.FINE in s[0] for s in mappa["stati"]))
 
 
+class FineDelGioco(unittest.TestCase):
+
+    def test_la_stessa_nel_grafo_e_nel_gioco(self):
+        with open(os.path.join(GT.RADICE, "include", "storia_logica.h"), encoding="utf-8") as f:
+            self.assertIn(f"FINE_DEL_GIOCO = Bandiera::{GT.FINE};", f.read())
+
+
 class CopioneRotto(unittest.TestCase):
     """Ogni prova copia il copione, ne rompe un punto e controlla che l'errore giusto esca."""
 

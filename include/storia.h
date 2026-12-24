@@ -75,6 +75,7 @@ enum class TipoGuardia : uint8_t
     OGGETTO_E_NON_BANDIERA,
     CONTEGGIO,
     CONTEGGIO_E_NON_BANDIERA,
+    TUTTE,
 };
 
 // La guardia di una battuta: la si recita solo se vale (le varianti del copione v2). a, b, c sono
@@ -88,6 +89,7 @@ struct Guardia
 };
 
 inline constexpr uint8_t NESSUNA_BANDIERA = 255;
+inline constexpr uint8_t NEGATA = 128;       // TUTTE: la bandiera deve essere spenta
 
 struct Battuta
 {
@@ -474,16 +476,19 @@ enum class Fase : uint8_t
     MATTINO,
 };
 
+inline constexpr int FASI = 4;      // al massimo 8: Npc::imposta_fasi e folla::Corrente::fasi sono maschere
+static_assert(FASI <= 8);
+
 struct Npc
 {
     int8_t area;
     uint8_t tx;
     uint8_t ty;
-    uint16_t prima_frase[4];     // per fase (ULTIMATUM, DIGIUNO, NOTTE, MATTINO); 0xFFFF: non c'e'
-    uint8_t frasi[4];
+    uint16_t prima_frase[FASI];  // per fase; 0xFFFF: non c'e'
+    uint8_t frasi[FASI];
     uint8_t figura;               // FIGURA_NPC (tools/figure_npc.py)
     uint8_t imposta;              // la bandiera che accende parlando, o NESSUNA_BANDIERA
-    uint8_t imposta_fasi;         // in quali fasi (bit 0 ULTIMATUM, 1 DIGIUNO, 2 NOTTE, 3 MATTINO)
+    uint8_t imposta_fasi;         // in quali fasi: il bit k e' la fase k
     uint8_t tx_borgo;             // del borgo: con BORGO_DENTRO, dal DIGIUNO in poi, sta qui in Sant'Andrea
     uint8_t ty_borgo;
     bool del_borgo;
@@ -1041,7 +1046,7 @@ struct QuestGioco
     Righe attesa;
     Righe consegna;
     Righe raccolta;      // dette a ogni pezzo raccolto, con le guardie CONTEGGIO
-    Righe dopo[4];               // per fase (ULTIMATUM, DIGIUNO, NOTTE, MATTINO)
+    Righe dopo[FASI];            // per fase
 };
 
 inline constexpr QuestGioco QUEST_GIOCO[QUEST] = {

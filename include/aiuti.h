@@ -525,7 +525,7 @@ enum class Ritirata : uint8_t
         return Ritirata::ARCO;
     }
 
-    return SCENA[k].battaglia >= progressione::SCONTRI && cella_dell_innesco(k) < 0 ? Ritirata::SUBITO : Ritirata::INGRESSO;
+    return SCENA[k].battaglia >= 0 && progressione::scontro_dell_incontro(SCENA[k].battaglia) < 0 && cella_dell_innesco(k) < 0 ? Ritirata::SUBITO : Ritirata::INGRESSO;
 }
 
 }

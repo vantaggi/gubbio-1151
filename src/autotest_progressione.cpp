@@ -196,7 +196,7 @@ namespace
         {
             const ScontroSullaMappa& s = SCONTRI_SULLA_MAPPA[k];
 
-            if(! posto_valido(s.area, s.tx, s.ty) || s.incontro != k || int(s.bandiera) != k)
+            if(! posto_valido(s.area, s.tx, s.ty) || scontro_dell_incontro(s.incontro) != k || int(s.bandiera) != k)
             {
                 return false;
             }
@@ -206,6 +206,8 @@ namespace
     }
 
     static_assert(posti_dei_nemici(), "un nemico sulla mappa sta su un posto non valido");
+    static_assert(scontro_dell_incontro(-1) < 0 && scontro_dell_incontro(battaglia::INCONTRO_GUERRIERI) < 0,
+                  "un incontro che non sta sulla mappa ci sta");
     static_assert(! posto_valido(mondo::AreaId::TEATRO_ROMANO, 0, 0), "la negativa dei posti non regge");
 
     // Il contatto: vicino al nemico si', lontano no, e uno scontro vinto non si tocca piu'.

@@ -173,6 +173,22 @@ inline constexpr ScontroSullaMappa SCONTRI_SULLA_MAPPA[SCONTRI] = {
     { mondo::AreaId::CONDOTTO, 50, 14, 2, Bandiera::CORRADO_SCONFITTO },
 };
 
+// Lo scontro sulla mappa di un incontro (indice in SCONTRI_SULLA_MAPPA), -1 se quell'incontro non sta sulla mappa:
+// il rito, i Guerrieri, le fornaci. Si chiede a questa tabella, mai al numero dell'incontro: quelli degli atti II e III
+// arrivano in coda, in mezzo a incontri che sulla mappa non ci sono.
+[[nodiscard]] constexpr int scontro_dell_incontro(int incontro)
+{
+    for(int k = 0; k < SCONTRI; ++k)
+    {
+        if(SCONTRI_SULLA_MAPPA[k].incontro == incontro)
+        {
+            return k;
+        }
+    }
+
+    return -1;
+}
+
 // Il contatto: i piedi del giocatore a meno di tanti pixel dal nemico, in orizzontale e in verticale.
 inline constexpr int DISTANZA_CONTATTO = 12;
 

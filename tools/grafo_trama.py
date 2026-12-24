@@ -35,7 +35,8 @@ import genera_storia as GS  # noqa: E402
 
 RADICE = GS.RADICE
 ERRORE, AVVISO, NOTA = "ERRORE", "AVVISO", "NOTA"
-FINE = "CRONACA_V1_FINITA"
+FINE = "CRONACA_V1_FINITA"              # la fine del gioco intero: storia::FINE_DEL_GIOCO
+FINE_ATTO_I = "CRONACA_V1_FINITA"       # da qui e' MATTINO in citta'
 TUTTE_NOTE = set(GS.BANDIERE) | set(GS.BANDIERE_QUEST)
 FILE_COPIONE = GS.FILE_SCENE + (GS.FILE_NPC, "04_quest.md", GS.FILE_AMICI)
 # Le bandiere che accende il gioco da solo (storia_logica.h, all_ingresso).
@@ -98,6 +99,8 @@ def vale(g, accese, scelta):
         return sum(nome(i) in accese for i in g[1:]) >= 2
     if tipo == "OGGETTO_E_NON_BANDIERA":
         return nome(g[2]) not in accese
+    if tipo == "TUTTE":
+        return all(GS.condizione_vale(c, accese) for c in g[1:])
     raise ValueError(tipo)
 
 
@@ -108,11 +111,13 @@ def bandiere_della_guardia(g):
         return [nome(i) for i in g[1:]]
     if g[0] == "OGGETTO_E_NON_BANDIERA":
         return [nome(g[2])]
+    if g[0] == "TUTTE":
+        return [nome(c & ~GS.NEGATA) for c in g[1:] if c != GS.NESSUNA]
     return []
 
 
 def fase(accese):
-    if FINE in accese:
+    if FINE_ATTO_I in accese:
         return "MATTINO"
     if "RIENTRO_PORTA_METAURO" in accese:
         return "NOTTE"
@@ -170,6 +175,8 @@ def recita(battute, accese):
                              voci + [(b["id"], b["voci"][v])])
                     return
                 dette = dette + [b["id"]]
+            elif b["voci"]:
+                scelta = -1         # storia::scelta_dopo_il_salto(): un menu saltato non lascia la voce di prima
             k += 1
         esiti.append((frozenset(accese), dette, voci))
 
@@ -193,7 +200,7 @@ def _memo_recita():
     tornano centinaia di migliaia di volte con il resto dello stato diverso, quindi si ricorda l'esito sulle
     sole bandiere lette e lo si rimette sopra le bandiere vere. Una memoria per esplorazione."""
     memo_scene, memo_npc, lette = {}, {}, {}
-    di_fase = frozenset({"RIENTRO_PORTA_METAURO", "CITTA_IN_DIGIUNO", FINE})
+    di_fase = frozenset({"RIENTRO_PORTA_METAURO", "CITTA_IN_DIGIUNO", FINE_ATTO_I})
 
     def lette_da(battute):
         out = set()
