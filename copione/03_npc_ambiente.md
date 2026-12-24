@@ -9,6 +9,7 @@ Fasi:
 - **ULTIMATUM**: da A1-01 ad A1-04 (prima che la città si chiuda).
 - **DIGIUNO**: da A1-05 alla partenza per il monte. Le strade sono più vuote.
 - **NOTTE**: da B-05 all'epilogo. Lanterne, voci basse, chi è sveglio aspetta l'alba.
+- **MATTINO**: dopo i titoli di coda (`CRONACA_V1_FINITA`). È giorno, il digiuno è finito, il Campanone ha suonato: la città tira il fiato. Nessuno fa domande e nessuno anticipa l'Atto II.
 
 I datori di quest sono nel file delle quest, non qui. Gli amici di Cioti e le loro famiglie sono in [05_npc_amici.md](05_npc_amici.md).
 
@@ -20,6 +21,7 @@ Varianti con bandiera (v2): una riga `- NOTTE (se BANDIERA): ...` vale solo con 
 
 **Il console Guido** (sotto il portone dei Consoli). Le sue battute di trama sono in A1-01, A1-05 ed E-01. Nella NOTTE rifà la domanda di B-05 a chi ha detto «Non ancora»: con «Sì, è ora» accende `ALBA_CONFERMATA` e parte E-01.
 
+- MATTINO: GUIDO (calmo): Gubbio ha risposto, monsignore. Adesso torno ai conti del grano: ci serviranno tutti.
 - NOTTE: GUIDO (preoccupato): Non ho dormito, monsignore. Ho contato i fuochi nella piana. Sono di più.
 
 Se `BORGO_DENTRO`:
@@ -39,6 +41,7 @@ Con «Sì, è ora» (`ALBA_CONFERMATA`):
 
 **Berto il Tagliapietre** (sul selciato, verso il parapetto)
 
+- MATTINO: BERTO: Il Campanone ha scosso anche le mie pietre. Le mura però non si sono mosse di un dito.
 - NOTTE: BERTO: Siete tornati dal Bottaccione! L'avete vista, laggiù, la roccia nera?
 - DIGIUNO: BERTO: Mio nonno faceva lo scalpellino. Ha tagliato le pietre del condotto, giù nella gola del Bottaccione.
 - DIGIUNO: BERTO: Raccontava di un punto dove la roccia diventa nera come la pece, diversa da tutta l'altra.
@@ -47,6 +50,7 @@ Con «Sì, è ora» (`ALBA_CONFERMATA`):
 
 **Popolana** (vicino al parapetto)
 
+- MATTINO: POPOLANA: Mio figlio ha visto il drappo sul palazzo. Adesso ne vuole uno anche lui.
 - NOTTE (se PANE_DATO): POPOLANA: Dicono che sul monte si sono accese tre luci. Le ho viste anch'io, giuro.
 - NOTTE: POPOLANA: Dicono che sul monte si sono accese tre luci. Mio figlio non le ha viste: dormiva, sfinito dalla fame.
 - DIGIUNO (se PANE_DATO): POPOLANA: Il bambino dorme, finalmente. Che Dio vi renda il doppio, monsignore.
@@ -73,6 +77,7 @@ Con «Non ora»:
 
 **Merciaio** (davanti a una bottega chiusa)
 
+- MATTINO: MERCIAIO: Ho riportato su le stoffe dalla cantina. Se restiamo chiusi qui, vestiamoci bene.
 - ULTIMATUM: MERCIAIO: Se entrano i perugini, la prima cosa che rubano sono le stoffe. Le nascondo in cantina.
 
 ---
@@ -81,6 +86,7 @@ Con «Non ora»:
 
 **Mastro Tano** (accanto alla Fontana dei Matti). La Patente da Matto è fuori dalla v1: Tano la promette e basta.
 
+- MATTINO: TANO: Avete detto di no a undici città. E poi i matti saremmo noi della fontana!
 - NOTTE: TANO: Ancora in giro a quest'ora? Qui si dice che di notte girano solo i matti.
 - DIGIUNO: TANO: Questa è la Fontana dei Matti. A città libera, tre giri intorno e vi faccio matti anche voi.
 - ULTIMATUM: TANO: Questa fontana ha visto più assedi di me. E io, alla mia età, ne ho visti parecchi.
@@ -91,6 +97,7 @@ Con «Non ora»:
 
 **Cecco il Balestriere** (alla postierla). Le battute di trama sono in A1-03.
 
+- MATTINO: CECCO: L'araldo è passato al galoppo. Da qui lo prendevo, ma a un araldo non si tira.
 - NOTTE (se ESULE_LIBERATO): CECCO: Avete lasciato andare quel ragazzo? Speriamo che trovi la strada di casa.
 - NOTTE: CECCO: Siete rientrati da Porta Metauro? Allora la gola è di nuovo nostra. Stanotte dormo un'ora.
 - DIGIUNO (se INDIZIO_ROCCIA): CECCO: Quello di San Pietro dice che con la balestra tira meglio di me? È una bugia.
@@ -98,6 +105,7 @@ Con «Non ora»:
 
 **Lavandaia** (sul Camignano)
 
+- MATTINO: LAVANDAIA: L'acqua è limpida e ho tre giorni di panni arretrati. Questa è la mia battaglia.
 - NOTTE: LAVANDAIA: Stasera l'acqua del Camignano è tornata limpida. Non so cosa sia successo, ma ringrazio il cielo.
 - DIGIUNO: LAVANDAIA: L'acqua del fosso ha un colore strano, verdastro. Non ci lavo più nemmeno gli stracci.
 - ULTIMATUM: LAVANDAIA: Se chiudono le porte, chi ci porta la legna? Il bosco sta fuori dalle mura.
@@ -116,6 +124,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Venditore delle Logge dei Tiratori**. Se F5 prevede un negozio, è qui; altrimenti diventa un dono una tantum.
 
+- MATTINO: VENDITORE: Il digiuno è finito e il banco è aperto. Crescia e biscotti, finché ce n'è.
 - NOTTE: VENDITORE: Col digiuno non dovrei vendere. Ma chi combatte può mangiare, l'ha detto il vescovo.
 - DIGIUNO (se BORGO_DENTRO): VENDITORE: Con la gente del borgo dentro, il cibo non basta. Ho meno Crescia per voi, mi spiace.
 - DIGIUNO: VENDITORE: Ho Crescia, Biscotti all'anice e poco altro. Il vescovo ha detto: il cibo a chi combatte.
@@ -123,6 +132,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Fra' Matteo il Pescatore**. Nota: la battuta del DIGIUNO imposta `DONO_MATTEO`. La prima volta parla la variante «se non `DONO_MATTEO`», dopo la riga senza condizione. Il dono del Baccalà alla Ceraiola non è nel gioco, quindi le battute non lo promettono più (21 dicembre 2026).
 
+- MATTINO: FRA' MATTEO: L'acqua è chiara e i pesci sono tornati. Adesso devo solo convincerli a salire.
 - DIGIUNO (se non DONO_MATTEO): FRA' MATTEO: Il Camignano è torbido e non si pesca. Per i feriti il convento ha ancora del baccalà.
 - DIGIUNO: FRA' MATTEO: Un pescatore senza pesce, eccomi qua. Per fortuna è tempo di digiuno.
 
@@ -132,6 +142,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Lucia la Tessitrice**. Nel GDD cuce i Fazzoletti Ceraioli, che sono della festa di oggi: qui cuce bende e stendardi.
 
+- MATTINO: LUCIA: Avete visto il drappo sul palazzo, stamattina? L'ultimo orlo l'ho cucito io.
 - NOTTE: LUCIA: Ho cucito bende tutta la notte. Domani ne serviranno tante.
 - DIGIUNO: LUCIA: Quando tornerete dal monte vi cucirò uno stendardo nuovo, rosso col monte bianco. Ma tornate.
 - ULTIMATUM: LUCIA: Se chiudono le porte, la lana finirà in una settimana. E le bende anche prima.
@@ -142,6 +153,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Vecchio sulla scalinata**
 
+- MATTINO: VECCHIO: Il Campanone mi ha svegliato, Ubaldo. Stavolta il calcio l'hai dato tu a me.
 - NOTTE: VECCHIO: Ho sentito l'acqua tornare nelle fontane. Alla mia età il sonno è leggero, si sente tutto.
 - DIGIUNO: VECCHIO: Anni fa abbiamo cacciato i Valmarcola dalle loro torri. Dicono che ora sono là fuori, con Perugia.
 - DIGIUNO: VECCHIO: Questa salita la faccio da settant'anni. Ai perugini sembrerà ancora più ripida.
@@ -154,6 +166,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Frate agostiniano**
 
+- MATTINO: FRATE: Stanotte abbiamo pregato, stamattina abbiamo cantato. Adesso, se permettete, si dorme.
 - NOTTE (se BORGO_FUORI): FRATE: Hanno bruciato tre case del borgo, fuori dalle mura. Il convento si è salvato.
 - NOTTE: FRATE: Preghiamo a turno, tutta la notte. Il mio turno è finito, ma non riesco a dormire.
 - DIGIUNO: FRATE: La chiesa è aperta a chi vuole pregare in silenzio. Di cibo non ne abbiamo, di silenzio sì.
@@ -166,6 +179,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Sentinella di Porta Romana**
 
+- MATTINO: SENTINELLA: L'araldo è tornato al campo senza le chiavi. Da qui si vedeva che aveva fretta.
 - NOTTE: SENTINELLA: I fuochi dei perugini sono fermi. Anche loro aspettano l'alba, come noi.
 - DIGIUNO: SENTINELLA: Da qui si vedono gli stendardi di Spoleto e Foligno. Sono tanti, monsignore.
 - DIGIUNO: SENTINELLA: Da qui si vedono gli stendardi di Gualdo e Fossato. Da ieri non si sono mossi.
@@ -177,6 +191,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Canonico** (sul varco del monte). La battuta di trama è in A1-06.
 
+- MATTINO: CANONICO: Le campane hanno suonato così forte che è caduta la polvere dalle travi del Duomo.
 - NOTTE: CANONICO: Noi canonici abbiamo pregato per voi tutte le notti. Vedo che è servito.
 - ULTIMATUM: CANONICO: Il vescovo sale al monte? Allora vi preparo tre candele, una per ciascuno.
 

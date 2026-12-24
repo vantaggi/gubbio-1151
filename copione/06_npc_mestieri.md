@@ -2,7 +2,7 @@
 
 Copione v2, 4 novembre 2026 (pezzo VIVA). Richiesta di Cioti: «molti altri npc anche che hanno una sola battuta e non sono utili, per i lavori mancanti in città». Stesso formato di [03_npc_ambiente.md](03_npc_ambiente.md): vince la prima riga che vale, dall'alto; una riga `(se BANDIERA)` sta sopra quella della stessa fase senza condizione; un trattino mancante vuol dire che in quella fase l'NPC non c'è.
 
-Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà oggetti, nessuno anticipa la trama. Ognuno dice com'è la sua giornata mentre la città si prepara all'assedio (ULTIMATUM), tace e digiuna (DIGIUNO), aspetta l'alba (NOTTE).
+Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà oggetti, nessuno anticipa la trama. Ognuno dice com'è la sua giornata mentre la città si prepara all'assedio (ULTIMATUM), tace e digiuna (DIGIUNO), aspetta l'alba (NOTTE), tira il fiato dopo il finale (MATTINO).
 
 **Scelta dei mestieri.** Mestieri attestati in un comune dell'Italia centrale del XII secolo e legati a quello che serve a una città assediata: frecce, corde, pece, pane che dura, acqua, lana per le sentinelle, il registro dei difensori. Le arti della lana e dei tintori sul Camignano sono una tradizione eugubina vera (più tarda come corporazioni, qui solo come mestieri). Nessun mestiere ripete quelli già presenti fra gli NPC d'ambiente e gli amici.
 
@@ -14,12 +14,14 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **Il Banditore del Comune**
 
+- MATTINO: BANDITORE: Stavolta l'annuncio l'ha fatto il Campanone. E dicono che io ho la voce forte!
 - NOTTE: BANDITORE: Stanotte non ho niente da annunciare. È la prima volta in vent'anni.
 - DIGIUNO: BANDITORE: Il vescovo ha chiesto silenzio, così gli annunci li faccio sottovoce. Un banditore che bisbiglia!
 - ULTIMATUM: BANDITORE: Udite! Per ordine dei consoli, chi ha un'arma la porti in piazza entro il vespro!
 
 **Il Misuratore del grano**
 
+- MATTINO: MISURATORE: Il digiuno è finito: uno staio di grano a famiglia, monsignore. E senza spingere.
 - NOTTE: MISURATORE: Ho dormito sopra i sacchi del grano del Comune. Qualcuno doveva fargli la guardia.
 - DIGIUNO: MISURATORE: Col digiuno il grano dura di più. Per una volta i miei conti tornano.
 - ULTIMATUM: MISURATORE: Uno staio di grano a famiglia, non di più. Deve durare per tutto l'assedio.
@@ -30,12 +32,14 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **Il Fabbro**
 
+- MATTINO: FABBRO: Ho dormito un'ora accanto alla forgia. Adesso la riaccendo: il ferro non aspetta.
 - NOTTE: FABBRO: Ho battuto l'ultima punta di freccia a mezzanotte. Non mi sento più le braccia.
 - DIGIUNO: FABBRO: Tengo basso il fuoco della forgia. Il carbone va risparmiato.
 - ULTIMATUM: FABBRO: Punte di freccia, cento al giorno. Il martello non si ferma nemmeno a pranzo.
 
 **La Vasaia**
 
+- MATTINO: VASAIA: Il Campanone mi ha fatto cadere due brocche. Per una volta non mi dispiace.
 - NOTTE: VASAIA: Ho cotto brocche tutta la notte. Domani serviranno a portare acqua sulle mura.
 - DIGIUNO: VASAIA: Ho rotto tre vasi stamattina. A stomaco vuoto mi tremano le mani.
 - ULTIMATUM: VASAIA: Faccio pignatte per la pece, monsignore. Dalle mura la si versa bollente su chi sale.
@@ -46,12 +50,14 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **L'Acquaiolo**
 
+- MATTINO: ACQUAIOLO: L'acqua corre e la gente fa la fila coi secchi. Oggi fischietto anch'io.
 - NOTTE: ACQUAIOLO: Sentite come scorre forte la fontana? Stanotte l'acqua è tornata.
 - DIGIUNO: ACQUAIOLO: La fontana dà meno acqua del solito. Ci metto il doppio a riempire il secchio.
 - ULTIMATUM: ACQUAIOLO: Riempio tutte le botti della città. In un assedio l'acqua vale più del vino.
 
 **Il Funaio**
 
+- MATTINO: FUNAIO: Il drappo del palazzo era legato con una corda mia. Ha retto, avete visto?
 - NOTTE: FUNAIO: Tutte le mie corde sono sulle mura. Mi è rimasto solo un po' di spago.
 - DIGIUNO: FUNAIO: La canapa è finita. Le donne mi hanno portato i loro capelli, e intreccio quelli.
 - ULTIMATUM: FUNAIO: Faccio corde per le scale e per i secchi delle mura. Me ne chiedono a non finire.
@@ -62,18 +68,21 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **Il Tintore** (sul Camignano)
 
+- MATTINO: TINTORE: Quel drappo rosso l'ho tinto io. Guardatemi le braccia: sono dello stesso colore.
 - NOTTE: TINTORE: Stanotte il fosso è tornato chiaro. Domani ricomincio a tingere.
 - DIGIUNO: TINTORE: L'acqua del fosso è torbida e i colori non prendono. Ho smesso di tingere.
 - ULTIMATUM: TINTORE: Cento pezze rosse per gli stendardi. Ho le braccia rosse fino al gomito.
 
 **Il Conciatore**
 
+- MATTINO: CONCIATORE: Gli scudi sono sulle mura e io torno alle mie pelli. La puzza la sento di nuovo, purtroppo.
 - NOTTE: CONCIATORE: Ho finito l'ultimo scudo. All'alba lo porto io stesso sulle mura.
 - DIGIUNO: CONCIATORE: Col digiuno non sento più nemmeno la puzza delle pelli. Qualcosa di buono ce l'ha.
 - ULTIMATUM: CONCIATORE: Pelli per gli scudi, monsignore. Puzzano, ma fermano le frecce.
 
 **Il Mugnaio**
 
+- MATTINO: MUGNAIO: Le macine girano di nuovo. Fanno un gran rumore, e non mi è mai piaciuto tanto.
 - NOTTE: MUGNAIO: Ho sentito l'acqua tornare nel canale del mulino. Domani le macine ripartono.
 - DIGIUNO: MUGNAIO: Le macine sono ferme. Il vescovo ha chiesto silenzio, e il mulino fa troppo rumore.
 - ULTIMATUM: MUGNAIO: Macino tutto il grano prima che chiudano le porte. Giorno e notte.
@@ -84,18 +93,21 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **Il Lanaiolo** (sotto la loggia)
 
+- MATTINO: LANAIOLO: Il ragazzo di guardia mi ha riportato la coperta. Dentro ci aveva messo una mela.
 - NOTTE: LANAIOLO: Ho dato l'ultima coperta a un ragazzo di guardia. Stanotte il freddo lo sento io.
 - DIGIUNO: LANAIOLO: Ho steso la lana ad asciugare e nessuno la tocca. Col digiuno anche i ladri stanno a casa.
 - ULTIMATUM: LANAIOLO: Faccio coperte di lana per le sentinelle. Sulle mura, di notte, fa un freddo che morde.
 
 **Il Pastore**
 
+- MATTINO: PASTORE: Col Campanone le pecore sono scappate per tutto il giardino. Le sto ancora contando.
 - NOTTE: PASTORE: Ho contato le pecore tre volte. Ci sono tutte. Ora posso pregare anch'io.
 - DIGIUNO: PASTORE: Le pecore mangiano l'erba dei giardini. Il digiuno vale per i cristiani, non per loro.
 - ULTIMATUM: PASTORE: Ho portato il gregge dentro le mura. Le mie pecore non avevano mai visto una piazza.
 
 **Il Macellaio**
 
+- MATTINO: MACELLAIO: Il digiuno è finito e la bottega riapre. Il coltello si era quasi arrugginito.
 - DIGIUNO: MACELLAIO: Bottega chiusa per il digiuno. È la prima volta che il mio coltello riposa.
 - ULTIMATUM: MACELLAIO: Sale, sale e ancora sale. La carne salata si conserva per tutto l'assedio.
 
@@ -105,6 +117,7 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **La Fornaia**
 
+- MATTINO: FORNAIA: Pane caldo, monsignore! Dopo tre giorni di digiuno me lo strappano dalle mani.
 - NOTTE: FORNAIA: Ho riacceso il forno prima dell'alba. Chi torna troverà il pane caldo.
 - DIGIUNO: FORNAIA: Il forno è spento. Tengo la brace sotto la cenere, così lo riaccendo in fretta.
 - ULTIMATUM: FORNAIA: Faccio pane biscotto: duro come la pietra, ma si conserva un mese. Volete assaggiare?
@@ -115,6 +128,7 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **Il Calzolaio**
 
+- MATTINO: CALZOLAIO: Stamattina ho battuto forte col martelletto. Nessuno si è lamentato, anzi.
 - NOTTE (se BORGO_DENTRO): CALZOLAIO: Ho cucito scarpe piccole tutta la notte. I bambini del borgo sono entrati scalzi.
 - NOTTE: CALZOLAIO: Ho risuolato scarpe tutta la notte. Sulle mura si consumano in fretta.
 - DIGIUNO: CALZOLAIO: Batto piano col martelletto, per non disturbare. La città vuole silenzio.
@@ -126,12 +140,14 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **L'Ortolana**
 
+- MATTINO: ORTOLANA: L'orto può aspettare. Oggi al convento si cucinano i miei cavoli, per tutti.
 - NOTTE: ORTOLANA: Domani torno al mio orto, fuori dalle mura. Se c'è ancora un orto.
 - DIGIUNO: ORTOLANA: Il digiuno non mi pesa. I miei cavoli li ho portati tutti al convento.
 - ULTIMATUM: ORTOLANA: Raccolgo tutto, anche quello ancora verde. Meglio acerbo che in bocca ai perugini.
 
 **Il Carbonaio**
 
+- MATTINO: CARBONAIO: Il pane me l'hanno dato lo stesso, con le mani nere. Adesso è nero anche il pane.
 - DIGIUNO: CARBONAIO: Sono nero di carbone da capo a piedi. Per fortuna col digiuno non devo toccare il pane.
 - ULTIMATUM: CARBONAIO: Porto carbone per le forge e per scaldare la pece. Tutta la città brucia la legna del mio bosco.
 
@@ -141,12 +157,14 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **Il Carpentiere**
 
+- MATTINO: CARPENTIERE: La palizzata è sempre in piedi. Il mio nome l'ha già trovato un bambino.
 - NOTTE: CARPENTIERE: La palizzata è finita. Ci ho inciso il mio nome in basso, dove non si vede.
 - DIGIUNO: CARPENTIERE: Pianto i chiodi piano, per rispetto del silenzio. Ma la palizzata deve crescere lo stesso.
 - ULTIMATUM: CARPENTIERE: Costruisco palizzate dietro le porte. Il legno fresco scricchiola, ma regge.
 
 **Il Frecciaio**
 
+- MATTINO: FRECCIAIO: Diecimila frecce, e stamattina non ne è servita nemmeno una. Meglio così.
 - NOTTE: FRECCIAIO: Diecimila frecce pronte per le mura. Le ho contate una per una.
 - DIGIUNO: FRECCIAIO: Le oche del quartiere mi guardano storto. Sanno che sono stato io a spennarle.
 - ULTIMATUM: FRECCIAIO: Faccio frecce. Per le penne ho dovuto spennare tutte le oche del quartiere.
@@ -157,12 +175,14 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **Il Campanaro**
 
+- MATTINO: CAMPANARO: Ho suonato a lungo, più forte che potevo. Non sento niente, monsignore, ma sono contento.
 - NOTTE: CAMPANARO: All'alba suonerò a festa o a martello. Speriamo a festa, monsignore.
 - DIGIUNO: CAMPANARO: Le campane tacciono per il digiuno. Non avevo mai sentito la città così silenziosa.
 - ULTIMATUM: CAMPANARO: Se attaccano, suono a martello: tre colpi, poi tre, poi tre. Ricordatevelo.
 
 **Il Viandante**
 
+- MATTINO: VIANDANTE: Volevo partire all'alba e sono rimasto in piazza a guardare. Non me ne pento.
 - NOTTE: VIANDANTE: Quando riapriranno le porte riprenderò la strada. Ma racconterò a tutti di questa città.
 - DIGIUNO: VIANDANTE: Digiuno anch'io. Per chi è in viaggio, saltare i pasti è normale.
 - ULTIMATUM: VIANDANTE: Andavo a Roma in pellegrinaggio e mi hanno chiuso dentro Gubbio. Il Signore ha i suoi piani.
@@ -173,12 +193,14 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **Il Notaio del Comune**
 
+- MATTINO: NOTAIO: La pagina bianca adesso è piena. In fondo ho scritto: le chiavi sono rimaste qui.
 - NOTTE: NOTAIO: Ho lasciato una pagina bianca nel registro. Domani ci scriverò com'è andata.
 - DIGIUNO: NOTAIO: Ho scritto il voto del digiuno nel registro del Comune. Così nessuno potrà dimenticarlo.
 - ULTIMATUM: NOTAIO: Scrivo i nomi di chi va a difendere le mura. Ho già riempito tre fogli.
 
 **La Guardia della sala**
 
+- MATTINO: GUARDIA: I consoli sono tornati, stanchi ma dritti. La sala era come l'avevano lasciata.
 - NOTTE: GUARDIA: I consoli sono sulle mura. Io resto qui a fare la guardia alla sala.
 - DIGIUNO: GUARDIA: Niente pane neanche per le guardie. Ma resto in piedi lo stesso.
 - ULTIMATUM: GUARDIA: Qui si entra con rispetto, monsignore. Per voi la porta è sempre aperta.
@@ -189,6 +211,7 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **L'Avventore**
 
+- MATTINO: AVVENTORE: Il bicchiere per farmi coraggio adesso lo bevo per festeggiare. Uno solo, lo giuro.
 - NOTTE: AVVENTORE: Non bevo, sto qui per la compagnia. Al buio da solo non ci so stare.
 - DIGIUNO: AVVENTORE: La taverna è chiusa per il digiuno, ma la panca è libera. Mi siedo e guardo il camino spento.
 - ULTIMATUM: AVVENTORE: Un bicchiere per farmi coraggio, monsignore. Uno solo, lo giuro.
@@ -199,6 +222,7 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **Il Ricoverato dell'ospizio**
 
+- MATTINO: RICOVERATO: Dalla finestra ho visto passare un cavallo al galoppo. Una volta correvo anch'io così.
 - NOTTE: RICOVERATO: Valenza mi ha rimboccato la coperta. Alla mia età, pensate un po'.
 - DIGIUNO: RICOVERATO: Digiuno anch'io, monsignore. Alla mia età si mangia poco comunque.
 - ULTIMATUM: RICOVERATO: Dalla finestra vedo le tende dei nemici nella valle. Sono tante, ma le stelle sono di più.
@@ -209,6 +233,7 @@ Sono gente di passaggio nella storia: nessuno accende bandiere, nessuno dà ogge
 
 **Il Garzone del carradore**
 
+- MATTINO: GARZONE: Stamattina le ruote cantavano davvero. O forse era il Campanone, non lo so.
 - NOTTE: GARZONE: Mastro Rufino dorme accanto al carro. Dice che così nessuno glielo ruba.
 - DIGIUNO: GARZONE: Ungo le ruote a stomaco vuoto. Il grasso lo guardo e basta.
 - ULTIMATUM: GARZONE: Il mastro dice che le ruote fatte bene cantano. Io le sento solo cigolare.

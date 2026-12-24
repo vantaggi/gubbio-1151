@@ -47,7 +47,7 @@ def _parlanti_dai_dati():
             nomi |= set(json.load(f)["amici"])
     mestieri = os.path.join(QUI, "06_npc_mestieri.md")
     if os.path.exists(mestieri):
-        riga_npc = re.compile(r"^- (?:ULTIMATUM|DIGIUNO|NOTTE)(?: \(se (?:non )?[A-Z_0-9]+\))?: ([A-Z][A-Z']*)(?: \([a-z]+\))?: ")
+        riga_npc = re.compile(r"^- (?:ULTIMATUM|DIGIUNO|NOTTE|MATTINO)(?: \(se (?:non )?[A-Z_0-9]+\))?: ([A-Z][A-Z']*)(?: \([a-z]+\))?: ")
         with open(mestieri, encoding="utf-8") as f:
             for riga in f:
                 m = riga_npc.match(riga)

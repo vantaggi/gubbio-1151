@@ -183,7 +183,7 @@ PARLANTI.update({
 SENZA_NOME = {"NARRATORE", "AREA", "SISTEMA", "OBIETTIVO", "SCELTA"}
 ESPRESSIONI = ["calmo", "preoccupato", "deciso"]
 TIPI = ["PERSONAGGIO", "NARRATORE", "AREA", "SISTEMA", "OBIETTIVO", "SCELTA"]
-FASI = ["ULTIMATUM", "DIGIUNO", "NOTTE"]
+FASI = ["ULTIMATUM", "DIGIUNO", "NOTTE", "MATTINO"]
 
 # Le tre quest (04_quest.md): chi le da', da quando, dove si compiono, dove si consegnano, entro quando
 # (la conferma dell'alba che avvia E-01: dopo E-01, ATTO_I_COMPLETATO, nessuna consegna), la bandiera della
@@ -284,7 +284,7 @@ RIGA_BATTUTA = re.compile(r"^- ([A-Z][A-Z' ]*?)(?: \(([a-z]+)\))?: (.+)$")
 # Le righe di battaglia ("- IN BATTAGLIA (evento): PARLANTE: testo", B-04): si dicono dentro lo scontro, non
 # nel dialogo della scena; il lettore le mette da parte (scena["in_battaglia"]) e non le recita.
 RIGA_BATTAGLIA = re.compile(r"^- IN BATTAGLIA \((.+?)\): ([A-Z][A-Z' ]*?)(?: \(([a-z]+)\))?: (.+)$")
-RIGA_NPC = re.compile(r"^- (ULTIMATUM|DIGIUNO|NOTTE)(?: \(se (non )?([A-Z_0-9]+)\))?: ([A-Z][A-Z' ]*?)(?: \(([a-z]+)\))?: (.+)$")
+RIGA_NPC = re.compile(r"^- (ULTIMATUM|DIGIUNO|NOTTE|MATTINO)(?: \(se (non )?([A-Z_0-9]+)\))?: ([A-Z][A-Z' ]*?)(?: \(([a-z]+)\))?: (.+)$")
 
 
 class ErroreStoria(Exception):
@@ -522,11 +522,11 @@ def leggi_npc(testo, file=FILE_NPC):
             attuale = {"area": area, "nome": m.group(1), "frasi": [], "imposta": None, "imposta_fasi": 0}
             varianti = Varianti(f"{file} ({m.group(1)})")
             fase_corrente = None
-            nota = re.search(r"(una qualunque sua battuta|la battuta del (ULTIMATUM|DIGIUNO|NOTTE)) imposta `([A-Z_0-9]+)`",
+            nota = re.search(r"(una qualunque sua battuta|la battuta del (ULTIMATUM|DIGIUNO|NOTTE|MATTINO)) imposta `([A-Z_0-9]+)`",
                              riga)
             if nota:
                 attuale["imposta"] = indice(nota.group(3))
-                attuale["imposta_fasi"] = 7 if nota.group(2) is None else 1 << FASI.index(nota.group(2))
+                attuale["imposta_fasi"] = (1 << len(FASI)) - 1 if nota.group(2) is None else 1 << FASI.index(nota.group(2))
             npc.append(attuale)
             continue
         if attuale is None:
@@ -1221,11 +1221,11 @@ def header(scene, npc, posti, quest=None, posti_quest=None, posti_raccolte=None,
     # NPC
     out += ["enum class Fase : uint8_t", "{"] + [f"    {f}," for f in FASI] + ["};", "",
             "struct Npc", "{", "    int8_t area;", "    uint8_t tx;", "    uint8_t ty;",
-            "    uint16_t prima_frase[3];     // per fase (ULTIMATUM, DIGIUNO, NOTTE); 0xFFFF: non c'e'",
-            "    uint8_t frasi[3];", "    uint8_t figura;               // FIGURA_NPC (tools/figure_npc.py)",
+            "    uint16_t prima_frase[4];     // per fase (ULTIMATUM, DIGIUNO, NOTTE, MATTINO); 0xFFFF: non c'e'",
+            "    uint8_t frasi[4];", "    uint8_t figura;               // FIGURA_NPC (tools/figure_npc.py)",
             "    uint8_t imposta;              // la bandiera che accende parlando, o NESSUNA_BANDIERA",
-            "    uint8_t imposta_fasi;         // in quali fasi (bit 0 ULTIMATUM, 1 DIGIUNO, 2 NOTTE)",
-            "    uint8_t tx_borgo;             // del borgo: con BORGO_DENTRO, in DIGIUNO e NOTTE, sta qui in Sant'Andrea",
+            "    uint8_t imposta_fasi;         // in quali fasi (bit 0 ULTIMATUM, 1 DIGIUNO, 2 NOTTE, 3 MATTINO)",
+            "    uint8_t tx_borgo;             // del borgo: con BORGO_DENTRO, dal DIGIUNO in poi, sta qui in Sant'Andrea",
             "    uint8_t ty_borgo;",
             "    bool del_borgo;", "};", ""]
     figure = []
@@ -1331,7 +1331,7 @@ def parte_quest(quest, npc, posti_quest, posti_raccolte, riga_battuta, figure):
         r = intervalli[d["id"]]
         righe_q.append(f"    {{ {d['presa']}, {pezzi[0]}, {len(pezzi)}, int8_t(mondo::AreaId::{d['consegna']}), {tx}, {ty}, "
                        f"{figure.index(figura)}, {r['proposta']}, {r['attesa']}, {r['consegna']}, {r['raccolta']}, "
-                       f"{{ {r['dopo_ULTIMATUM']}, {r['dopo_DIGIUNO']}, {r['dopo_NOTTE']} }} }},  // {d['id']}, {q['datore']}")
+                       f"{{ {r['dopo_ULTIMATUM']}, {r['dopo_DIGIUNO']}, {r['dopo_NOTTE']}, {r['dopo_MATTINO']} }} }},  // {d['id']}, {q['datore']}")
     out = ["// --- Le quest giocabili (SV2c, copione/04_quest.md) ----------------------------------------------",
            "// Le battute delle quest: proposta, attesa, consegna, raccolta, dopo (per fase), indizi e infiltrato.",
            "struct Righe", "{", "    uint16_t prima;               // in FRASE_QUEST", "    uint8_t quante;", "};", "",
@@ -1343,7 +1343,7 @@ def parte_quest(quest, npc, posti_quest, posti_raccolte, riga_battuta, figure):
             "    uint8_t primo_pezzo;", "    uint8_t pezzi;", "    int8_t area;                  // dove sta il datore (mondo::AreaId)",
             "    uint8_t tx;", "    uint8_t ty;", "    uint8_t figura;               // FIGURA_NPC",
             "    Righe proposta;", "    Righe attesa;", "    Righe consegna;", "    Righe raccolta;      // dette a ogni pezzo raccolto, con le guardie CONTEGGIO",
-            "    Righe dopo[3];               // per fase (ULTIMATUM, DIGIUNO, NOTTE)", "};", "",
+            "    Righe dopo[4];               // per fase (ULTIMATUM, DIGIUNO, NOTTE, MATTINO)", "};", "",
             "inline constexpr QuestGioco QUEST_GIOCO[QUEST] = {"] + righe_q + ["};", ""]
     nomi_fig = FN.ORDINE_RACCOLTE
     righe_r = []

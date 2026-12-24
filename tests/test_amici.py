@@ -100,7 +100,7 @@ class Amici(unittest.TestCase):
         self.assertEqual(GS.TUTTE[rufino["imposta"]], "RUFINO_ASCOLTATO")
         self.assertEqual(rufino["imposta_fasi"], 1 << GS.FASI.index("DIGIUNO"))
         ricciardo = next(p for p in AMICI if p["amico"] == "RICCIARDO")
-        self.assertEqual(ricciardo["imposta_fasi"], 7)                                # una qualunque sua battuta
+        self.assertEqual(ricciardo["imposta_fasi"], (1 << len(GS.FASI)) - 1)  # una qualunque sua battuta
 
     def test_prova_del_borgo_in_cpp(self):
         codice = open(os.path.join(RADICE, "src", "storia_scena.cpp"), encoding="utf-8").read()

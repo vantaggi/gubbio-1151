@@ -53,7 +53,7 @@ inline constexpr int PREZZO[MERCI] = { 30, 20 };
 {
     storia::Fase f = storia::fase_npc(p);
     int digiuno = merce == 0 ? (storia::accesa(p, storia::Bandiera::BORGO_DENTRO) ? 2 : 3) : 3;
-    return digiuno + (f == storia::Fase::NOTTE && merce == 0 ? 2 : 0);
+    return digiuno + (f >= storia::Fase::NOTTE && merce == 0 ? 2 : 0);
 }
 
 [[nodiscard]] constexpr int comprate(const GameState& p, int merce)
