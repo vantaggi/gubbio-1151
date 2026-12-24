@@ -3,7 +3,7 @@
     python3 tools/genera_stemma.py             # scrive graphics/stemma_mad_town.bmp e .json
     python3 tools/genera_stemma.py --verifica  # esce con 1 se graphics/ non e' allineata
 
-E' la scritta «Mad Town» con le lettere-palazzo e la O che cambia per divisione (qui Games: rossa, con la
+E' la scritta «Mad Town» con le lettere-palazzo, la torre sulla M e la O che cambia per divisione (qui Games: rossa, con la
 croce dei tasti), ridisegnata a mano per 64 pixel e non rimpicciolita dal vettoriale (P6). Sta su nero pieno.
 Il marchio non e' un oggetto del mondo di gioco: usa i suoi colori ufficiali e non le rampe della Guida.
 """
@@ -49,7 +49,10 @@ def tondo_a_destra(x, y, w, h, r):
 
 def stemma():
     t = B.vuota(N, N)
-    y1, y2, y3 = 5, 29, 49
+    y1, y2, y3 = 9, 33, 53
+    # la torre campanaria dei Consoli sulla gamba della M: tre merli, l'arco e la campana rossa
+    dipingi(t, 0, 0, 6, y1, BIANCO, lambda x, y: not (x in (1, 4) and y < 2) and not (2 <= x <= 3 and 4 <= y <= 7))
+    dipingi(t, 2, 5, 2, 2, ROSSO, lambda x, y: True)
     # MAD, alta 22: la A e' una casa con la porta, e il tetto sale di un pixel
     dipingi(t, 0, y1, 21, 22, BIANCO, lambda x, y: not (y < 5 and 6 + y <= x <= 14 - y) and not (x in (6, 14) and y >= 10))
     dipingi(t, 22, y1 - 1, 20, 23, BIANCO, lambda x, y: 9 - y <= x <= 10 + y
