@@ -284,6 +284,13 @@ int main()
     int caccia_incontro = 0;
 #endif
 
+    // la prova degli impuntamenti (modo 14) misura la camminata, non l'accensione: il caricamento a schermo nero e il
+    // primo giro del ciclo insieme stavano a un soffio dal frame intero, e bastava poco testo in piu' per passarlo
+    if(GUBBIO_AVVIO == 14)
+    {
+        bn::core::update();
+    }
+
     while(true)
     {
 #ifdef GUBBIO_PRESTAZIONI
