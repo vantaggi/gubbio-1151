@@ -67,6 +67,7 @@ Regia: la fornace di Raniero si riaccende. Da qui la sua battuta cambia.
 
 ### Dopo
 
+- MATTINO: RANIERO: Il martello adesso lo batto di giorno. Col Campanone non mi sentiva nessuno lo stesso.
 - NOTTE: RANIERO: Ho riacceso la fornace. Lavoro di notte, per non rompere il digiuno con il rumore di giorno.
 - DIGIUNO: RANIERO: Le fornaci tornano a fumare. È il fumo più bello che si veda in città.
 - ULTIMATUM: RANIERO: La fornace è accesa. Spoleto si tenga pure il suo passo.
@@ -128,6 +129,8 @@ Se `CONDOTTO_SALVO` (la consegna avviene dopo il Condotto), una battuta in più:
 
 ### Dopo
 
+- MATTINO: FERITO: Stamattina mi sono alzato da solo. Volevo vedere il drappo coi miei occhi.
+- MATTINO: AGNESE: Si sono alzati tutti e sei, come vi avevo detto. Uno voleva già tornare sulle mura.
 - NOTTE: FERITO: Agnese dice che ho sputato veleno verde. Io dico che ho sputato Cagli.
 - NOTTE: AGNESE: Dormono. Tutti e sei. Domani si alzano, se Dio vuole e se l'alba è nostra.
 - DIGIUNO: AGNESE: Le radici bollono già. Stanotte i feriti dormiranno, se Dio vuole.
@@ -201,6 +204,7 @@ Dopo la vittoria:
 
 ### Dopo
 
+- MATTINO: FRA' BERNARDO: La Rosa è al suo posto. Stamattina, con le campane, tremava anche lei.
 - NOTTE: FRA' BERNARDO: Ho benedetto le guardie una per una. Nessuna ha tremato.
 - DIGIUNO: FRA' BERNARDO: La Rosa è tornata sull'altare. Il pellegrino, spero, in una cella.
 

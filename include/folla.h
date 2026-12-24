@@ -71,7 +71,7 @@ inline constexpr Punto PUNTO[PUNTI] = {
 struct Corrente
 {
     int8_t area;                  // mondo::AreaId
-    uint8_t fasi;                 // bit 0 ULTIMATUM, 1 DIGIUNO, 2 NOTTE (storia::Fase)
+    uint8_t fasi;                 // bit 0 ULTIMATUM, 1 DIGIUNO, 2 NOTTE, 3 MATTINO (storia::Fase)
     uint8_t figura;               // FIGURA_PASSANTE o, se animale, FIGURA_ANIMALE
     bool animale;
     uint16_t primo;               // in PUNTO
@@ -83,53 +83,53 @@ struct Corrente
 
 inline constexpr int CORRENTI = 49;
 inline constexpr Corrente CORRENTE[CORRENTI] = {
-    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 1, 0, false, 0, 11, 2, 2, true },  // portatore
-    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 1, 3, false, 11, 11, 2, 2, false },  // fante
-    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 3, 3, true, 22, 2, 3, 3, false },  // piccione
+    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 9, 0, false, 0, 11, 2, 2, true },  // portatore
+    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 9, 3, false, 11, 11, 2, 2, false },  // fante
+    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 11, 3, true, 22, 2, 3, 3, false },  // piccione
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), 2, 5, false, 24, 5, 2, 3, false },  // penitente
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), 4, 6, false, 29, 11, 1, 3, true },  // ronda
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), 4, 1, true, 40, 2, 1, 3, false },  // gatto
-    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 1, 1, false, 42, 6, 2, 2, true },  // portatrice
-    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 1, 4, false, 48, 5, 1, 1, true },  // ragazzo
-    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 7, 1, true, 53, 2, 1, 3, false },  // gatto
+    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 9, 1, false, 42, 6, 2, 2, true },  // portatrice
+    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 9, 4, false, 48, 5, 1, 1, true },  // ragazzo
+    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 15, 1, true, 53, 2, 1, 3, false },  // gatto
     { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 2, 7, false, 55, 6, 1, 3, true },  // frate
     { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 4, 6, false, 61, 6, 1, 3, true },  // ronda
-    { int8_t(mondo::AreaId::LARGO_BARGELLO), 1, 2, false, 67, 9, 1, 2, true },  // acquaiola
-    { int8_t(mondo::AreaId::LARGO_BARGELLO), 1, 1, false, 76, 7, 1, 2, true },  // portatrice
-    { int8_t(mondo::AreaId::LARGO_BARGELLO), 3, 3, true, 83, 3, 2, 3, false },  // piccione
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 9, 2, false, 67, 9, 1, 2, true },  // acquaiola
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 9, 1, false, 76, 7, 1, 2, true },  // portatrice
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 11, 3, true, 83, 3, 2, 3, false },  // piccione
     { int8_t(mondo::AreaId::LARGO_BARGELLO), 2, 2, false, 86, 8, 1, 2, true },  // acquaiola
     { int8_t(mondo::AreaId::LARGO_BARGELLO), 4, 2, true, 94, 3, 1, 2, false },  // cane
-    { int8_t(mondo::AreaId::SAN_MARTINO), 1, 0, false, 97, 5, 2, 2, true },  // portatore
-    { int8_t(mondo::AreaId::SAN_MARTINO), 1, 3, false, 102, 9, 2, 2, false },  // fante
-    { int8_t(mondo::AreaId::SAN_MARTINO), 3, 0, true, 111, 3, 2, 2, false },  // gallina
-    { int8_t(mondo::AreaId::SAN_MARTINO), 1, 2, false, 114, 9, 1, 2, false },  // acquaiola
+    { int8_t(mondo::AreaId::SAN_MARTINO), 9, 0, false, 97, 5, 2, 2, true },  // portatore
+    { int8_t(mondo::AreaId::SAN_MARTINO), 9, 3, false, 102, 9, 2, 2, false },  // fante
+    { int8_t(mondo::AreaId::SAN_MARTINO), 11, 0, true, 111, 3, 2, 2, false },  // gallina
+    { int8_t(mondo::AreaId::SAN_MARTINO), 9, 2, false, 114, 9, 1, 2, false },  // acquaiola
     { int8_t(mondo::AreaId::SAN_MARTINO), 2, 3, false, 123, 6, 1, 2, false },  // fante
     { int8_t(mondo::AreaId::SAN_MARTINO), 4, 6, false, 129, 6, 2, 3, false },  // ronda
     { int8_t(mondo::AreaId::SAN_MARTINO), 4, 1, true, 135, 2, 1, 3, false },  // gatto
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 1, 0, false, 137, 9, 2, 2, true },  // portatore
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 1, 1, false, 146, 3, 1, 2, false },  // portatrice
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 7, 4, true, 149, 2, 3, 4, false },  // pecora
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 1, 4, false, 151, 10, 1, 1, false },  // ragazzo
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 9, 0, false, 137, 9, 2, 2, true },  // portatore
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 9, 1, false, 146, 3, 1, 2, false },  // portatrice
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 15, 4, true, 149, 2, 3, 4, false },  // pecora
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 9, 4, false, 151, 10, 1, 1, false },  // ragazzo
     { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 2, 5, false, 161, 8, 2, 3, false },  // penitente
     { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 4, 6, false, 169, 9, 1, 3, true },  // ronda
-    { int8_t(mondo::AreaId::SAN_PIETRO), 1, 0, false, 178, 5, 1, 2, true },  // portatore
-    { int8_t(mondo::AreaId::SAN_PIETRO), 3, 0, true, 183, 2, 2, 2, false },  // gallina
+    { int8_t(mondo::AreaId::SAN_PIETRO), 9, 0, false, 178, 5, 1, 2, true },  // portatore
+    { int8_t(mondo::AreaId::SAN_PIETRO), 11, 0, true, 183, 2, 2, 2, false },  // gallina
     { int8_t(mondo::AreaId::SAN_PIETRO), 4, 2, true, 185, 2, 1, 2, false },  // cane
-    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 1, 3, false, 187, 5, 2, 2, true },  // fante
-    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 1, 2, false, 192, 5, 1, 2, true },  // acquaiola
+    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 9, 3, false, 187, 5, 2, 2, true },  // fante
+    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 9, 2, false, 192, 5, 1, 2, true },  // acquaiola
     { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 2, 5, false, 197, 5, 2, 3, true },  // penitente
     { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 4, 1, true, 202, 3, 1, 3, false },  // gatto
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 1, 1, false, 205, 10, 2, 2, false },  // portatrice
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 1, 0, true, 215, 3, 3, 2, false },  // gallina
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 3, 2, true, 218, 3, 1, 2, false },  // cane
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 9, 1, false, 205, 10, 2, 2, false },  // portatrice
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 9, 0, true, 215, 3, 3, 2, false },  // gallina
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 11, 2, true, 218, 3, 1, 2, false },  // cane
     { int8_t(mondo::AreaId::SANT_AGOSTINO), 6, 7, false, 221, 8, 1, 3, false },  // frate
-    { int8_t(mondo::AreaId::SANT_ANDREA), 1, 0, false, 229, 3, 2, 2, true },  // portatore
-    { int8_t(mondo::AreaId::SANT_ANDREA), 3, 3, false, 232, 4, 2, 2, false },  // fante
-    { int8_t(mondo::AreaId::SANT_ANDREA), 1, 0, true, 236, 2, 2, 2, false },  // gallina
+    { int8_t(mondo::AreaId::SANT_ANDREA), 9, 0, false, 229, 3, 2, 2, true },  // portatore
+    { int8_t(mondo::AreaId::SANT_ANDREA), 11, 3, false, 232, 4, 2, 2, false },  // fante
+    { int8_t(mondo::AreaId::SANT_ANDREA), 9, 0, true, 236, 2, 2, 2, false },  // gallina
     { int8_t(mondo::AreaId::SANT_ANDREA), 4, 6, false, 238, 4, 2, 3, false },  // ronda
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 1, 7, false, 242, 5, 1, 3, true },  // frate
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 1, 1, false, 247, 7, 1, 2, true },  // portatrice
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 3, 3, true, 254, 3, 2, 3, false },  // piccione
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 9, 7, false, 242, 5, 1, 3, true },  // frate
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 9, 1, false, 247, 7, 1, 2, true },  // portatrice
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 11, 3, true, 254, 3, 2, 3, false },  // piccione
     { int8_t(mondo::AreaId::DUOMO_DUCALE), 2, 5, false, 257, 3, 2, 3, false },  // penitente
     { int8_t(mondo::AreaId::DUOMO_DUCALE), 4, 1, true, 260, 3, 1, 3, false },  // gatto
 };

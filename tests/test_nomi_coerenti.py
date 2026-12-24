@@ -46,7 +46,7 @@ def nomi_ritirati_nei_documenti(testo):
     return nomi_ritirati(NOTA_STORICA.sub("", testo))
 
 
-RIGA_PARLANTE = re.compile(r"^- (?:(?:ULTIMATUM|DIGIUNO|NOTTE)(?: \(se (?:non )?[A-Z_0-9]+\))?: )?([A-Z][A-Z']*(?: [A-Z][A-Z']*)?)"
+RIGA_PARLANTE = re.compile(r"^- (?:(?:ULTIMATUM|DIGIUNO|NOTTE|MATTINO)(?: \(se (?:non )?[A-Z_0-9]+\))?: )?([A-Z][A-Z']*(?: [A-Z][A-Z']*)?)"
                            r"(?: \([a-z]+\))?: ")
 
 

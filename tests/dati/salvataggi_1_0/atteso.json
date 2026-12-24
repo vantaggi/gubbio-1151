@@ -1,0 +1,852 @@
+{
+ "rom": "49e8e742767b54cc1e03c4ab77af5b73ca41b75c046b53c15732d0fff3b130aa",
+ "partite": {
+  "15000.sav slot 1": {
+   "area": "PIAZZA_GRANDE",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3G",
+    "C3U"
+   ],
+   "quest": [],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    3,
+    3,
+    3
+   ]
+  },
+  "15000.sav slot 2": {
+   "area": "TEATRO_ROMANO",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3G",
+    "C3U"
+   ],
+   "quest": [],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    3,
+    3,
+    3
+   ]
+  },
+  "22000.sav slot 1": {
+   "area": "DUOMO_DUCALE",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO",
+    "PORTA_DEL_MONTE",
+    "BORGO_DENTRO"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05",
+    "A1-05b",
+    "A1-06"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3G",
+    "C3U"
+   ],
+   "quest": [],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_XX_SETTEMBRE",
+    "DUOMO_DUCALE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "SANT_ANDREA",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    3,
+    3,
+    3
+   ]
+  },
+  "22000.sav slot 2": {
+   "area": "SANT_ANDREA",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO",
+    "BORGO_DENTRO"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05",
+    "A1-05b"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3G",
+    "C3U"
+   ],
+   "quest": [],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_XX_SETTEMBRE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "SANT_ANDREA",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    3,
+    3,
+    3
+   ]
+  },
+  "30000.sav slot 1": {
+   "area": "DUOMO_DUCALE",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO",
+    "PORTA_DEL_MONTE",
+    "BORGO_FUORI"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05",
+    "A1-05b",
+    "A1-06"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3G",
+    "C3U"
+   ],
+   "quest": [],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_XX_SETTEMBRE",
+    "DUOMO_DUCALE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "SANT_ANDREA",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    3,
+    3,
+    3
+   ]
+  },
+  "30000.sav slot 2": {
+   "area": "MONTE_INGINO",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO",
+    "PORTA_DEL_MONTE",
+    "IMBOSCATA_STRADONI",
+    "SPIA_CATTURATA",
+    "BORGO_FUORI"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05",
+    "A1-05b",
+    "A1-06",
+    "A1-07"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3G",
+    "C3U",
+    "C7S"
+   ],
+   "quest": [],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_XX_SETTEMBRE",
+    "DUOMO_DUCALE",
+    "MONTE_INGINO",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "SANT_ANDREA",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    4,
+    4,
+    4
+   ]
+  },
+  "38000.sav slot 1": {
+   "area": "GOLA_STRISCIA",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO",
+    "PORTA_DEL_MONTE",
+    "IMBOSCATA_STRADONI",
+    "SPIA_CATTURATA",
+    "CERI_RISVEGLIATI",
+    "SPETTRI_VINTI",
+    "VISIONE_BOTTACCIONE",
+    "BOTTACCIONE_ENTRATI",
+    "BORGO_DENTRO"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05",
+    "A1-05b",
+    "A1-06",
+    "A1-07",
+    "A1-08",
+    "A1-09",
+    "B-01"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3G",
+    "C3U",
+    "C5",
+    "C6",
+    "C7B",
+    "C7S"
+   ],
+   "quest": [
+    "ELLEBORO_1"
+   ],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_XX_SETTEMBRE",
+    "DUOMO_DUCALE",
+    "MONTE_INGINO",
+    "BASILICA",
+    "BOTTACCIONE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "GOLA_STRISCIA",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "SANT_ANDREA",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    5,
+    5,
+    5
+   ]
+  },
+  "38000.sav slot 2": {
+   "area": "GOLA_MIASMI",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO",
+    "PORTA_DEL_MONTE",
+    "IMBOSCATA_STRADONI",
+    "SPIA_CATTURATA",
+    "CERI_RISVEGLIATI",
+    "SPETTRI_VINTI",
+    "VISIONE_BOTTACCIONE",
+    "BOTTACCIONE_ENTRATI",
+    "MIASMI_VISTI",
+    "BORGO_DENTRO"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05",
+    "A1-05b",
+    "A1-06",
+    "A1-07",
+    "A1-08",
+    "A1-09",
+    "B-01",
+    "B-02"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3G",
+    "C3U",
+    "C5",
+    "C6",
+    "C7B",
+    "C7S"
+   ],
+   "quest": [
+    "ELLEBORO_1"
+   ],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_XX_SETTEMBRE",
+    "DUOMO_DUCALE",
+    "MONTE_INGINO",
+    "BASILICA",
+    "BOTTACCIONE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "GOLA_MIASMI",
+    "GOLA_STRISCIA",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "SANT_ANDREA",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    5,
+    5,
+    5
+   ]
+  },
+  "48000.sav slot 1": {
+   "area": "GOLA_ARCO",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO",
+    "PORTA_DEL_MONTE",
+    "IMBOSCATA_STRADONI",
+    "SPIA_CATTURATA",
+    "CERI_RISVEGLIATI",
+    "SPETTRI_VINTI",
+    "VISIONE_BOTTACCIONE",
+    "BOTTACCIONE_ENTRATI",
+    "MIASMI_VISTI",
+    "PIANO_DI_CORRADO",
+    "BORGO_FUORI",
+    "ESULE_LIBERATO"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05",
+    "A1-05b",
+    "A1-06",
+    "A1-07",
+    "A1-08",
+    "A1-09",
+    "B-01",
+    "B-02",
+    "B-03"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3G",
+    "C3U",
+    "C5",
+    "C6",
+    "C7B",
+    "C7S"
+   ],
+   "quest": [
+    "ELLEBORO_1",
+    "ELLEBORO_3",
+    "GUERRIERI_VINTI"
+   ],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_XX_SETTEMBRE",
+    "DUOMO_DUCALE",
+    "MONTE_INGINO",
+    "BASILICA",
+    "BOTTACCIONE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "GOLA_ARCO",
+    "GOLA_MIASMI",
+    "GOLA_STRISCIA",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "SANT_ANDREA",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    5,
+    5,
+    5
+   ]
+  },
+  "48000.sav slot 2": {
+   "area": "CONDOTTO",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO",
+    "PORTA_DEL_MONTE",
+    "IMBOSCATA_STRADONI",
+    "SPIA_CATTURATA",
+    "CERI_RISVEGLIATI",
+    "SPETTRI_VINTI",
+    "VISIONE_BOTTACCIONE",
+    "BOTTACCIONE_ENTRATI",
+    "MIASMI_VISTI",
+    "PIANO_DI_CORRADO",
+    "CORRADO_INCONTRATO",
+    "CONDOTTO_SALVO",
+    "CORRADO_SCONFITTO",
+    "BORGO_FUORI",
+    "ESULE_LIBERATO"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05",
+    "A1-05b",
+    "A1-06",
+    "A1-07",
+    "A1-08",
+    "A1-09",
+    "B-01",
+    "B-02",
+    "B-03",
+    "B-04"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3C",
+    "C3G",
+    "C3U",
+    "C5",
+    "C6",
+    "C7B",
+    "C7S"
+   ],
+   "quest": [
+    "ELLEBORO_1",
+    "ELLEBORO_3",
+    "GUERRIERI_VINTI"
+   ],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_XX_SETTEMBRE",
+    "DUOMO_DUCALE",
+    "MONTE_INGINO",
+    "BASILICA",
+    "BOTTACCIONE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "CONDOTTO",
+    "GOLA_ARCO",
+    "GOLA_MIASMI",
+    "GOLA_STRISCIA",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "SANT_ANDREA",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    6,
+    6,
+    6
+   ]
+  },
+  "6000.sav slot 1": {
+   "area": "SAN_MARTINO",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3G",
+    "C3U"
+   ],
+   "quest": [],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI"
+   ],
+   "livelli": [
+    1,
+    1,
+    1
+   ]
+  },
+  "6000.sav slot 2": {
+   "area": "VIA_DEI_CONSOLI",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3G",
+    "C3U"
+   ],
+   "quest": [],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_DEI_CONSOLI"
+   ],
+   "livelli": [
+    1,
+    1,
+    1
+   ]
+  },
+  "finita.sav slot 1": {
+   "area": "GOLA_ARCO",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO",
+    "PORTA_DEL_MONTE",
+    "IMBOSCATA_STRADONI",
+    "SPIA_CATTURATA",
+    "CERI_RISVEGLIATI",
+    "SPETTRI_VINTI",
+    "VISIONE_BOTTACCIONE",
+    "BOTTACCIONE_ENTRATI",
+    "MIASMI_VISTI",
+    "PIANO_DI_CORRADO",
+    "BORGO_DENTRO",
+    "ESULE_PRIGIONIERO"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05",
+    "A1-05b",
+    "A1-06",
+    "A1-07",
+    "A1-08",
+    "A1-09",
+    "B-01",
+    "B-02",
+    "B-03"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3G",
+    "C3U",
+    "C5",
+    "C6",
+    "C7B",
+    "C7S"
+   ],
+   "quest": [
+    "ELLEBORO_1",
+    "ELLEBORO_3",
+    "GUERRIERI_VINTI"
+   ],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_XX_SETTEMBRE",
+    "DUOMO_DUCALE",
+    "MONTE_INGINO",
+    "BASILICA",
+    "BOTTACCIONE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "GOLA_ARCO",
+    "GOLA_MIASMI",
+    "GOLA_STRISCIA",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "SANT_ANDREA",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    5,
+    5,
+    5
+   ]
+  },
+  "finita.sav slot 2": {
+   "area": "PIAZZA_GRANDE",
+   "bandiere": [
+    "PROLOGO_VISTO",
+    "ULTIMATUM_RICEVUTO",
+    "GIORGIO_NEL_GRUPPO",
+    "CHIACCHIERA_CONSOLI",
+    "POSTIERLA_APERTA",
+    "ANTONIO_NEL_GRUPPO",
+    "CITTA_IN_DIGIUNO",
+    "PORTA_DEL_MONTE",
+    "IMBOSCATA_STRADONI",
+    "SPIA_CATTURATA",
+    "CERI_RISVEGLIATI",
+    "SPETTRI_VINTI",
+    "VISIONE_BOTTACCIONE",
+    "BOTTACCIONE_ENTRATI",
+    "MIASMI_VISTI",
+    "PIANO_DI_CORRADO",
+    "CORRADO_INCONTRATO",
+    "CONDOTTO_SALVO",
+    "RIENTRO_PORTA_METAURO",
+    "ATTO_I_COMPLETATO",
+    "CRONACA_V1_FINITA",
+    "CORRADO_SCONFITTO",
+    "BORGO_DENTRO",
+    "ESULE_PRIGIONIERO",
+    "GIUSTIZIA_OFFERTA",
+    "ALBA_CONFERMATA"
+   ],
+   "scene": [
+    "P-00",
+    "P-01",
+    "P-02",
+    "A1-01",
+    "A1-02",
+    "A1-03",
+    "A1-04",
+    "A1-05",
+    "A1-05b",
+    "A1-06",
+    "A1-07",
+    "A1-08",
+    "A1-09",
+    "B-01",
+    "B-02",
+    "B-03",
+    "B-04",
+    "B-05",
+    "E-01",
+    "E-02"
+   ],
+   "cutscene": [
+    "C1",
+    "C2",
+    "C2P",
+    "C3A",
+    "C3C",
+    "C3G",
+    "C3U",
+    "C4",
+    "C5",
+    "C6",
+    "C7B",
+    "C7S"
+   ],
+   "quest": [
+    "ELLEBORO_1",
+    "ELLEBORO_3",
+    "GUERRIERI_VINTI"
+   ],
+   "aree_viste": [
+    "PIAZZA_GRANDE",
+    "VIA_XX_SETTEMBRE",
+    "DUOMO_DUCALE",
+    "MONTE_INGINO",
+    "BASILICA",
+    "BOTTACCIONE",
+    "SAN_MARTINO",
+    "LARGO_BARGELLO",
+    "VIA_DEI_CONSOLI",
+    "CONDOTTO",
+    "GOLA_ARCO",
+    "GOLA_MIASMI",
+    "GOLA_STRISCIA",
+    "PIAZZA_QUARANTA_MARTIRI",
+    "SANT_ANDREA",
+    "TEATRO_ROMANO"
+   ],
+   "livelli": [
+    6,
+    6,
+    6
+   ]
+  }
+ }
+}

@@ -112,6 +112,8 @@ def bandiere_della_guardia(g):
 
 
 def fase(accese):
+    if FINE in accese:
+        return "MATTINO"
     if "RIENTRO_PORTA_METAURO" in accese:
         return "NOTTE"
     return "DIGIUNO" if "CITTA_IN_DIGIUNO" in accese else "ULTIMATUM"
@@ -191,7 +193,7 @@ def _memo_recita():
     tornano centinaia di migliaia di volte con il resto dello stato diverso, quindi si ricorda l'esito sulle
     sole bandiere lette e lo si rimette sopra le bandiere vere. Una memoria per esplorazione."""
     memo_scene, memo_npc, lette = {}, {}, {}
-    di_fase = frozenset({"RIENTRO_PORTA_METAURO", "CITTA_IN_DIGIUNO"})
+    di_fase = frozenset({"RIENTRO_PORTA_METAURO", "CITTA_IN_DIGIUNO", FINE})
 
     def lette_da(battute):
         out = set()
@@ -285,7 +287,7 @@ def esplora(m):
             for fin, dette, voci in recita_npc(n_p, p, accese):
                 if p["imposta"] is not None and p["imposta_fasi"] & (1 << GS.FASI.index(f)):
                     fin = fin | {nome(p["imposta"])}
-                if dette and (fin != accese or voci or not finita):
+                if dette:
                     etichetta = f"parla con {p['nome']}" + "".join(f" «{v}»" for _, v in voci)
                     uscite.append((etichetta, (frozenset(fin), fatte), None, dette, voci))
         precedente = None
@@ -582,6 +584,8 @@ def controlla_v1(m, e):
                                f"{cosa} si sente solo fra la terza alba e la vetrata, camminando fino a {finale['area']} per "
                                f"{finale['codice']} (guardia: {guardia}).",
                                "Decidere se fra E-01 ed E-02 si gioca: se no, E-02 deve partire subito e la battuta va spostata."))
+        elif b["id"] in e["dette_dopo"] and b["fase"] == "MATTINO":
+            continue                    # la fase del dopo-finale: si sente li' apposta (D138)
         elif b["id"] in e["dette_dopo"]:
             pr.append(problema(AVVISO, "BATTUTA_DOPO_I_TITOLI", f"{dove} ({b['dove']})",
                                f"{cosa} si sente solo dopo i titoli di coda (guardia: {guardia}).",

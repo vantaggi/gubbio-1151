@@ -5,6 +5,8 @@ TITOLO_SLOT_1             | DIALOGO | Continua dallo slot 1
 TITOLO_SLOT_2             | DIALOGO | Continua dallo slot 2
 TITOLO_AIUTO              | DIALOGO | Su e giù per scegliere, A per confermare.
 TITOLO_SOTTOTITOLO        | AREA    | L'assedio delle Undici Città
+# il numero della ROM data agli amici: lo stesso della pagina (pagina/index.html, tests/test_versione.py)
+TITOLO_VERSIONE           | HUD     | Versione 1.1
 TITOLO_AIUTO_SCEGLI       | HUD     | Su e giù: scegli
 TITOLO_AIUTO_SLOT         | HUD     | Destra: slot
 TITOLO_AIUTO_CONFERMA     | HUD     | A: conferma

@@ -134,7 +134,15 @@ namespace
         }
 
         accendi(p, uint64_t(1) << int(Bandiera::RIENTRO_PORTA_METAURO));
-        return fase_npc(p) == Fase::NOTTE;
+
+        if(fase_npc(p) != Fase::NOTTE)
+        {
+            return false;
+        }
+
+        // dopo i titoli di coda e' giorno, e il console Guido non rifa' la domanda dell'alba
+        accendi(p, uint64_t(1) << int(Bandiera::CRONACA_V1_FINITA));
+        return fase_npc(p) == Fase::MATTINO && ! risposta_di_un_npc(p);
     }
 
     static_assert(fasi(), "le fasi degli NPC");

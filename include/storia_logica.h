@@ -533,10 +533,15 @@ inline constexpr int INCONTRO_DEL_TEATRO = 0;     // la Pattuglia Perugina che c
     return uint8_t(g | (antonio ? 4 : 0));
 }
 
-// La fase degli NPC dalle bandiere (README del copione): NOTTE dal rientro da Porta Metauro, DIGIUNO
-// da quando la citta' si chiude, prima ULTIMATUM.
+// La fase degli NPC dalle bandiere (README del copione): MATTINO dopo i titoli di coda, NOTTE dal
+// rientro da Porta Metauro, DIGIUNO da quando la citta' si chiude, prima ULTIMATUM.
 [[nodiscard]] constexpr Fase fase_npc(const GameState& p)
 {
+    if(accesa(p, Bandiera::CRONACA_V1_FINITA))
+    {
+        return Fase::MATTINO;
+    }
+
     if(accesa(p, Bandiera::RIENTRO_PORTA_METAURO))
     {
         return Fase::NOTTE;
@@ -1202,7 +1207,7 @@ constexpr bool dai_dono(GameState& p, int k)
 
 
 // La variante di fase della stanza (mondo::VARIANTE), -1 se nessuna: la taverna nel digiuno (vuota, gli sgabelli
-// sui tavoli), la bottega dei conti nella notte con BORGO_FUORI («l'hanno rovesciata»).
+// sui tavoli), la bottega dei conti dalla notte in poi con BORGO_FUORI («l'hanno rovesciata»).
 [[nodiscard]] constexpr int variante_dell_area(const GameState& p, int area)
 {
     Fase f = fase_npc(p);
@@ -1212,7 +1217,7 @@ constexpr bool dai_dono(GameState& p, int k)
         return int(mondo::VarianteId::TAVERNA_INTERNO_DIGIUNO);
     }
 
-    if(area == int(mondo::AreaId::BOTTEGA_CONTI_INTERNO) && f == Fase::NOTTE && accesa(p, Bandiera::BORGO_FUORI))
+    if(area == int(mondo::AreaId::BOTTEGA_CONTI_INTERNO) && f >= Fase::NOTTE && accesa(p, Bandiera::BORGO_FUORI))
     {
         return int(mondo::VarianteId::BOTTEGA_CONTI_INTERNO_ROVESCIATA);
     }

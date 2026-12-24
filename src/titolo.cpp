@@ -134,6 +134,8 @@ int titolo(const bn::sprite_palette_ptr&, bool istantanea)
     bn::sprite_palette_ptr palette = menu::crea_palette();
     Scritta sottotitolo(TestoId::TITOLO_SOTTOTITOLO, (240 - larghezza_testo(TestoId::TITOLO_SOTTOTITOLO)) / 2,
                         SOTTOTITOLO_Y, menu::ORO, palette);
+    // in alto a destra, piccola: serve a sapere che ROM ha chi segnala un problema
+    Scritta versione(TestoId::TITOLO_VERSIONE, 236 - larghezza_testo(TestoId::TITOLO_VERSIONE), 3, menu::GRIGIO, palette);
     StatoSlot stati[salvataggio::SLOT] = { salvataggio::stato(0), salvataggio::stato(1) };
     int validi = 0;
     int slot = -1;
