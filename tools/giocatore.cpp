@@ -1163,7 +1163,7 @@ void gioca()
     int gia_detto = -1;
     int fermate = 0;
 
-    while(! accesa(p, Bandiera::CRONACA_V1_FINITA))
+    while(! accesa(p, FINE_DEL_GIOCO))
     {
         fino_a_camminare();
         p = stato();
@@ -1178,7 +1178,7 @@ void gioca()
                     racconta("STATO");
                     foto(std::string("dopo_") + SCENA[k].codice);
 
-                    if(con_salva && ! accesa(p, Bandiera::CRONACA_V1_FINITA))
+                    if(con_salva && ! accesa(p, FINE_DEL_GIOCO))
                     {
                         salva_spegni_continua(SCENA[k].codice);
                     }
@@ -1379,10 +1379,10 @@ int main(int argc, char** argv)
     GameState p = stato();
     racconta("FINALE");
     printf("[%ld] ESITO finita %d titoli %d errori %d guida %d persi %d salvataggi %d conversazioni %d\n", frame_n,
-           int(accesa(p, Bandiera::CRONACA_V1_FINITA)), int(titoli), conta_errori, conta_guida, persi, prove_salvataggio, conversazioni);
+           int(accesa(p, FINE_DEL_GIOCO)), int(titoli), conta_errori, conta_guida, persi, prove_salvataggio, conversazioni);
 
     // dopo il finale: si torna alla mappa, si salva, si spegne, si continua e si gira ancora
-    if(accesa(p, Bandiera::CRONACA_V1_FINITA))
+    if(accesa(p, FINE_DEL_GIOCO))
     {
         fino_a_camminare();
 

@@ -240,11 +240,15 @@ constexpr bool segna_obiettivo(GameState& p, const Battuta& b)
     return true;
 }
 
+// La bandiera che chiude il gioco intero: da li' in poi niente obiettivi ne' freccia. Oggi e' anche la fine dell'Atto I
+// (titoli di coda, mattino in citta'): quelle restano su CRONACA_V1_FINITA, questa si sposta quando arriva l'atto dopo.
+inline constexpr Bandiera FINE_DEL_GIOCO = Bandiera::CRONACA_V1_FINITA;
+
 // L'area dove porta l'obiettivo della cronaca (mondo::AreaId), -1 se non c'e' obiettivo. Dopo i titoli di coda non ce
 // n'e' piu': l'ultimo, gia' fatto, continuava a dire «raggiungi Piazza Grande».
 [[nodiscard]] constexpr int area_dell_obiettivo(const GameState& p)
 {
-    return p.obiettivo < OBIETTIVI && ! accesa(p, Bandiera::CRONACA_V1_FINITA) ? int(OBIETTIVO[p.obiettivo].area) : -1;
+    return p.obiettivo < OBIETTIVI && ! accesa(p, FINE_DEL_GIOCO) ? int(OBIETTIVO[p.obiettivo].area) : -1;
 }
 
 // La voce di un menu SCELTA gia' fatto, ricavata dalle bandiere: quella la cui bandiera e' accesa, o quella

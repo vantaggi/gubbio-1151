@@ -35,7 +35,8 @@ import genera_storia as GS  # noqa: E402
 
 RADICE = GS.RADICE
 ERRORE, AVVISO, NOTA = "ERRORE", "AVVISO", "NOTA"
-FINE = "CRONACA_V1_FINITA"
+FINE = "CRONACA_V1_FINITA"              # la fine del gioco intero: storia::FINE_DEL_GIOCO
+FINE_ATTO_I = "CRONACA_V1_FINITA"       # da qui e' MATTINO in citta'
 TUTTE_NOTE = set(GS.BANDIERE) | set(GS.BANDIERE_QUEST)
 FILE_COPIONE = GS.FILE_SCENE + (GS.FILE_NPC, "04_quest.md", GS.FILE_AMICI)
 # Le bandiere che accende il gioco da solo (storia_logica.h, all_ingresso).
@@ -116,7 +117,7 @@ def bandiere_della_guardia(g):
 
 
 def fase(accese):
-    if FINE in accese:
+    if FINE_ATTO_I in accese:
         return "MATTINO"
     if "RIENTRO_PORTA_METAURO" in accese:
         return "NOTTE"
@@ -199,7 +200,7 @@ def _memo_recita():
     tornano centinaia di migliaia di volte con il resto dello stato diverso, quindi si ricorda l'esito sulle
     sole bandiere lette e lo si rimette sopra le bandiere vere. Una memoria per esplorazione."""
     memo_scene, memo_npc, lette = {}, {}, {}
-    di_fase = frozenset({"RIENTRO_PORTA_METAURO", "CITTA_IN_DIGIUNO", FINE})
+    di_fase = frozenset({"RIENTRO_PORTA_METAURO", "CITTA_IN_DIGIUNO", FINE_ATTO_I})
 
     def lette_da(battute):
         out = set()

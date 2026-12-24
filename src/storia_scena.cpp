@@ -1598,7 +1598,7 @@ void prova_storia(const bn::sprite_palette_ptr& palette_testo)
 
     BN_LOG("Istantanee finite");
     BN_LOG("Storia: ", visitate, " scene visitate su ", SCENE, ", ", mancanti, " mancanti, titoli di coda ",
-           accesa(g_game_state, Bandiera::CRONACA_V1_FINITA) ? "raggiunti" : "NON raggiunti");
+           accesa(g_game_state, FINE_DEL_GIOCO) ? "raggiunti" : "NON raggiunti");
 
     while(true)
     {
