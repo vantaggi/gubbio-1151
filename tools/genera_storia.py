@@ -284,7 +284,7 @@ RIGA_BATTUTA = re.compile(r"^- ([A-Z][A-Z' ]*?)(?: \(([a-z]+)\))?: (.+)$")
 # Le righe di battaglia ("- IN BATTAGLIA (evento): PARLANTE: testo", B-04): si dicono dentro lo scontro, non
 # nel dialogo della scena; il lettore le mette da parte (scena["in_battaglia"]) e non le recita.
 RIGA_BATTAGLIA = re.compile(r"^- IN BATTAGLIA \((.+?)\): ([A-Z][A-Z' ]*?)(?: \(([a-z]+)\))?: (.+)$")
-RIGA_NPC = re.compile(r"^- (ULTIMATUM|DIGIUNO|NOTTE|MATTINO)(?: \(se (non )?([A-Z_0-9]+)\))?: ([A-Z][A-Z' ]*?)(?: \(([a-z]+)\))?: (.+)$")
+RIGA_NPC = re.compile(r"^- (" + "|".join(FASI) + r")(?: \(se (non )?([A-Z_0-9]+)\))?: ([A-Z][A-Z' ]*?)(?: \(([a-z]+)\))?: (.+)$")
 
 
 class ErroreStoria(Exception):
@@ -296,19 +296,41 @@ class ErroreStoria(Exception):
 # fra le battute: "Se «voce» (`BANDIERA`):" (il blocco della voce scelta nell'ultimo menu, che accende la
 # bandiera), "Se `BANDIERA`:" e "Altrimenti:", "Se `BANDIERA`, al posto della battuta di X:" (la battuta
 # prima vale senza la bandiera), "Se almeno due indizi:", "Poi, per tutti:"; negli NPC "Con «voce» ...".
+# "Se `A` e non `B`:" (fino a tre bandiere, ognuna con "non" o senza) e' TUTTE: a, b, c sono bandiere, col bit NEGATA
+# per quelle che devono essere spente. Una SCELTA dentro un blocco ha la guardia del blocco.
 # Un blocco sono le battute subito dopo la sua riga, fino alla prima riga vuota.
 # CONTEGGIO e CONTEGGIO_E_NON_BANDIERA (SV2c) sono delle battute di raccolta delle quest: a e' la quest, b quanti
 # pezzi dell'obiettivo sono raccolti (dopo la raccolta), c una bandiera che deve essere accesa (o NESSUNA) o spenta.
 GUARDIE = ["SEMPRE", "BANDIERA", "NON_BANDIERA", "SCELTA", "ALMENO_DUE", "VARIANTE_BANDIERA",
-           "VARIANTE_NON_BANDIERA", "OGGETTO_E_NON_BANDIERA", "CONTEGGIO", "CONTEGGIO_E_NON_BANDIERA"]
+           "VARIANTE_NON_BANDIERA", "OGGETTO_E_NON_BANDIERA", "CONTEGGIO", "CONTEGGIO_E_NON_BANDIERA",
+           "TUTTE"]
 SEMPRE = ("SEMPRE", 0, 0, 0)
 INDIZI_DEL_CONDOTTO = ("INDIZIO_CARTA", "INDIZIO_ACQUA", "INDIZIO_ROCCIA")
 OGGETTO_CRESCIA = 0          # GameState::oggetti[0], la Crescia di Pasqua (battaglia_dati.h)
 NESSUNA = 255
+NEGATA = 128
 
 
 def indice(b):
     return TUTTE.index(b)
+
+
+def condizione_vale(c, accese):
+    """storia::condizione(): una bandiera (per nome) accesa, o spenta col bit NEGATA."""
+    return c == NESSUNA or (TUTTE[c & ~NEGATA] in accese) == (not c & NEGATA)
+
+
+RIGA_COMPOSTA = re.compile(r"^Se (?:non )?`[A-Z_0-9]+`(?: e (?:non )?`[A-Z_0-9]+`)+:$")
+
+
+def guardia_composta(riga, dove):
+    """La guardia TUTTE di «Se `A` e non `B`:», None se la riga non e' composta."""
+    if not RIGA_COMPOSTA.match(riga):
+        return None
+    voci = [indice(b) | (NEGATA if non else 0) for non, b in re.findall(r"(non )?`([A-Z_0-9]+)`", riga)]
+    if len(voci) > 3 or NESSUNA in voci:
+        raise ErroreStoria(f"{dove}: una guardia composta ha al massimo tre bandiere")
+    return ("TUTTE",) + tuple(voci + [NESSUNA] * (3 - len(voci)))
 
 
 class Battuta:
@@ -398,6 +420,12 @@ class Varianti:
         if r == "Se almeno due indizi:":
             self.guardia, self.nel_blocco = ("ALMENO_DUE",) + tuple(indice(b) for b in INDIZI_DEL_CONDOTTO), 0
             return True
+        composta = guardia_composta(r, f"{self.dove}:{n}")
+        if composta:
+            self.guardia, self.nel_blocco, self.ultima_bandiera = composta, 0, None
+            return True
+        if re.match(r"^Se (?:non `|`[A-Z_0-9]+` (?:e|o) )", r):
+            raise ErroreStoria(f"{self.dove}:{n}: guardia non capita: {r}")     # se no varrebbe la prima bandiera sola
         m = re.match(r"^Se `([A-Z_0-9]+)`(, al posto della battuta di \w+)?.*:$", r)
         if m:
             b = indice(m.group(1))
@@ -407,6 +435,8 @@ class Varianti:
             self.guardia, self.nel_blocco, self.ultima_bandiera = ("BANDIERA", b, 0, 0), 0, b
             return True
         if r == "Altrimenti:":
+            if self.ultima_bandiera is None:
+                raise ErroreStoria(f"{self.dove}:{n}: «Altrimenti:» vuole prima «Se `BANDIERA`:» con una bandiera sola")
             self.guardia, self.nel_blocco = ("NON_BANDIERA", self.ultima_bandiera, 0, 0), 0
             return True
         if r == "Poi, per tutti:":
@@ -423,7 +453,8 @@ class Varianti:
             b["voci"] = tuple(v.strip() for v in b["frase"].split(" / "))
             if len(b["voci"]) != 2:
                 raise ErroreStoria(f"{b['dove']}: una SCELTA ha due voci")
-            b["guardia"], self.prossima_scelta = self.prossima_scelta, SEMPRE
+            b["guardia"] = self.prossima_scelta if self.prossima_scelta != SEMPRE else self.guardia
+            self.prossima_scelta = SEMPRE
             self.scelta = b
         else:
             b["guardia"] = self.guardia if b["guardia"] == SEMPRE else b["guardia"]
@@ -522,7 +553,7 @@ def leggi_npc(testo, file=FILE_NPC):
             attuale = {"area": area, "nome": m.group(1), "frasi": [], "imposta": None, "imposta_fasi": 0}
             varianti = Varianti(f"{file} ({m.group(1)})")
             fase_corrente = None
-            nota = re.search(r"(una qualunque sua battuta|la battuta del (ULTIMATUM|DIGIUNO|NOTTE|MATTINO)) imposta `([A-Z_0-9]+)`",
+            nota = re.search(r"(una qualunque sua battuta|la battuta del (" + "|".join(FASI) + r")) imposta `([A-Z_0-9]+)`",
                              riga)
             if nota:
                 attuale["imposta"] = indice(nota.group(3))
@@ -1112,7 +1143,8 @@ def header(scene, npc, posti, quest=None, posti_quest=None, posti_raccolte=None,
             "// La guardia di una battuta: la si recita solo se vale (le varianti del copione v2). a, b, c sono",
             "// bandiere (0-127), la voce scelta nell'ultimo menu (SCELTA) o l'oggetto (OGGETTO_E_NON_BANDIERA).",
             "struct Guardia", "{", "    TipoGuardia tipo;", "    uint8_t a;", "    uint8_t b;", "    uint8_t c;", "};", "",
-            "inline constexpr uint8_t NESSUNA_BANDIERA = 255;", "",
+            "inline constexpr uint8_t NESSUNA_BANDIERA = 255;",
+            "inline constexpr uint8_t NEGATA = 128;       // TUTTE: la bandiera deve essere spenta", "",
             "struct Battuta", "{", "    testi::TestoId testo;         // per una SCELTA: la prima voce",
             "    testi::TestoId parlante;     // per un PERSONAGGIO; per una SCELTA: la seconda voce",
             "    TipoBattuta tipo;", "    Espressione espressione;", "    uint8_t guardia;              // GUARDIA",
@@ -1220,11 +1252,13 @@ def header(scene, npc, posti, quest=None, posti_quest=None, posti_raccolte=None,
                 [] if righe_ob else ["    { testi::TestoId(0), -1, -1, -1 },"]) + ["};", ""]
     # NPC
     out += ["enum class Fase : uint8_t", "{"] + [f"    {f}," for f in FASI] + ["};", "",
+            f"inline constexpr int FASI = {len(FASI)};      // al massimo 8: Npc::imposta_fasi e folla::Corrente::fasi sono maschere",
+            "static_assert(FASI <= 8);", "",
             "struct Npc", "{", "    int8_t area;", "    uint8_t tx;", "    uint8_t ty;",
-            "    uint16_t prima_frase[4];     // per fase (ULTIMATUM, DIGIUNO, NOTTE, MATTINO); 0xFFFF: non c'e'",
-            "    uint8_t frasi[4];", "    uint8_t figura;               // FIGURA_NPC (tools/figure_npc.py)",
+            "    uint16_t prima_frase[FASI];  // per fase; 0xFFFF: non c'e'",
+            "    uint8_t frasi[FASI];", "    uint8_t figura;               // FIGURA_NPC (tools/figure_npc.py)",
             "    uint8_t imposta;              // la bandiera che accende parlando, o NESSUNA_BANDIERA",
-            "    uint8_t imposta_fasi;         // in quali fasi (bit 0 ULTIMATUM, 1 DIGIUNO, 2 NOTTE, 3 MATTINO)",
+            "    uint8_t imposta_fasi;         // in quali fasi: il bit k e' la fase k",
             "    uint8_t tx_borgo;             // del borgo: con BORGO_DENTRO, dal DIGIUNO in poi, sta qui in Sant'Andrea",
             "    uint8_t ty_borgo;",
             "    bool del_borgo;", "};", ""]
@@ -1331,7 +1365,7 @@ def parte_quest(quest, npc, posti_quest, posti_raccolte, riga_battuta, figure):
         r = intervalli[d["id"]]
         righe_q.append(f"    {{ {d['presa']}, {pezzi[0]}, {len(pezzi)}, int8_t(mondo::AreaId::{d['consegna']}), {tx}, {ty}, "
                        f"{figure.index(figura)}, {r['proposta']}, {r['attesa']}, {r['consegna']}, {r['raccolta']}, "
-                       f"{{ {r['dopo_ULTIMATUM']}, {r['dopo_DIGIUNO']}, {r['dopo_NOTTE']}, {r['dopo_MATTINO']} }} }},  // {d['id']}, {q['datore']}")
+                       f"{{ {', '.join(str(r['dopo_' + f]) for f in FASI)} }} }},  // {d['id']}, {q['datore']}")
     out = ["// --- Le quest giocabili (SV2c, copione/04_quest.md) ----------------------------------------------",
            "// Le battute delle quest: proposta, attesa, consegna, raccolta, dopo (per fase), indizi e infiltrato.",
            "struct Righe", "{", "    uint16_t prima;               // in FRASE_QUEST", "    uint8_t quante;", "};", "",
@@ -1343,7 +1377,7 @@ def parte_quest(quest, npc, posti_quest, posti_raccolte, riga_battuta, figure):
             "    uint8_t primo_pezzo;", "    uint8_t pezzi;", "    int8_t area;                  // dove sta il datore (mondo::AreaId)",
             "    uint8_t tx;", "    uint8_t ty;", "    uint8_t figura;               // FIGURA_NPC",
             "    Righe proposta;", "    Righe attesa;", "    Righe consegna;", "    Righe raccolta;      // dette a ogni pezzo raccolto, con le guardie CONTEGGIO",
-            "    Righe dopo[4];               // per fase (ULTIMATUM, DIGIUNO, NOTTE, MATTINO)", "};", "",
+            "    Righe dopo[FASI];            // per fase", "};", "",
             "inline constexpr QuestGioco QUEST_GIOCO[QUEST] = {"] + righe_q + ["};", ""]
     nomi_fig = FN.ORDINE_RACCOLTE
     righe_r = []

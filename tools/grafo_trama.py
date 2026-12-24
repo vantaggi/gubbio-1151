@@ -98,6 +98,8 @@ def vale(g, accese, scelta):
         return sum(nome(i) in accese for i in g[1:]) >= 2
     if tipo == "OGGETTO_E_NON_BANDIERA":
         return nome(g[2]) not in accese
+    if tipo == "TUTTE":
+        return all(GS.condizione_vale(c, accese) for c in g[1:])
     raise ValueError(tipo)
 
 
@@ -108,6 +110,8 @@ def bandiere_della_guardia(g):
         return [nome(i) for i in g[1:]]
     if g[0] == "OGGETTO_E_NON_BANDIERA":
         return [nome(g[2])]
+    if g[0] == "TUTTE":
+        return [nome(c & ~GS.NEGATA) for c in g[1:] if c != GS.NESSUNA]
     return []
 
 
@@ -170,6 +174,8 @@ def recita(battute, accese):
                              voci + [(b["id"], b["voci"][v])])
                     return
                 dette = dette + [b["id"]]
+            elif b["voci"]:
+                scelta = -1         # storia::scelta_dopo_il_salto(): un menu saltato non lascia la voce di prima
             k += 1
         esiti.append((frozenset(accese), dette, voci))
 

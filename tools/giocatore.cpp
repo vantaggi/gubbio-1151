@@ -1159,8 +1159,7 @@ void racconta(const char* titolo)
 void gioca()
 {
     GameState p = stato();
-    uint32_t fatte = 0;
-    memcpy(&fatte, p.scene_fatte, 4);
+    GameState prima = p;
     int gia_detto = -1;
     int fermate = 0;
 
@@ -1168,14 +1167,12 @@ void gioca()
     {
         fino_a_camminare();
         p = stato();
-        uint32_t adesso = 0;
-        memcpy(&adesso, p.scene_fatte, 4);
 
-        if(adesso != fatte)
+        if(memcmp(p.scene_fatte, prima.scene_fatte, sizeof(p.scene_fatte)) != 0)
         {
             for(int k = 0; k < SCENE; ++k)
             {
-                if(((adesso ^ fatte) >> k) & 1)
+                if(fatta(p, k) != fatta(prima, k))
                 {
                     printf("[%ld] FATTA %s\n", frame_n, SCENA[k].codice);
                     racconta("STATO");
@@ -1188,7 +1185,7 @@ void gioca()
                 }
             }
 
-            fatte = adesso;
+            prima = p;
             fermate = 0;
             scelte_di_fila = 0;
             continue;

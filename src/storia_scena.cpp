@@ -332,6 +332,7 @@ namespace
 
             if((sola < 0 && variante(b.guardia)) || (sola < 0 && ! vale(g_game_state, b.guardia, scelta)))
             {
+                scelta = scelta_dopo_il_salto(b, scelta);
                 continue;
             }
 
@@ -454,7 +455,7 @@ namespace
     // (STANDARD_GRAFICO L5), come i fondali della citta'.
     bn::sprite_palette_ptr palette_popolo()
     {
-        bool notte = fase_npc(g_game_state) == Fase::NOTTE;
+        bool notte = di_notte(g_game_state);
         bn::color c[16];
 
         for(int i = 0; i < 16; ++i)
@@ -829,9 +830,11 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
         vinta_a_meta(g_game_state, k);
 
         // lo scontro della scena e' quello sulla mappa: vinto, il nemico non torna
-        if(s.battaglia < progressione::SCONTRI)
+        int scontro = progressione::scontro_dell_incontro(s.battaglia);
+
+        if(scontro >= 0)
         {
-            progressione::segna_vinto(g_game_state, progressione::Bandiera(s.battaglia));
+            progressione::segna_vinto(g_game_state, GUBBIO_VOCE(progressione::SCONTRI_SULLA_MAPPA, scontro).bandiera);
         }
     }
 
@@ -1259,7 +1262,7 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
     }
 
     // la notte (dal rientro da Porta Metauro): anche i fondali con le rampe notte, come la gente (pezzo EDI)
-    esplorazione.imposta_notte(fase_npc(g_game_state) == Fase::NOTTE);
+    esplorazione.imposta_notte(di_notte(g_game_state));
     esplorazione.imposta_variante(variante_dell_area(g_game_state, int(e.area)));
     // la fila dietro Ubaldo: Giorgio dall'ultimatum, Antonio dal Teatro
     esplorazione.imposta_compagni(accesa(g_game_state, Bandiera::GIORGIO_NEL_GRUPPO) ?
@@ -1324,7 +1327,7 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
     {
         int b = GUBBIO_VOCE(SCENA, j).battaglia;
 
-        if((b < 0 || b >= progressione::SCONTRI) && pronta_qui(g_game_state, j, int(e.area), cella))
+        if((b < 0 || progressione::scontro_dell_incontro(b) < 0) && pronta_qui(g_game_state, j, int(e.area), cella))
         {
             k = j;
         }
@@ -1715,7 +1718,7 @@ void prova_folla(Esplorazione& esplorazione, [[maybe_unused]] const bn::sprite_p
         mondo::AreaId::VIA_XX_SETTEMBRE, mondo::AreaId::SANT_AGOSTINO, mondo::AreaId::SANT_ANDREA,
         mondo::AreaId::DUOMO_DUCALE,
     };
-    constexpr const char* FASI[] = { "ultimatum", "digiuno", "notte", "mattino" };
+    constexpr const char* NOMI_FASI[] = { "ultimatum", "digiuno", "notte", "mattino" };
 
 #ifdef GUBBIO_PRESTAZIONI
     // le prestazioni con la fila intera dietro Ubaldo, come nel gioco dopo il prologo: tre sprite in piu' e tre
@@ -1764,7 +1767,7 @@ void prova_folla(Esplorazione& esplorazione, [[maybe_unused]] const bn::sprite_p
 
                 if(f == 100 || f == 180)
                 {
-                    BN_LOG("Istantanea folla_", int(area), "_", FASI[fase], "_", f == 100 ? 1 : 2);
+                    BN_LOG("Istantanea folla_", int(area), "_", NOMI_FASI[fase], "_", f == 100 ? 1 : 2);
                 }
 
                 bn::core::update();
