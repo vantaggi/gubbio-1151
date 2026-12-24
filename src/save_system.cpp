@@ -46,6 +46,23 @@ namespace
 
         return true;
     }
+
+    // Scrive s_record in una banca e la rilegge al suo posto. La rilettura di verifica: senza, una SRAM guasta (o un
+    // emulatore senza file di salvataggio) si scoprirebbe solo al prossimo caricamento, a partita gia' persa.
+    [[nodiscard]] bool scrivi(int slot, int banca)
+    {
+        bn::sram::write_offset(s_record, scostamento(slot, banca));
+        SaveData& riletto = banca == 0 ? s_banca_a : s_banca_b;
+        bn::sram::read_offset(riletto, scostamento(slot, banca));
+
+        if(! stessi_byte_record(s_record, riletto))
+        {
+            BN_LOG("SALVA: rilettura di verifica fallita, slot ", slot, " banca ", banca);
+            return false;
+        }
+
+        return true;
+    }
 }
 
 StatoSlot stato(int slot)
@@ -89,21 +106,30 @@ bool salva(int slot, const GameState& stato)
     int banca = banca_da_scrivere(s_banca_a, s_banca_b);
     uint32_t contatore = prossimo_contatore(s_banca_a, s_banca_b);
     s_record = componi(stato, contatore);
-    bn::sram::write_offset(s_record, scostamento(slot, banca));
 
-    // La rilettura di verifica: senza, una SRAM guasta (o un emulatore senza file di salvataggio)
-    // si scoprirebbe solo al prossimo caricamento, a partita gia' persa.
-    SaveData& riletto = banca == 0 ? s_banca_a : s_banca_b;
-    bn::sram::read_offset(riletto, scostamento(slot, banca));
-
-    if(! stessi_byte_record(s_record, riletto))
+    if(! scrivi(slot, banca))
     {
-        BN_LOG("SALVA: rilettura di verifica fallita, slot ", slot, " banca ", banca);
         return false;
     }
 
     BN_LOG("SALVA: slot ", slot, " banca ", banca, " scrittura n. ", int(contatore), " tempo ",
            int(s_record.tempo_secondi), "s crc ", int(s_record.checksum >> 16), ":", int(s_record.checksum & 0xFFFF));
+
+    // La partita nuova e' al sicuro: ora l'altra banca, se e' della versione 1. Si guarda a ogni salvataggio, cosi' si
+    // ripara anche dopo uno spegnimento a meta'.
+    const SaveData& altra = banca == 0 ? s_banca_b : s_banca_a;
+
+    if(banca_da_aggiornare(altra))
+    {
+        bn::sram::write_offset(altra, SCOSTAMENTO_COPIA_V4 + slot * int(sizeof(SaveData)));
+        s_record = componi(stato, contatore + 1);
+
+        if(scrivi(slot, 1 - banca))
+        {
+            BN_LOG("SALVA: slot ", slot, " aggiornato, copia della partita vecchia a parte");
+        }
+    }
+
     return true;
 }
 

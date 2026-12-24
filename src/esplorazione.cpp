@@ -298,6 +298,13 @@ void Esplorazione::riprendi(mondo::AreaId id, int x, int y)
     _e.x = x;
     _e.y = y;
     _e.varco_sotto = -1;
+
+    // una partita salvata con un'altra ROM: se la mappa e' cambiata e li' adesso c'e' un muro, si riparte dall'ingresso
+    if(! mondo::libero(mondo::area(id), x, y))
+    {
+        mondo::colloca(_e, id, 0);
+    }
+
     _riprendi_palette();
     _carica_fondale();
     _giocatore.set_visible(true);

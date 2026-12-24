@@ -2,7 +2,7 @@
 // la ROM non compila. Le tre negative del piano: una banca corrotta (vince l'altra), entrambe
 // corrotte (lo slot e' CORROTTO e non si carica nulla), e un CRC sbagliato non passa mai
 // (il CRC stesso e' confrontato con zlib in tests/test_save_system.py, sul .sav vero di mGBA).
-// MOB: la v4 (80 byte) e l'aggiornamento dei salvataggi v3, con le loro negative.
+// v5: le partite della versione 1 (v4) si aggiornano. MOB: la v4 (80 byte) e l'aggiornamento dei salvataggi v3, con le loro negative.
 
 #include "save_data.h"
 
@@ -13,8 +13,8 @@ namespace
 {
     using namespace salvataggio;
 
-    constexpr GameState STATO_A = { 1000, 3600, { 40, 40, 40 }, 120, 340, 2, { 2, 2, 2 }, { 2, 0, 0, 1 }, { 1 }, { 3 }, { 7 }, { 0 }, {}, {}, 0, {}, 0, 0, {} };
-    constexpr GameState STATO_B = { 2000, 7260, { 300, 290, 310 }, -5, 17, 9, { 4, 4, 5 }, { 0, 1 }, { 7 }, {}, {}, { 0 }, {}, {}, 0, {}, 0, 0, {} };
+    constexpr GameState STATO_A = { 1000, 3600, { 40, 40, 40 }, 120, 340, 2, { 2, 2, 2 }, { 2, 0, 0, 1 }, { 1 }, { 3 }, { 7 }, { 0 }, {}, {}, 0, {}, 0, 0, {}, {}, {}, {} };
+    constexpr GameState STATO_B = { 2000, 7260, { 300, 290, 310 }, -5, 17, 9, { 4, 4, 5 }, { 0, 1 }, { 7 }, {}, {}, { 0 }, {}, {}, 0, {}, 0, 0, {}, {}, {}, {} };
 
     // Andata e ritorno: lo stato estratto dal record e' lo stesso, byte per byte.
     static_assert(stessi_byte(estrai(componi(STATO_A, 1)), STATO_A), "il record non restituisce lo stato");
@@ -123,10 +123,70 @@ namespace
 
     constexpr GameState STATO_V4 = con_campi_v4(STATO_B);
 
-    static_assert(VERSIONE == 4 && sizeof(GameState) == 80 && componi(STATO_V4, 1).payload_byte == 80,
-                  "il formato corrente e' la v4 con GameState di 80 byte");
+    static_assert(VERSIONE == 5 && sizeof(GameState) == 80 && componi(STATO_V4, 1).payload_byte == 80,
+                  "il formato corrente e' la v5 con GameState di 80 byte");
     static_assert(stessi_byte(estrai(componi(STATO_V4, 1)), STATO_V4) && estrai(componi(STATO_V4, 1)).denari == 513 &&
                   estrai(componi(STATO_V4, 1)).obiettivo == 3, "i campi della v4 non tornano dal record");
+
+    // --- v5: i bit della coda, e le partite della versione 1 -------------------------------------
+    consteval bool coda()
+    {
+        constexpr int BIT[] = { 0, 31, 32, 63 };
+        GameState s = STATO_V4;
+
+        // ogni bit nel suo pezzo, senza toccare il vicino: gli ultimi della v4, i primi e gli ultimi della coda
+        for(int i : BIT)
+        {
+            if(bit_acceso(s.scene_fatte, s.scene_coda, i) != (i == 0 && (s.scene_fatte[0] & 1)))
+            {
+                return false;
+            }
+
+            accendi_bit(s.scene_fatte, s.scene_coda, i);
+        }
+
+        accendi_bit(s.aree_viste, s.aree_coda, 47);
+        accendi_bit(s.cutscene_viste, s.cutscene_coda, 16);
+        GameState letto = estrai(componi(s, 1));
+        return stessi_byte(letto, s) && s.scene_fatte[3] == 0x80 && s.scene_coda[0] == 1 && s.scene_coda[3] == 0x80 &&
+               s.aree_coda[2] == 0x80 && s.cutscene_coda[0] == 1 && s.riservato[0] == 0 &&
+               bit_acceso(letto.scene_fatte, letto.scene_coda, 63) && ! bit_acceso(letto.scene_fatte, letto.scene_coda, 62);
+    }
+
+    static_assert(coda(), "scene, aree o cutscene oltre i bit della v4 non tornano dal record");
+
+    constexpr SaveData V4 = componi_v4(STATO_V4, 9, 0x77);
+
+    static_assert(banca_valida(V4) && stato_slot(V4, VUOTA) == StatoSlot::VALIDO && stessi_byte(estrai(V4), STATO_V4) &&
+                  V4.payload[BYTE_COMUNI_V4] == 0x77, "una partita della versione 1 non si carica uguale, o legge i riservati");
+    static_assert(banca_da_aggiornare(V4) && ! banca_da_aggiornare(componi(STATO_V4, 9)) && ! banca_da_aggiornare(VUOTA) &&
+                  ! banca_da_aggiornare(corrotta(V4)) && ! banca_da_aggiornare(altra_versione(V4)),
+                  "si riscrive una banca che non e' una partita di un formato vecchio");
+    static_assert(stato_slot(corrotta(V4), VUOTA) == StatoSlot::CORROTTO, "una partita v4 rovinata non e' CORROTTA");
+
+    // Avanti e indietro fra le ROM: v4, v5, v4 (la 1.x che copre per scelta), v5. Vince sempre l'ultima scritta.
+    consteval bool avanti_e_indietro()
+    {
+        SaveData banche[2] = { componi_v4(STATO_A, 1, 0), {} };
+
+        for(int giro = 0; giro < 4; ++giro)
+        {
+            GameState s = giro % 2 ? STATO_A : STATO_B;
+            uint32_t n = prossimo_contatore(banche[0], banche[1]);
+            int dove = banca_da_scrivere(banche[0], banche[1]);
+            banche[dove] = giro % 2 ? componi_v4(s, n, 0) : componi(s, n);
+            int letta = banca_da_caricare(banche[0], banche[1]);
+
+            if(letta != dove || ! stessi_byte(estrai(banche[letta]), s))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static_assert(avanti_e_indietro(), "passando da una versione all'altra non vince l'ultima partita");
 
     // --- v3: si aggiorna, non si rifiuta ---------------------------------------------------------
     // Un record v3 come lo scriveva il gioco prima di MOB (salvataggio::componi_v3), con un residuo nei 5 byte
@@ -153,7 +213,7 @@ namespace
                   "un salvataggio v3 non si carica");
     static_assert(prefisso_uguale(estrai(V3), STATO_A) && estrai(V3).ferite[0] == STATO_A.ferite[0] &&
                   estrai(V3).obiettivo == NESSUN_OBIETTIVO && estrai(V3).aree_viste[0] == 0 &&
-                  estrai(V3).scorte_comprate == 0 && estrai(V3).denari == 0 && estrai(V3).riservato[13] == 0,
+                  estrai(V3).scorte_comprate == 0 && estrai(V3).denari == 0 && estrai(V3).riservato[4] == 0,
                   "l'aggiornamento dalla v3 non copia i 59 byte comuni o legge il residuo dei riservati");
 
     // Negativa: senza aggiornamento (i byte copiati cosi' come sono) il residuo diventerebbe un obiettivo.
@@ -161,10 +221,10 @@ namespace
                   "la prova del residuo non prova nulla");
 
     // Ping-pong fra versioni: vince la banca piu' recente, di qualunque delle due versioni; si scrive sull'altra,
-    // e quel che si scrive e' sempre v4.
+    // e quel che si scrive e' sempre v5.
     static_assert(banca_da_caricare(V3, componi(STATO_B, 10)) == 1 && banca_da_caricare(componi(STATO_B, 8), V3) == 1 &&
                   banca_da_scrivere(componi(STATO_B, 8), V3) == 0 && prossimo_contatore(componi(STATO_B, 8), V3) == 10,
-                  "le banche v3 e v4 dello stesso slot non si confrontano col contatore");
+                  "le banche v3 e v5 dello stesso slot non si confrontano col contatore");
 
     // Negative: una v3 col payload della v4 (o viceversa) non e' valida; la v2 resta di un'altra versione.
     consteval SaveData con_misura(SaveData r, uint16_t versione, uint16_t byte)

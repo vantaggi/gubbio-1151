@@ -369,7 +369,7 @@ namespace
         all_ingresso(p, int(mondo::AreaId::TEATRO_ROMANO));
         all_ingresso(p, -1);
         all_ingresso(p, mondo::AREE_CONTEGGIO);
-        segna_area_vista(p, 23);            // nei 3 byte ci sarebbe posto, ma non e' un'area
+        segna_area_vista(p, 23);            // nei bit ci sarebbe posto, ma non e' un'area
         return aree_viste(p) == 2 && area_vista(p, int(mondo::AreaId::TEATRO_ROMANO)) &&
                ! area_vista(p, int(mondo::AreaId::SAN_MARTINO)) && ((p.aree_viste[2] >> 7) & 1) == 0 &&
                ! area_vista(p, -1) && ! area_vista(p, mondo::AREE_CONTEGGIO);
@@ -378,7 +378,7 @@ namespace
     static_assert(aree_viste_entrando(), "entrare in un'area non la segna vista, o si segna un'area che non c'e'");
 
     // La nebbia e' solo all'aperto: entrare in un interno non accende nessun bit, e l'interno non risulta visto
-    // neanche se il suo bit fosse acceso (un salvataggio di prima). Le aree all'aperto stanno tutte nei 24 bit.
+    // neanche se il suo bit fosse acceso (un salvataggio di prima). Le aree all'aperto stanno tutte nei 48 bit.
     consteval bool interni_fuori_dalla_nebbia()
     {
         int interni = 0;
@@ -389,7 +389,8 @@ namespace
             GameState p = partita();
             all_ingresso(p, a);
             bool interno = mondo::area(mondo::AreaId(a)).interno;
-            bool nessun_bit = p.aree_viste[0] == 0 && p.aree_viste[1] == 0 && p.aree_viste[2] == 0;
+            bool nessun_bit = p.aree_viste[0] == 0 && p.aree_viste[1] == 0 && p.aree_viste[2] == 0 &&
+                              p.aree_coda[0] == 0 && p.aree_coda[1] == 0 && p.aree_coda[2] == 0;
 
             if(interno)
             {
@@ -397,7 +398,7 @@ namespace
 
                 if(a < BIT_AREE_VISTE)   // il bit di un salvataggio di prima; gli interni in coda non ce l'hanno
                 {
-                    p.aree_viste[a / 8] = uint8_t(p.aree_viste[a / 8] | (1 << (a % 8)));
+                    accendi_bit(p.aree_viste, p.aree_coda, a);
                 }
 
                 if(! nessun_bit || area_vista(p, a) || aree_viste(p) != 0)

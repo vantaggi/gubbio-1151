@@ -537,7 +537,36 @@ void prova_salvataggio()
     atteso.denari = 0;
     esito("v3 aggiornato", stato(1) == StatoSlot::VALIDO && carica(1, letto) && stessi_byte(letto, atteso));
 
-    // una versione piu' nuova (formato 5) nelle due banche dello slot 1: non si carica, il contatore continua da li'
+    // v5: due banche della versione 1 nello slot 1. Si carica la piu' recente; il primo salvataggio le riscrive tutte e
+    // due nel formato nuovo, bit della coda compresi, e tiene da parte l'ultima vecchia
+    GameState lunga = stato_di_prova(6);
+    lunga.scene_coda[1] = 0x80;
+    lunga.aree_coda[0] = 0x01;
+    lunga.cutscene_coda[1] = 0x40;
+    s_vuota = componi_v4(stato_di_prova(5), 11, 0x77);
+    bn::sram::write_offset(s_vuota, (1 * BANCHE + 1) * int(sizeof(SaveData)));
+    s_vuota = componi_v4(stato_di_prova(4), 10, 0x77);
+    bn::sram::write_offset(s_vuota, (1 * BANCHE + 0) * int(sizeof(SaveData)));
+    esito("v4 aggiornato", stato(1) == StatoSlot::VALIDO && carica(1, letto) && stessi_byte(letto, stato_di_prova(5)));
+    esito("salva sulla v4", salva(1, lunga) && carica(1, letto) && stessi_byte(letto, lunga));
+    bn::sram::read_offset(s_vuota, (1 * BANCHE + 0) * int(sizeof(SaveData)));
+    bool nuove = banca_valida(s_vuota) && s_vuota.versione == VERSIONE && s_vuota.contatore == 12;
+    bn::sram::read_offset(s_vuota, (1 * BANCHE + 1) * int(sizeof(SaveData)));
+    esito("due banche nuove", nuove && banca_valida(s_vuota) && s_vuota.versione == VERSIONE && s_vuota.contatore == 13);
+    bn::sram::read_offset(s_vuota, SCOSTAMENTO_COPIA_V4 + int(sizeof(SaveData)));
+    esito("copia della v4", banca_valida(s_vuota) && s_vuota.versione == VERSIONE_V4 && s_vuota.contatore == 11 &&
+          stessi_byte(estrai(s_vuota), stato_di_prova(5)));
+
+    // spento prima di riscrivere la seconda banca: la partita nuova si carica, e il salvataggio dopo ripara
+    s_vuota = componi_v4(stato_di_prova(5), 11, 0x77);
+    bn::sram::write_offset(s_vuota, (1 * BANCHE + 1) * int(sizeof(SaveData)));
+    esito("aggiornamento a meta'", carica(1, letto) && stessi_byte(letto, lunga));
+    // la banca vecchia e' la meno recente: il salvataggio dopo la copre
+    bool dopo = salva(1, a) && carica(1, letto) && stessi_byte(letto, a);
+    bn::sram::read_offset(s_vuota, (1 * BANCHE + 1) * int(sizeof(SaveData)));
+    esito("riparato", dopo && banca_valida(s_vuota) && s_vuota.versione == VERSIONE);
+
+    // una versione piu' nuova di questa nelle due banche dello slot 1: non si carica, il contatore continua da li'
     // e si scrive sulla piu' vecchia delle due
     for(int k = 0; k < BANCHE; ++k)
     {
@@ -561,7 +590,7 @@ void prova_salvataggio()
     bn::sram::write_offset(s_vuota, (1 * BANCHE + 1) * int(sizeof(SaveData)));
 
     // gli slot finali per tests/test_save_system.py: slot 0 = stato 3 (due banche, l'ultima e' 3),
-    // slot 1 = stato 4 (nella banca 1: nella banca 0 resta il record v3, piu' vecchio)
+    // slot 1 = stato 4 (in tutte e due: nella banca 0 c'era il record v3, riscritto)
     esito("slot finali", salva(0, stato_di_prova(3)) && salva(1, stato_di_prova(4)) &&
           carica(0, letto) && stessi_byte(letto, stato_di_prova(3)) && carica(1, letto) &&
           stessi_byte(letto, stato_di_prova(4)));

@@ -14,7 +14,8 @@ riga "Salvataggio: ..." del log, copiare rom.sav e le righe del log in tests/dat
 
 MOB (v4, GameState di 80 byte): il .sav di mGBA in tests/dati e' ancora della v3 (scritto prima di MOB).
 Resta qui di proposito: e' la prova che un salvataggio v3 vero si carica aggiornato (i 59 byte comuni
-uguali, i campi nuovi ai valori di partenza). Il formato v4 e' provato col gemello Python qui sotto e con
+uguali, i campi nuovi ai valori di partenza). Le partite v4 vere (la 1.0) sono in tests/dati/salvataggi_1_0,
+provate in tests/test_salvataggi_vecchi.py e in mGBA (tools/prova_salvataggi_vecchi.py). Il formato v5 e' provato col gemello Python qui sotto e con
 gli static_assert di src/autotest_salvataggio.cpp.
 """
 import os
@@ -34,11 +35,13 @@ STATO_H = open(os.path.join(RADICE, "include", "game_state.h"), encoding="utf-8"
 PAYLOAD_BYTE = 256
 RECORD = 276
 SLOT, BANCHE = 2, 2
-VERSIONE = 4
+VERSIONE = 5
+VERSIONE_V4 = 4
 VERSIONE_V3 = 3
 MAGIC = b"G115"
 OFF_MAGIC, OFF_CONTATORE, OFF_TEMPO, OFF_VERSIONE, OFF_PAYLOAD_BYTE, OFF_PAYLOAD, OFF_CHECKSUM = 0, 4, 8, 12, 14, 16, 272
-STATO = 80                  # sizeof(GameState) nella v4
+STATO = 80                  # sizeof(GameState) nella v4 e nella v5
+COMUNI_V4 = 66              # i byte della v4 che si leggono: poi erano riservati, nella v5 ci sono scene, aree e cutscene
 STATO_V3 = 64               # sizeof(GameState) nella v3
 COMUNI = 59                 # i byte uguali, allo stesso offset, in v3 e v4 (fino a ferite compreso)
 NESSUN_OBIETTIVO = 255
@@ -47,6 +50,8 @@ FORMATO_STATO_V3 = "<II3HhhB3B8B4B30x"
 # v4: ... storia x8, scene_fatte x4, cutscene_viste x2, quest x8, ferite x3, obiettivo, aree_viste x3,
 # scorte_comprate, denari, riservato x14
 FORMATO_STATO = "<II3HhhB3B8B4B8s4s2s8s3sB3sBH14x"
+# v5: gli stessi, e al posto dei primi 9 riservati la coda di scene, aree e cutscene
+OFF_SCENE_CODA, OFF_AREE_CODA, OFF_CUTSCENE_CODA, OFF_RISERVATO = 66, 70, 73, 75
 OFF_OBIETTIVO, OFF_AREE_VISTE, OFF_SCORTE, OFF_DENARI = 59, 60, 63, 64
 
 
@@ -71,9 +76,9 @@ def versione(record):
 
 
 def banca_valida(record):
-    """Il gemello di salvataggio::banca_valida: la v4 con 80 byte di payload, o la v3 con 64 (si aggiorna)."""
+    """Il gemello di salvataggio::banca_valida: v5 e v4 con 80 byte di payload, o la v3 con 64 (si aggiorna)."""
     misura = (versione(record), struct.unpack_from("<H", record, OFF_PAYLOAD_BYTE)[0])
-    return (record[OFF_MAGIC:OFF_MAGIC + 4] == MAGIC and misura in ((VERSIONE, STATO), (VERSIONE_V3, STATO_V3))
+    return (record[OFF_MAGIC:OFF_MAGIC + 4] == MAGIC and misura in ((VERSIONE, STATO), (VERSIONE_V4, STATO), (VERSIONE_V3, STATO_V3))
             and zlib.crc32(record[:OFF_CHECKSUM]) & 0xFFFFFFFF == struct.unpack_from("<I", record, OFF_CHECKSUM)[0])
 
 
@@ -85,12 +90,14 @@ def estrai(record):
         stato[:COMUNI] = record[OFF_PAYLOAD:OFF_PAYLOAD + COMUNI]
         stato[OFF_OBIETTIVO] = NESSUN_OBIETTIVO
         return bytes(stato)
+    if versione(record) == VERSIONE_V4:
+        return bytes(record[OFF_PAYLOAD:OFF_PAYLOAD + COMUNI_V4]) + bytes(STATO - COMUNI_V4)
     return bytes(record[OFF_PAYLOAD:OFF_PAYLOAD + STATO])
 
 
 def componi(stato, contatore, ver=VERSIONE):
     """Il gemello di salvataggio::componi (e di componi_v3 con ver=3): un record di 276 byte."""
-    misura = STATO if ver == VERSIONE else STATO_V3
+    misura = STATO_V3 if ver == VERSIONE_V3 else STATO
     r = bytearray(RECORD)
     r[0:4] = MAGIC
     struct.pack_into("<IIHH", r, OFF_CONTATORE, contatore, struct.unpack_from("<I", stato, 4)[0] // 60, ver, misura)
@@ -143,6 +150,11 @@ class Formato(unittest.TestCase):
         self.assertIn(f"PAYLOAD_BYTE = {PAYLOAD_BYTE};", HEADER)
         self.assertIn(f"sizeof(SaveData) == {RECORD}", HEADER)
         self.assertIn(f"VERSIONE = {VERSIONE};", HEADER)
+        self.assertIn(f"VERSIONE_V4 = {VERSIONE_V4};", HEADER)
+        self.assertIn(f"BYTE_COMUNI_V4 == {COMUNI_V4}", HEADER)
+        for campo, off in (("scene_coda", OFF_SCENE_CODA), ("aree_coda", OFF_AREE_CODA),
+                           ("cutscene_coda", OFF_CUTSCENE_CODA), ("riservato", OFF_RISERVATO)):
+            self.assertIn(f"offsetof(GameState, {campo}) == {off}", STATO_H)
         self.assertIn(f"SLOT = {SLOT};", HEADER)
         self.assertIn(f"BANCHE = {BANCHE};", HEADER)
         self.assertIn(f"offsetof(SaveData, checksum) == {OFF_CHECKSUM}", HEADER)
@@ -182,6 +194,12 @@ class FormatoV4(unittest.TestCase):
         self.assertEqual(campi[-1], 513)
         self.assertEqual(campi[-4], 4)
 
+    def test_v4_si_aggiorna_senza_leggere_i_riservati(self):
+        s = bytearray(self.uno_stato())
+        s[COMUNI_V4:] = b"\x77" * (STATO - COMUNI_V4)
+        self.assertEqual(estrai(componi(bytes(s), 7, VERSIONE_V4)), bytes(s[:COMUNI_V4]) + bytes(STATO - COMUNI_V4))
+        self.assertEqual(estrai(componi(bytes(s), 7)), bytes(s))        # negativa: gli stessi byte in una v5 si leggono
+
     def test_v3_si_aggiorna(self):
         s = self.uno_stato()
         r = componi(s, 7, VERSIONE_V3)
@@ -198,7 +216,7 @@ class FormatoV4(unittest.TestCase):
         self.assertNotEqual(estrai(r)[OFF_OBIETTIVO], 4)
 
     def test_negativa_misura_sbagliata(self):
-        for ver, misura in ((VERSIONE_V3, STATO), (VERSIONE, STATO_V3), (2, STATO_V3), (5, STATO)):
+        for ver, misura in ((VERSIONE_V3, STATO), (VERSIONE, STATO_V3), (2, STATO_V3), (VERSIONE_V4, STATO_V3), (6, STATO)):
             r = bytearray(componi(self.uno_stato(), 1))
             struct.pack_into("<HH", r, OFF_VERSIONE, ver, misura)
             struct.pack_into("<I", r, OFF_CHECKSUM, zlib.crc32(bytes(r[:OFF_CHECKSUM])) & 0xFFFFFFFF)

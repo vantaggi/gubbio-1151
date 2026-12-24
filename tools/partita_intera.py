@@ -14,6 +14,7 @@ import argparse
 import concurrent.futures
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,9 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import prove_mgba as P  # noqa: E402
+
+sys.path.insert(0, os.path.join(P.RADICE, "tests"))
+import test_save_system as T  # noqa: E402
 
 # nome: argomenti di tools/giocatore.cpp
 PARTITE = {
@@ -33,6 +37,27 @@ PARTITE = {
     "caso_2": ["borgo=1", "voce=12", "pilota=medio", "quest=1", "seme=7"],
     "forte": ["voce=0", "pilota=forte", "seme=8"],
 }
+
+
+# le partite vere degli amici (tests/dati/salvataggi_1_0): si riprendono, si salvano nel formato di oggi e si finiscono
+VECCHIE = os.path.join(P.RADICE, "tests", "dati", "salvataggi_1_0")
+PARTITE |= {f"vecchia_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=9"]
+            for n in sorted(os.listdir(VECCHIE)) if n.endswith(".sav")}
+
+
+def aggiornato(prima, dopo):
+    """Perche' il .sav di una partita vecchia, risalvato nei due slot, non e' quello che deve essere; None se lo e'."""
+    for slot in range(T.SLOT):
+        vecchie, nuove = T.banche(prima, slot), T.banche(dopo, slot)
+        k = T.banca_da_caricare(*vecchie)
+        for n, r in enumerate(nuove):
+            vuota = k is None and r[:4] != T.MAGIC      # lo slot era vuoto: basta una banca
+            if not vuota and (not T.banca_valida(r) or T.versione(r) != T.VERSIONE):
+                return f"slot {slot + 1} banca {n}: non e' del formato di oggi"
+        copia = dopo[2048 + slot * T.RECORD:2048 + (slot + 1) * T.RECORD]
+        if k is not None and copia != vecchie[k]:
+            return f"slot {slot + 1}: la copia della partita vecchia non e' l'originale"
+    return None
 
 
 def indirizzi():
@@ -66,12 +91,21 @@ def gioca(nome, argomenti, giocatore, rom, dove, foto=None):
             cartella = os.path.join(foto, nome)
             os.makedirs(cartella, exist_ok=True)
             argomenti = argomenti + ["foto=" + cartella]
+        sav = os.path.join(tmp, "partita.sav")
+        vecchia = nome.startswith("vecchia_")
+        if vecchia:
+            shutil.copy(os.path.join(VECCHIE, nome.removeprefix("vecchia_") + ".sav"), sav)
+            prima = open(sav, "rb").read()
         with open(log, "w", encoding="utf-8") as f:
-            r = subprocess.run([giocatore, rom, os.path.join(tmp, "partita.sav"), *dove, *argomenti], stdout=f,
-                               stderr=subprocess.STDOUT)
+            r = subprocess.run([giocatore, rom, sav, *dove, *argomenti], stdout=f, stderr=subprocess.STDOUT)
+            guasto = aggiornato(prima, open(sav, "rb").read()) if vecchia else None
+            if guasto:
+                f.write(f"ERRORE {guasto}\n")
     testo = open(log, encoding="utf-8", errors="replace").read()
     esito = re.search(r"ESITO (.*)", testo)
-    buona = r.returncode == 0 and esito is not None and "finita 1 titoli 1 errori 0 guida 0 " in esito.group(1)
+    titoli = "[01]" if nome.startswith("vecchia_finita") else "1"      # una partita gia' finita non li rivede
+    buona = (r.returncode == 0 and esito is not None and not guasto and
+             re.search(rf"finita 1 titoli {titoli} errori 0 guida 0 ", esito.group(1)) is not None)
     return nome, buona, esito.group(1) if esito else "non finita", testo, time.perf_counter() - t0
 
 

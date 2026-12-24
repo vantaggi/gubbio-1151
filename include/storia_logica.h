@@ -156,15 +156,15 @@ constexpr void accendi_una(GameState& p, int b)
 
 // Le aree gia' visitate: un bit per mondo::AreaId in GameState::aree_viste (la nebbia della mappa). La nebbia e'
 // solo all'aperto: gli interni (mondo::Area::interno: BASILICA_INTERNO oggi, i *_INTERNO e SALA_CONSOLI che
-// verranno, accodati dopo le aree di oggi) non segnano niente, cosi' possono avere un indice oltre i 24 bit.
-inline constexpr int BIT_AREE_VISTE = 8 * int(sizeof(GameState::aree_viste));
+// verranno, accodati dopo le aree di oggi) non segnano niente, cosi' possono avere un indice oltre i 48 bit.
+inline constexpr int BIT_AREE_VISTE = 8 * int(sizeof(GameState::aree_viste) + sizeof(GameState::aree_coda));
 
 [[nodiscard]] constexpr bool nella_nebbia(int area)
 {
     return area >= 0 && area < mondo::AREE_CONTEGGIO && ! mondo::area(mondo::AreaId(area)).interno;
 }
 
-// Ogni area all'aperto ha il suo bit nei 3 byte.
+// Ogni area all'aperto ha il suo bit nei 6 byte.
 [[nodiscard]] constexpr bool aperte_nei_bit()
 {
     for(int a = 0; a < mondo::AREE_CONTEGGIO; ++a)
@@ -178,19 +178,19 @@ inline constexpr int BIT_AREE_VISTE = 8 * int(sizeof(GameState::aree_viste));
     return true;
 }
 
-static_assert(aperte_nei_bit(), "un'area all'aperto ha un indice oltre i 24 bit di GameState::aree_viste");
+static_assert(aperte_nei_bit(), "un'area all'aperto ha un indice oltre i 48 bit di aree_viste e aree_coda");
 
 constexpr void segna_area_vista(GameState& p, int area)
 {
     if(nella_nebbia(area) && area < BIT_AREE_VISTE)
     {
-        p.aree_viste[area / 8] = uint8_t(p.aree_viste[area / 8] | (1 << (area % 8)));
+        accendi_bit(p.aree_viste, p.aree_coda, area);
     }
 }
 
 [[nodiscard]] constexpr bool area_vista(const GameState& p, int area)
 {
-    return nella_nebbia(area) && area < BIT_AREE_VISTE && ((p.aree_viste[area / 8] >> (area % 8)) & 1);
+    return nella_nebbia(area) && area < BIT_AREE_VISTE && bit_acceso(p.aree_viste, p.aree_coda, area);
 }
 
 [[nodiscard]] constexpr int aree_viste(const GameState& p)
@@ -336,7 +336,7 @@ constexpr void all_ingresso(GameState& p, int area)
 
 [[nodiscard]] constexpr bool fatta(const GameState& p, int scena)
 {
-    return (p.scene_fatte[scena / 8] >> (scena % 8)) & 1;
+    return bit_acceso(p.scene_fatte, p.scene_coda, scena);
 }
 
 // L'obiettivo della cronaca ricavato dalle scene fatte (un salvataggio v3 non l'ha): l'ultima riga OBIETTIVO
@@ -397,7 +397,7 @@ constexpr void dopo_il_caricamento(GameState& p)
     p.obiettivo = ricava_obiettivo(p);
 }
 
-static_assert(SCENE <= 32, "le scene fatte stanno in 4 byte di GameState");
+static_assert(SCENE <= 64, "le scene fatte stanno in 8 byte di GameState");
 static_assert(int(Bandiera::CONTEGGIO) <= 64, "le bandiere della storia stanno in 8 byte di GameState");
 
 // La scena k parte nell'area 'area' (NESSUNA_AREA per quelle a schermo intero)?
@@ -519,7 +519,7 @@ constexpr void chiudi_scena(GameState& p, int k, const Scena* tabella = SCENA)
         vinta_a_meta(p, k);
     }
 
-    p.scene_fatte[k / 8] = uint8_t(p.scene_fatte[k / 8] | (1 << (k % 8)));
+    accendi_bit(p.scene_fatte, p.scene_coda, k);
 }
 
 // La scena che contiene uno scontro sulla mappa (battaglia::INCONTRO), -1 se nessuna.
