@@ -16,6 +16,9 @@ namespace gubbio
 // (fino a ferite compreso) sono quelli della v3, allo stesso offset: un salvataggio v3 si aggiorna
 // copiandoli (salvataggio::migra_v3). I 5 byte che erano riservati prendono obiettivo, aree_viste e
 // scorte_comprate; denari sta nella coda, a offset pari (64), e il resto della coda e' riservato.
+//
+// Versione 5 (atti II e III): sempre 80 byte, gli stessi campi agli stessi posti. Scene, cutscene e aree che non
+// stanno piu' nei loro bit continuano in 9 dei 14 byte riservati (*_coda): si leggono solo con bit_acceso e accendi_bit.
 struct GameState
 {
     uint32_t frames;            // tutti i frame dall'accensione (anche fuori dalla partita)
@@ -37,7 +40,11 @@ struct GameState
     uint8_t aree_viste[3];      // un bit per mondo::AreaId gia' visitata (la nebbia della mappa)
     uint8_t scorte_comprate;    // due contatori da 4 bit: le scorte del Venditore gia' comprate (MNEG)
     uint16_t denari;            // dai nemici, per il Venditore delle Logge (MNEG)
-    uint8_t riservato[14];
+    // --- v5 ---
+    uint8_t scene_coda[4];      // le scene da 32 a 63
+    uint8_t aree_coda[3];       // le aree da 24 a 47
+    uint8_t cutscene_coda[2];   // le cutscene da 16 a 31
+    uint8_t riservato[5];
 };
 
 inline constexpr uint8_t NESSUN_OBIETTIVO = 255;
@@ -51,8 +58,24 @@ static_assert(offsetof(GameState, frames) == 0 && offsetof(GameState, tempo_fram
               offsetof(GameState, cutscene_viste) == 46 && offsetof(GameState, quest) == 48 &&
               offsetof(GameState, ferite) == 56 && offsetof(GameState, obiettivo) == 59 &&
               offsetof(GameState, aree_viste) == 60 && offsetof(GameState, scorte_comprate) == 63 &&
-              offsetof(GameState, denari) == 64 && offsetof(GameState, riservato) == 66,
+              offsetof(GameState, denari) == 64 && offsetof(GameState, scene_coda) == 66 &&
+              offsetof(GameState, aree_coda) == 70 && offsetof(GameState, cutscene_coda) == 73 &&
+              offsetof(GameState, riservato) == 75,
               "GameState: gli offset sono congelati");
+
+// Un elenco di bit in due pezzi: i primi A byte dov'erano nella v4, il resto nella coda della v5.
+template<int A, int B>
+[[nodiscard]] constexpr bool bit_acceso(const uint8_t (&primi)[A], const uint8_t (&coda)[B], int i)
+{
+    return ((i < A * 8 ? primi[i / 8] : coda[i / 8 - A]) >> (i % 8)) & 1;
+}
+
+template<int A, int B>
+constexpr void accendi_bit(uint8_t (&primi)[A], uint8_t (&coda)[B], int i)
+{
+    uint8_t& b = i < A * 8 ? primi[i / 8] : coda[i / 8 - A];
+    b = uint8_t(b | (1 << (i % 8)));
+}
 
 // L'unica istanza, definita in src/game_state.cpp con BN_DATA_EWRAM_BSS: deve stare in EWRAM
 // (0x02......) e non in IWRAM, che e' poca e condivisa con lo stack.

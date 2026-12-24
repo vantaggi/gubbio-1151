@@ -60,7 +60,8 @@ static_assert(sizeof(Record) == 20 && offsetof(Record, opzioni) == 8 && offsetof
 
 // Subito dopo i quattro record del salvataggio.
 inline constexpr int SCOSTAMENTO = int(sizeof(salvataggio::SaveData)) * salvataggio::SLOT * salvataggio::BANCHE;
-static_assert(SCOSTAMENTO + int(sizeof(Record)) <= 32 * 1024, "il record delle opzioni non sta nella SRAM");
+static_assert(SCOSTAMENTO + int(sizeof(Record)) <= salvataggio::SCOSTAMENTO_COPIA_V4,
+              "il record delle opzioni finisce sulle copie delle partite della versione 1");
 
 struct ByteRecord
 {

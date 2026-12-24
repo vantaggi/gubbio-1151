@@ -139,6 +139,11 @@ constexpr void partita_nuova(GameState& partita)
         a = 0;
     }
 
+    for(uint8_t& a : partita.aree_coda)
+    {
+        a = 0;
+    }
+
     partita.scorte_comprate = 0;
     partita.denari = 0;
 }

@@ -194,7 +194,7 @@ class Forzieri(unittest.TestCase):
         self.assertLess(max(indici.values()), 128)
         self.assertIn("inline constexpr uint8_t FORZIERE_CRESCIA = 88;", STORIA_H)
         with open(os.path.join(RADICE, "include", "save_data.h"), encoding="utf-8") as f:
-            self.assertIn("VERSIONE = 4;", f.read())     # la v4 viene da MOB, non dai forzieri
+            self.assertIn("VERSIONE_V4 = 4;", f.read())     # la v4 viene da MOB, non dai forzieri
 
     def test_negativa_bandiera_sopra_sv2c(self):
         indici = [GS.PRIMA_QUEST + i for i, b in enumerate(GS.BANDIERE_QUEST)]

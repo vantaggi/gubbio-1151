@@ -269,10 +269,12 @@ mondo::Esploratore piedi()
     return e;
 }
 
-void cerca_i_piedi()
+void cerca_i_piedi(int area, int x, int y)
 {
     mondo::Esploratore atteso;
-    mondo::colloca(atteso, mondo::AreaId::PIAZZA_GRANDE, 0);
+    atteso.area = mondo::AreaId(area);
+    atteso.x = x;
+    atteso.y = y;
 
     for(uint32_t i = 0x03000000; i < 0x03008000 - sizeof(mondo::Esploratore); i += 4)
     {
@@ -577,6 +579,38 @@ bool uguali(GameState a, GameState b, bool anche_il_posto)
     return ! memcmp(&a, &b, sizeof a);
 }
 
+// La partita che «Continua» deve riprendere da un .sav di una ROM di prima: quella con piu' tempo, aggiornata.
+GameState partita_del_file()
+{
+    using namespace salvataggio;
+    SaveData banche[SLOT][BANCHE] = {};
+    FILE* f = fopen(sav.c_str(), "rb");
+
+    if(! f || fread(banche, sizeof banche, 1, f) != 1)
+    {
+        printf("salvataggio vecchio non letto\n");
+        exit(2);
+    }
+
+    fclose(f);
+    GameState migliore = {};
+
+    for(int s = 0; s < SLOT; ++s)
+    {
+        slot_usato[s] = stato_slot(banche[s][0], banche[s][1]) != StatoSlot::VUOTO;
+        int b = banca_da_caricare(banche[s][0], banche[s][1]);
+
+        if(b >= 0)
+        {
+            GameState p = estrai(banche[s][b]);
+            dopo_il_caricamento(p);
+            migliore = p.tempo_frames > migliore.tempo_frames ? p : migliore;
+        }
+    }
+
+    return migliore;
+}
+
 void salva_spegni_continua(const char* quando)
 {
     fino_a_camminare();
@@ -862,7 +896,7 @@ Persona persona(const GameState& p, int i)
 
 // --- La partita ---------------------------------------------------------------------------------------------
 
-bool con_quest = false, con_il_borgo = false, con_la_gente = false, con_salva = false;
+bool con_quest = false, con_il_borgo = false, con_la_gente = false, con_salva = false, con_vecchia = false;
 std::set<std::pair<int, int>> parlato;      // (persona, fase)
 std::set<std::pair<int, int>> visitata;     // (area, fase)
 std::set<std::string> rinunce;
@@ -1168,7 +1202,14 @@ void gioca()
         fino_a_camminare();
         p = stato();
 
-        if(memcmp(p.scene_fatte, prima.scene_fatte, sizeof(p.scene_fatte)) != 0)
+        bool nuove = false;
+
+        for(int k = 0; k < SCENE; ++k)
+        {
+            nuove = nuove || fatta(p, k) != fatta(prima, k);
+        }
+
+        if(nuove)
         {
             for(int k = 0; k < SCENE; ++k)
             {
@@ -1349,10 +1390,19 @@ int main(int argc, char** argv)
         else if(k == "quest") con_quest = v == "1";
         else if(k == "borgo") con_il_borgo = v == "1";
         else if(k == "gente") con_la_gente = v == "1";
+        else if(k == "vecchia") con_vecchia = v == "1";
         else if(k == "salva") con_salva = v == "1";
         else if(k == "seme") rng = uint32_t(atoi(v.c_str())) * 2654435761u + 1;
         else if(k == "foto") cartella_foto = v;
         else if(k == "massimo") massimo = atol(v.c_str());
+    }
+
+    // la partita vecchia va letta dal file prima che la ROM ci scriva
+    GameState vecchia = {};
+
+    if(con_vecchia)
+    {
+        vecchia = partita_del_file();
     }
 
     logger.log = logga;
@@ -1365,6 +1415,31 @@ int main(int argc, char** argv)
     }
 
     foto("titolo");
+
+    if(con_vecchia)
+    {
+        tocca(A, 90);        // «Continua» sullo slot con piu' tempo
+        foto("dove_eravamo");
+
+        if(! uguali(vecchia, stato(), true))
+        {
+            errore("la partita vecchia non si carica uguale");
+        }
+
+        tocca(A, 30);
+        fermo = 0;
+        cerca_i_piedi(vecchia.area, vecchia.x, vecchia.y);
+        fino_a_camminare();
+        racconta("RIPRESA");
+        salva_spegni_continua("vecchia_slot_2");
+        salva_spegni_continua("vecchia_slot_1");
+        gioca();
+        racconta("FINALE");
+        printf("[%ld] ESITO finita %d titoli %d errori %d guida %d persi %d salvataggi %d conversazioni %d\n", frame_n,
+               int(accesa(stato(), FINE_DEL_GIOCO)), int(titoli), conta_errori, conta_guida, persi, prove_salvataggio, conversazioni);
+        return conta_errori ? 1 : 0;
+    }
+
     tocca(A, 60);
     ind_piedi = 0;
 
@@ -1374,7 +1449,9 @@ int main(int argc, char** argv)
         avanti_col_dialogo();
     }
 
-    cerca_i_piedi();
+    mondo::Esploratore inizio;
+    mondo::colloca(inizio, mondo::AreaId::PIAZZA_GRANDE, 0);
+    cerca_i_piedi(int(inizio.area), inizio.x, inizio.y);
     gioca();
     GameState p = stato();
     racconta("FINALE");

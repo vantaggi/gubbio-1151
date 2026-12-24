@@ -1,7 +1,7 @@
 """Le partite degli amici continuano con ogni ROM nuova (D139).
 
 tests/dati/salvataggi_1_0 ha i .sav veri scritti dalla ROM 1.0 mandata agli amici (SHA-256 in atteso.json), a sette
-punti della storia, l'ultimo finito. atteso.json dice, coi nomi, che cosa vuol dire ogni bit: se una scena, una
+punti della storia, l'ultimo finito, e tre partite finite con scelte diverse. atteso.json dice, coi nomi, che cosa vuol dire ogni bit: se una scena, una
 bandiera, una cutscene o un'area cambia posto, i nomi non tornano. Le cose nuove si aggiungono solo in coda.
 
 `python3 tests/test_salvataggi_vecchi.py --scrivi` rifa' atteso.json: solo per aggiungere .sav, mai per far tornare
@@ -42,9 +42,11 @@ def racconta(stato):
     aree = elenco("mondo.h", "AreaId")
     scene = [s["codice"] for s in GS.leggi_copione()[0]]
     cutscene = re.findall(r'^    \{ "(\w+)", \d+, \d+, \d+ \}', leggi("regia.h").split("CUTSCENE_DATI[CUTSCENE]")[1], re.M)
-    return {"area": aree[stato[18]], "bandiere": accesi(stato[34:42], GS.TUTTE), "scene": accesi(stato[42:46], scene),
-            "cutscene": accesi(stato[46:48], cutscene), "quest": accesi(stato[48:56], GS.TUTTE, 64),
-            "aree_viste": accesi(stato[60:63], aree), "livelli": list(stato[19:22])}
+    return {"area": aree[stato[18]], "bandiere": accesi(stato[34:42], GS.TUTTE),
+            "scene": accesi(stato[42:46] + stato[T.OFF_SCENE_CODA:T.OFF_AREE_CODA], scene),
+            "cutscene": accesi(stato[46:48] + stato[T.OFF_CUTSCENE_CODA:T.OFF_RISERVATO], cutscene),
+            "quest": accesi(stato[48:56], GS.TUTTE, 64),
+            "aree_viste": accesi(stato[60:63] + stato[T.OFF_AREE_CODA:T.OFF_CUTSCENE_CODA], aree), "livelli": list(stato[19:22])}
 
 
 def tutti():
@@ -65,7 +67,7 @@ class TestSalvataggiVecchi(unittest.TestCase):
         with open(ATTESO, encoding="utf-8") as f:
             atteso = json.load(f)
         self.assertEqual(atteso["rom"], ROM_1_0)
-        self.assertEqual(len(atteso["partite"]), 14)
+        self.assertEqual(len(atteso["partite"]), 19)
         self.assertEqual(tutti(), atteso["partite"])
 
     def test_negativa(self):

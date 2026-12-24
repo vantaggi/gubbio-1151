@@ -115,7 +115,7 @@ class Bandiere(unittest.TestCase):
         for b in NUOVE:
             self.assertIn(b, GS.BANDIERE_QUEST)
             self.assertIn(f"inline constexpr uint8_t {b} = {GS.indice(b)};", STORIA_H)
-        self.assertIn("inline constexpr uint16_t VERSIONE = 4;", SAVE_H)     # v4 da MOB: le quest stanno ancora in quest[8]
+        self.assertIn("inline constexpr uint16_t VERSIONE_V4 = 4;", SAVE_H)     # v4 da MOB: le quest stanno ancora in quest[8]
         self.assertEqual(pezzi_non_consecutivi(GS.QUEST), [])
 
     def test_negativa_troppe_bandiere(self):

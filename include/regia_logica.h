@@ -280,15 +280,15 @@ private:
 // Le cutscene viste: un bit per cutscene in GameState. Una cutscene gia' vista non riparte da sola.
 [[nodiscard]] constexpr bool vista(const GameState& p, int cutscene)
 {
-    return (p.cutscene_viste[cutscene / 8] >> (cutscene % 8)) & 1;
+    return bit_acceso(p.cutscene_viste, p.cutscene_coda, cutscene);
 }
 
 constexpr void segna_vista(GameState& p, int cutscene)
 {
-    p.cutscene_viste[cutscene / 8] = uint8_t(p.cutscene_viste[cutscene / 8] | (1 << (cutscene % 8)));
+    accendi_bit(p.cutscene_viste, p.cutscene_coda, cutscene);
 }
 
-static_assert(CUTSCENE <= 16, "le cutscene viste stanno in due byte di GameState");
+static_assert(CUTSCENE <= 32, "le cutscene viste stanno in quattro byte di GameState");
 
 }
 
