@@ -60,6 +60,7 @@ namespace
         void aggiorna()
         {
             StatoSlot s = salvataggio::stato(_k);
+            _vuoto = s == StatoSlot::VUOTO;
             _valido = s == StatoSlot::VALIDO && salvataggio::carica(_k, s_slot[_k]);
             _fase.reset();
             _liv.reset();
@@ -94,9 +95,9 @@ namespace
             _liv->rivela_tutto();
         }
 
-        [[nodiscard]] bool valido() const
+        [[nodiscard]] bool vuoto() const
         {
-            return _valido;
+            return _vuoto;
         }
 
     private:
@@ -110,6 +111,7 @@ namespace
         int _k;
         int _y;
         bool _valido = false;
+        bool _vuoto = false;
     };
 }
 
@@ -131,7 +133,7 @@ Esito pagina_salva(Esplorazione& esplorazione, const bn::sprite_palette_ptr& pal
 
     VistaTesto messaggio(Contesto::DIALOGO, 23, MESSAGGIO_Y, menu::INCHIOSTRO, palette);
     bn::sprite_ptr cursore = menu::crea_cursore(palette);
-    int voce = slot_libero && righe[0]->valido() && ! righe[1]->valido() ? 1 : 0;
+    int voce = slot_libero && ! righe[0]->vuoto() && righe[1]->vuoto() ? 1 : 0;
     bool conferma = false;
     Esito esito = Esito::INDIETRO;
 
@@ -186,8 +188,9 @@ Esito pagina_salva(Esplorazione& esplorazione, const bn::sprite_palette_ptr& pal
                 continue;
             }
 
-            // sovrascrivere una partita chiede conferma (PROPOSTA sez. 3.6)
-            if(righe[voce]->valido())
+            // sovrascrivere una partita chiede conferma (PROPOSTA sez. 3.6), anche se qui non si legge: rovinata o
+            // salvata con un'altra versione del gioco
+            if(! righe[voce]->vuoto())
             {
                 conferma = true;
                 pagina.nascondi_aiuti();   // valgono solo A e B del messaggio

@@ -102,6 +102,13 @@ struct ByteStato
     return r.magic == MAGIC && versione_caricabile(r) && checksum_di(r) == r.checksum;
 }
 
+// Una banca intera scritta da una versione piu' nuova del gioco (stesso posto per magic, contatore, versione e
+// CRC): qui non si legge, ma e' una partita vera e non si tratta come rovinata.
+[[nodiscard]] constexpr bool banca_piu_nuova(const SaveData& r)
+{
+    return r.magic == MAGIC && r.versione > VERSIONE && checksum_di(r) == r.checksum;
+}
+
 // Il record da scrivere per uno stato: oltre GameState il payload e' azzerato, non lasciato com'era
 // (byte residui renderebbero il CRC dipendente da cio' che c'era prima nella banca).
 [[nodiscard]] constexpr SaveData componi(const GameState& stato, uint32_t contatore)
@@ -192,24 +199,36 @@ struct ByteStato
     return va ? 0 : (vb ? 1 : -1);
 }
 
-// La banca da scrivere: la meno recente se sono valide tutte e due, altrimenti la prima non valida.
-// La piu' recente resta intatta finche' la nuova non e' scritta e verificata.
+// La banca da scrivere: la meno recente se sono intere tutte e due (anche di una versione piu' nuova),
+// altrimenti la prima non intera. La piu' recente resta intatta finche' la nuova non e' scritta e verificata.
 [[nodiscard]] constexpr int banca_da_scrivere(const SaveData& a, const SaveData& b)
 {
-    int recente = banca_da_caricare(a, b);
+    bool ia = banca_valida(a) || banca_piu_nuova(a);
+    bool ib = banca_valida(b) || banca_piu_nuova(b);
 
-    if(recente < 0)
+    if(ia && ib)
     {
-        return 0;
+        return b.contatore > a.contatore ? 0 : 1;
     }
 
-    return 1 - recente;
+    return ia ? 1 : 0;
+}
+
+// Il contatore di una banca, 0 se non conta. Contano anche quelle di un'altra versione: ripartendo da 1, la ROM
+// nuova ricaricherebbe poi la partita piu' vecchia. Di quelle il CRC puo' stare altrove, quindi un contatore
+// assurdo (che farebbe il giro) no.
+[[nodiscard]] constexpr uint32_t contatore_di(const SaveData& r)
+{
+    constexpr uint32_t ASSURDO = uint32_t(1) << 30;
+    bool altra = r.magic == MAGIC && ! versione_caricabile(r) && r.contatore < ASSURDO;
+    return altra || banca_valida(r) ? r.contatore : 0;
 }
 
 [[nodiscard]] constexpr uint32_t prossimo_contatore(const SaveData& a, const SaveData& b)
 {
-    int recente = banca_da_caricare(a, b);
-    return recente < 0 ? 1 : (recente == 0 ? a.contatore : b.contatore) + 1;
+    uint32_t ca = contatore_di(a);
+    uint32_t cb = contatore_di(b);
+    return (cb > ca ? cb : ca) + 1;
 }
 
 // Com'e' uno slot. CORROTTO e VUOTO sono distinti di proposito: uno slot illeggibile non si
@@ -217,16 +236,23 @@ struct ByteStato
 enum class StatoSlot : uint8_t
 {
     VUOTO,              // nessuna banca porta il magic
-    VALIDO,             // almeno una banca regge magic, versione (4, o 3 da aggiornare) e CRC
+    VALIDO,             // la banca intera piu' recente e' della versione 4 (o 3, da aggiornare)
     CORROTTO,           // c'e' qualcosa, ma nessuna banca regge
-    ALTRA_VERSIONE,     // un salvataggio di un altro formato: si rifiuta
+    ALTRA_VERSIONE,     // un salvataggio di un altro formato, o piu' recente di quello che si legge: si rifiuta
 };
 
 [[nodiscard]] constexpr StatoSlot stato_slot(const SaveData& a, const SaveData& b)
 {
-    if(banca_da_caricare(a, b) >= 0)
+    int banca = banca_da_caricare(a, b);
+
+    if(banca >= 0)
     {
-        return StatoSlot::VALIDO;
+        // l'altra banca e' una partita piu' avanti, salvata con una versione piu' nuova: offrire quella vecchia
+        // come se fosse l'ultima farebbe perdere l'altra al secondo salvataggio
+        const SaveData& letta = banca == 0 ? a : b;
+        const SaveData& altra = banca == 0 ? b : a;
+        return banca_piu_nuova(altra) && altra.contatore > letta.contatore ? StatoSlot::ALTRA_VERSIONE :
+                                                                             StatoSlot::VALIDO;
     }
 
     if(a.magic != MAGIC && b.magic != MAGIC)
@@ -259,7 +285,7 @@ enum class StatoSlot : uint8_t
 
 [[nodiscard]] StatoSlot stato(int slot);
 
-// Carica la banca piu' recente e valida; false (e 'stato' non toccato) se lo slot non si carica.
+// Carica la banca piu' recente e valida; false (e 'stato' non toccato) se lo slot non e' VALIDO.
 [[nodiscard]] bool carica(int slot, GameState& stato);
 
 // Scrive nella banca meno recente e rilegge per verifica: false se la rilettura non torna.

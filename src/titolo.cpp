@@ -111,6 +111,7 @@ int titolo(const bn::sprite_palette_ptr&, bool istantanea)
     constexpr int PRIMA_Y = 80;             // 10b: «Nuova partita» da sola
     constexpr int SOTTOTITOLO_Y = 46;
     constexpr int AIUTO_Y = 149;
+    constexpr int AVVISO_Y = 57;      // sul cielo scuro: piu' giu' ci sono la torre e le finestre
     constexpr int STACCO = 12;
     constexpr int LAMPO = 30;
     constexpr int ORO_ACCESO = 9;           // oro e bronzo 3, nella palette dei menu (cornice, indice 9)
@@ -152,6 +153,19 @@ int titolo(const bn::sprite_palette_ptr&, bool istantanea)
                 slot = k;
             }
         }
+    }
+
+    // una partita salvata con un'altra versione (di solito piu' nuova) non si puo' continuare: lo si dice, se no
+    // sembrerebbe sparita
+    bool altra[2] = { stati[0] == StatoSlot::ALTRA_VERSIONE, stati[1] == StatoSlot::ALTRA_VERSIONE };
+    bn::optional<Scritta> avviso;
+
+    if(altra[0] || altra[1])
+    {
+        TestoId id = altra[0] && altra[1] ? TestoId::TITOLO_ALTRA_VERSIONE :
+                     (altra[0] ? TestoId::TITOLO_ALTRA_VERSIONE_1 : TestoId::TITOLO_ALTRA_VERSIONE_2);
+        avviso.emplace(id, (240 - larghezza_testo(id)) / 2, AVVISO_Y, menu::CHIARO, palette);
+        BN_LOG("Titolo: slot di un'altra versione ", int(altra[0]), int(altra[1]));
     }
 
     // il titolo ha il suo brano: il Campanone apre, poi il Tema di Gubbio
@@ -522,6 +536,29 @@ void prova_salvataggio()
     atteso.aree_viste[0] = 0;
     atteso.denari = 0;
     esito("v3 aggiornato", stato(1) == StatoSlot::VALIDO && carica(1, letto) && stessi_byte(letto, atteso));
+
+    // una versione piu' nuova (formato 5) nelle due banche dello slot 1: non si carica, il contatore continua da li'
+    // e si scrive sulla piu' vecchia delle due
+    for(int k = 0; k < BANCHE; ++k)
+    {
+        s_vuota = componi(stato_di_prova(5 + k), uint32_t(20 + k));
+        s_vuota.versione = VERSIONE + 1;
+        s_vuota.checksum = checksum_di(s_vuota);
+        bn::sram::write_offset(s_vuota, (1 * BANCHE + k) * int(sizeof(SaveData)));
+    }
+
+    letto = intatto;
+    esito("versione nuova rifiutata", stato(1) == StatoSlot::ALTRA_VERSIONE && ! carica(1, letto) && stessi_byte(letto, intatto));
+    esito("versione nuova sovrascritta", salva(1, a) && stato(1) == StatoSlot::VALIDO && carica(1, letto) && stessi_byte(letto, a));
+    bn::sram::read_offset(s_vuota, 1 * BANCHE * int(sizeof(SaveData)));
+    esito("contatore continua", s_vuota.contatore == 22 && s_vuota.versione == VERSIONE);
+    bn::sram::read_offset(s_vuota, (1 * BANCHE + 1) * int(sizeof(SaveData)));
+    esito("l'altra banca resta", s_vuota.contatore == 21 && s_vuota.versione == VERSIONE + 1);
+    // si riparte da una banca v3, come prima
+    s_vuota = componi_v3(stato_di_prova(5), 1, 0x77);
+    bn::sram::write_offset(s_vuota, (1 * BANCHE + 0) * int(sizeof(SaveData)));
+    s_vuota = SaveData{};
+    bn::sram::write_offset(s_vuota, (1 * BANCHE + 1) * int(sizeof(SaveData)));
 
     // gli slot finali per tests/test_save_system.py: slot 0 = stato 3 (due banche, l'ultima e' 3),
     // slot 1 = stato 4 (nella banca 1: nella banca 0 resta il record v3, piu' vecchio)
