@@ -4,88 +4,128 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Gubbio 1151 · un gioco di Cioti</title>
+<title>Gubbio 1151, un gioco di Cioti</title>
 <meta name="description" content="Un gioco di ruolo per Game Boy Advance ambientato a Gubbio. Gratis, si gioca anche dal telefono.">
 <meta property="og:title" content="Gubbio 1151">
 <meta property="og:description" content="Un gioco di Cioti, ambientato nella nostra città. Gratis, si gioca anche dal telefono.">
 <meta property="og:image" content="https://vantaggi.github.io/gubbio-1151/img/titolo.png">
 <style>
-  :root { --notte:#14131c; --carta:#1f1d2b; --filo:#3a364c; --testo:#f3efe6; --tenue:#c3bccb; --oro:#e6bd4f; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--notte); color:var(--testo); font:17px/1.55 system-ui,sans-serif; }
-  main, footer { max-width:42rem; margin:0 auto; padding:0 1.25rem; }
-  img { display:block; width:100%; height:auto; image-rendering:pixelated; border-radius:6px; }
-  h1 { font-size:2rem; line-height:1.15; margin:1.5rem 0 .25rem; }
-  h2 { font-size:1.25rem; margin:2.75rem 0 .75rem; }
-  p { margin:.5rem 0; }
-  .firma { color:var(--tenue); margin:0; }
-  a { color:var(--oro); text-underline-offset:3px; }
-  a:focus-visible, summary:focus-visible { outline:3px solid var(--testo); outline-offset:3px; border-radius:4px; }
-  .scarica { display:block; margin:1.5rem 0 .5rem; padding:1rem; background:var(--oro); color:#1a1406; font-weight:700;
-             font-size:1.15rem; text-align:center; text-decoration:none; border-radius:10px; }
-  .nota { color:var(--tenue); font-size:.95rem; }
-  details { background:var(--carta); border:1px solid var(--filo); border-radius:10px; margin:.75rem 0; }
-  summary { padding:.9rem 1rem; font-weight:600; cursor:pointer; }
-  details > ol { margin:0; padding:0 1rem 1rem 2.25rem; }
-  li { margin:.45rem 0; }
-  .scene { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:.75rem; }
-  footer { margin-top:3rem; padding-top:1.25rem; padding-bottom:2.5rem; border-top:1px solid var(--filo); color:var(--tenue);
-           font-size:.95rem; }
+/* Grafica e font escono da tools/genera_pagina.py. Un pixel del gioco vale 2px qui (3px sugli schermi larghi). */
+@font-face { font-family:"Gubbio 5x7"; src:url(img/gubbio.woff2) format("woff2"); font-display:swap; }
+:root { --px:2px; --inchiostro:#292020; --carta:#eeeef6; --vermiglio:#a43131; }
+* { box-sizing:border-box; min-width:0; }
+body { margin:0; background:#8b4a39 url(img/tetti.png) 50% 0 / calc(320 * var(--px)); image-rendering:pixelated;
+       color:var(--inchiostro); font:calc(10 * var(--px))/1.4 "Gubbio 5x7",monospace; }
+img { display:block; image-rendering:pixelated; }
+h1, h2, p, ol, ul { margin:0; font-size:1em; font-weight:400; }
+a { color:var(--vermiglio); text-underline-offset:.2em; text-decoration-thickness:var(--px); }
+a:focus-visible { outline:calc(2 * var(--px)) solid #ffe68b; outline-offset:var(--px); }
+
+/* il titolo, di notte */
+header { background:#101010; color:#fff; text-align:center; }
+.cielo { max-width:calc(240 * var(--px)); margin:auto; aspect-ratio:240/160; background:url(img/notte.png) 0 0/100% 100%;
+         padding-top:calc(14 * var(--px)); }
+.cielo h1 img { width:min(calc(224 * var(--px)), 92%); height:auto; margin:auto; }
+.cielo p { margin-top:calc(6 * var(--px)); }
+
+main { max-width:calc(240 * var(--px)); margin:0 auto; padding:0 calc(4 * var(--px)) calc(24 * var(--px)); }
+
+/* il riquadro dei dialoghi: vetrata, cartiglio col nome, ritratto */
+section, footer { position:relative; margin-top:calc(34 * var(--px)); border:calc(8 * var(--px)) solid;
+                  border-image:url(img/vetrata.png) 8 fill / calc(8 * var(--px)) / 0 round;
+                  padding:calc(8 * var(--px)) calc(5 * var(--px)) calc(5 * var(--px)); }
+h2, .scarica { border:var(--px) solid var(--inchiostro); background:var(--vermiglio); color:#fff; }
+h2 { position:absolute; left:calc(-4 * var(--px)); top:calc(-20 * var(--px)); line-height:1; padding:calc(3 * var(--px)) calc(8 * var(--px)); }
+.viso { position:absolute; right:calc(2 * var(--px)); bottom:calc(100% + 8 * var(--px)); width:calc(28 * var(--px)); }
+b { font-weight:400; white-space:nowrap; }
+ol { padding:0; list-style:none; counter-reset:n; }
+li { position:relative; padding-left:calc(10 * var(--px)); }
+li + li { margin-top:calc(5 * var(--px)); }
+ol li { counter-increment:n; }
+ol li::before { content:counter(n); position:absolute; left:0; color:var(--vermiglio); }
+ul { padding:0; list-style:none; }
+ul li::before { content:""; position:absolute; left:0; top:calc(3 * var(--px)); border:calc(4 * var(--px)) solid transparent;
+                border-left-color:var(--vermiglio); border-right:0; }
+
+.invito { margin-top:calc(12 * var(--px)); text-align:center; padding-bottom:calc(8 * var(--px)); }
+.scarica { display:block; margin:calc(8 * var(--px)) auto; max-width:calc(170 * var(--px)); padding:calc(6 * var(--px)) 0;
+           text-decoration:none; }
+.scarica:hover { filter:brightness(1.2); }
+.scarica:active { transform:translateY(var(--px)); }
+
+.foto { width:100%; height:auto; margin-top:calc(26 * var(--px)); border:calc(2 * var(--px)) solid var(--inchiostro); }
+footer p + p { margin-top:calc(5 * var(--px)); }
+
+@media (min-width:760px) {
+  :root { --px:3px; }
+  header { background:none; padding-top:calc(16 * var(--px)); }
+  .cielo { box-sizing:content-box; height:calc(146 * var(--px)); aspect-ratio:auto; background-origin:padding-box;
+           border:calc(8 * var(--px)) solid; border-image:url(img/vetrata.png) 8 / calc(8 * var(--px)) / 0 round; }
+}
 </style>
 </head>
 <body>
+<header>
+  <div class="cielo">
+    <h1><img src="img/logo.png" alt="Gubbio 1151"></h1>
+    <p>Un gioco di Cioti</p>
+  </div>
+</header>
+
 <main>
-  <img src="img/titolo.png" width="960" height="640" alt="La schermata del titolo: Gubbio di notte sotto la scritta Gubbio 1151">
-  <h1>Gubbio 1151</h1>
-  <p class="firma">Un gioco di Cioti · Mad Town Games</p>
-  <p>Un gioco di ruolo per Game Boy Advance ambientato nella nostra città. È gratis e si gioca anche dal telefono, con un'app che fa da Game Boy.</p>
+  <section class="invito">
+    <p>Gubbio, anno 1151. Un gioco di ruolo per Game Boy Advance, da giocare anche sul telefono.</p>
+    <a class="scarica" href="Gubbio-1151.gba" download="Gubbio-1151.gba">Scarica il gioco</a>
+    <p>È gratis e pesa 2,6 MB. Da solo non si apre: serve un'app che fa da Game Boy.</p>
+  </section>
 
-  <a class="scarica" href="Gubbio-1151.gba" download="Gubbio-1151.gba">Scarica il gioco</a>
-  <p class="nota">Un file da 2,6 MB. Se il telefono chiede con quale app aprirlo, è normale: prima serve l'app qui sotto.</p>
+  <section>
+    <h2>Android</h2>
+    <img class="viso" src="img/giorgio.png" alt="">
+    <ol>
+      <li>Installa <a href="https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboygba">Pizza Boy A</a> dal Play Store.</li>
+      <li>Torna qui e scarica il gioco.</li>
+      <li>Apri Pizza Boy A e scegli <b>Gubbio-1151.gba</b> nella cartella Download.</li>
+    </ol>
+  </section>
 
-  <h2>Come si gioca</h2>
-  <details open>
-    <summary>Android</summary>
+  <section>
+    <h2>iPhone</h2>
+    <img class="viso" src="img/antonio.png" alt="">
     <ol>
-      <li>Installa <a href="https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboygba">Pizza Boy A</a> dal Play Store, è gratis.</li>
-      <li>Torna qui e tocca «Scarica il gioco». Il file finisce nella cartella Download.</li>
-      <li>Apri Pizza Boy A e scegli il file Gubbio-1151.gba da lì.</li>
+      <li>Installa <a href="https://apps.apple.com/it/app/delta-game-emulator/id1048524688">Delta</a> dall'App Store.</li>
+      <li>Torna qui e scarica il gioco.</li>
+      <li>Apri Delta, tocca +, poi File, e scegli <b>Gubbio-1151.gba</b> in Download.</li>
     </ol>
-  </details>
-  <details>
-    <summary>iPhone</summary>
+  </section>
+
+  <section>
+    <h2>Computer</h2>
+    <img class="viso" src="img/ubaldo.png" alt="">
     <ol>
-      <li>Installa <a href="https://apps.apple.com/it/app/delta-game-emulator/id1048524688">Delta</a> dall'App Store, è gratis.</li>
-      <li>Torna qui e tocca «Scarica il gioco». Il file finisce nell'app File, in Download.</li>
-      <li>Apri Delta, tocca +, poi File, e scegli Gubbio-1151.gba.</li>
-    </ol>
-  </details>
-  <details>
-    <summary>Computer</summary>
-    <ol>
-      <li>Scarica <a href="https://mgba.io/downloads.html">mGBA</a> per Windows, Mac o Linux, è gratis.</li>
-      <li>Scarica il gioco da questa pagina.</li>
+      <li>Scarica <a href="https://mgba.io/downloads.html">mGBA</a> per Windows, Mac o Linux.</li>
+      <li>Scarica il gioco da qui.</li>
       <li>Apri mGBA e trascinaci dentro il file.</li>
     </ol>
-  </details>
+  </section>
 
-  <h2>Tre cose da sapere</h2>
-  <ul>
-    <li><strong>Non sai dove andare?</strong> Fermati un attimo: una freccia d'oro indica la strada. Con Select rileggi l'obiettivo.</li>
-    <li><strong>Salva spesso:</strong> Start, poi Salva.</li>
-    <li><strong>In battaglia</strong> non usare sempre Attacco: prova anche le altre mosse.</li>
-  </ul>
+  <img class="foto" src="img/piazza.png" width="960" height="640" alt="Piazza Grande nel gioco">
 
-  <h2>Qualche schermata</h2>
-  <div class="scene">
-    <img src="img/piazza.png" width="960" height="640" loading="lazy" alt="Un personaggio vestito di bianco cammina in Piazza Grande">
-    <img src="img/gente.png" width="960" height="640" loading="lazy" alt="Gente in una piazza della città">
-    <img src="img/giardini.png" width="960" height="640" loading="lazy" alt="I giardini con la fontana">
-  </div>
+  <section>
+    <h2>Prima di partire</h2>
+    <ul>
+      <li>Ti sei perso? Fermati un attimo: una freccia d'oro ti indica la strada. Con Select rileggi cosa devi fare.</li>
+      <li>Salva spesso: Start, poi Salva.</li>
+      <li>In battaglia non usare sempre Attacco: prova anche le altre mosse.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <h2>Mad Town Games</h2>
+    <p>Idea e prove di Cioti. Codice, grafica, musica e testi di Cioti con Claude, di Anthropic.</p>
+    <p>Fatto con <a href="https://github.com/GValiente/butano">Butano</a>. Misure della città: <a href="https://www.openstreetmap.org/copyright">© contributori OpenStreetMap</a>. Storia, grafica e musica: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.it">CC BY-NC 4.0</a>. <a href="licenze.txt">Altre licenze</a>.</p>
+    <p>Gioco amatoriale, non legato a Nintendo. Game Boy Advance è un marchio di Nintendo.</p>
+  </footer>
 </main>
-<footer>
-  <p>Ideato e provato da Cioti, fatto con Claude di Anthropic. Usa <a href="https://github.com/GValiente/butano">Butano</a> di Gustavo Valiente; le misure della città vengono da <a href="https://www.openstreetmap.org/copyright">© contributori OpenStreetMap</a>. <a href="licenze.txt">Licenze</a>.</p>
-  <p>Storia, grafica e musica: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.it">CC BY-NC 4.0</a>. Gioco amatoriale, non ufficiale e non approvato da Nintendo. Game Boy Advance è un marchio di Nintendo.</p>
-</footer>
 </body>
 </html>
