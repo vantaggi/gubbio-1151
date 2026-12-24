@@ -94,6 +94,9 @@ def leggi_voci(nome, dati):
     return voci
 
 
+INDICE_MAX = 0xFFFF      # Testo::prima_riga e TestoId sono uint16_t
+
+
 def indici_font(font):
     """Indice di ogni glifo nella tabella FONT di include/stile/font.h (ordine di codice)."""
     return {c: i for i, c in enumerate(sorted(font["glifi"], key=ord))}
@@ -150,6 +153,9 @@ def componi(voci, font):
                       "prima_riga": prima_riga, "primo_glifo": primo_glifo,
                       "glifi": len(glifi) - primo_glifo, "byte": len(utf8.encode("utf-8"))})
 
+    if len(righe) > INDICE_MAX or len(testi) > INDICE_MAX:
+        raise ErroreTesti(f"{len(righe)} righe e {len(testi)} testi: gli indici a 16 bit arrivano a {INDICE_MAX}")
+
     return {"testi": testi, "glifi": glifi, "byte_glifo": byte_glifo, "x_glifo": x_glifo,
             "righe": righe, "tagli": tagli}
 
@@ -201,7 +207,7 @@ def scrivi_header(t):
         "",
         "struct Riga",
         "{",
-        "    uint16_t primo_glifo;   // indice in GLIFI",
+        "    int32_t primo_glifo;   // indice in GLIFI: a 32 bit, i tre atti passano i 65535 glifi",
         "    uint8_t glifi;",
         "    uint8_t larghezza;      // pixel accesi: avanzamenti meno l'ultima spaziatura",
         "};",
@@ -209,12 +215,12 @@ def scrivi_header(t):
         "struct Testo",
         "{",
         "    const char* utf8;       // il testo gia' normalizzato, righe separate da uno spazio",
+        "    int32_t primo_glifo;   // indice in GLIFI",
         "    uint16_t byte;",
+        "    uint16_t prima_riga;    // indice in RIGHE",
+        "    uint16_t glifi;         // passi della macchina da scrivere",
         "    Contesto contesto;",
         "    uint8_t righe;",
-        "    uint16_t prima_riga;    // indice in RIGHE",
-        "    uint16_t primo_glifo;   // indice in GLIFI",
-        "    uint16_t glifi;         // passi della macchina da scrivere",
         "};",
         "",
         f"inline constexpr int TESTI_CONTEGGIO = {len(t['testi'])};",
@@ -252,8 +258,8 @@ def scrivi_header(t):
         "inline constexpr Testo TESTI[TESTI_CONTEGGIO] = {",
     ]
     for x in t["testi"]:
-        out.append(f"    {{ {letterale(x['utf8'])}, {x['byte']}, Contesto::{x['contesto']}, "
-                   f"{x['righe']}, {x['prima_riga']}, {x['primo_glifo']}, {x['glifi']} }},")
+        out.append(f"    {{ {letterale(x['utf8'])}, {x['primo_glifo']}, {x['byte']}, "
+                   f"{x['prima_riga']}, {x['glifi']}, Contesto::{x['contesto']}, {x['righe']} }},")
     out += ["};", "", "}", "", "#endif", ""]
     return "\n".join(out)
 

@@ -43,6 +43,13 @@ import pittore_panorami as PP  # noqa: E402
 
 USCITA = os.path.join(RADICE, "include", "regia.h")
 COPIONI = os.path.join(RADICE, "regia", "*.regia")
+# L'ordine delle cutscene e' quello di CutsceneId, e il salvataggio ricorda quelle viste per indice: una cutscene nuova
+# si aggiunge SOLO IN CODA e nessuna cambia posto (in ordine di nome di file, c10 finirebbe prima di c2).
+ORDINE = (
+    "c0_prova", "c1_prologo", "c2_undici_bandiere", "c2p_pastorale", "c3_antonio", "c3_corrado", "c3_giorgio",
+    "c3_ubaldo", "c4_terza_alba", "c5_risveglio_ceri", "c6_visione_vetro", "c7b_bottaccione", "c7s_stradoni",
+    "c9_panorami",
+)
 TESTI_COPIONE = os.path.join(RADICE, "testi", "copione.testi")
 SECONDI_MAX = 60
 FRAME_PER_SECONDO = 60
@@ -329,9 +336,20 @@ def genera(sorgenti, palette_stile):
     return "\n".join(out)
 
 
+def in_ordine(percorsi):
+    """I copioni nell'ordine del salvataggio; un file fuori da ORDINE, o che manca, e' un errore."""
+    per_nome = {os.path.splitext(os.path.basename(p))[0]: p for p in percorsi}
+    fuori = sorted(set(per_nome) - set(ORDINE))
+    mancano = [n for n in ORDINE if n not in per_nome]
+    if fuori or mancano:
+        raise ErroreRegia("ORDINE di tools/genera_regia.py: da aggiungere in coda "
+                          f"{fuori or 'niente'}, senza file {mancano or 'niente'}")
+    return [per_nome[n] for n in ORDINE]
+
+
 def sorgenti_del_repo():
     return [(os.path.relpath(p, RADICE).replace(os.sep, "/"), open(p, encoding="utf-8").read())
-            for p in sorted(glob.glob(COPIONI))]
+            for p in in_ordine(glob.glob(COPIONI))]
 
 
 def main(argv):
