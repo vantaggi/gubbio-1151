@@ -328,7 +328,10 @@ int main()
             bn::core::reset();
         }
 
-        if(bn::keypad::start_pressed() && ! esplorazione.in_dissolvenza())
+        // dopo i titoli di coda la storia chiede di salvare: la stessa pausa, dritta sulla pagina Salva
+        bool invito = storia.prendi_invito();
+
+        if(invito || (bn::keypad::start_pressed() && ! esplorazione.in_dissolvenza()))
         {
             // la gente e i nemici sulla mappa si tolgono, come per una battaglia: i loro sprite servono alla
             // pausa (gli sprite sono 128 in tutto). Al frame dopo si rifanno quelli dell'area.
@@ -336,7 +339,7 @@ int main()
             scontri.svuota();
             esplorazione.togli_compagni();
             debug.spegni();
-            gubbio::pausa(esplorazione, palette);
+            gubbio::pausa(esplorazione, palette, false, invito);
         }
 
         // L+Select: il pannello di debug (CPU, EWRAM, IWRAM); allora Select non apre il promemoria

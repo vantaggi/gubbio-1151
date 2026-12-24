@@ -876,6 +876,7 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
 
         if(esplorazione)
         {
+            _invito = true;
             esplorazione->ricompari();
         }
     }
@@ -1276,6 +1277,17 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
     if(esplorazione.in_dissolvenza())
     {
         return false;
+    }
+
+    // chi spegne dopo i titoli di coda senza salvare non avrebbe da dove continuare: lo si invita a farlo, e lo
+    // slot lo sceglie il giocatore (niente salvataggio automatico: potrebbe coprire la partita di un altro)
+    if(_invito)
+    {
+        _invito = false;
+        _apri_salva = true;
+        BN_LOG("Invito a salvare");
+        di_sistema(testi::TestoId::INVITO_A_SALVARE, &esplorazione, palette_testo);
+        return true;
     }
 
     if(esplorazione.urto_al_varco_chiuso() && g_game_state.frames - _ultimo_urto > 120)

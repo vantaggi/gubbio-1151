@@ -151,7 +151,8 @@ private:
 
 // Le pagine. Ognuna ritorna come se ne esce; con istantanea=true si mostra, scrive "Istantanea pausa_<nome>" e
 // ritorna subito.
-[[nodiscard]] Esito pagina_salva(Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette, bool istantanea);
+[[nodiscard]] Esito pagina_salva(Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette, bool istantanea,
+                                 bool slot_libero = false);
 [[nodiscard]] Esito pagina_diario(const bn::sprite_palette_ptr& palette, bool istantanea);
 [[nodiscard]] Esito pagina_mappa(const bn::sprite_palette_ptr& palette, bool istantanea);
 [[nodiscard]] Esito pagina_bisaccia(const bn::sprite_palette_ptr& palette, bool istantanea);
