@@ -92,6 +92,24 @@ namespace
     static_assert(stato_slot(altra_versione(BANCA_VECCHIA), VUOTA) == StatoSlot::ALTRA_VERSIONE &&
                   banca_da_caricare(altra_versione(BANCA_VECCHIA), VUOTA) == -1, "un'altra versione si caricherebbe");
 
+    // Le partite di una versione piu' nuova (1.3): il contatore continua, si scrive sulla piu' vecchia, e quella
+    // vecchia che si legge ancora non passa per l'ultima.
+    constexpr SaveData NUOVA_4 = altra_versione(BANCA_VECCHIA);
+    constexpr SaveData NUOVA_5 = altra_versione(BANCA_NUOVA);
+
+    static_assert(prossimo_contatore(NUOVA_4, NUOVA_5) == 6 && prossimo_contatore(NUOVA_5, VUOTA) == 6 &&
+                  prossimo_contatore(BANCA_VECCHIA, NUOVA_5) == 6, "il contatore riparte con le banche di un'altra versione");
+    static_assert(banca_da_scrivere(NUOVA_4, NUOVA_5) == 0 && banca_da_scrivere(NUOVA_5, NUOVA_4) == 1 &&
+                  banca_da_scrivere(BANCA_VECCHIA, NUOVA_5) == 0 && banca_da_scrivere(NUOVA_5, VUOTA) == 1,
+                  "si scriverebbe sulla partita piu' nuova");
+    static_assert(stato_slot(BANCA_VECCHIA, NUOVA_5) == StatoSlot::ALTRA_VERSIONE &&
+                  stato_slot(NUOVA_4, BANCA_NUOVA) == StatoSlot::VALIDO, "la piu' recente decide lo stato dello slot");
+
+    // Negative: una banca rovinata non passa per piu' nuova, e un contatore assurdo non fa il giro.
+    static_assert(stato_slot(BANCA_VECCHIA, corrotta(NUOVA_5)) == StatoSlot::VALIDO &&
+                  banca_da_scrivere(BANCA_VECCHIA, corrotta(NUOVA_5)) == 1, "una banca rovinata blocca quella buona");
+    static_assert(prossimo_contatore(altra_versione(componi(STATO_A, 0xFFFFFFFF)), VUOTA) == 1, "il contatore fa il giro");
+
     // --- v4 (MOB): i campi nuovi fanno andata e ritorno -------------------------------------------
     consteval GameState con_campi_v4(GameState s)
     {

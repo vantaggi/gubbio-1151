@@ -67,13 +67,13 @@ bool carica(int slot, GameState& stato)
     }
 
     leggi_banche(slot);
-    int banca = banca_da_caricare(s_banca_a, s_banca_b);
 
-    if(banca < 0)
+    if(stato_slot(s_banca_a, s_banca_b) != StatoSlot::VALIDO)
     {
         return false;
     }
 
+    int banca = banca_da_caricare(s_banca_a, s_banca_b);
     stato = estrai(banca == 0 ? s_banca_a : s_banca_b);
     return true;
 }
