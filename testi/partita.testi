@@ -32,7 +32,7 @@ FORZIERE_CRESCIA          | DIALOGO | Un forziere fra i sassi. Ricevi 2 fette di
 FORZIERE_BISCOTTI         | DIALOGO | Un forziere fra i sassi. Ricevi 3 Biscotti all'anice.
 # l'Atto II: la bocca nella roccia prima che la storia ci porti, e la fine dell'assaggio (solo con -DGUBBIO_ATTO_II)
 GROTTA_CHIUSA             | DIALOGO | Una bocca buia nella roccia. Non è il momento di entrarci.
-ASSAGGIO_FINE             | DIALOGO | L'assaggio del secondo atto finisce qui. Salva: la cronaca riprenderà da questa partita.
+ATTO_II_FINE              | DIALOGO | Fine del secondo atto. Salva: la cronaca riprenderà da questa partita.
 TITOLO_ASSAGGIO           | HUD     | Assaggio Atto II
 CONDOTTO_CHIUSO           | DIALOGO | Corrado vi sbarra il ritorno. Da qui si esce solo battendolo.
 # MOB: il cartiglio delle righe OBIETTIVO (la cronaca e gli incarichi), al posto del nome di chi parla

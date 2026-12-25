@@ -38,6 +38,7 @@ area GOLA_ARCO                  bottaccione  bottaccione  bottaccione  bottaccio
 area CONDOTTO                   bottaccione  bottaccione  bottaccione  bottaccione           bottaccione
 area GROTTE_EREMITI             bottaccione  bottaccione  bottaccione  bottaccione           bottaccione
 area GROTTA_PECE                bottaccione  bottaccione  bottaccione  bottaccione           bottaccione
+area PASSO_SCHEGGIA             bottaccione  bottaccione  bottaccione  bottaccione           bottaccione
 # gli interni esplorabili: la musica del quartiere di fuori (la taverna ha la sua, sotto fra i luoghi)
 area TAVERNA_INTERNO            citta        citta        notte        canzone_di_flaviano   citta
 area SPEZIERIA_INTERNO          citta        citta        notte        canzone_di_flaviano   citta
@@ -75,12 +76,18 @@ cutscene C7S  stradoni
 cutscene C9   -
 cutscene C3V  presentazione
 cutscene C10  undici_bandiere
+cutscene C3R  presentazione
+cutscene C11  undici_bandiere
+cutscene C12  terza_alba
+cutscene C12S terza_alba
 
 # --- Schermate e battaglia -------------------------------------------------------------------------
 titolo     titolo
 battaglia  battaglia
 duello     2  corrado          # INCONTRO_DI_CORRADO: il duello sul Condotto
 duello     8  corrado          # INCONTRO_VALERIO: il capo dell'atto II alla grotta
+duello     9  corrado          # INCONTRO_PASSO: la scorta dei mangani, poi Corrado
+duello    10  corrado          # INCONTRO_PASSO_CORRADO: Corrado da solo
 vittoria   vittoria
 sconfitta  sconfitta
 

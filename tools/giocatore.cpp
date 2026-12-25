@@ -110,7 +110,7 @@ void logga(mLogger*, int cat, mLogLevel lv, const char* f, va_list a)
 
     titoli = titoli || strstr(r, "Titoli di coda");
 
-    if(strstr(r, "Invito a salvare") || strstr(r, "Fine dell'assaggio"))
+    if(strstr(r, "Invito a salvare") || strstr(r, "Fine dell'atto II"))
     {
         invito = 1;
     }
@@ -911,6 +911,11 @@ struct Persona { int area, tx, ty; };
 Persona persona(const GameState& p, int i)
 {
     const Npc& n = NPC_AMBIENTE[i];
+
+    if(npc_assente(p, i))
+    {
+        return { -1, 0, 0 };
+    }
 
     if(n.del_borgo && accesa(p, Bandiera::BORGO_DENTRO) && fase_npc(p) != Fase::ULTIMATUM)
     {

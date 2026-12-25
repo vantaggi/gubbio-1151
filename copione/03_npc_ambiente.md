@@ -22,6 +22,7 @@ Varianti con bandiera (v2): una riga `- NOTTE (se BANDIERA): ...` vale solo con 
 
 **Il console Guido** (sotto il portone dei Consoli). Le sue battute di trama sono in A1-01, A1-05 ed E-01. Nella NOTTE rifà la domanda di B-05 a chi ha detto «Non ancora»: con «Sì, è ora» accende `ALBA_CONFERMATA` e parte E-01.
 
+- ASSEDIO (se CORRADO_PRESO): GUIDO (calmo): Corrado nelle celle, Monaldo fuori dalle mura. Una delle due cose la so tenere, monsignore.
 - ASSEDIO (se VALERIO_SCONFITTO): GUIDO (calmo): Cagli ha levato le tende, monsignore. Le ho contate due volte: restano dieci stendardi.
 - ASSEDIO: GUIDO (preoccupato): Ho messo due guardie al granaio. Non per i ladri, monsignore: per i topi.
 - MATTINO: GUIDO (calmo): Gubbio ha risposto, monsignore. Adesso torno ai conti del grano: ci serviranno tutti.
@@ -105,6 +106,7 @@ Con «Non ora»:
 
 **Cecco il Balestriere** (alla postierla). Le battute di trama sono in A1-03.
 
+- ASSEDIO (se CORRADO_PRESO): CECCO: Corrado russa, monsignore. Con tutto quel ferro addosso rimbomba la torre.
 - ASSEDIO (se VALERIO_SCONFITTO): CECCO: Siete tornati con la puzza di pece addosso, ma siete tornati. Adesso dormo mezz'ora.
 - ASSEDIO: CECCO: La spia nelle celle chiede un'altra fetta. Le ho detto che la chiede anche Gubbio.
 - MATTINO: CECCO: L'araldo è passato al galoppo. Da qui lo prendevo, ma a un araldo non si tira.
@@ -183,6 +185,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Frate agostiniano**
 
+- ASSEDIO (se SEGRETO_ANTONIO): FRATE: Ho scritto nel libro: sette case, e tutti vivi. Ci ho messo vent'anni, a scriverlo.
 - ASSEDIO: FRATE: Suoniamo le ore anche di notte. Così chi sta sulle mura sa che siamo svegli.
 - MATTINO: FRATE: Stanotte abbiamo pregato, stamattina abbiamo cantato. Adesso, se permettete, si dorme.
 - NOTTE (se BORGO_FUORI): FRATE: Hanno bruciato tre case del borgo, fuori dalle mura. Il convento si è salvato.
@@ -210,10 +213,60 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Canonico** (sul varco del monte). La battuta di trama è in A1-06.
 
-- ASSEDIO: CANONICO: Il capitolo divide il pane come tutti. Qualcuno di noi prega più a lungo del solito.
+- ASSEDIO (se ILARIO_AL_VESCOVO): ILARIO: Stamattina i nomi erano duecentododici. Li ho detti tutti. Anche quelli che non mi salutano.
+- ASSEDIO (se ILARIO_SCOPERTO): ILARIO: Verrò nella Sala dei Consoli, monsignore. Non c'è bisogno che mi mandiate a prendere.
+- ASSEDIO (se non RINALDO_INCONTRATO): CANONICO: Il capitolo divide il pane come tutti. Qualcuno di noi prega più a lungo del solito.
+- ASSEDIO: CANONICO: Le vostre tre candele, monsignore. Di notte le riaccendo io: quassù c'è vento.
+- ANTONIO (preoccupato): Hai i sandali come i miei, fratello. Neri fino alla caviglia.
+- CANONICO: Il nome che avevo prima? È nel registro, sotto il coltello. L'ho raschiato io.
+- SCELTA: È lui / Non ancora
+
+Con «È lui» (`ILARIO_ACCUSATO`):
+
+- CANONICO: ...Sì. Lasciatemi accendere la terza, monsignore. Poi vi dico tutto.
+
+Con «Non ancora»:
+
+- CANONICO: Andate pure. Io resto qui: le candele vogliono qualcuno vicino.
+
 - MATTINO: CANONICO: Le campane hanno suonato così forte che è caduta la polvere dalle travi del Duomo.
 - NOTTE: CANONICO: Noi canonici abbiamo pregato per voi tutte le notti. Vedo che è servito.
 - ULTIMATUM: CANONICO: Il vescovo sale al monte? Allora vi preparo tre candele, una per ciascuno.
+
+**Don Ubertino**, il canonico più vecchio, solo nell'Atto II. In A2-07 è uno dei tre a cui si chiede.
+
+- ASSEDIO (se ILARIO_SCOPERTO): DON UBERTINO: Due nomi raschiati, e io ho risposto solo del mio. Dovevo dirvi anche dell'altro.
+- ASSEDIO (se non RINALDO_INCONTRATO): DON UBERTINO: A ottant'anni una fetta è anche troppa. Mezza la do a don Marino, che cresce ancora.
+- ASSEDIO: DON UBERTINO: Il nome l'ho cambiato, sì. Mio padre prestava a usura: non volevo firmare come lui.
+- DON UBERTINO: I sandali? Puliti. Nella gola non scendo da vent'anni: le ginocchia votano contro.
+- SCELTA: È lui / Non ancora
+
+Con «È lui»:
+
+- DON UBERTINO: Io, monsignore? Magari avessi ancora le ginocchia per tradire qualcuno.
+- ANTONIO (calmo): Non è lui. Peccato, mi stava simpatico.
+- GIORGIO (calmo): E adesso non ti sta più simpatico?
+
+Con «Non ancora»:
+
+- UBALDO (calmo): Siediti, Ubertino. Per chi sta in piedi ci siamo noi.
+
+**Don Marino**, il canonico più giovane, solo nell'Atto II. In A2-07 è uno dei tre a cui si chiede.
+
+- ASSEDIO (se ILARIO_SCOPERTO): DON MARINO: Gli portavo le candele, ogni sera. Non mi ha mai lasciato salire con lui. Ora so perché.
+- ASSEDIO (se non RINALDO_INCONTRATO): DON MARINO: Suono io il mezzogiorno. Mangiare si mangia poco, ma almeno si sa a che ora.
+- ASSEDIO: DON MARINO: L'argilla? Sì, è della gola. Prima di giorno ci raccolgo le erbe per monna Agnese.
+- DON MARINO: Il nome è quello del battesimo: Marino, come mio nonno. Guardate il registro, è intero.
+- SCELTA: È lui / Non ancora
+
+Con «È lui»:
+
+- DON MARINO: Io?! Monsignore, io arrossisco anche quando dico la verità!
+- GIORGIO (calmo): È più rosso del drappo. Non è lui, padre.
+
+Con «Non ancora»:
+
+- DON MARINO: Se vi servono erbe, monsignore, io so dove sono. Cioè... sapete, ora, dove vado.
 
 ---
 

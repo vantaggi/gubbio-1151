@@ -450,6 +450,20 @@
         "bussola": "S",
         "lato": "basso",
         "come": "dalla bocca in fondo alla grotta degli eremiti (al contrario)"
+      },
+      {
+        "verso": "PASSO_SCHEGGIA",
+        "bussola": "N",
+        "lato": "dentro",
+        "come": "dal sentiero dietro i calderoni, su fino al passo"
+      }
+    ],
+    "PASSO_SCHEGGIA": [
+      {
+        "verso": "GROTTA_PECE",
+        "bussola": "S",
+        "lato": "basso",
+        "come": "dal sentiero dietro i calderoni, su fino al passo (al contrario)"
       }
     ]
   }

@@ -43,7 +43,9 @@ BANDIERE = ["PROLOGO_VISTO", "ULTIMATUM_RICEVUTO", "GIORGIO_NEL_GRUPPO", "CHIACC
             "CRONACA_V1_FINITA", "CORRADO_SCONFITTO", "BORGO_DENTRO", "BORGO_FUORI", "ESULE_PRIGIONIERO",
             "ESULE_LIBERATO", "GIUSTIZIA_OFFERTA", "ALBA_CONFERMATA",
             # l'Atto II (07_atto_II.md): solo in coda, il salvataggio memorizza gli indici
-            "ATTO_II_INIZIATO", "FOSSO_NERO", "VALERIO_SCONFITTO"]
+            "ATTO_II_INIZIATO", "FOSSO_NERO", "VALERIO_SCONFITTO", "RINALDO_INCONTRATO", "ILARIO_ACCUSATO",
+            "ILARIO_SCOPERTO", "SEGRETO_ANTONIO", "ILARIO_AI_CONSOLI", "ILARIO_AL_VESCOVO", "CORRADO_PRESO",
+            "LETTERA_SVELATA", "LETTERA_TACIUTA", "ATTO_II_COMPLETATO"]
 # Le bandiere delle quest, degli indizi e degli ascolti (intervallo 64-127): stanno in GameState::quest.
 BANDIERE_QUEST = ["INDIZIO_CARTA", "INDIZIO_ACQUA", "INDIZIO_ROCCIA", "RICCIARDO_ASCOLTATO", "RUFINO_ASCOLTATO", "PANE_DATO",
          "DONO_MATTEO", "INDIZIO_LUCIA", "INDIZIO_VENDITORE", "INDIZIO_FONTANIERE",
@@ -107,6 +109,9 @@ LETTE_DAL_GIOCO = {
     # l'Atto II (storia_logica.h, GUARDIA e DONO di storia.h)
     "ATTO_II_INIZIATO": "storia::fase_npc(): da qui e' ASSEDIO",
     "VALERIO_SCONFITTO": "storia::scontro_attivo(): Valerio sulla mappa non torna",
+    "ILARIO_AI_CONSOLI": "storia::npc_assente(): giudicato dai consoli, Ilario non sta piu' al Duomo",
+    "CORRADO_PRESO": "storia::varchi_chiusi() e storia::variante_dell_area(): il passo si apre, coi carri bruciati",
+    "ATTO_II_COMPLETATO": "storia::FINE_DEL_GIOCO: niente obiettivi ne' freccia, l'invito a salvare",
     "GUARDIA_CAGLI_1": "storia::vedetta_presente(): i balestrieri sotto gli archi non tornano",
     "GUARDIA_CAGLI_2": "storia::vedetta_presente(): i balestrieri davanti alle grotte non tornano",
     "DONO_EREMITA": "storia::dono_dell_npc(): i Biscotti dell'eremita, dati una volta",
@@ -125,7 +130,10 @@ AREE = {"P-00": None, "P-01": None, "P-02": None, "A1-01": "PIAZZA_GRANDE", "A1-
         "B-02": "GOLA_MIASMI", "B-03": "GOLA_ARCO", "B-04": "CONDOTTO", "B-05": "SAN_MARTINO",
         "E-01": "PIAZZA_GRANDE", "E-02": None,
         "A2-01": "PIAZZA_GRANDE", "A2-02": "SAN_MARTINO", "A2-02b": "SPEZIERIA_INTERNO", "A2-03": "SAN_MARTINO",
-        "A2-04": "GOLA_STRISCIA", "A2-04b": "GROTTE_EREMITI", "A2-05": "GROTTA_PECE"}
+        "A2-04": "GOLA_STRISCIA", "A2-04b": "GROTTE_EREMITI", "A2-05": "GROTTA_PECE",
+        "A2-06": "GOLA_STRISCIA", "A2-07": "DUOMO_DUCALE", "A2-07b": "DUOMO_DUCALE", "A2-08": "SALA_CONSOLI",
+        "A2-09": "SAN_MARTINO", "A2-10": "PASSO_SCHEGGIA", "A2-10b": "SAN_MARTINO", "A2-11": "SALA_CONSOLI",
+        "A2-12": "PIAZZA_GRANDE", "A2-13": None}
 # L'ultima scena dell'Atto I: la versione 1 finisce qui (storia::SCENE_APERTE senza GUBBIO_ATTO_II).
 ULTIMA_ATTO_I = "E-02"
 # Le parole della riga Luogo che confermano l'area scelta (il test controlla che ci siano).
@@ -133,15 +141,17 @@ PAROLE_LUOGO = {"PIAZZA_GRANDE": "Piazza Grande", "VIA_DEI_CONSOLI": "via dei Co
                 "TEATRO_ROMANO": "Teatro Romano", "DUOMO_DUCALE": "Duomo", "MONTE_INGINO": "Stradoni", "SANT_ANDREA": "Sant'Andrea",
                 "BASILICA_INTERNO": "Basilica", "BOTTACCIONE": "Bottaccione", "GOLA_STRISCIA": "Bottaccione",
                 "GOLA_MIASMI": "Bottaccione", "GOLA_ARCO": "Bottaccione", "CONDOTTO": "Condotto",
-                "SPEZIERIA_INTERNO": "Spezieria", "GROTTE_EREMITI": "Grotte degli eremiti", "GROTTA_PECE": "Grotta della pece"}
+                "SPEZIERIA_INTERNO": "Spezieria", "GROTTE_EREMITI": "Grotte degli eremiti", "GROTTA_PECE": "Grotta della pece",
+                "SALA_CONSOLI": "Sala dei Consoli", "PASSO_SCHEGGIA": "passo della Scheggia"}
 
 # Le condizioni che non sono bandiere: la scena segue quella indicata (o, per P-00, l'accensione).
 SEGUE = {"P-01": "P-00", "P-02": "P-01", "B-02": "B-01", "B-03": "B-02", "B-04": "B-03",
-         "A2-02": "A2-01", "A2-02b": "A2-02", "A2-03": "A2-02b", "A2-04": "A2-03", "A2-04b": "A2-04", "A2-05": "A2-04b"}
+         "A2-02": "A2-01", "A2-02b": "A2-02", "A2-03": "A2-02b", "A2-04": "A2-03", "A2-04b": "A2-04", "A2-05": "A2-04b",
+         "A2-10": "A2-09", "A2-11": "A2-10b", "A2-12": "A2-11", "A2-13": "A2-12"}
 
 # Le scene che sono cutscene (proposta approvata da Cioti, scambio/cutscene/PROPOSTA.md): il runner
 # recita la cutscene del copione di regia (regia/*.regia); P-02 sta dentro C1 insieme a P-01.
-REGIA = {"P-01": "C1", "E-02": "C4"}
+REGIA = {"P-01": "C1", "E-02": "C4", "A2-13": "C12"}
 DENTRO_LA_PRECEDENTE = {"P-02"}
 CUTSCENE = set(REGIA) | DENTRO_LA_PRECEDENTE
 REGIA_DENTRO = -2           # la scena e' gia' recitata dalla cutscene della scena prima
@@ -154,7 +164,7 @@ REGIA_DENTRO = -2           # la scena e' gia' recitata dalla cutscene della sce
 # dei luoghi all'inizio della scena: C7S in A1-07 (prima di «Ingresso»), C7B in B-01 (prima di Antonio).
 INSERTI = {"A1-01": {1: "C3U", 2: "C3G", 4: "C2", 8: "C2P"}, "A1-04": {1: "C3A"}, "B-04": {0: "C3C"},
            "A1-07": {0: "C7S"}, "A1-08": {9: "C5"}, "A1-09": {3: "C6"}, "B-01": {0: "C7B"},
-           "A2-01": {10: "C10"}, "A2-05": {0: "C3V"}}
+           "A2-01": {10: "C10"}, "A2-05": {0: "C3V"}, "A2-06": {4: "C3R"}, "A2-12": {0: "C11"}}
 # Le cartoline dei luoghi che partono entrando nell'area della scena, non quando la scena comincia: A1-07 parte
 # toccando l'Imboscata a meta' salita (49,44), ma C7S presenta gli Stradoni al primo tornante (copione, «Ingresso»).
 # Partono la prima volta che si entra nell'area con la scena pronta (pronta(): non fatta, condizione accesa) e la
@@ -165,13 +175,13 @@ ALL_INGRESSO = {"A1-07": "C7S"}
 
 # Le battaglie delle scene (battaglia::INCONTRO). Quelle con un nemico sulla mappa partono toccandolo;
 # gli Spettri del Dubbio di A1-08 compaiono durante il rito: la scena parte entrando nella Basilica.
-BATTAGLIE = {"A1-04": 0, "A1-07": 1, "B-04": 2, "A1-08": 3, "B-03": 4, "A2-05": 8}
+BATTAGLIE = {"A1-04": 0, "A1-07": 1, "B-04": 2, "A1-08": 3, "B-03": 4, "A2-05": 8, "A2-10": 9}
 # Le battaglie a meta' scena: prima della battuta k (nell'ordine della scena) si combatte, poi la scena va avanti.
 # In B-03 i Guerrieri della Roccia si battono dopo l'ascolto, prima del ragazzo eugubino (la regia del dilemma D2:
 # «il gruppo esce dall'arco. Battaglia breve con i due Guerrieri»). Nelle altre dove il copione dice «Dopo la
 # vittoria» (o «Al termine»): fino al 21 dicembre 2026 si combatteva dopo l'ultima battuta, e chi giocava leggeva
 # l'esito dello scontro prima di combatterlo (tests/test_storia_v2.py, BattaglieAlLoroPosto, controlla i numeri).
-BATTAGLIA_A_META = {"A1-04": 7, "A1-07": 6, "A1-08": 20, "B-03": 8, "B-04": 7, "A2-05": 8}
+BATTAGLIA_A_META = {"A1-04": 7, "A1-07": 6, "A1-08": 20, "B-03": 8, "B-04": 7, "A2-05": 8, "A2-10": 10}
 # La bandiera (64-127) che una battaglia a meta' scena accende quando e' vinta: non si rigioca. Serve solo dove la
 # legge il gioco; le altre battaglie hanno gia' la loro bandiera della storia, accesa alla fine della scena.
 VINTA_A_META = {"B-03": "GUERRIERI_VINTI"}
@@ -185,7 +195,9 @@ PARLANTI = {"UBALDO": "Ubaldo", "GIORGIO": "Giorgio", "ANTONIO": "Antonio", "GUI
             "RANIERO": "Mastro Raniero", "AGNESE": "Monna Agnese", "FRA' BERNARDO": "Fra' Bernardo",
             "FERITO": "Ferito", "INFILTRATO": "Infiltrato",
             # l'Atto II (07_atto_II.md)
-            "MEO": "Meo", "EREMITA": "Eremita", "VALERIO": "Valerio di Cagli"}
+            "MEO": "Meo", "EREMITA": "Eremita", "VALERIO": "Valerio di Cagli",
+            "RINALDO": "Rinaldo di Valmarcola", "ILARIO": "Ilario", "DON UBERTINO": "Don Ubertino",
+            "DON MARINO": "Don Marino", "CARRETTIERE": "Carrettiere"}
 # Gli NPC d'ambiente (03_npc_ambiente.md) e i mestieri (06_npc_mestieri.md) parlano col loro nome nel cartiglio
 # (prova di Cioti del 5 nov 2026: senza nome le loro battute sembravano frasi del narratore, senza senso).
 PARLANTI.update({
@@ -267,7 +279,10 @@ VEDETTE = [
     {"bandiera": "GUARDIA_CAGLI_2", "area": "CONDOTTO", "posto": (45, 15), "incontro": 7, "da": "A2-04", "fino": "VALERIO_SCONFITTO"},
 ]
 # La strada che si accorcia: finita la scena, con la bandiera, una dissolvenza porta il gruppo sullo spawn dell'area.
-TRASPORTI = [{"scena": "A2-04", "bandiera": "ESULE_PRIGIONIERO", "area": "CONDOTTO", "spawn": 0}]
+TRASPORTI = [{"scena": "A2-04", "bandiera": "ESULE_PRIGIONIERO", "area": "CONDOTTO", "spawn": 0},
+              # l'andata e il ritorno sul carro di Rufino: nessuna scelta, la bandiera e' quella che la scena ha gia' acceso
+              {"scena": "A2-09", "bandiera": "SEGRETO_ANTONIO", "area": "PASSO_SCHEGGIA", "spawn": 0},
+              {"scena": "A2-10", "bandiera": "CORRADO_PRESO", "area": "SAN_MARTINO", "spawn": 3}]
 
 # --- T2, la gola del Bottaccione ------------------------------------------------------------------------------
 # Le scene che partono su una cella dell'area invece che entrando: B-02 sulla prima nebbia dei miasmi («primo
@@ -1523,7 +1538,9 @@ def parte_interni(npc, posti):
             "// I doni: dopo le battute dell'NPC (indice in NPC_AMBIENTE), una volta sola, l'oggetto e il testo.",
             "struct Dono", "{", "    int8_t npc;", "    uint8_t bandiera;", "    uint8_t oggetto;", "    uint8_t quanti;",
             "    testi::TestoId testo;", "};", "",
-            f"inline constexpr int DONI = {len(doni)};", "inline constexpr Dono DONO[DONI] = {"] + doni + ["};", ""]
+            f"inline constexpr int DONI = {len(doni)};", "inline constexpr Dono DONO[DONI] = {"] + doni + ["};", "",
+            "// Il canonico giusto dell'atto II (indice in NPC_AMBIENTE): storia::npc_assente().",
+            f"inline constexpr int NPC_ILARIO = {nomi.index('Canonico')};", ""]
 
 
 def parte_fornaci(posti_guardie):

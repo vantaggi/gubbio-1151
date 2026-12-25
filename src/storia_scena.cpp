@@ -503,8 +503,15 @@ namespace
         int ty;
     };
 
-    Posto posto(const Npc& n)
+    Posto posto(int npc)
     {
+        const Npc& n = GUBBIO_VOCE(NPC_AMBIENTE, npc);
+
+        if(npc_assente(g_game_state, npc))
+        {
+            return { -1, 0, 0 };
+        }
+
         if(n.del_borgo && accesa(g_game_state, Bandiera::BORGO_DENTRO) && fase_npc(g_game_state) != Fase::ULTIMATUM)
         {
             return { int(mondo::AreaId::SANT_ANDREA), n.tx_borgo, n.ty_borgo };
@@ -518,7 +525,7 @@ namespace
     {
         if(indice < NPC)
         {
-            return posto(GUBBIO_VOCE(NPC_AMBIENTE, indice));
+            return posto(indice);
         }
 
         if(indice < NPC + QUEST)
@@ -699,6 +706,8 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
 {
     const Scena& s = GUBBIO_VOCE(SCENA, k);
     BN_LOG("Scena ", s.codice);
+    const int incontro = incontro_della_scena_ora(g_game_state, k);
+    const int cutscene = regia_della_scena(g_game_state, k);
     // il duello gia' incontrato (CORRADO_INCONTRATO): al secondo tentativo niente battute, dritti alla battaglia
     bool salta_le_battute = gia_incontrata(g_game_state, k);
     scegli_il_lato(esplorazione);
@@ -708,19 +717,19 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
         esplorazione->nascondi_etichetta();
     }
 
-    if(s.cutscene && s.regia >= 0)
+    if(s.cutscene && cutscene >= 0)
     {
         // la cutscene del copione di regia; una gia' vista non riparte da sola
-        if(regia::vista(g_game_state, s.regia))
+        if(regia::vista(g_game_state, cutscene))
         {
             BN_LOG("Cutscene ", s.codice, " gia' vista");
         }
         else
         {
-            recita_regia(s.regia, esplorazione, palette_testo, automatica);
+            recita_regia(cutscene, esplorazione, palette_testo, automatica);
         }
     }
-    else if(s.cutscene && s.regia == -2)
+    else if(s.cutscene && cutscene == -2)
     {
         BN_LOG("Cutscene ", s.codice, " dentro la precedente");
     }
@@ -756,25 +765,25 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
 
     attendi(1);
 
-    if(s.battaglia >= 0)
+    if(incontro >= 0)
     {
         // l'incontro e' avvenuto anche se la battaglia si perde: l'uscita del Condotto si chiude (varchi_chiusi)
         all_incontro(g_game_state, k);
 
         if(! battaglia_da_combattere(g_game_state, k))
         {
-            BN_LOG("Battaglia ", int(s.battaglia), " gia' vinta");
+            BN_LOG("Battaglia ", incontro, " gia' vinta");
         }
         else if(automatica && ! battaglia_col_pilota)
         {
-            BN_LOG("Battaglia ", int(s.battaglia), " data per vinta");
+            BN_LOG("Battaglia ", incontro, " data per vinta");
         }
         else if(esplorazione)
         {
             svuota();
             esplorazione->sospendi();
             attendi(1);
-            battaglia::Esito esito = scena_battaglia(s.battaglia, automatica ? 1u : (uint32_t(g_game_state.frames) | 1u),
+            battaglia::Esito esito = scena_battaglia(incontro, automatica ? 1u : (uint32_t(g_game_state.frames) | 1u),
                                                      automatica ? Guida::PILOTA : Guida::GIOCATORE, palette_testo,
                                                      automatica, &g_game_state);
 
@@ -793,7 +802,7 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
                 svuota();
                 esplorazione->sospendi();
                 attendi(1);
-                esito = scena_battaglia(s.battaglia, uint32_t(g_game_state.frames) | 1u, Guida::GIOCATORE, palette_testo,
+                esito = scena_battaglia(incontro, uint32_t(g_game_state.frames) | 1u, Guida::GIOCATORE, palette_testo,
                                         false, &g_game_state);
             }
 
@@ -830,7 +839,7 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
         vinta_a_meta(g_game_state, k);
 
         // lo scontro della scena e' quello sulla mappa: vinto, il nemico non torna
-        int scontro = progressione::scontro_dell_incontro(s.battaglia);
+        int scontro = progressione::scontro_dell_incontro(incontro);
 
         if(scontro >= 0)
         {
@@ -885,14 +894,14 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
         }
     }
 
-    // l'assaggio dell'Atto II finisce qui: lo si dice, e si apre la pagina Salva come dopo i titoli
+    // l'atto II finisce qui: lo si dice, e si apre la pagina Salva come dopo i titoli
     if(ATTO_II && ! fine_prima && accesa(g_game_state, FINE_DEL_GIOCO))
     {
-        BN_LOG("Fine dell'assaggio");
+        BN_LOG("Fine dell'atto II");
 
         if(esplorazione && ! automatica)
         {
-            di_sistema(testi::TestoId::ASSAGGIO_FINE, esplorazione, palette_testo);
+            di_sistema(testi::TestoId::ATTO_II_FINE, esplorazione, palette_testo);
             _apri_salva = true;
         }
     }
@@ -969,7 +978,7 @@ void Storia::_prepara_npc(const Esplorazione& esplorazione)
     {
         const Npc& n = GUBBIO_VOCE(NPC_AMBIENTE, i);
 
-        Posto qui = posto(n);
+        Posto qui = posto(i);
 
         if(qui.area == _area && GUBBIO_VOCE(n.frasi, fase) > 0)
         {
@@ -1355,7 +1364,7 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
     {
         _ultimo_urto = g_game_state.frames;
         di_sistema(e.area == mondo::AreaId::SANT_AGOSTINO ? testi::TestoId::BOTTEGA_SBARRATA :
-                   (duello_in_corso(g_game_state) ? testi::TestoId::CONDOTTO_CHIUSO : testi::TestoId::GROTTA_CHIUSA),
+                   (e.area == mondo::AreaId::CONDOTTO && duello_in_corso(g_game_state) ? testi::TestoId::CONDOTTO_CHIUSO : testi::TestoId::GROTTA_CHIUSA),
                    &esplorazione, palette_testo);
         return true;
     }

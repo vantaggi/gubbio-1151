@@ -40,10 +40,10 @@ VARIANZA_MINIMA, VARIANZA_PASSI = 90, 21
 ROUND_MAX = 40
 
 NEMICO_B, ALLEATO_B, SE_STESSO_B = 0, 1, 2
-NESSUN_EFFETTO, USTIONE, MURO, BASTIONE, DIFESA_SU = range(5)
+NESSUN_EFFETTO, USTIONE, MURO, BASTIONE, DIFESA_SU, RIPARO = range(6)
 DIFESA_SU_PERCENTO = 50
 ATTACCO, MURO_DELLA_FEDE, GIUDIZIO, FENDENTE, BASTIONE_AZZURRO, FUOCO, COLPO_NEMICO, SCUDO_DI_FORGIA, MARTELLO, \
-    PECE_BOLLENTE = range(10)
+    PECE_BOLLENTE, SCUDO_ALTO = range(11)
 # (elemento, bersaglio, effetto, costo, potenza, danno_mistico, perforazione, priorita)
 ABILITA = [
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 0, 100, 0, 0, 0),
@@ -56,6 +56,7 @@ ABILITA = [
     (NESSUNO, SE_STESSO_B, DIFESA_SU, 0, 0, 0, 0, 6),
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 0, 220, 0, 25, -4),
     (FIAMMA, NEMICO_B, USTIONE, 0, 0, 30, 0, 0),
+    (NESSUNO, SE_STESSO_B, RIPARO, 0, 0, 0, 0, 20),
 ]
 EROI, UBALDO, GIORGIO, ANTONIO = 3, 0, 1, 2
 # (pv, fervore, attacco, difesa, mistico, resistenza, velocita, scudo, debolezza, resiste)
@@ -82,9 +83,12 @@ REGOLE = [
     (SEMPRE, 0, RIPETIBILE, COLPO_NEMICO, MENO_DIFESA, 0),
     (ROUND_DISPARI, 0, UNA_PER_ROUND, PECE_BOLLENTE, MENO_PV, 0),
     (SEMPRE, 0, RIPETIBILE, COLPO_NEMICO, MENO_DIFESA, 0),
+    (ROUND_DISPARI, 0, UNA_PER_ROUND, SCUDO_ALTO, SE_STESSO, 0),
+    (ROUND_PARI, 0, UNA_PER_ROUND, MARTELLO, EROE, GIORGIO),
+    (SEMPRE, 0, RIPETIBILE, COLPO_NEMICO, MENO_DIFESA, 0),
 ]
-SCRIPT_MOB, SCRIPT_SPIA, SCRIPT_CORRADO, SCRIPT_VALERIO = range(4)
-SCRIPT = [(0, 1), (1, 1), (2, 3), (5, 2)]
+SCRIPT_MOB, SCRIPT_SPIA, SCRIPT_CORRADO, SCRIPT_VALERIO, SCRIPT_CORRADO_RIFATTO = range(5)
+SCRIPT = [(0, 1), (1, 1), (2, 3), (5, 2), (7, 3)]
 # (statistiche, azioni per turno, immune al taglio, script)
 NEMICI = [
     ((228, 0, 45, 40, 8, 20, 26, 2, FIAMMA, NESSUNO), 1, False, SCRIPT_MOB),
@@ -95,16 +99,17 @@ NEMICI = [
     ((520, 0, 60, 62, 10, 22, 24, 3, FIAMMA, FISICO), 1, False, SCRIPT_MOB),
     ((300, 0, 56, 36, 16, 28, 46, 3, FEDE, NESSUNO), 1, False, SCRIPT_SPIA),
     ((2000, 0, 145, 48, 75, 60, 34, 4, FEDE, NESSUNO), 2, False, SCRIPT_VALERIO),
+    ((2000, 0, 120, 66, 20, 40, 24, 4, FIAMMA, FISICO), 2, True, SCRIPT_CORRADO_RIFATTO),
 ]
 NEMICI_MAX = 6
-INCONTRO = [[0, 0, 1], [3, 3, 3], [2], [4, 4], [5, 5], [5], [6, 3, 3], [1, 1], [1, 1]]
+INCONTRO = [[0, 0, 1], [3, 3, 3], [2], [4, 4], [5, 5], [5], [6, 3, 3], [1, 1], [1, 1], [5, 5], [8]]
 # Gli incontri a ondate: la prima e' quella di INCONTRO, le altre in fila (Incontro::seguono). Nell'Atto I nessuno.
-ONDATE = {8: [[7]]}
+ONDATE = {8: [[7]], 9: [[8]]}
 # Lo scontro finto a tre ondate di battaglia_dati.h (INCONTRO_DI_PROVA): fuori da INCONTRO, nel gioco non c'e'.
 INCONTRO_DI_PROVA = [[0], [0, 3, 0], [1, 3]]
 NOMI_INCONTRI = ["Pattuglia perugina", "Imboscata agli Stradoni", "Duello con Corrado", "Il rito della Basilica",
                  "Guerrieri della Roccia", "Guardia della fornace", "L'infiltrato delle Logge",
-                 "Balestrieri di Cagli", "Valerio di Cagli"]
+                 "Balestrieri di Cagli", "Valerio di Cagli", "I mangani al passo", "Corrado al passo"]
 
 (HIT, SHIELD_BREAK, BARRIER_ABSORB, GUARD_REDIRECT, FERVOR_GAIN, BURN_TICK, DEFEAT, BARRIER_UP, GUARD_UP,
  CHARGE, BREAK_SKIP, IMMUNE, FERVOR_SPEND, DEF_UP) = range(14)
@@ -435,6 +440,10 @@ class Battaglia:
             attore.difesa_bonus = DIFESA_SU_PERCENTO
             self.emetti(DEF_UP, an, slot, an, slot, DIFESA_SU_PERCENTO, attore.pv)
             return
+        if ab[2] == RIPARO:
+            attore.guardia = 1          # al riparo fino alla fine del round: il fuoco non lo accende
+            self.emetti(GUARD_UP, an, slot, an, slot, 1, attore.pv)
+            return
         if ab[2] == BASTIONE:
             attore.guardia = DURATA_GUARDIA + boost
             self.emetti(GUARD_UP, False, slot, False, slot, attore.guardia, attore.pv)
@@ -507,7 +516,7 @@ class Battaglia:
         if not lato_nemico and slot == GIORGIO and elemento == FISICO and b.vivo():
             b.fervore = min(b.fervore_max, b.fervore + FERVORE_GIORGIO_COLPITO)
             self.emetti(FERVOR_GAIN, an, a_slot, False, slot, FERVORE_GIORGIO_COLPITO, b.fervore)
-        if effetto == USTIONE and b.vivo():
+        if effetto == USTIONE and b.vivo() and not (b.nemico and b.guardia > 0):
             b.ustione_cariche = min(USTIONE_CARICHE_MAX, b.ustione_cariche + 1)
             b.ustione_danno = max(1, idiv(attore.mistico * USTIONE_PERCENTO_MISTICO, 100))
             b.ustione_turni = DURATA_USTIONE

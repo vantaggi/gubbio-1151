@@ -17,6 +17,7 @@ AREA_GOLA_ARCO            | AREA | L'arco del contrafforte
 AREA_CONDOTTO             | AREA | Il Condotto
 AREA_GROTTE_EREMITI       | AREA | Le grotte degli eremiti
 AREA_GROTTA_PECE          | AREA | La grotta della pece
+AREA_PASSO_SCHEGGIA       | AREA | Il passo della Scheggia
 AREA_MONTE_INGINO         | AREA | Monte Ingino
 AREA_LARGO_BARGELLO       | AREA | Largo del Bargello
 AREA_VIA_DEI_CONSOLI      | AREA | Via dei Consoli

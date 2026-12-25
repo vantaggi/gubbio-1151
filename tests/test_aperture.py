@@ -176,7 +176,7 @@ def ingombri_della_stanza(fare):
     return rec
 
 
-GROTTE = ("grotte_eremiti", "grotta_pece")
+GROTTE = ("grotte_eremiti", "grotta_pece", "passo_scheggia")
 
 
 class PareteDegliInterni(unittest.TestCase):

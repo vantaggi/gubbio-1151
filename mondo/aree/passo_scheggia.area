@@ -1,0 +1,40 @@
+# GENERATO da tools/pittore_interni.py --aree: non modificare a mano (la stanza e' scritta li').
+# Il passo della Scheggia, sopra la gola (A2-10): la strada fra due pareti di roccia, i tre carri di Nocera coi
+# mangani, i muli, le fiaccole. Variante «bruciato», dopo lo scontro: i carri neri, i muli andati.
+id passo_scheggia
+etichetta AREA_PASSO_SCHEGGIA
+dimensioni 38 26
+monte basso
+interno
+riferimento 19 13
+fattore 0.73
+spawn 0 19 19
+spawn 1 19 19
+uscita A grotta_pece 1
+griglia
+######################################
+######################################
+######################################
+######################################
+######################################
+######################################
+######################################
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LL##########LL########LL##########LL#
+#LL##########LL########LL##########LL#
+#LL########LLLL########LLLL########LL#
+#LL########LLLL########LLLL########LL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#####LLLLLLLLLLLLLLLLLL####LLLL####LL#
+#####LLLLLLLLLLLLLLLLLL####LLLL####LL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLL##LLLLLLLLLLLLLLLL##LLLLLL###
+#LLLLLLLL##LLLLLLLLLLLLLLLL##LLLLLL###
+###LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+###LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLL##LLLLLLLLLLLLLLLLLLLLLLLL##LL###
+#LLLL##LLLLLLLLLLLLLLLLLLLLLLLL##LL###
+#################AAAA#################

@@ -16,6 +16,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Ciaccio**, possidente e arciere. Luogo: sulle mura sopra la postierla. Figura: soldato con l'arco lungo. Con «Giustizia agli esuli» (D4) la sua battuta amara è in piazza, dentro E-01 (`02_bottaccione_epilogo.md`), e la riprende nel MATTINO.
 
+- ASSEDIO (se CORRADO_PRESO): CIACCIO: Nove frecce, stanotte. La decima l'ho tenuta: è per il giorno della vigna.
 - ASSEDIO: CIACCIO: Da quassù vedo la mia vigna, cavaliere. Ogni giorno ne vedo un po' meno.
 - MATTINO (se GIUSTIZIA_OFFERTA): CIACCIO: Un giudizio per i Valmarcola non mi va giù. Ma l'arco resta dalla vostra parte.
 - MATTINO: CIACCIO: Le chiavi non le abbiamo date. Per la vigna si vedrà: adesso dormo, con l'arco vicino.
@@ -77,6 +78,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Febo**, costruttore di congegni e tamburino. Luogo: ai piedi del campanile di San Pietro. Figura: soldato col tamburo.
 
+- ASSEDIO (se ATTO_II_COMPLETATO): FEBO: Un colpo vuol dire tutto bene, due vuol dire sasso. Adesso li so fare tutti e due.
 - ASSEDIO: FEBO: Di notte batto piano sul tamburo. Un colpo: tutto bene. Due non li ho ancora dati.
 - MATTINO: FEBO: Il Campanone ha chiamato e San Pietro ha risposto. Avevo dato la mia parola.
 - NOTTE: FEBO: All'alba, se il Campanone chiama, San Pietro risponde. Parola.
@@ -85,6 +87,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Giambono**, cavatore e balestriere. Luogo: sulle mura di San Pietro. Figura: soldato con la balestra. Nota: la battuta del DIGIUNO imposta `INDIZIO_ROCCIA`.
 
+- ASSEDIO (se ATTO_II_COMPLETATO): GIAMBONO: Ha fatto «toc». Se faceva «crac» era un altro discorso. È calcare buono, monsignore.
 - ASSEDIO (se VALERIO_SCONFITTO): GIAMBONO: Il fumo giallo non c'è più, e la grotta è ancora in piedi. È roccia buona, l'ho sempre detto.
 - ASSEDIO: GIAMBONO: Dalle grotte sopra la gola esce un fumo giallo. La roccia non fuma: lassù c'è qualcuno.
 - MATTINO: GIAMBONO: Cecco dice che l'araldo lo prendeva da lontano. Io lo prendevo da più lontano.
@@ -94,6 +97,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Ricciardo**, interprete dell'abate. Luogo: chiostro dell'abbazia di San Pietro. Figura: mercante con tavoletta di cera e stilo. Nota: una qualunque sua battuta imposta `RICCIARDO_ASCOLTATO`.
 
+- ASSEDIO (se CORRADO_PRESO): RICCIARDO: Nel campo adesso parlano piano. Quando i soldati parlano piano, i conti non tornano.
 - ASSEDIO: RICCIARDO: Di notte ascolto il campo. Sento Perugia, sento Spoleto. E due che parlano come voi.
 - MATTINO: RICCIARDO: L'araldo ha detto una parola sola, andando via. Quella, monsignore, non ve la traduco.
 - NOTTE: RICCIARDO: La Rosa d'Argento ce la donò Perugia, in un anno di pace. L'abate se lo ricorda.
@@ -131,6 +135,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Valeriana**, guardia di ronda del borgo, fidanzata di Renzo. Luogo: strada verso Porta Romana. Figura: popolana con lanterna e bastone.
 
+- ASSEDIO (se ILARIO_SCOPERTO): VALERIANA: Di notte lo salutavo, e lui salutava me. La lanterna, adesso, la tengo scoperta.
+- ASSEDIO (se RINALDO_INCONTRATO): VALERIANA: Il canonico di quella notte? Lucerna bassa e passo svelto. Un vecchio, per me, non era.
 - ASSEDIO: VALERIANA: Faccio la ronda con la lanterna coperta. Così vedo prima io chi gira al buio.
 - MATTINO: VALERIANA: Giro finito, lanterna spenta. Renzo scrive ancora: qualcuno gli dica che è giorno.
 - NOTTE: VALERIANA: Stanotte ho visto un canonico andare verso il monte, da solo. A quest'ora, che ci fa?
@@ -139,6 +145,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Ragnetto**, lavorante della calcara. Luogo: la calcara (edificio nuovo). Figura: soldato senza elmo, braccia nude, trave in spalla.
 
+- ASSEDIO (se SEGRETO_ANTONIO): RAGNETTO: Stamattina hanno lasciato un ciocco di legna davanti alla porta di Antonio. Senza dire chi.
 - ASSEDIO: RAGNETTO: Chi bolle la pece si brucia le mani anche lui. Lo so io, che lavoro con la calce.
 - MATTINO: RAGNETTO: Questa trave la porto dove serve. Dopo una notte così, le braccia non le sento più.
 - NOTTE (se BORGO_FUORI): RAGNETTO: Il fuoco ha preso la calcara. La calce no: quella non brucia, è già bruciata.
@@ -162,6 +169,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Milia**, miniatrice del capitolo dei canonici, sorella di Ciotto e di Michelino (Milena, sorella di Cioti, studia storia dell'arte: aggiunta da Cioti il 4 nov 2026). Luogo: davanti alla casa dei canonici, dove c'è lo scrittoio. Figura: bassa, mora, capelli lunghi, la tavoletta e il pennello; porta le «pietre da leggere», due lenti di berillo che le ha molato il fratello (gli occhiali veri arriveranno un secolo dopo: qui sono un'invenzione di Michelino, scelta di gioco).
 
+- ASSEDIO (se ILARIO_SCOPERTO): MILIA: Nel registro non si raschia più. Se un nome cambia, scrivo quello nuovo accanto al vecchio.
 - ASSEDIO: MILIA: Il nero lo compro sempre a caro prezzo. Oggi bastava intingere il pennello nel fosso.
 - MATTINO: MILIA: Il drappo l'ho già disegnato. Per quel rosso finirò tutto il vermiglio.
 - NOTTE: MILIA: Nell'angolo del foglio ho dipinto il monte con tre lumi. Piccoli, ma chi guarda li vede.
@@ -202,6 +210,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Gabrione**, speziale, ritrae tutto a carboncino. Luogo: spezieria e ospizio (edificio nuovo). Figura: figura nuova: una testa più alta, pelata, carboncino in mano.
 
+- ASSEDIO (se ILARIO_SCOPERTO): GABRIONE: Il canonico del ritratto era lui. Gli ho rifatto i sandali: adesso sono solo sandali.
+- ASSEDIO (se RINALDO_INCONTRATO): GABRIONE: Quel canonico? Ho finito il carboncino sui sandali. Neri così ne ho visti solo ai vostri.
 - ASSEDIO (se VALERIO_SCONFITTO): GABRIONE: Aceto, miele e malva, tiepido. La scrivo col nome di chi l'ha data: è giusto così.
 - ASSEDIO: GABRIONE: Ho ritratto il fosso. Un foglio tutto nero: mai finito un disegno così in fretta.
 - MATTINO: GABRIONE: Stamattina ho finito il carboncino. Avevano tutti una faccia da ritratto.
@@ -267,6 +277,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Mastro Rufino**, carradore: costruisce e prepara i carri da corsa e da traino. Luogo: bottega del carradore (edificio nuovo). Figura: mercante con una ruota cerchiata di ferro. Nota: la battuta del DIGIUNO imposta `RUFINO_ASCOLTATO`.
 
+- ASSEDIO (se CORRADO_PRESO): RUFINO: Dal passo a Porta Metauro senza toccare il freno. Non ce l'ho mai messo, il freno.
 - ASSEDIO (se VALERIO_SCONFITTO): RUFINO: I carri di Cagli sono ripassati, verso casa. Botti vuote: si sente dalle ruote.
 - ASSEDIO: RUFINO: Di notte passano carri su per la gola, carichi di botti. Vanno piano: sono piene.
 - MATTINO: RUFINO: L'araldo è scappato a cavallo. Con un carro dei miei sarebbe già a Perugia.

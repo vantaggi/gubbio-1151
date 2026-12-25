@@ -19,7 +19,7 @@ struct Cartello
     testi::TestoId oltre;
 };
 
-inline constexpr int CARTELLI = 66;
+inline constexpr int CARTELLI = 68;
 inline constexpr Cartello CARTELLO[CARTELLI] = {
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), int8_t(mondo::AreaId::VIA_DEI_CONSOLI), testi::TestoId::CARTELLO_PIAZZA_GRANDE_VIA_DEI_CONSOLI },
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), testi::TestoId::CARTELLO_PIAZZA_GRANDE_VIA_XX_SETTEMBRE },
@@ -87,6 +87,8 @@ inline constexpr Cartello CARTELLO[CARTELLI] = {
     { int8_t(mondo::AreaId::GROTTE_EREMITI), int8_t(mondo::AreaId::CONDOTTO), testi::TestoId::CARTELLO_GROTTE_EREMITI_CONDOTTO },
     { int8_t(mondo::AreaId::GROTTE_EREMITI), int8_t(mondo::AreaId::GROTTA_PECE), testi::TestoId::CARTELLO_GROTTE_EREMITI_GROTTA_PECE },
     { int8_t(mondo::AreaId::GROTTA_PECE), int8_t(mondo::AreaId::GROTTE_EREMITI), testi::TestoId::CARTELLO_GROTTA_PECE_GROTTE_EREMITI },
+    { int8_t(mondo::AreaId::GROTTA_PECE), int8_t(mondo::AreaId::PASSO_SCHEGGIA), testi::TestoId::CARTELLO_GROTTA_PECE_PASSO_SCHEGGIA },
+    { int8_t(mondo::AreaId::PASSO_SCHEGGIA), int8_t(mondo::AreaId::GROTTA_PECE), testi::TestoId::CARTELLO_PASSO_SCHEGGIA_GROTTA_PECE },
 };
 
 }

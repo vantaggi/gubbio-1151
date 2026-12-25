@@ -1,0 +1,6 @@
+# C3 Presentazione di Rinaldo di Valmarcola (atto II, A2-06): entra dopo che Ubaldo lo riconosce. Fermo immagine in
+# controluce col cartiglio del nome, poi la luce: le mani vuote, la torre sul mantello.
+cutscene C3R | Presentazione di Rinaldo di Valmarcola
+inquadratura 3.5 | ritratto_rinaldo_sfondo ritratto_rinaldo_ombra | 0 | entra
+narratore R_C3_RINALDO
+inquadratura 2 | ritratto_rinaldo_sfondo ritratto_rinaldo_luce | 0 | lampo

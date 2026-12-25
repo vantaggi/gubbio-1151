@@ -27,6 +27,8 @@ BATT_FORNACE              | DIALOGO | Guardia della fornace
 BATT_INFILTRATO           | DIALOGO | L'infiltrato delle Logge
 BATT_CAGLI                | DIALOGO | Balestrieri di Cagli
 BATT_VALERIO              | DIALOGO | Valerio di Cagli
+BATT_PASSO                | DIALOGO | I mangani al passo
+BATT_PASSO_CORRADO        | DIALOGO | Corrado al passo
 BATT_SCEGLI               | DIALOGO | Su e giù per scegliere, A per confermare.
 BATT_SALE_UBALDO          | DIALOGO | Ubaldo sale di livello!
 BATT_SALE_GIORGIO         | DIALOGO | Giorgio sale di livello!
@@ -54,6 +56,7 @@ BATT_D_BISCOTTI           | SCHEDA  | Un alleato li mangia e smette di bruciare.
 BATT_N_DEBOLE             | SCHEDA  | Il suo punto debole: danno più alto!
 BATT_N_RESISTE            | SCHEDA  | Resiste a questo colpo: danno dimezzato.
 BATT_N_IMMUNE             | SCHEDA  | Questo colpo non lo scalfisce.
+BATT_N_RIPARO             | SCHEDA  | Si ripara: il fuoco non lo accenderà.
 BATT_N_FERVORE            | SCHEDA  | Il Fervore non basta per questa mossa.
 BATT_N_NONUSA             | SCHEDA  | Ora non si può usare.
 # le etichette dei numeri della scheda

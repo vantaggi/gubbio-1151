@@ -493,10 +493,35 @@ def figure_della_storia(t):
     t.ellisse(cx, cy, r - 4, r - 4, V_BIANCO)
 
 
+def vetro_del_passo(t, accompagnato):
+    """Il secondo vetro, in basso nella lancetta sinistra: il fuoco fra le rocce del passo e, sotto, il canonico in
+    ginocchio; accompagnato, il vescovo in piedi dietro di lui con la mano sulla sua spalla."""
+    vx, vy, vw, vh = 84, 70, 32, 30
+    t.rett(vx, vy, vw, vh, V_BLU)
+    t.trapezio(vx + 5, vy, vy + 13, 4, 10, V_PIETRA)              # le due rocce e il fuoco in mezzo
+    t.trapezio(vx + 27, vy, vy + 13, 4, 10, V_PIETRA)
+    t.ellisse(vx + 16, vy + 8, 5, 6, V_ROSSO)
+    t.ellisse(vx + 16, vy + 9, 3, 4, V_ORO)
+    t.rett(vx + 10, vy + 13, 12, 2, V_LEGNO)
+    t.rett(vx, vy + vh - 3, vw, 3, V_VERDE)
+    kx = vx + 18 if accompagnato else vx + 15
+    t.rett(kx - 2, vy + 20, 6, 7, V_GRIGIO)                       # il canonico: il busto, le gambe piegate, il capo
+    t.rett(kx - 5, vy + 24, 6, 3, V_GRIGIO)
+    t.rett(kx - 1, vy + 16, 4, 4, V_PELLE)
+    t.rett(kx + 4, vy + 21, 3, 2, V_PELLE)                        # le mani giunte
+    if accompagnato:
+        bx = vx + 7
+        t.rett(bx - 2, vy + 16, 6, 11, V_BIANCO)
+        t.rett(bx - 1, vy + 12, 4, 4, V_PELLE)
+        t.trapezio(bx + 1, vy + 8, vy + 12, 1, 4, V_ORO)
+        t.rett(bx + 4, vy + 19, kx - bx - 6, 2, V_BIANCO)         # il braccio teso fino alla spalla
+        t.rett(bx, vy + 18, 2, 8, V_ORO)
+
+
 def vetrata_disegno(vetri):
     """La bifora gotica nell'interno buio della Basilica: i pilastri e l'arco appena accennati, la luce
     che entra di sbieco, la cornice di pietra, i piombi neri. vetri: "chiari" (il prologo), "uno" (un
-    solo vetro ha preso colore, l'epilogo), "storia" (la vetrata come la si vede oggi)."""
+    solo vetro ha preso colore, l'epilogo), "due" e "due_solo" (la fine dell'atto II), "storia" (la vetrata come la si vede oggi)."""
     t = Tela(W, H, V_BUIO)
     # il muro di fondo in penombra, a conci (F2): lontano dalla finestra solo il filo dei conci sul buio,
     # vicino i conci prendono la luce che entra (il tono piu' scuro della pietra, il filo chiaro in alto e
@@ -558,7 +583,7 @@ def vetrata_disegno(vetri):
                 if nel_vetro(x, y):
                     luce = (x - 82) + (y - 30) // 2 < 40
                     t.punto(x, y, V_CHIARO_L if luce and (x + y) % 3 else V_CHIARO)
-        if vetri == "uno":
+        if vetri != "chiari":
             # il vetro del Bottaccione, in basso nella lancetta destra: il gigante di ferro sopra gli
             # archi dell'acquedotto, sotto tre uomini coi ceri
             vx, vy, vw, vh = 124, 74, 32, 26
@@ -571,6 +596,8 @@ def vetrata_disegno(vetri):
                 t.rett(vx + 4 + k * 10, vy + vh - 4, 3, 4, V_ROSSO)
                 t.punto(vx + 5 + k * 10, vy + vh - 5, V_ORO)
             t.rett(vx, vy + vh - 2, vw, 2, V_VERDE)
+        if vetri in ("due", "due_solo"):
+            vetro_del_passo(t, vetri == "due")
     # i piombi: lungo i bordi fra un colore e l'altro, piu' le traverse di ferro ogni 12 px e, nei vetri
     # chiari, i montanti ogni 9 px
     vetro = [[nel_vetro(x, y) for x in range(W)] for y in range(QUADRO)]
@@ -606,6 +633,16 @@ def vetrata(momento):
     """La vetrata della Basilica: nel prologo (giorno) i vetri tutti chiari, all'epilogo (alba) uno solo
     ha preso colore."""
     return vetrata_disegno("uno" if momento == "alba" else "chiari"), PALETTE_VETRATA, False
+
+
+def vetrata_due(momento):
+    """Alla fine dell'atto II i vetri colorati sono due; nel secondo una mano sulla spalla del canonico."""
+    return vetrata_disegno("due"), PALETTE_VETRATA, False
+
+
+def vetrata_due_solo(momento):
+    """Lo stesso, ma il canonico in ginocchio e' solo (D6: giudicato dai consoli)."""
+    return vetrata_disegno("due_solo"), PALETTE_VETRATA, False
 
 
 def vetrata_storia(momento):
@@ -809,7 +846,8 @@ def pergamena_nomi2(momento):
     return pergamena_con(["R_P_02_01", "R_P_02_02"]), PALETTE_PERGAMENA, False
 
 
-PITTORI.update({"vetrata": vetrata, "vetrata_storia": vetrata_storia, "pergamena": pergamena,
+PITTORI.update({"vetrata": vetrata, "vetrata_due": vetrata_due, "vetrata_due_solo": vetrata_due_solo,
+                 "vetrata_storia": vetrata_storia, "pergamena": pergamena,
                 "pergamena_nomi1": pergamena_nomi1, "pergamena_nomi2": pergamena_nomi2})
 
 # i piani di C2, Le undici bandiere (tools/pittore_c2.py); i fanti hanno il passo (due pose)
@@ -837,6 +875,10 @@ import pittore_c7 as C7  # noqa: E402
 PITTORI.update(C5.PITTORI)
 PITTORI.update(C6.PITTORI)
 PITTORI.update(C7.PITTORI)
+# i piani di C11, il primo sasso (atto II, tools/pittore_c11.py)
+import pittore_c11 as C11  # noqa: E402
+
+PITTORI.update(C11.PITTORI)
 CON_PASSO = C2.CON_PASSO | C5.CON_PASSO | C6.CON_PASSO
 # i piani di notte dove la luce della scena e' piu' di un fuoco: la navata coi Ceri accesi, la brocca alla
 # luce delle candele, la visione nel vetro (ferro, rosso e oro accesi)

@@ -34,6 +34,7 @@ enum class Nota : uint8_t
     DEBOLE,         // il suo punto debole: danno x1,5 e il suo scudo cede
     RESISTE,        // danno dimezzato
     IMMUNE,         // il ferro non lo scalfisce (Corrado non ustionato)
+    RIPARO,         // il fuoco lo ferisce ma non lo accende: in questo round si ripara (Corrado al passo)
 };
 
 // Gli oggetti che si usano in battaglia, nell'ordine del menu.
@@ -138,6 +139,27 @@ struct Scheda
     bool a_tutti = false;       // la Suprema: lo stesso colpo su ogni nemico (il numero e' quello sul primo)
 };
 
+// Il nemico si riparera' nel round che sta per cominciare: lo dice il suo script, che va a round pari e dispari.
+[[nodiscard]] constexpr bool sta_per_ripararsi(const Unita& u)
+{
+    if(! u.nemico || u.rotto > 0)
+    {
+        return false;
+    }
+
+    const Script& script = SCRIPT[u.script];
+
+    for(int r = script.prima; r < script.prima + script.quante; ++r)
+    {
+        if(ABILITA[int(REGOLE[r].abilita)].effetto == Effetto::RIPARO)
+        {
+            return u.ia_round % 2 == 0;     // i round si contano da 1: il prossimo e' dispari (Condizione::ROUND_DISPARI)
+        }
+    }
+
+    return false;
+}
+
 // L'anteprima di un colpo su un nemico: il danno senza varianza e la nota.
 [[nodiscard]] constexpr Scheda anteprima_colpo(const Unita& attore, const Unita& bersaglio, AbilitaId a, int boost)
 {
@@ -155,7 +177,8 @@ struct Scheda
 
     s.valore = calcola_danno(attore, bersaglio, abilita, boost) * BOOST_COLPI[boost];
     int m = moltiplicatore(bersaglio, abilita.elemento);
-    s.nota = m > ELEMENTO_NEUTRO ? Nota::DEBOLE : (m < ELEMENTO_NEUTRO ? Nota::RESISTE : Nota::NESSUNA);
+    s.nota = abilita.effetto == Effetto::USTIONE && sta_per_ripararsi(bersaglio) ? Nota::RIPARO :
+             m > ELEMENTO_NEUTRO ? Nota::DEBOLE : (m < ELEMENTO_NEUTRO ? Nota::RESISTE : Nota::NESSUNA);
     return s;
 }
 

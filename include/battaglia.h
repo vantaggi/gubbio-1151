@@ -128,7 +128,7 @@ struct Unita
     int ustione_cariche = 0;
     int ustione_danno = 0;
     int ustione_turni = 0;
-    int guardia = 0;
+    int guardia = 0;            // round di Bastione (Giorgio) o di riparo (un nemico) rimasti
     int azioni = 1;
     int difesa_bonus = 0;       // percento in piu' (Scudo di Forgia)
     int script = 0;
@@ -146,6 +146,12 @@ struct Unita
     [[nodiscard]] constexpr bool vivo() const
     {
         return pv > 0;
+    }
+
+    // Dietro lo scudo (Corrado al passo): il fuoco ferisce ma non accende.
+    [[nodiscard]] constexpr bool al_riparo() const
+    {
+        return nemico && guardia > 0;
     }
 
     [[nodiscard]] constexpr int difesa_effettiva() const
@@ -934,6 +940,14 @@ private:
             return;
         }
 
+        // al riparo fino alla fine del round: la guardia di un nemico vuol dire solo questo
+        if(abilita.effetto == Effetto::RIPARO)
+        {
+            attore.guardia = 1;
+            emetti(EventKind::GUARD_UP, azione.nemico, azione.slot, azione.nemico, azione.slot, 1, attore.pv);
+            return;
+        }
+
         if(abilita.effetto == Effetto::BASTIONE)
         {
             attore.guardia = DURATA_GUARDIA + c.boost;
@@ -1080,7 +1094,7 @@ private:
             emetti(EventKind::FERVOR_GAIN, azione.nemico, azione.slot, false, slot, FERVORE_GIORGIO_COLPITO, bersaglio.fervore);
         }
 
-        if(abilita.effetto == Effetto::USTIONE && bersaglio.vivo())
+        if(abilita.effetto == Effetto::USTIONE && bersaglio.vivo() && ! bersaglio.al_riparo())
         {
             if(bersaglio.ustione_cariche < USTIONE_CARICHE_MAX)
             {

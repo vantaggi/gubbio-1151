@@ -26,7 +26,7 @@ SUOLO = 100
 
 # il nome nel cartiglio: quello del copione (PARLANTI di tools/genera_storia.py)
 NOMI = {"ubaldo": "Ubaldo", "giorgio": "Giorgio", "antonio": "Antonio", "corrado": "Corrado di Spoleto",
-        "valerio": "Valerio di Cagli"}
+        "valerio": "Valerio di Cagli", "rinaldo": "Rinaldo di Valmarcola"}
 
 
 def bagliore(t):
@@ -166,6 +166,10 @@ def ritratto_valerio(momento):
     return ritratto("valerio"), PALETTE_RITRATTO, False
 
 
+def ritratto_rinaldo(momento):
+    return ritratto("rinaldo"), PALETTE_RITRATTO, False
+
+
 # --- la luce (pezzo SAG): dopo la sagoma, lo stacco sul protagonista vero, a colori -----------------
 # Cioti (4 nov 2026): le cutscene sono belle ma i protagonisti non si vedono mai. Dopo il controluce
 # un secondo fermo immagine: lo stesso bagliore, il cartiglio, e davanti la figura a colori, la stessa
@@ -182,7 +186,7 @@ def sfondo_luce(chi):
 
 
 # Giorgio con la spada levata, Antonio con la fiamma in mano e il maialino ai piedi, Ubaldo col pastorale
-GESTO = {"ubaldo": {}, "giorgio": {"spada_levata": True}, "antonio": {"fiamma": True}, "valerio": {}}
+GESTO = {"ubaldo": {}, "giorgio": {"spada_levata": True}, "antonio": {"fiamma": True}, "valerio": {}, "rinaldo": {}}
 
 
 def maialino(t, x0, y0, indici):
@@ -253,8 +257,8 @@ def luce(chi):
 
 PITTORI = {"ritratto_ubaldo": ritratto_ubaldo, "ritratto_giorgio": ritratto_giorgio,
            "ritratto_antonio": ritratto_antonio, "ritratto_corrado": ritratto_corrado,
-           "ritratto_valerio": ritratto_valerio}
-for _chi in ("ubaldo", "giorgio", "antonio", "valerio"):
+           "ritratto_valerio": ritratto_valerio, "ritratto_rinaldo": ritratto_rinaldo}
+for _chi in ("ubaldo", "giorgio", "antonio", "valerio", "rinaldo"):
     PITTORI.update(luce(_chi))
 
 

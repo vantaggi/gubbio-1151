@@ -12,31 +12,31 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Numeri
 
-- 106 file: 90 scritti a mano (27572 righe), 16 generati (78083 righe).
+- 106 file: 90 scritti a mano (27740 righe), 16 generati (86553 righe).
 - 293 include fra file del progetto.
 - 39 asset, 39 usati.
-- 27 aree, 8 interni con una sola porta; 66 varchi.
+- 28 aree, 8 interni con una sola porta; 68 varchi.
 
 ## Header generati e il loro script
 
 | Header | Generato da | Righe |
 | :-- | :-- | --: |
-| `include/battaglia_attese.h` | `tools/battaglia_mirror.py` | 1345 |
-| `include/battaglia_grafica.h` | `tools/genera_battaglia.py` | 5086 |
-| `include/cartelli.h` | `tools/genera_cartelli.py` | 94 |
-| `include/colonna_sonora.h` | `tools/genera_colonna_sonora.py` | 301 |
+| `include/battaglia_attese.h` | `tools/battaglia_mirror.py` | 1545 |
+| `include/battaglia_grafica.h` | `tools/genera_battaglia.py` | 5671 |
+| `include/cartelli.h` | `tools/genera_cartelli.py` | 96 |
+| `include/colonna_sonora.h` | `tools/genera_colonna_sonora.py` | 310 |
 | `include/compagni.h` | `tools/sagome_compagni.py` | 428 |
 | `include/folla.h` | `tools/genera_folla.py` | 1365 |
-| `include/mondo.h` | `tools/genera_mondo.py` | 20430 |
-| `include/regia.h` | `tools/genera_regia.py` | 23413 |
+| `include/mondo.h` | `tools/genera_mondo.py` | 21789 |
+| `include/regia.h` | `tools/genera_regia.py` | 25474 |
 | `include/stile/cornice.h` | `stile/esporta_cpp.py` | 77 |
 | `include/stile/font.h` | `stile/esporta_cpp.py` | 169 |
 | `include/stile/icone_menu.h` | `tools/genera_icone_menu.py` | 101 |
 | `include/stile/mappa_menu.h` | `tools/genera_mappa_menu.py` | 534 |
 | `include/stile/palette.h` | `stile/esporta_cpp.py` | 45 |
 | `include/stile/pose.h` | `stile/esporta_cpp.py` | 80 |
-| `include/storia.h` | `tools/genera_storia.py` | 3997 |
-| `include/testi.h` | `tools/genera_testi.py` | 20618 |
+| `include/storia.h` | `tools/genera_storia.py` | 4340 |
+| `include/testi.h` | `tools/genera_testi.py` | 24529 |
 
 ## Gli header piu' inclusi
 
@@ -59,12 +59,12 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Candidati da dividere (avvisi)
 
-- include/battaglia.h: 1162 righe scritte a mano
-- include/storia_logica.h: 1413 righe scritte a mano
+- include/battaglia.h: 1176 righe scritte a mano
+- include/storia_logica.h: 1450 righe scritte a mano
 - src/esplorazione.cpp: 1588 righe scritte a mano
 - src/main.cpp: include 17 moduli del progetto
-- src/scena_battaglia.cpp: 1879 righe scritte a mano
+- src/scena_battaglia.cpp: 1883 righe scritte a mano
 - src/scena_battaglia.cpp: include 14 moduli del progetto
-- src/storia_scena.cpp: 1928 righe scritte a mano
+- src/storia_scena.cpp: 1937 righe scritte a mano
 - src/storia_scena.cpp: include 21 moduli del progetto
 - src/titolo.cpp: include 14 moduli del progetto

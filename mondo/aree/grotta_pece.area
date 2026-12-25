@@ -1,6 +1,6 @@
 # GENERATO da tools/pittore_interni.py --aree: non modificare a mano (la stanza e' scritta li').
 # La grotta grande, dove Valerio di Cagli cuoce la pece (A2-05): tre calderoni, le botti, il tavolo coi conti e la
-# canaletta di assi che la porta al fosso.
+# canaletta di assi che la porta al fosso. In fondo la bocca del sentiero che sale al passo della Scheggia.
 id grotta_pece
 etichetta AREA_GROTTA_PECE
 dimensioni 38 26
@@ -11,14 +11,17 @@ fattore 0.73
 spawn 0 19 19
 spawn 1 19 19
 uscita A grotte_eremiti 1
+spawn 2 22 12
+ingresso E roccia
+uscita E passo_scheggia 2
 griglia
 ######################################
 ######################################
 ######################################
 ######################################
 ######################################
-######################################
-######################################
+#####################EEEE#############
+#####################EEEE#############
 #####LL####LLLLLL####LLLLLL####LL#####
 #####LL####LLLLLL####LLLLLL####LL#####
 ###LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL###
