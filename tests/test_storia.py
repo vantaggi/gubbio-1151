@@ -216,7 +216,8 @@ class Tabelle(unittest.TestCase):
 
     def test_le_scene_del_copione(self):
         self.assertEqual(len(ATTO_I), 20)
-        self.assertEqual(len(SCENE), 20 + 17 + 16)        # l'Atto II, da A2-01 a A2-13; l'Atto III, da A3-01 a E-03
+        self.assertEqual(len(SCENE), 20 + 17 + 16 + 1)    # l'Atto II, da A2-01 a A2-13; l'Atto III, da A3-01 a E-03; la facoltativa A2-03b
+        self.assertEqual([s["codice"] for s in SCENE[-1:]], list(GS.FACOLTATIVE), "le facoltative in coda a tutte")
         self.assertEqual(sum(len(s["battute"]) for s in ATTO_I), 239)       # 21 dic 2026: revisione della storia, +5
         self.assertEqual(len(NPC), 14 + 26 + 25 + 1 + 2)        # NPC d'ambiente (con Fra' Matteo), amici (con Milia e Michelino), mestieri (VIVA, INTC), il Vecchio eremita e altri due canonici (atto II)
 
@@ -263,7 +264,8 @@ class Tabelle(unittest.TestCase):
 
     def test_nessuna_scena_irraggiungibile(self):
         ordine, accese = giro(SCENE)
-        self.assertEqual(sorted(ordine), sorted(s["codice"] for s in SCENE))
+        # le facoltative non le visita il giro della storia: le prova src/autotest_storia.cpp (le_dieci_case)
+        self.assertEqual(sorted(ordine), sorted(s["codice"] for s in SCENE if s["codice"] not in GS.FACOLTATIVE))
         self.assertEqual(ordine[0], "P-00")
         self.assertEqual(ordine[-1], "E-03")
         self.assertEqual(ordine[len(ATTO_I) + 17 - 1], "A2-13")

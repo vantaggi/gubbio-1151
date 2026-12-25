@@ -39,6 +39,7 @@ PARTITE = {
     "caso_2": ["borgo=1", "voce=12", "pilota=medio", "quest=1", "seme=7"],
     "mai_consegnati": ["borgo=1", "voce=0", "pilota=medio", "quest=2", "seme=11"],
     "all_ultimo": ["borgo=1", "voce=1", "pilota=medio", "quest=3", "seme=12"],
+    "dieci_case": ["borgo=2", "voce=0", "pilota=medio", "salva=1", "seme=13"],      # il borgo fuori, poi accolto (A2-03b)
     "forte": ["voce=0", "pilota=forte", "seme=8"],
 }
 

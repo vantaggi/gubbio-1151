@@ -219,9 +219,9 @@ inline constexpr Brano BRANO_TITOLO = Brano::TITOLO;
 inline constexpr Brano BRANO_VITTORIA = Brano::VITTORIA;
 inline constexpr Brano BRANO_SCONFITTA = Brano::SCONFITTA;
 
-inline constexpr int INCONTRI = 19;
+inline constexpr int INCONTRI = 20;
 // Il brano di ogni incontro (battaglia::INCONTRO): la battaglia, o il duello.
-inline constexpr Brano BRANO_INCONTRO[INCONTRI] = { Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::CORRADO, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO };
+inline constexpr Brano BRANO_INCONTRO[INCONTRI] = { Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::CORRADO, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA };
 
 inline constexpr int EVENTI = 21;
 // L'effetto di ogni evento della battaglia (battaglia::EventKind), o NESSUNO.

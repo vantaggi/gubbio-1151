@@ -21,9 +21,9 @@ inline constexpr uint16_t PALETTE_NEMICI[16] = {
 };
 
 inline constexpr int FONDALI = 8;
-inline constexpr int FONDALE_DI[19] = { 0, 1, 2, 3, 4, 0, 2, 4, 7, 4, 4, 6, 6, 6, 0, 0, 5, 5, 5 };
+inline constexpr int FONDALE_DI[20] = { 0, 1, 2, 3, 4, 0, 2, 4, 7, 4, 4, 6, 6, 6, 0, 0, 5, 5, 5, 0 };
 inline constexpr int PALETTE_FONDALI = 12;         // la stessa pittura di giorno, di notte, nella nebbia rossa
-inline constexpr int PALETTE_DI[19] = { 0, 1, 2, 3, 4, 0, 2, 9, 7, 9, 9, 6, 6, 6, 8, 8, 10, 10, 11 };
+inline constexpr int PALETTE_DI[20] = { 0, 1, 2, 3, 4, 0, 2, 9, 7, 9, 9, 6, 6, 6, 8, 8, 10, 10, 11, 8 };
 inline constexpr uint16_t PALETTE_SFONDO[PALETTE_FONDALI][16] = {
     {
         0x0842, 0x190A, 0x6BBD, 0x520A, 0x5739, 0x4295, 0x35F1, 0x25EB,

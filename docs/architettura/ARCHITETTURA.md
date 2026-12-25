@@ -12,7 +12,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Numeri
 
-- 108 file: 92 scritti a mano (29120 righe), 16 generati (108017 righe).
+- 108 file: 92 scritti a mano (29182 righe), 16 generati (108666 righe).
 - 302 include fra file del progetto.
 - 39 asset, 39 usati.
 - 31 aree, 9 interni con una sola porta; 72 varchi.
@@ -21,7 +21,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 | Header | Generato da | Righe |
 | :-- | :-- | --: |
-| `include/battaglia_attese.h` | `tools/battaglia_mirror.py` | 2450 |
+| `include/battaglia_attese.h` | `tools/battaglia_mirror.py` | 2550 |
 | `include/battaglia_grafica.h` | `tools/genera_battaglia.py` | 8362 |
 | `include/cartelli.h` | `tools/genera_cartelli.py` | 102 |
 | `include/colonna_sonora.h` | `tools/genera_colonna_sonora.py` | 331 |
@@ -35,8 +35,8 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | `include/stile/mappa_menu.h` | `tools/genera_mappa_menu.py` | 534 |
 | `include/stile/palette.h` | `stile/esporta_cpp.py` | 45 |
 | `include/stile/pose.h` | `stile/esporta_cpp.py` | 80 |
-| `include/storia.h` | `tools/genera_storia.py` | 5213 |
-| `include/testi.h` | `tools/genera_testi.py` | 34032 |
+| `include/storia.h` | `tools/genera_storia.py` | 5249 |
+| `include/testi.h` | `tools/genera_testi.py` | 34545 |
 
 ## Gli header piu' inclusi
 
@@ -60,11 +60,11 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 ## Candidati da dividere (avvisi)
 
 - include/battaglia.h: 1339 righe scritte a mano
-- include/storia_logica.h: 1595 righe scritte a mano
+- include/storia_logica.h: 1599 righe scritte a mano
 - src/esplorazione.cpp: 1649 righe scritte a mano
 - src/main.cpp: include 17 moduli del progetto
 - src/scena_battaglia.cpp: 1927 righe scritte a mano
 - src/scena_battaglia.cpp: include 14 moduli del progetto
-- src/storia_scena.cpp: 2163 righe scritte a mano
+- src/storia_scena.cpp: 2166 righe scritte a mano
 - src/storia_scena.cpp: include 22 moduli del progetto
 - src/titolo.cpp: include 14 moduli del progetto

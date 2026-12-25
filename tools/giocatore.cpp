@@ -938,7 +938,7 @@ Persona persona(const GameState& p, int i)
 // --- La partita ---------------------------------------------------------------------------------------------
 
 int con_quest = 0;
-bool con_il_borgo = false, con_la_gente = false, con_salva = false, con_vecchia = false;
+bool con_il_borgo = false, borgo_dimenticato = false, con_la_gente = false, con_salva = false, con_vecchia = false;
 std::set<std::pair<int, int>> parlato;      // (persona, fase)
 std::set<std::pair<int, int>> visitata;     // (area, fase)
 std::set<std::string> rinunce;
@@ -1119,7 +1119,7 @@ int area_facoltativa(const GameState& p, int qui)
     // le scene che non accendono niente alla fine sono facoltative: la storia va avanti anche senza
     for(int k = 0; k < SCENE; ++k)
     {
-        if(con_il_borgo && facoltativa(k) && SCENA[k].area >= 0 && pronta(p, k, SCENA[k].area))
+        if(con_il_borgo && facoltativa(k) && ! (borgo_dimenticato && k < SCENE_ATTO_I) && SCENA[k].area >= 0 && pronta(p, k, SCENA[k].area))
         {
             return SCENA[k].area == qui ? -1 : SCENA[k].area;
         }
@@ -1486,7 +1486,7 @@ int main(int argc, char** argv)
         if(k == "voce") voce_voluta = atoi(v.c_str());
         else if(k == "pilota") pilota = v;
         else if(k == "quest") con_quest = atoi(v.c_str());
-        else if(k == "borgo") con_il_borgo = v == "1";
+        else if(k == "borgo") { con_il_borgo = v != "0"; borgo_dimenticato = v == "2"; }      // 2: chiuso fuori nell'Atto I, poi le scene facoltative
         else if(k == "gente") con_la_gente = v == "1";
         else if(k == "vecchia") con_vecchia = v == "1";
         else if(k == "salva") con_salva = v == "1";

@@ -136,14 +136,14 @@ class FirmeEMirror(unittest.TestCase):
         with open(B.USCITA, encoding="utf-8") as f:
             self.assertEqual(f.read(), B.header(FIRME), "eseguire python tools/battaglia_mirror.py")
 
-    def test_millenovecento_battaglie_confrontate(self):
-        """19 incontri (Pattuglia Perugina, Imboscata agli Stradoni, Duello con Corrado, il rito della
+    def test_duemila_battaglie_confrontate(self):
+        """20 incontri (Pattuglia Perugina, Imboscata agli Stradoni, Duello con Corrado, il rito della
         Basilica con gli Spettri del Dubbio; da F10 i Guerrieri della Roccia di B-03, la guardia della fornace e
         l'infiltrato delle Logge; dell'atto II i balestrieri di Cagli,
-        Valerio e i due modi di trovare Corrado al passo; dell'atto III gli otto da INCONTRO_TORRE in poi) x 50 semi x 2 piloti."""
-        self.assertEqual(len(B.INCONTRO), 19)
-        self.assertEqual(len(FIRME), 19 * 50 * 2)
-        self.assertEqual(len({f.hash for f in FIRME.values()}), 1900 - 4 * 50 - 49, "ogni seme da' una battaglia diversa")
+        Valerio e i due modi di trovare Corrado al passo; dell'atto III gli otto da INCONTRO_TORRE in poi; il borgo di notte) x 50 semi x 2 piloti."""
+        self.assertEqual(len(B.INCONTRO), 20)
+        self.assertEqual(len(FIRME), 20 * 50 * 2)
+        self.assertEqual(len({f.hash for f in FIRME.values()}), 2000 - 4 * 50 - 49, "ogni seme da' una battaglia diversa")
         # le 50 uguali: il pilota debole cade alla prima ondata di Valerio, che e' lo scontro coi balestrieri di Cagli
         self.assertTrue(all(FIRME[(7, s, True)].hash == FIRME[(8, s, True)].hash for s in B.SEMI))
         # e le altre 50: al passo cade alla prima ondata, che e' lo scontro coi Guerrieri della Roccia

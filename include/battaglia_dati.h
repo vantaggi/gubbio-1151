@@ -339,7 +339,10 @@ inline constexpr Ondata ONDATE_TORRE[] = {
 inline constexpr Ondata ONDATE_PORTA[] = { { 2, { NemicoId::BALESTRIERE_SCELTO, NemicoId::BALESTRIERE_SCELTO } } };
 inline constexpr Ondata ONDATE_GRIFO[] = { { 1, { NemicoId::MONALDO }, 50 } };
 
-inline constexpr int INCONTRI = 19;
+// La pattuglia di notte nel borgo (A2-03b, facoltativa).
+inline constexpr Ondata ONDATE_BORGO[] = { { 2, { NemicoId::BALESTRIERE_PESANTE, NemicoId::FANTE_DI_PERUGIA } } };
+
+inline constexpr int INCONTRI = 20;
 inline constexpr Incontro INCONTRO[INCONTRI] = {
     { 3, { NemicoId::FANTE_DI_PERUGIA, NemicoId::FANTE_DI_PERUGIA, NemicoId::BALESTRIERE_PESANTE } },  // Pattuglia Perugina
     { 3, { NemicoId::SPIA_UMBRA, NemicoId::SPIA_UMBRA, NemicoId::SPIA_UMBRA } },                      // Imboscata agli Stradoni
@@ -360,6 +363,7 @@ inline constexpr Incontro INCONTRO[INCONTRI] = {
     { 2, { NemicoId::FANTE_SCELTO, NemicoId::BALESTRIERE_SCELTO } },                                   // Le sentinelle del campo
     { 3, { NemicoId::BALESTRIERE_SCELTO, NemicoId::BALESTRIERE_SCELTO, NemicoId::FANTE_SCELTO } },     // La guardia dei carri
     { { 1, { NemicoId::STENDARDO } }, 1, ONDATE_GRIFO },                                               // Il Grifo di Sangue (A3-10)
+    { { 3, { NemicoId::FANTE_DI_PERUGIA, NemicoId::BALESTRIERE_PESANTE, NemicoId::FANTE_DI_PERUGIA } }, 1, ONDATE_BORGO },  // Il borgo di notte (A2-03b)
 };
 
 // Gli incontri per nome, dove il codice li chiama (le scene, le quest, le prove).
@@ -378,6 +382,7 @@ inline constexpr int INCONTRO_PORTA_BREVE = 15;
 inline constexpr int INCONTRO_CAMPO = 16;
 inline constexpr int INCONTRO_CARRI = 17;
 inline constexpr int INCONTRO_GRIFO = 18;
+inline constexpr int INCONTRO_BORGO = 19;
 
 // Uno scontro finto a tre ondate, fuori da INCONTRO: nel gioco non c'e'. Lo giocano le prove (src/autotest_battaglia.cpp,
 // il mirror, e la scena con -DGUBBIO_PROVA_ONDATE).

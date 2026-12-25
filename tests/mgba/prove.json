@@ -89,13 +89,13 @@
     },
     {
       "nome": "storia_atto3",
-      "cosa": "Con GUBBIO_ATTO_III (il gioco intero): la storia intera senza camminare, nei due giri di scelte: ogni scena e cutscene nell'ordine registrato in tests/dati/storia_atto3_mgba.txt.",
+      "cosa": "Con GUBBIO_ATTO_III (il gioco intero): la storia intera senza camminare, nei due giri di scelte (nel secondo, col borgo fuori, anche la scena facoltativa): ogni scena e cutscene nell'ordine registrato in tests/dati/storia_atto3_mgba.txt.",
       "modo": 8,
       "copione": [
         "finche Storia: 200000"
       ],
       "attese": [
-        "^Storia: 53 scene visitate su 53, 0 mancanti, titoli di coda raggiunti"
+        "^Storia: 54 scene visitate su 54, 0 mancanti, titoli di coda raggiunti"
       ],
       "registrazione": {
         "file": "tests/dati/storia_atto3_mgba.txt",
@@ -134,13 +134,13 @@
     },
     {
       "nome": "battaglie",
-      "cosa": "I 1900 scontri col seme e il pilota: uguali al mirror Python (tests/dati/battaglia_mgba.txt).",
+      "cosa": "I 2000 scontri col seme e il pilota: uguali al mirror Python (tests/dati/battaglia_mgba.txt).",
       "modo": 3,
       "copione": [
         "finche Battaglie: 50000"
       ],
       "attese": [
-        "^Battaglie: 1900 uguali al mirror, 0 diverse"
+        "^Battaglie: 2000 uguali al mirror, 0 diverse"
       ],
       "registrazione": {
         "file": "tests/dati/battaglia_mgba.txt",

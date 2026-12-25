@@ -156,9 +156,10 @@ def fase(accese):
 
 
 def borgo_dentro(accese):
-    """storia::borgo_dentro(): dal digiuno con BORGO_DENTRO, dal primo sasso (A2-12) comunque, fino alla festa."""
+    """storia::borgo_dentro(): dal digiuno con BORGO_DENTRO, dal primo sasso (A2-12) comunque, fino alla festa; da
+    A2-03b se gli si e' aperto di notte (BORGO_ACCOLTO)."""
     return ("GUBBIO_SALVA" not in accese and fase(accese) != "ULTIMATUM"
-            and ("BORGO_DENTRO" in accese or "ATTO_II_COMPLETATO" in accese))
+            and ("BORGO_DENTRO" in accese or "ATTO_II_COMPLETATO" in accese or "BORGO_ACCOLTO" in accese))
 
 
 def nella_trama(accese):

@@ -1866,8 +1866,11 @@ void prova_storia(const bn::sprite_palette_ptr& palette_testo)
     {
         avanti = false;
 
-        for(int k = 0; k < SCENE && ! avanti; ++k)
+        // le facoltative per prime: la storia, andando avanti, le chiude
+        for(int i = 0; i < SCENE && ! avanti; ++i)
         {
+            int k = i < SCENE - PRIMA_FACOLTATIVA ? PRIMA_FACOLTATIVA + i : i - (SCENE - PRIMA_FACOLTATIVA);
+
             if(pronta(g_game_state, k, GUBBIO_VOCE(SCENA, k).area) && storia.recita(k, nullptr, palette_testo, true))
             {
                 ++visitate;
@@ -1883,7 +1886,7 @@ void prova_storia(const bn::sprite_palette_ptr& palette_testo)
         }
     }
 
-    for(int k = 0; k < SCENE_APERTE; ++k)
+    for(int k = 0; k < SCENE_DELLA_STORIA; ++k)
     {
         if(! fatta(g_game_state, k))
         {

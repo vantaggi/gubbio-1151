@@ -28,6 +28,8 @@ inline constexpr bool ATTO_II = true;
 inline constexpr bool ATTO_II = ATTO_III;
 #endif
 inline constexpr int SCENE_APERTE = ATTO_III ? SCENE : (ATTO_II ? SCENE_ATTO_II : SCENE_ATTO_I);
+// Quante scene conta la storia da un capo all'altro: quelle facoltative sono in coda a tutte e non si aspettano.
+inline constexpr int SCENE_DELLA_STORIA = ATTO_III ? PRIMA_FACOLTATIVA : SCENE_APERTE;
 
 // L'indice della scena col codice dato, a tempo di compilazione; un codice che non c'e' non compila.
 void codice_di_scena_sconosciuto();     // mai definita: chiamarla ferma la compilazione
@@ -698,12 +700,14 @@ inline constexpr int INCONTRO_DEL_TEATRO = 0;     // la Pattuglia Perugina che c
     return npc == NPC_ILARIO && accesa(p, Bandiera::ILARIO_AI_CONSOLI) && ! accesa(p, Bandiera::GUBBIO_SALVA);
 }
 
-// Quelli del borgo (Npc::del_borgo) stanno dentro le mura, in Sant'Andrea: dal digiuno con BORGO_DENTRO, dal primo sasso
+// Quelli del borgo (Npc::del_borgo) stanno dentro le mura, in Sant'Andrea: dal digiuno con BORGO_DENTRO, dalla prima notte
+// d'assedio se gli si e' aperto allora (BORGO_ACCOLTO, la scena facoltativa A2-03b), dal primo sasso
 // (A2-12, Guido apre Porta Romana) comunque; alla festa tornano a casa.
 [[nodiscard]] constexpr bool borgo_dentro(const GameState& p)
 {
     return ! accesa(p, Bandiera::GUBBIO_SALVA) &&
-           (accesa(p, Bandiera::ATTO_II_COMPLETATO) || (accesa(p, Bandiera::BORGO_DENTRO) && fase_npc(p) != Fase::ULTIMATUM));
+           (accesa(p, Bandiera::ATTO_II_COMPLETATO) || accesa(p, Bandiera::BORGO_ACCOLTO) ||
+            (accesa(p, Bandiera::BORGO_DENTRO) && fase_npc(p) != Fase::ULTIMATUM));
 }
 
 // Quando in citta' e' notte: da una tappa della storia a un'altra. La tappa e' una bandiera accesa o una scena

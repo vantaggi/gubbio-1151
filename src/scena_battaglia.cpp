@@ -191,7 +191,7 @@ namespace
         TestoId::BATT_GUERRIERI, TestoId::BATT_FORNACE, TestoId::BATT_INFILTRATO, TestoId::BATT_CAGLI, TestoId::BATT_VALERIO,
         TestoId::BATT_PASSO, TestoId::BATT_PASSO_CORRADO, TestoId::BATT_TORRE, TestoId::BATT_TORRE_BREVE,
         TestoId::BATT_GEMELLI, TestoId::BATT_PORTA, TestoId::BATT_PORTA_BREVE, TestoId::BATT_CAMPO, TestoId::BATT_CARRI,
-        TestoId::BATT_GRIFO };
+        TestoId::BATT_GRIFO, TestoId::BATT_BORGO };
 
     int fondale(int incontro)
     {

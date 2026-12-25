@@ -45,8 +45,8 @@ namespace gubbio::audio
     return l.area == area && cx >= l.x0 && cx <= l.x1 && cy >= l.y0 && cy <= l.y1;
 }
 
-// L'amico e' nella sua bottega? Non c'e' quando, col borgo dentro le mura, nel DIGIUNO e nella NOTTE
-// sta in Sant'Andrea (la stessa regola di Storia::posto_di).
+// L'amico e' nella sua bottega? Non c'e' quando, col borgo dentro le mura, sta in Sant'Andrea
+// (la stessa regola di Storia::posto_di).
 [[nodiscard]] constexpr bool amico_a_casa(const GameState& p, int npc)
 {
     if(npc < 0)
@@ -55,8 +55,7 @@ namespace gubbio::audio
     }
 
     const storia::Npc& n = GUBBIO_VOCE(storia::NPC_AMBIENTE, npc);
-    return ! (n.del_borgo && storia::accesa(p, storia::Bandiera::BORGO_DENTRO) &&
-              storia::fase_npc(p) != storia::Fase::ULTIMATUM);
+    return ! (n.del_borgo && storia::borgo_dentro(p));
 }
 
 // Il brano che deve suonare camminando nella cella (cx, cy) dell'area: quello del luogo di fondo se ci si

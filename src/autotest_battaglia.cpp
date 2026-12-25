@@ -197,14 +197,15 @@ namespace
     static_assert(ondate_in_fila(0) && ondate_in_fila(1), "le ondate non arrivano come devono");
 
     // Negativa: negli scontri dell'Atto I non arriva nessuna ondata; nel resto del gioco solo con Valerio (A2-05), al
-    // passo della Scheggia (A2-10), dalla torre (A3-02), alla porta (A3-05) e col Grifo (A3-10).
+    // passo della Scheggia (A2-10), dalla torre (A3-02), alla porta (A3-05), col Grifo (A3-10) e nel borgo di notte (A2-03b).
     consteval bool atto_uno_senza_ondate()
     {
         for(int i = 0; i < battaglia::INCONTRI; ++i)
         {
             if((battaglia::INCONTRO[i].altre_ondate > 0) !=
                (i == battaglia::INCONTRO_VALERIO || i == battaglia::INCONTRO_PASSO || i == battaglia::INCONTRO_TORRE ||
-                i == battaglia::INCONTRO_TORRE_BREVE || i == battaglia::INCONTRO_PORTA || i == battaglia::INCONTRO_GRIFO))
+                i == battaglia::INCONTRO_TORRE_BREVE || i == battaglia::INCONTRO_PORTA || i == battaglia::INCONTRO_GRIFO ||
+                i == battaglia::INCONTRO_BORGO))
             {
                 return false;
             }

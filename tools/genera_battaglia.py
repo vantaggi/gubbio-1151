@@ -24,17 +24,19 @@ import fondali_battaglia as FB  # noqa: E402
 
 USCITA = os.path.join(RADICE, "include", "battaglia_grafica.h")
 INCONTRI = ("pattuglia", "imboscata", "duello", "rito", "guerrieri", "fornace", "infiltrato", "cagli", "valerio",
-            "passo", "passo_corrado", "torre", "torre_breve", "gemelli", "porta", "porta_breve", "campo", "carri", "grifo")
+            "passo", "passo_corrado", "torre", "torre_breve", "gemelli", "porta", "porta_breve", "campo", "carri", "grifo", "borgo")
 # Gli incontri che riusano lo sfondo di un altro (nessun tile in piu'): la guardia della fornace al Teatro Romano,
 # appena fuori dalle mura, ha le mura della Pattuglia; l'infiltrato sotto le Logge, in citta', la piazza del
 # Palazzo dei Consoli del Duello. I Guerrieri della Roccia (B-03) hanno la gola del Bottaccione, e cosi'
 # i balestrieri di Cagli e Valerio, che ci stanno, e il passo della Scheggia, che ci sta sopra.
 SFONDO_DI = {5: 0, 6: 2, 7: 4, 8: 7, 9: 4, 10: 4,
              # l'atto III: sul cammino di ronda (la torre, i Gemelli), alla porta le mura della Pattuglia, poi il campo
-             11: 6, 12: 6, 13: 6, 14: 0, 15: 0, 16: 5, 17: 5, 18: 5}
+             11: 6, 12: 6, 13: 6, 14: 0, 15: 0, 16: 5, 17: 5, 18: 5,
+             19: 0}         # il borgo di notte: sotto le mura
 # la luce dell'ora in cui si combatte (FB.colore_di): di notte nella gola, al passo, alla porta e nel campo; la nebbia
 # rossa del Grifo. Gli altri incontri sono di giorno
-LUCE_DI = {7: FB.NOTTE, 9: FB.NOTTE, 10: FB.NOTTE, 14: FB.NOTTE, 15: FB.NOTTE, 16: FB.NOTTE, 17: FB.NOTTE, 18: FB.ROSSO}
+LUCE_DI = {7: FB.NOTTE, 9: FB.NOTTE, 10: FB.NOTTE, 14: FB.NOTTE, 15: FB.NOTTE, 16: FB.NOTTE, 17: FB.NOTTE, 18: FB.ROSSO,
+           19: FB.NOTTE}
 PANNELLO_Y = 104      # da qui in giu' il pannello dei comandi
 TILE_SFONDO_MAX = 480  # i tile di un fondale nella VRAM degli sfondi, con quelli del testo
 

@@ -519,10 +519,11 @@ void prepara_l_atto_II()
         return;
     }
 
-    // l'Atto I finito, con le risposte che il giocatore da' piu' spesso (la prima di ogni scelta)
+    // l'Atto I finito, con la prima voce di ogni scelta, tranne il borgo: rimasto fuori, nel secondo
+    // atto si puo' provare anche la scena facoltativa (A2-03b)
     GameState p = fine_di_un_atto("E-02", 9000, 6, regia::CutsceneId::C7S);
 
-    for(Bandiera b : { Bandiera::BORGO_DENTRO, Bandiera::ESULE_PRIGIONIERO, Bandiera::GIUSTIZIA_OFFERTA,
+    for(Bandiera b : { Bandiera::BORGO_FUORI, Bandiera::ESULE_PRIGIONIERO, Bandiera::GIUSTIZIA_OFFERTA,
                        Bandiera::ALBA_CONFERMATA })
     {
         storia::accendi_una(p, int(b));
