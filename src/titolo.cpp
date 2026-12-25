@@ -483,6 +483,46 @@ void prepara_slot_di_prova()
     BN_LOG("Slot di prova: ", uno ? "1 OK " : "1 FALLITO ", due ? "2 OK" : "2 FALLITO");
 }
 
+void prepara_l_atto_II()
+{
+    using storia::Bandiera;
+
+    if(salvataggio::stato(0) != salvataggio::StatoSlot::VUOTO || salvataggio::stato(1) != salvataggio::StatoSlot::VUOTO)
+    {
+        return;
+    }
+
+    // l'Atto I finito, con le risposte che il giocatore da' piu' spesso (la prima di ogni scelta)
+    GameState p = partita_fino_a("E-02", mondo::AreaId::PIAZZA_GRANDE, 0, 6, 9000);
+
+    for(Bandiera b : { Bandiera::BORGO_DENTRO, Bandiera::ESULE_PRIGIONIERO, Bandiera::GIUSTIZIA_OFFERTA,
+                       Bandiera::ALBA_CONFERMATA })
+    {
+        storia::accendi_una(p, int(b));
+    }
+
+    // le cutscene di quell'atto, gia' viste
+    for(int k = int(regia::CutsceneId::C1); k <= int(regia::CutsceneId::C7S); ++k)
+    {
+        accendi_bit(p.cutscene_viste, p.cutscene_coda, k);
+    }
+
+    p.scontri_vinti[0] = 7;     // la pattuglia, l'imboscata e il duello sulla mappa
+
+    for(int e = 0; e < 3; ++e)
+    {
+        p.livello[e] = 6;
+        p.esperienza[e] = 470;      // la soglia del livello 6: con 0 la prima vittoria lo ricalcolerebbe piu' basso
+    }
+
+    p.oggetti[int(battaglia::OggettoId::CRESCIA)] = 3;
+    p.oggetti[int(battaglia::OggettoId::BISCOTTI)] = 2;
+    p.denari = 100;
+    storia::dopo_il_caricamento(p);
+    bool ok = salvataggio::salva(0, p);
+    BN_LOG("Inizio dall'Atto II: ", ok ? "OK" : "FALLITO");
+}
+
 void prova_salvataggio()
 {
     using namespace salvataggio;
