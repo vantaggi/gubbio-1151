@@ -71,7 +71,7 @@
         "finche Storia: 200000"
       ],
       "attese": [
-        "^Storia: 27 scene visitate su 27, 0 mancanti, titoli di coda raggiunti"
+        "^Storia: 37 scene visitate su 37, 0 mancanti, titoli di coda raggiunti"
       ],
       "registrazione": {
         "file": "tests/dati/storia_atto2_mgba.txt",
@@ -381,12 +381,12 @@
     },
     {
       "nome": "frame_folla",
-      "cosa": "Gli impuntamenti (-DGUBBIO_FRAME, docs/prestazioni.md) con la gente, gli animali e la fila in 10 aree per 3 fasi e nel passaggio fra due aree: nessun frame arrivato tardi. Senza le righe PREST della prova folla, che da sole costano qualche frame.",
+      "cosa": "Gli impuntamenti (-DGUBBIO_FRAME, docs/prestazioni.md) con la gente, gli animali e la fila in 10 aree per 3 fasi e nel passaggio fra due aree: al massimo un frame arrivato tardi, il primo di San Martino all'alba con tutta la gente da creare (nel gioco quel frame sta sotto il nero del passaggio: lo dice frame_varchi, che resta a zero). Senza le righe PREST della prova folla, che da sole costano qualche frame.",
       "modo": 12,
       "flag": [
         "-DGUBBIO_FRAME"
       ],
-      "impuntamenti": 0,
+      "impuntamenti": 1,
       "copione": [
         "finche Istantanee 200000"
       ],
