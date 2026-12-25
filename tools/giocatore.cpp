@@ -59,7 +59,8 @@ long massimo = 3000000;
 bool crollato = false;
 bool titoli = false;
 bool slot_usato[2] = {};
-int invito = 0;                 // l'invito a salvare dopo i titoli: 0 mai, 1 da servire, 2 servito
+int invito = 0;                 // l'invito a salvare dopo i titoli (e alla fine dell'assaggio): 0 no, 1 da servire, 2 servito
+int inviti_serviti = 0;
 bool duello_perso = false;
 int ultima_scelta = -1;
 int scelte_di_fila = 0;              // dall'ultima scena finita
@@ -109,14 +110,21 @@ void logga(mLogger*, int cat, mLogLevel lv, const char* f, va_list a)
 
     titoli = titoli || strstr(r, "Titoli di coda");
 
-    if(strstr(r, "Invito a salvare"))
+    if(strstr(r, "Invito a salvare") || strstr(r, "Fine dell'assaggio"))
     {
         invito = 1;
     }
     else if(const char* s = strstr(r, "SALVA: slot "); s && invito == 1)
     {
         invito = 2;
+        ++inviti_serviti;
         slot_usato[s[12] - '0'] = true;
+    }
+
+    // con GUBBIO_ATTO_II la storia riprende appena si esce dalla pagina Salva: da qui B non serve piu'
+    if(ATTO_II && invito == 2 && ! strncmp(r, "Scena ", 6))
+    {
+        invito = 0;
     }
 
     if(strstr(r, "Duello perso: il menu"))
@@ -1031,6 +1039,24 @@ bool meta_facoltativa(const GameState& p, int area, Meta& m)
 
 bool facoltativa(int k) { return SCENA[k].imposta == 0 && SCENA[k].area >= 0; }
 
+// La strada piu' corta da qui all'area a non passa da un varco chiuso dalla storia (la bottega sbarrata, le grotte).
+bool strada_aperta(const GameState& p, int qui, int a)
+{
+    for(int x = qui; x != a;)
+    {
+        int y = aiuti::prossima_area(x, a);
+
+        if(y < 0 || ((varchi_chiusi(p, x) >> mondo::varco_verso(mondo::AreaId(x), mondo::AreaId(y))) & 1))
+        {
+            return false;
+        }
+
+        x = y;
+    }
+
+    return true;
+}
+
 // Un'altra area dove c'e' qualcosa di facoltativo da fare, -1 se nessuna. Non si sale al monte prima di aver
 // deciso del borgo, e nella gola ci si va solo con la storia: sono strade senza ritorno.
 int area_facoltativa(const GameState& p, int qui)
@@ -1040,8 +1066,7 @@ int area_facoltativa(const GameState& p, int qui)
         bool monte = a == int(mondo::AreaId::MONTE_INGINO) || a == int(mondo::AreaId::BASILICA) ||
                      a == int(mondo::AreaId::BASILICA_INTERNO) || a == int(mondo::AreaId::BOTTACCIONE);
         bool notte = fase_npc(p) == Fase::NOTTE;
-        bool sbarrata = a == int(mondo::AreaId::BOTTEGA_CONTI_INTERNO) && bottega_sbarrata(p);
-        return a != qui && ! sbarrata && (notte || (! gola && ! monte)) && aiuti::passi_fino_a(qui, a) > 0;
+        return a != qui && (notte || (! gola && ! monte)) && strada_aperta(p, qui, a);
     };
 
     std::vector<int> mete;
@@ -1492,9 +1517,10 @@ int main(int argc, char** argv)
     {
         fino_a_camminare();
 
-        if(invito != 2)
+        // la versione 1 invita una volta (i titoli), l'assaggio dell'Atto II due (anche alla sua fine)
+        if(invito != 2 || inviti_serviti != (ATTO_II ? 2 : 1))
         {
-            errore("dopo i titoli di coda il gioco non ha fatto salvare");
+            errore("dopo i titoli di coda il gioco non ha fatto salvare (inviti serviti: %d)", inviti_serviti);
         }
 
         invito = 3;

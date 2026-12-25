@@ -160,6 +160,8 @@ int main()
     {
         // un salvataggio v3 aggiornato ritrova obiettivo e aree viste dalle scene fatte (MOB)
         gubbio::storia::dopo_il_caricamento(gubbio::g_game_state);
+        // la notte prima di ricaricare l'area: se no dietro «Dove eravamo» si vedeva di giorno
+        esplorazione.imposta_notte(gubbio::storia::di_notte(gubbio::g_game_state));
         esplorazione.riprendi(gubbio::mondo::AreaId(gubbio::g_game_state.area), gubbio::g_game_state.x,
                               gubbio::g_game_state.y);
 

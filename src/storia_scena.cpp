@@ -1794,7 +1794,8 @@ void prova_folla(Esplorazione& esplorazione, [[maybe_unused]] const bn::sprite_p
         mondo::AreaId::VIA_XX_SETTEMBRE, mondo::AreaId::SANT_AGOSTINO, mondo::AreaId::SANT_ANDREA,
         mondo::AreaId::DUOMO_DUCALE,
     };
-    constexpr const char* NOMI_FASI[] = { "ultimatum", "digiuno", "notte", "mattino" };
+    constexpr const char* NOMI_FASI[] = { "ultimatum", "digiuno", "notte", "mattino", "assedio" };
+    static_assert(sizeof(NOMI_FASI) / sizeof(NOMI_FASI[0]) == FASI);
 
 #ifdef GUBBIO_PRESTAZIONI
     // le prestazioni con la fila intera dietro Ubaldo, come nel gioco dopo il prologo: tre sprite in piu' e tre
@@ -1802,7 +1803,7 @@ void prova_folla(Esplorazione& esplorazione, [[maybe_unused]] const bn::sprite_p
     esplorazione.imposta_compagni(2);
 #endif
 
-    for(int fase = 0; fase < 4; ++fase)
+    for(int fase = 0; fase < FASI; ++fase)
     {
         if(fase == 1)
         {
@@ -1817,6 +1818,11 @@ void prova_folla(Esplorazione& esplorazione, [[maybe_unused]] const bn::sprite_p
         if(fase == 3)
         {
             accendi_una(g_game_state, int(Bandiera::CRONACA_V1_FINITA));
+        }
+
+        if(fase == 4)
+        {
+            accendi_una(g_game_state, int(Bandiera::ATTO_II_INIZIATO));
         }
 
         for(mondo::AreaId area : AREE)
