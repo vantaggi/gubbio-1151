@@ -36,6 +36,7 @@ import genera_storia as GS  # noqa: E402
 RADICE = GS.RADICE
 ERRORE, AVVISO, NOTA = "ERRORE", "AVVISO", "NOTA"
 RIENTRO = "RIENTRO_PORTA_METAURO"        # la notte: gli indizi e gli ascolti non servono piu'
+PROCESSIONE, FESTA = "PROCESSIONE", "A3-12b"
 FINE = "CRONACA_FINITA"                 # la fine del gioco intero: storia::FINE_DEL_GIOCO
 FINE_ATTO_I = "CRONACA_V1_FINITA"       # da qui e' MATTINO in citta'
 INIZIO_ATTO_II = "ATTO_II_INIZIATO"     # da qui e' ASSEDIO (07_atto_II.md)
@@ -48,6 +49,16 @@ ACCESE_DAL_GIOCO = {"BORGO_FUORI": "storia::all_ingresso(): salire agli Stradoni
                     "Q_SM01_CONSEGNATA": "storia::consegna_quest(): Q-SM01 consegnata a Raniero",
                     "Q_SA01_CONSEGNATA": "storia::consegna_quest(): Q-SA01 consegnata ad Agnese",
                     "Q_SP01_CONSEGNATA": "storia::consegna_quest(): Q-SP01 consegnata a Fra' Bernardo",
+                    "Q_SA02_CONSEGNATA": "storia::consegna_quest(): Q-SA02 consegnata a Monna Bice",
+                    "Q_SM02_CONSEGNATA": "storia::consegna_quest(): Q-SM02 consegnata a Bindo",
+                    "Q_SA02_PRESA": "storia::prendi_quest(): la proposta di Monna Bice",
+                    "Q_SM02_PRESA": "storia::prendi_quest(): la proposta di Bindo",
+                    "CASTAGNE_1": "storia::raccogli(): un sacco sugli stradoni",
+                    "CASTAGNE_2": "storia::raccogli(): un sacco sugli stradoni",
+                    "CASTAGNE_3": "storia::raccogli(): un sacco sugli stradoni",
+                    "STROFA_VECCHIO": "storia::trova_indizio(): la strofa del Vecchio",
+                    "STROFA_BERTO": "storia::trova_indizio(): la strofa di Berto",
+                    "STROFA_LUCIA": "storia::trova_indizio(): la strofa di Lucia",
                     # SV2c, le quest giocabili: la proposta del datore, gli oggetti raccolti, gli indizi, la Rosa
                     "Q_SM01_PRESA": "storia::prendi_quest(): la proposta di Raniero",
                     "Q_SA01_PRESA": "storia::prendi_quest(): la proposta di Agnese",
@@ -189,13 +200,22 @@ def consegne(m):
              for f in bandiere_della_guardia(b["guardia"])}
     prima |= {f for p in m["npc"] for b in p["frasi"] if b["fase"] in ("ULTIMATUM", "DIGIUNO")
               for f in bandiere_della_guardia(b["guardia"])}
-    return [dict(q, tardi=q["entro"] == "ATTO_I_COMPLETATO" and q["consegnata"] not in prima)
-            for q in GS.QUEST if q["consegnata"] in lette]
+    # Lo stesso per gli incarichi degli atti nuovi, letti solo nella festa (A3-12b): nel giro si consegnano
+    # dalla processione in poi.
+    prima_della_festa = {f for s in m["scene"] if s["codice"] != FESTA for b in s["battute"]
+                         for f in bandiere_della_guardia(b["guardia"])}
+    prima_della_festa |= {f for p in m["npc"] for b in p["frasi"] for f in bandiere_della_guardia(b["guardia"])}
+
+    def tappa(q):
+        if q["entro"] == "ATTO_I_COMPLETATO":
+            return None if q["consegnata"] in prima else RIENTRO
+        return None if q["consegnata"] in prima_della_festa else PROCESSIONE
+    return [dict(q, tappa=tappa(q)) for q in GS.QUEST if q["consegnata"] in lette]
 
 
 def consegnabile(q, accese):
     return (q["da"] in accese and q["entro"] not in accese and q["consegnata"] not in accese
-            and (RIENTRO in accese or not q["tardi"]))
+            and (q["tappa"] is None or q["tappa"] in accese))
 
 
 def carica_v1(cartella):

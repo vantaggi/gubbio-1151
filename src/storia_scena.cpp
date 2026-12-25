@@ -1788,7 +1788,8 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
             accendi_una(g_game_state, n.imposta);
         }
 
-        // Q-SP01: dopo le sue battute (Giordano ha gia' acceso INDIZIO_ACQUA), l'indizio; col terzo, l'infiltrato
+        // Q-SP01: dopo le sue battute (Giordano ha gia' acceso INDIZIO_ACQUA), l'indizio; col terzo, l'infiltrato.
+        // Q-SM02: la strofa che si ricorda
         int quale = indizio_dell_npc(g_game_state, indice);
 
         if(quale >= 0)
@@ -1797,7 +1798,7 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
 
             if(trova_indizio(g_game_state, quale))
             {
-                recita_righe(INDIZI_COMPLETI, palette_testo);
+                recita_righe(GUBBIO_VOCE(QUEST_GIOCO, GUBBIO_VOCE(INDIZIO, quale).quest).completi, palette_testo);
             }
 
             svuota();   // l'infiltrato puo' essere comparso

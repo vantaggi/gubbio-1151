@@ -450,7 +450,7 @@ void partita_d_esempio(GameState& p)
         storia::accendi_una(p, int(b));
     }
 
-    for(int q = 0; q < storia::QUEST; ++q)
+    for(int q = 0; q < storia::QUEST_ATTO_I; ++q)
     {
         storia::accendi_una(p, int(storia::QUEST_GIOCO[q].presa));
     }

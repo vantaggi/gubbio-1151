@@ -31,7 +31,7 @@ namespace
         IconaMenu pezzo;
     };
 
-    // nell'ordine di storia::QUEST_V1: Q-SM01, Q-SA01, Q-SP01
+    // nell'ordine di storia::QUEST_V1: Q-SM01, Q-SA01, Q-SP01, poi Q-SA02 e Q-SM02 degli atti nuovi
     constexpr Incarico INCARICHI[storia::QUEST] = {
         { TestoId::INC_SM01_TITOLO, TestoId::INC_SM01_DA, TestoId::INC_SM01_STORIA, TestoId::INC_SM01_PREMIO,
           IconaMenu::INCARICO_SM, IconaMenu::CONSEGNA_SM, IconaMenu::FERRO },
@@ -39,9 +39,13 @@ namespace
           IconaMenu::INCARICO_SA, IconaMenu::CONSEGNA_SA, IconaMenu::ELLEBORO },
         { TestoId::INC_SP01_TITOLO, TestoId::INC_SP01_DA, TestoId::INC_SP01_STORIA, TestoId::INC_SP01_PREMIO,
           IconaMenu::INCARICO_SP, IconaMenu::CONSEGNA_SP, IconaMenu::ROSA },
+        { TestoId::INC_SA02_TITOLO, TestoId::INC_SA02_DA, TestoId::INC_SA02_STORIA, TestoId::INC_SA02_PREMIO,
+          IconaMenu::INCARICO_SA, IconaMenu::CONSEGNA_SA, IconaMenu::CASTAGNA },
+        { TestoId::INC_SM02_TITOLO, TestoId::INC_SM02_DA, TestoId::INC_SM02_STORIA, TestoId::INC_SM02_PREMIO,
+          IconaMenu::INCARICO_SM, IconaMenu::CONSEGNA_SM, IconaMenu::STROFA },
     };
 
-    static_assert(storia::QUEST == 3, "il diario conosce tre incarichi: aggiungere i nuovi a INCARICHI");
+    static_assert(storia::QUEST == 5, "il diario conosce cinque incarichi: aggiungere i nuovi a INCARICHI");
 
     bool consegnata(const GameState& p, int q)
     {
@@ -136,8 +140,11 @@ Esito pagina_diario(const bn::sprite_palette_ptr& palette, bool istantanea)
     bn::sprite_palette_ptr icone = crea_palette_icone();
     bn::vector<int, storia::QUEST> prese;
 
-    for(int q = 0; q < storia::QUEST; ++q)
+    // prima gli incarichi degli atti nuovi: sono quelli ancora aperti
+    for(int k = 0; k < storia::QUEST; ++k)
     {
+        int q = k < storia::QUEST - storia::QUEST_ATTO_I ? k + storia::QUEST_ATTO_I : k - (storia::QUEST - storia::QUEST_ATTO_I);
+
         if(storia::presa(p, q))
         {
             prese.push_back(q);
@@ -171,12 +178,33 @@ Esito pagina_diario(const bn::sprite_palette_ptr& palette, bool istantanea)
             Scritta testo_obiettivo(obiettivo, MARGINE_X, 35, INCHIOSTRO, palette);
             int incarichi_y = 35 + testo::dati(obiettivo).righe * 10 + 5;
             Scritta incarichi(TestoId::DIARIO_INCARICHI, MARGINE_X, incarichi_y, TITOLO, palette);
-            bn::optional<Riga> righe[storia::QUEST];
+            // ce ne stanno RIGHE_A_VISTA: con piu' incarichi l'elenco scorre col cursore
+            constexpr int RIGHE_A_VISTA = 3;
+            bn::optional<Riga> righe[RIGHE_A_VISTA];
             bn::optional<Scritta> nessuno;
+            int prima = voce < RIGHE_A_VISTA ? 0 : voce - RIGHE_A_VISTA + 1;
 
-            for(int i = 0; i < prese.size(); ++i)
+            auto mostra_righe = [&]() {
+                for(int i = 0; i < RIGHE_A_VISTA; ++i)
+                {
+                    righe[i].reset();
+                }
+
+                for(int i = 0; i < RIGHE_A_VISTA && prima + i < prese.size(); ++i)
+                {
+                    righe[i].emplace(prese[prima + i], incarichi_y + 12 + i * 22, palette, icone);
+                }
+            };
+
+            mostra_righe();
+
+            // a che punto dell'elenco si e', solo quando non ci sta tutto
+            bn::optional<VistaNumero> posizione;
+
+            if(prese.size() > RIGHE_A_VISTA)
             {
-                righe[i].emplace(prese[i], incarichi_y + 12 + i * 22, palette, icone);
+                posizione.emplace(200, incarichi_y, NOTA, palette);
+                posizione->mostra_frazione(voce + 1, prese.size());
             }
 
             if(prese.empty())
@@ -207,7 +235,7 @@ Esito pagina_diario(const bn::sprite_palette_ptr& palette, bool istantanea)
             {
                 if(cursore)
                 {
-                    colloca(*cursore, MARGINE_X, incarichi_y + 12 + voce * 22 + SU_RIGA_CURSORE, 8, 8);
+                    colloca(*cursore, MARGINE_X, incarichi_y + 12 + (voce - prima) * 22 + SU_RIGA_CURSORE, 8, 8);
                 }
 
                 attendi(1);
@@ -227,6 +255,17 @@ Esito pagina_diario(const bn::sprite_palette_ptr& palette, bool istantanea)
                 {
                     voce = (voce + (bn::keypad::down_pressed() ? 1 : prese.size() - 1)) % prese.size();
                     audio::suona(colonna::Suono::CURSORE);
+
+                    if(posizione)
+                    {
+                        posizione->mostra_frazione(voce + 1, prese.size());
+                    }
+
+                    if(voce < prima || voce >= prima + RIGHE_A_VISTA)
+                    {
+                        prima = voce < prima ? voce : voce - RIGHE_A_VISTA + 1;
+                        mostra_righe();
+                    }
                 }
                 else if(bn::keypad::a_pressed())
                 {

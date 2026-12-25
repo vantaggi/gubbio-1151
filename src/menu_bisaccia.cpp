@@ -58,15 +58,16 @@ namespace
     };
 
     constexpr int COSE_MAX = storia::QUEST;
-    static_assert(storia::QUEST == 3, "la bisaccia conosce tre incarichi: aggiungere i nuovi in cose()");
+    static_assert(storia::QUEST == 5, "la bisaccia conosce cinque incarichi: aggiungere i nuovi in cose()");
 
     bn::vector<Cosa, COSE_MAX> cose(const GameState& p)
     {
         bn::vector<Cosa, COSE_MAX> v;
 
+        // solo quelli che si possono ancora consegnare: cosi' non sono mai piu' di tre, quanti ne stanno nella pagina
         for(int q = 0; q < storia::QUEST; ++q)
         {
-            if(! storia::presa(p, q) || storia::accesa(p, int(GUBBIO_VOCE(storia::QUEST_V1, q).consegnata)))
+            if(! storia::presa(p, q) || ! storia::quest_consegnabile(p, q))
             {
                 continue;
             }
@@ -82,6 +83,14 @@ namespace
             {
                 v.push_back({ TestoId::COSA_ELLEBORO, IconaMenu::ELLEBORO, IconaMenu::INCARICO_SA, fatti, tot });
             }
+            else if(q == 3)
+            {
+                v.push_back({ TestoId::COSA_CASTAGNE, IconaMenu::CASTAGNA, IconaMenu::INCARICO_SA, fatti, tot });
+            }
+            else if(q == 4)
+            {
+                v.push_back({ TestoId::COSA_STROFE, IconaMenu::STROFA, IconaMenu::INCARICO_SM, fatti, tot });
+            }
             else if(storia::obiettivo_fatto(p, q))
             {
                 v.push_back({ TestoId::COSA_ROSA, IconaMenu::ROSA, IconaMenu::INCARICO_SP, fatti, tot });
@@ -89,7 +98,7 @@ namespace
             else
             {
                 v.push_back({ TestoId::COSA_INDIZI, IconaMenu::INDIZIO, IconaMenu::INCARICO_SP,
-                              storia::indizi_trovati(p), storia::INDIZI });
+                              storia::indizi_trovati(p, q), storia::indizi_in_tutto(q) });
             }
         }
 

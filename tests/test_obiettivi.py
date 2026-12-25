@@ -32,9 +32,9 @@ STORIA_H = leggi("include", "storia.h")
 
 class Tabella(unittest.TestCase):
 
-    def test_quelli_della_cronaca_e_tre_degli_incarichi(self):
+    def test_quelli_della_cronaca_e_cinque_degli_incarichi(self):
         self.assertEqual(sum(1 for r in RIGHE if r["quest"] < 0), 12 + 14 + 10)   # 14 dell'Atto II, 10 dell'Atto III; con il borgo (A1-05b) e gli Stradoni (A1-06)
-        self.assertEqual(sorted(r["quest"] for r in RIGHE if r["quest"] >= 0), [0, 1, 2])
+        self.assertEqual(sorted(r["quest"] for r in RIGHE if r["quest"] >= 0), [0, 1, 2, 3, 4])
         self.assertIn(f"inline constexpr int OBIETTIVI = {len(RIGHE)};", STORIA_H)
 
     def test_le_righe_del_header(self):
@@ -98,7 +98,7 @@ class Negative(unittest.TestCase):
         with self.assertRaisesRegex(GS.ErroreStoria, "senza area meta"):
             GS.obiettivi(scene, QUEST)
         scene[-1]["battute"][-1] = GS.battuta("OBIETTIVO", None, "Guarda. (area: BASILICA)", "prova:1")
-        self.assertEqual(GS.obiettivi(scene, QUEST)[-4]["area"], "BASILICA")
+        self.assertEqual(GS.obiettivi(scene, QUEST)[-1 - len(GS.QUEST)]["area"], "BASILICA")
 
     def test_il_cartiglio_nel_gioco(self):
         self.assertTrue(re.search(r"^ETICHETTA_OBIETTIVO\s*\| HUD\s*\| Obiettivo$", leggi("testi", "partita.testi"), re.M))

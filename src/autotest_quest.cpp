@@ -34,7 +34,7 @@ namespace
 
     // --- Le tabelle --------------------------------------------------------------------------------
 
-    static_assert(QUEST == 3 && progressione::ESPERIENZA_QUEST == 55, "tre quest da 55 punti (docs/bilanciamento.md)");
+    static_assert(QUEST_ATTO_I == 3 && progressione::ESPERIENZA_QUEST == 55, "tre quest da 55 punti (docs/bilanciamento.md)");
     static_assert(QUEST_V1[0].oggetto == int(battaglia::OggettoId::CRESCIA) && QUEST_V1[0].quanti == 3 &&
                   QUEST_V1[1].oggetto == int(battaglia::OggettoId::BISCOTTI) && QUEST_V1[1].quanti == 3 &&
                   QUEST_V1[2].oggetto == int(battaglia::OggettoId::CENERE) && QUEST_V1[2].quanti == 1,
@@ -526,7 +526,9 @@ namespace
 
     static_assert(pezzi_coperti(0, true, RACCOLTA, RACCOLTE) && pezzi_coperti(1, true, RACCOLTA, RACCOLTE) &&
                   pezzi_coperti(2, false, RACCOLTA, RACCOLTE), "gli oggetti sulla mappa non coprono i pezzi delle quest");
-    static_assert(! pezzi_coperti(1, true, RACCOLTA, RACCOLTE - 1), "negativa: una radice senza posto non si vede");
+    static_assert(pezzi_coperti(3, true, RACCOLTA, RACCOLTE) && pezzi_coperti(4, false, RACCOLTA, RACCOLTE),
+                  "gli oggetti degli incarichi nuovi");
+    static_assert(! pezzi_coperti(3, true, RACCOLTA, RACCOLTE - 1), "negativa: un sacco senza posto non si vede");
 
     // Il giocatore cammina con la collisione vera (mondo_logica.h) dal punto d'arrivo 'spawn' dell'area fino
     // alla cella (tx, ty): ritorna dove si e' fermato, o x = -1 se non ci arriva.
@@ -780,14 +782,33 @@ namespace
         if(q == QUEST_DEGLI_INDIZI)
         {
             // gli indizi dai tre NPC (in ordine qualunque), poi l'infiltrato e la sua battaglia
-            for(int k = 0; k < INDIZI; ++k)
+            for(int k = 0; k < indizi_in_tutto(q); ++k)
             {
                 g.pezzi = g.pezzi && ! infiltrato_presente(p) && indizio_dell_npc(p, INDIZIO[k].npc) == k &&
-                          trova_indizio(p, k) == (k == INDIZI - 1);
+                          trova_indizio(p, k) == (k == indizi_in_tutto(q) - 1);
             }
 
             g.pezzi = g.pezzi && infiltrato_presente(p) && ! obiettivo_fatto(p, q) && riprendi_la_rosa(p) &&
                       ! infiltrato_presente(p) && ! riprendi_la_rosa(p) && indizio_dell_npc(p, INDIZIO[0].npc) < 0;
+        }
+        else if(indizi_in_tutto(q) > 0)
+        {
+            // le strofe di Q-SM02: da chi le ricorda, in ordine qualunque; la terza dice le righe 'completi'
+            int n = 0;
+
+            for(int k = 0; k < INDIZI; ++k)
+            {
+                if(INDIZIO[k].quest == q)
+                {
+                    ++n;
+                    g.pezzi = g.pezzi && indizio_dell_npc(p, INDIZIO[k].npc) == k &&
+                              trova_indizio(p, k) == (n == indizi_in_tutto(q));
+                }
+            }
+
+            g.pezzi = g.pezzi && obiettivo_fatto(p, q) && ! infiltrato_presente(p) &&
+                      indizio_dell_npc(p, INDIZIO[INDIZI - 1].npc) < 0;
+            g.righe = QUEST_GIOCO[q].completi.quante > 0;
         }
         else
         {
@@ -823,7 +844,9 @@ namespace
 
                 // Q-SM01: la riga n di SISTEMA («Ancora 2», «Ancora 1», «l'ultimo») e, al primo, Antonio;
                 // Q-SA01: la riga di SISTEMA sempre, Antonio al primo (Ubaldo no: la quest e' presa)
-                uint32_t attese = q == 0 ? ((uint32_t(1) << (n - 1)) | (n == 1 ? 8u : 0u)) : (1u | (n == 1 ? 2u : 0u));
+                // Q-SA02: come Q-SM01, ma al primo sacco parlano in due
+                uint32_t attese = q == 0 ? ((uint32_t(1) << (n - 1)) | (n == 1 ? 8u : 0u)) :
+                                  q == 3 ? ((uint32_t(1) << (n - 1)) | (n == 1 ? 24u : 0u)) : (1u | (n == 1 ? 2u : 0u));
                 g.righe = g.righe && righe_di_raccolta(p, q) == attese;
             }
 
@@ -868,6 +891,60 @@ namespace
     }
 
     static_assert(tutto(gioca_la_quest(all_ultimatum(), 0)), "Q-SM01 non si gioca nell'ultimatum");
+
+    // Gli incarichi degli atti nuovi: dall'inizio dell'atto II Q-SA02, dall'inizio del III anche Q-SM02; a citta'
+    // salva non si propongono piu', e nell'atto I non ci sono.
+    consteval GameState negli_atti_nuovi(bool terzo, bool salva)
+    {
+        GameState p = dopo_il_rientro();
+        accendi_bandiera(p, Bandiera::ATTO_I_COMPLETATO);
+        accendi_bandiera(p, Bandiera::ATTO_II_INIZIATO);
+
+        if(terzo)
+        {
+            accendi_bandiera(p, Bandiera::ATTO_II_COMPLETATO);
+            accendi_bandiera(p, Bandiera::ATTO_III_INIZIATO);
+        }
+
+        if(salva)
+        {
+            accendi_bandiera(p, Bandiera::GUBBIO_SALVA);
+        }
+
+        return p;
+    }
+
+    static_assert(tutto(gioca_la_quest(negli_atti_nuovi(false, false), 3)), "Q-SA02 non si gioca nell'atto II");
+    static_assert(tutto(gioca_la_quest(negli_atti_nuovi(true, false), 3)), "Q-SA02 non si gioca nell'atto III");
+    static_assert(tutto(gioca_la_quest(negli_atti_nuovi(true, false), 4)), "Q-SM02 non si gioca nell'atto III");
+    static_assert(momento_del_datore(nel_digiuno(), 3) == Momento::ASSENTE &&
+                  momento_del_datore(dopo_il_rientro(), 3) == Momento::ASSENTE &&
+                  momento_del_datore(negli_atti_nuovi(false, false), 4) == Momento::ASSENTE &&
+                  momento_del_datore(negli_atti_nuovi(true, true), 3) == Momento::ASSENTE &&
+                  momento_del_datore(negli_atti_nuovi(true, true), 4) == Momento::ASSENTE,
+                  "negativa: un incarico degli atti nuovi si propone fuori dal suo momento");
+
+    // I sacchi compaiono solo a incarico preso, e a citta' salva non ci sono piu'.
+    consteval int sacchi_in_vista(GameState p, bool prendi)
+    {
+        if(prendi)
+        {
+            accendi_una(p, QUEST_GIOCO[3].presa);
+        }
+
+        int n = 0;
+
+        for(int k = 0; k < RACCOLTE; ++k)
+        {
+            n += RACCOLTA[k].quest == 3 && raccolta_presente(p, k) ? 1 : 0;
+        }
+
+        return n;
+    }
+
+    static_assert(sacchi_in_vista(negli_atti_nuovi(false, false), false) == 0 &&
+                  sacchi_in_vista(negli_atti_nuovi(false, false), true) == 3 &&
+                  sacchi_in_vista(negli_atti_nuovi(true, true), true) == 0, "i sacchi di Q-SA02 al momento sbagliato");
 
     // Negative: prima che si prenda (Q-SA01 nell'ultimatum) il datore non c'e' e non si propone; dopo E-01 nemmeno.
     static_assert(! gioca_la_quest(all_ultimatum(), 1).proposta && momento_del_datore(all_ultimatum(), 1) == Momento::ASSENTE,
@@ -970,7 +1047,7 @@ namespace
         prendi_quest(p, QUEST_DEGLI_INDIZI);
         trova_indizio(p, 0);
         trova_indizio(p, 2);
-        return ! infiltrato_presente(p) && ! riprendi_la_rosa(p) && indizi_trovati(p) == 2;
+        return ! infiltrato_presente(p) && ! riprendi_la_rosa(p) && indizi_trovati(p, QUEST_DEGLI_INDIZI) == 2;
     }
 
     static_assert(due_indizi(), "negativa: l'infiltrato compare con due indizi");

@@ -13,6 +13,8 @@ PARLANTE_BANDITORE        | HUD     | Banditore
 PARLANTE_BERARDINO        | HUD     | Berardino di Todi
 PARLANTE_BERARDO          | HUD     | Berardo di Foligno
 PARLANTE_BERTO            | HUD     | Berto il Tagliapietre
+PARLANTE_BICE             | HUD     | Monna Bice
+PARLANTE_BINDO            | HUD     | Bindo
 PARLANTE_CALZOLAIO        | HUD     | Calzolaio
 PARLANTE_CAMPANARO        | HUD     | Campanaro
 PARLANTE_CANONICO         | HUD     | Canonico
@@ -1005,19 +1007,24 @@ C_A3_12_19                | DIALOGO | Sali in Piazza Grande: vi aspettano tutti.
 C_A3_12B_00               | DIALOGO | Metà grano a Nocera, come promesso. L'altra metà è pane per tutti. Fetta intera!
 C_A3_12B_01               | DIALOGO | Nocera ha mandato sei carri di farina, monsignore. Dice che è l'anticipo del pedaggio.
 C_A3_12B_02               | DIALOGO | Fetta intera, e ne avanza. Ho rifatto il conto tre volte, per il gusto di rifarlo.
-C_A3_12B_03               | DIALOGO | Monsignore, tocca a voi. La prima fetta, stavolta, la mangiate.
-C_A3_12B_04               | DIALOGO | Console, la vostra lettera l'ho appesa in casa. Accanto all'arco. Mi ricorda che si può dire.
-C_A3_12B_05               | DIALOGO | D'ora in poi scrivo in piazza, monsignore. Con Ricciardo che legge a voce alta.
-C_A3_12B_06               | DIALOGO | La casa l'abbiamo finita stanotte, Antonio. Nel borgo, vicino alla porta. Ha anche il camino.
-C_A3_12B_07               | DIALOGO | Una casa? Con le pareti?
-C_A3_12B_08               | DIALOGO | Di solito le hanno.
-C_A3_12B_09               | DIALOGO | È troppo asciutta. È troppo calda. E la porta non cigola nemmeno.
-C_A3_12B_10               | DIALOGO | Vuoi che te la rovino un po'?
-C_A3_12B_11               | DIALOGO | ...No. Lasciala così. Ci metto la legna.
-C_A3_12B_12               | DIALOGO | Una castagna, eremita?
-C_A3_12B_13               | DIALOGO | Una. Le altre sono per gli ospiti.
-C_A3_12B_14               | DIALOGO | Guido. Adesso.
-C_A3_12B_15               | DIALOGO | Suonate! Che lo sentano fino a Perugia, e anche più in là!
+C_A3_12B_03               | DIALOGO | Oggi pane bianco, monsignore. Ma una pagnotta di castagne l'ho fatta lo stesso. Per l'eremita.
+C_A3_12B_04               | DIALOGO | Una fetta. Per sentire com'è venuto l'inverno.
+C_A3_12B_05               | DIALOGO | Stasera la canzone del 1140 è intera. Per undici anni l'ho cantata a metà.
+C_A3_12B_06               | DIALOGO | E nessuno chiedeva il resto.
+C_A3_12B_07               | DIALOGO | Io sì.
+C_A3_12B_08               | DIALOGO | Monsignore, tocca a voi. La prima fetta, stavolta, la mangiate.
+C_A3_12B_09               | DIALOGO | Console, la vostra lettera l'ho appesa in casa. Accanto all'arco. Mi ricorda che si può dire.
+C_A3_12B_10               | DIALOGO | D'ora in poi scrivo in piazza, monsignore. Con Ricciardo che legge a voce alta.
+C_A3_12B_11               | DIALOGO | La casa l'abbiamo finita stanotte, Antonio. Nel borgo, vicino alla porta. Ha anche il camino.
+C_A3_12B_12               | DIALOGO | Una casa? Con le pareti?
+C_A3_12B_13               | DIALOGO | Di solito le hanno.
+C_A3_12B_14               | DIALOGO | È troppo asciutta. È troppo calda. E la porta non cigola nemmeno.
+C_A3_12B_15               | DIALOGO | Vuoi che te la rovino un po'?
+C_A3_12B_16               | DIALOGO | ...No. Lasciala così. Ci metto la legna.
+C_A3_12B_17               | DIALOGO | Una castagna, eremita?
+C_A3_12B_18               | DIALOGO | Una. Le altre sono per gli ospiti.
+C_A3_12B_19               | DIALOGO | Guido. Adesso.
+C_A3_12B_20               | DIALOGO | Suonate! Che lo sentano fino a Perugia, e anche più in là!
 C_E_03_00                 | DIALOGO | Così Gubbio aprì le porte, dopo sei giorni, a chi era rimasto fuori.
 R_E_03_00                 | NARRATORE | Così Gubbio aprì le porte, dopo sei giorni, a chi era rimasto fuori.
 C_E_03_01                 | DIALOGO | Entrarono tutti insieme, quel giorno stesso. Qualcuno si voltò di là, poi si voltò di nuovo.
@@ -1665,3 +1672,58 @@ QST_SP01_30               | DIALOGO | Alla terza alba vedremo. Intanto ci sarà 
 QST_SP01_31               | DIALOGO | Parli come noi.
 QST_SP01_32               | DIALOGO | Ero dei Valmarcola. Lo sono ancora.
 QST_SP01_33               | DIALOGO | Hai ripreso la Rosa d'Argento. Riportala a Fra' Bernardo.
+QST_SA02_00               | DIALOGO | Il forno dell'ospizio è caldo, monsignore. È il pane che manca.
+QST_SA02_01               | DIALOGO | Un forno caldo e vuoto fa più freddo di uno spento.
+QST_SA02_02               | DIALOGO | La farina è contata, monna Bice. Pugno per pugno.
+QST_SA02_03               | DIALOGO | Non chiedo farina. Chiedo qualunque cosa si possa macinare.
+QST_SA02_04               | DIALOGO | ...Qualunque cosa?
+QST_SA02_05               | DIALOGO | Antonio. Hai la faccia di quando ti chiedono la legna.
+QST_SA02_06               | DIALOGO | Tre sacchi di castagne secche. Sul monte. Erano per l'inverno. Per un inverno brutto.
+QST_SA02_07               | DIALOGO | Eremita, guardati intorno.
+QST_SA02_08               | DIALOGO | ...Sì. È questo.
+QST_SA02_09               | DIALOGO | Trova i 3 sacchi di castagne di Antonio sul Monte Ingino.
+QST_SA02_10               | DIALOGO | Io tengo caldo il forno, monsignore. Tre sacchi, sul monte.
+QST_SA02_11               | DIALOGO | Lungo i tornanti, sul ciglio della strada. All'asciutto. Non sono uno sprovveduto.
+QST_SA02_12               | DIALOGO | Tre sacchi! E asciutti! Chi le ha seccate sapeva il fatto suo.
+QST_SA02_13               | DIALOGO | Fumo di quercia, quaranta giorni. Non si parla, si gira.
+QST_SA02_14               | DIALOGO | Pane di castagne, allora. Dolce, scuro, e riempie. La prima infornata va all'ospizio.
+QST_SA02_15               | DIALOGO | Eremita, hai appena regalato l'inverno.
+QST_SA02_16               | DIALOGO | L'ho prestato. A mille persone.
+QST_SA02_17               | DIALOGO | E voi prendete queste, monsignore. Le tenevo da Pasqua, per un giorno giusto.
+QST_SA02_18               | DIALOGO | Ricevi 3 fette di Crescia di Pasqua.
+QST_SA02_19               | DIALOGO | L'ospizio ti è grato.
+QST_SA02_20               | DIALOGO | Hai trovato un sacco di castagne. Ancora 2.
+QST_SA02_21               | DIALOGO | Hai trovato un sacco di castagne. Ancora 1.
+QST_SA02_22               | DIALOGO | Hai trovato l'ultimo sacco di castagne. Portalo a Monna Bice.
+QST_SA02_23               | DIALOGO | Pesa più di me. Quanto doveva durare, questo inverno?
+QST_SA02_24               | DIALOGO | Dipendeva dagli ospiti. Non ne aspettavo.
+QST_SA02_25               | DIALOGO | Qualche castagna la lascio intera nel forno, così scoppietta. I bambini vengono ad ascoltarla.
+QST_SA02_26               | DIALOGO | Una fetta scura a testa, all'ospizio. Un vecchio l'ha annusata e ha detto: casa.
+QST_SA02_27               | DIALOGO | Oggi tutti vogliono il pane bianco. Uno solo mi ha chiesto quello di castagne. Indovinate chi.
+QST_SM02_00               | DIALOGO | Flaviano mi ha insegnato tutte le canzoni, monsignore. Tutte meno una.
+QST_SM02_01               | DIALOGO | Quella del 1140, dei Valmarcola. Dice che è a metà, e che a metà sta bene.
+QST_SM02_02               | DIALOGO | E le altre strofe, chi le sa?
+QST_SM02_03               | DIALOGO | Le sanno in tre. Un vecchio, uno che lavora la pietra, una che tesse. A me dicono: sei piccolo.
+QST_SM02_04               | DIALOGO | Tutto questo per una canzone?
+QST_SM02_05               | DIALOGO | Le canzoni che nessuno finisce sono le più lunghe.
+QST_SM02_06               | DIALOGO | A me non possono dire che sono piccolo.
+QST_SM02_07               | DIALOGO | Trova chi ricorda le 3 strofe della canzone del 1140.
+QST_SM02_08               | DIALOGO | Un vecchio, uno che lavora la pietra, una che tesse. Io intanto tengo il tempo.
+QST_SM02_09               | DIALOGO | Aspettate, aspettate. I carri, la torre, le finestre... Adesso gira! Maestro! Maestro Flaviano! È intera!
+QST_SM02_10               | DIALOGO | Lo so che è intera, Bindo. L'avevo tagliata io.
+QST_SM02_11               | DIALOGO | Alla fine c'è una porta che si chiude, monsignore. E chi la benedice.
+QST_SM02_12               | DIALOGO | La benedissi io, Flaviano. Undici anni fa.
+QST_SM02_13               | DIALOGO | Per questo a voi non l'ho mai cantata.
+QST_SM02_14               | DIALOGO | Cantala. Piano, se vuoi. Ma tutta.
+QST_SM02_15               | DIALOGO | Questi li manda mia madre: per chi porta le strofe, ha detto.
+QST_SM02_16               | DIALOGO | Ricevi 3 Biscotti all'anice.
+QST_SM02_17               | DIALOGO | San Martino ti è grato.
+QST_SM02_18               | DIALOGO | La canto piano, la sera, sotto le mura. Da fuori qualcuno la fischia insieme a me. La sa tutta.
+QST_SM02_19               | DIALOGO | L'ho cantata in piazza! Ho sbagliato una parola, e un signore alto me l'ha corretta. Aveva gli occhi lucidi.
+QST_SM02_20               | DIALOGO | La canzone? «Sette carri scesero piano, e la città guardava lontano.» Non la dicevo da allora.
+QST_SM02_21               | DIALOGO | Guardavo lontano anch'io, monsignore. Ero in prima fila.
+QST_SM02_22               | DIALOGO | «La torre cadde in un solo mattino, la pietra buona fece un giardino.»
+QST_SM02_23               | DIALOGO | La smontai io. Le pietre le contai tutte, monsignore. Non me l'aveva chiesto nessuno.
+QST_SM02_24               | DIALOGO | «Una bambina contò le finestre: la sua era l'ultima, verso le ginestre.»
+QST_SM02_25               | DIALOGO | Questa strofa l'ho messa io. La bambina portava uno scialle mio, e non l'aveva ancora pagato.
+QST_SM02_26               | DIALOGO | Hai le tre strofe. Portale a Bindo, a San Martino.

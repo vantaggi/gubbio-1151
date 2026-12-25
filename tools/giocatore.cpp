@@ -1079,6 +1079,7 @@ int area_facoltativa(const GameState& p, int qui)
         bool monte = a == int(mondo::AreaId::MONTE_INGINO) || a == int(mondo::AreaId::BASILICA) ||
                      a == int(mondo::AreaId::BASILICA_INTERNO) || a == int(mondo::AreaId::BOTTACCIONE);
         bool notte = fase_npc(p) == Fase::NOTTE;
+        monte = monte && ! accesa(p, Bandiera::ATTO_II_INIZIATO);      // dopo, sul monte si va e si torna
         return a != qui && (notte || (! gola && ! monte)) && strada_aperta(p, qui, a);
     };
 
@@ -1116,7 +1117,7 @@ int area_facoltativa(const GameState& p, int qui)
 
         for(int k = 0; k < INDIZI; ++k)
         {
-            if(indizi_attivi(p) && ! accesa(p, int(INDIZIO[k].bandiera)) &&
+            if(indizi_attivi(p, INDIZIO[k].quest) && ! accesa(p, int(INDIZIO[k].bandiera)) &&
                NPC_AMBIENTE[INDIZIO[k].npc].frasi[int(fase_npc(p))] > 0)
             {
                 mete.push_back(persona(p, INDIZIO[k].npc).area);

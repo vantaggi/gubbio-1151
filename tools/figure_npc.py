@@ -348,7 +348,7 @@ def figura_composta(base, accessorio):
 # il mestiere dal nome dell'NPC nel copione
 MESTIERI = [(r"Popolana|Lavandaia|Tessitrice|Monna", "popolana"), (r"Fra'|Frate|Canonico|Don ", "frate"),
             (r"Balestriere|Sentinella", "soldato"), (r"console|Merciaio|Venditore", "mercante"),
-            (r"Vecchio|Mastro|Tagliapietre", "anziano")]
+            (r"Vecchio|Mastro|Tagliapietre", "anziano"), (r"Bindo", "ragazzo")]
 
 
 def figura_di(nome):
@@ -483,7 +483,27 @@ FIGURE_RACCOLTE["fiamma_cero"] = [
     "................",
     "................",
 ]
-ORDINE_RACCOLTE = ["ferro", "elleboro", "forziere", "forziere_aperto", "fiamma_cero"]
+# Il sacco di castagne (Q-SA02): tela di iuta con il collo legato (la corda d'oro stacca dalla pietra e dalla ghiaia),
+# il lato in ombra a destra, due castagne scappate ai piedi.
+FIGURE_RACCOLTE["sacco"] = [
+    "................",
+    "....11..111.....",
+    "...1bb11bba1....",
+    "...1bbbbbaa1....",
+    "....1eeeee1.....",
+    "...1bbbbbaa1....",
+    "..1bbbbbbaaa1...",
+    ".1bbbbbbbaaaa1..",
+    ".1bbabbbbaaaa1..",
+    ".1babbbbbabaa1..",
+    ".1bbbbbbabaaa1..",
+    ".1bbbbbbaaaaa1..",
+    ".11abbbaaaaa1c..",
+    "1981111111111cc.",
+    ".11.ccccccccccc.",
+    "................",
+]
+ORDINE_RACCOLTE = ["ferro", "elleboro", "forziere", "forziere_aperto", "fiamma_cero", "sacco"]
 
 
 def parole_16(nome):

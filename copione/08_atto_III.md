@@ -685,6 +685,17 @@ Poi, per tutti:
 
 - LAURETTA: Fetta intera, e ne avanza. Ho rifatto il conto tre volte, per il gusto di rifarlo.
 
+Se `Q_SA02_CONSEGNATA`:
+
+- BICE: Oggi pane bianco, monsignore. Ma una pagnotta di castagne l'ho fatta lo stesso. Per l'eremita.
+- ANTONIO (calmo): Una fetta. Per sentire com'è venuto l'inverno.
+
+Se `Q_SM02_CONSEGNATA`:
+
+- FLAVIANO: Stasera la canzone del 1140 è intera. Per undici anni l'ho cantata a metà.
+- FLAVIANO: E nessuno chiedeva il resto.
+- RINALDO: Io sì.
+
 Se `PANE_DATO`:
 
 - POPOLANA: Monsignore, tocca a voi. La prima fetta, stavolta, la mangiate.
