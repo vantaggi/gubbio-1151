@@ -35,8 +35,9 @@ import genera_storia as GS  # noqa: E402
 
 RADICE = GS.RADICE
 ERRORE, AVVISO, NOTA = "ERRORE", "AVVISO", "NOTA"
-FINE = "CRONACA_V1_FINITA"              # la fine del gioco intero: storia::FINE_DEL_GIOCO
+FINE = "VALERIO_SCONFITTO"              # l'ultima scena scritta dell'Atto II; la fine del gioco intero: storia::FINE_DEL_GIOCO
 FINE_ATTO_I = "CRONACA_V1_FINITA"       # da qui e' MATTINO in citta'
+INIZIO_ATTO_II = "ATTO_II_INIZIATO"     # da qui e' ASSEDIO (07_atto_II.md)
 TUTTE_NOTE = set(GS.BANDIERE) | set(GS.BANDIERE_QUEST)
 FILE_COPIONE = GS.FILE_SCENE + (GS.FILE_NPC, "04_quest.md", GS.FILE_AMICI)
 # Le bandiere che accende il gioco da solo (storia_logica.h, all_ingresso).
@@ -71,7 +72,11 @@ ACCESE_DAL_GIOCO = {"BORGO_FUORI": "storia::all_ingresso(): salire agli Stradoni
                     "GUERRIERI_VINTI": "storia::vinta_a_meta(): i Guerrieri della Roccia di B-03 battuti, a meta' scena",
                     "GUARDIA_FORNACE_1": "storia::batti_la_guardia(): la guardia della prima fornace battuta",
                     "GUARDIA_FORNACE_2": "storia::batti_la_guardia(): la guardia della seconda fornace battuta",
-                    "GUARDIA_FORNACE_3": "storia::batti_la_guardia(): la guardia della terza fornace battuta"}
+                    "GUARDIA_FORNACE_3": "storia::batti_la_guardia(): la guardia della terza fornace battuta",
+                    # l'Atto II
+                    "GUARDIA_CAGLI_1": "storia::batti_la_guardia(): i balestrieri di Cagli sotto gli archi della gola",
+                    "GUARDIA_CAGLI_2": "storia::batti_la_guardia(): i balestrieri di Cagli davanti alle grotte",
+                    "DONO_EREMITA": "storia::dai_dono(): i Biscotti dell'eremita"}
 
 
 def problema(gravita, codice, dove, testo, proposta=""):
@@ -95,6 +100,8 @@ def vale(g, accese, scelta):
         return nome(g[1]) not in accese
     if tipo == "SCELTA":
         return scelta == g[1]
+    if tipo == "SCELTA_E_BANDIERA":
+        return scelta == g[1] and GS.condizione_vale(g[2], accese)
     if tipo == "ALMENO_DUE":
         return sum(nome(i) in accese for i in g[1:]) >= 2
     if tipo == "OGGETTO_E_NON_BANDIERA":
@@ -111,17 +118,52 @@ def bandiere_della_guardia(g):
         return [nome(i) for i in g[1:]]
     if g[0] == "OGGETTO_E_NON_BANDIERA":
         return [nome(g[2])]
+    if g[0] == "SCELTA_E_BANDIERA":
+        return [nome(g[2] & ~GS.NEGATA)]
     if g[0] == "TUTTE":
         return [nome(c & ~GS.NEGATA) for c in g[1:] if c != GS.NESSUNA]
     return []
 
 
 def fase(accese):
+    if INIZIO_ATTO_II in accese:
+        return "ASSEDIO"
     if FINE_ATTO_I in accese:
         return "MATTINO"
     if "RIENTRO_PORTA_METAURO" in accese:
         return "NOTTE"
     return "DIGIUNO" if "CITTA_IN_DIGIUNO" in accese else "ULTIMATUM"
+
+
+def nella_trama(accese):
+    """Fra la terza alba e l'inizio dell'Atto II ci sono solo scene: una battuta di NPC che si sente solo li' si segna."""
+    return "ATTO_I_COMPLETATO" not in accese or INIZIO_ATTO_II in accese
+
+
+def potatura(m):
+    """Dall'inizio dell'Atto II le bandiere degli indizi e degli ascolti che nessuna scena e nessuna battuta di quella
+    fase legge piu' non distinguono piu' gli stati: si tolgono. Senza, ogni combinazione dell'Atto I si porterebbe
+    dietro tutto l'atto dopo (il giro sulla mappa passa da un minuto a piu' di dieci). Le bandiere della storia restano."""
+    lette = {f for s in m["scene"] if s["codice"].startswith("A2-") for b in s["battute"]
+             for f in bandiere_della_guardia(b["guardia"])}
+    lette |= {f for p in m["npc"] for b in p["frasi"] if b["fase"] == "ASSEDIO" for f in bandiere_della_guardia(b["guardia"])}
+    via = frozenset(GS.BANDIERE_QUEST) - lette
+
+    def pota(accese):
+        return frozenset(accese) - via if INIZIO_ATTO_II in accese else frozenset(accese)
+    return pota
+
+
+def consegne(m):
+    """Le quest la cui consegna cambia una battuta: nel giro sono un'azione in piu' (le altre no: raddoppierebbero
+    gli stati senza cambiare niente)."""
+    lette = {f for x in [b for s in m["scene"] for b in s["battute"]] + [b for p in m["npc"] for b in p["frasi"]]
+             for f in bandiere_della_guardia(x["guardia"])}
+    return [q for q in GS.QUEST if q["consegnata"] in lette]
+
+
+def consegnabile(q, accese):
+    return q["da"] in accese and q["entro"] not in accese and q["consegnata"] not in accese
 
 
 def carica_v1(cartella):
@@ -200,7 +242,7 @@ def _memo_recita():
     tornano centinaia di migliaia di volte con il resto dello stato diverso, quindi si ricorda l'esito sulle
     sole bandiere lette e lo si rimette sopra le bandiere vere. Una memoria per esplorazione."""
     memo_scene, memo_npc, lette = {}, {}, {}
-    di_fase = frozenset({"RIENTRO_PORTA_METAURO", "CITTA_IN_DIGIUNO", FINE_ATTO_I})
+    di_fase = frozenset({"RIENTRO_PORTA_METAURO", "CITTA_IN_DIGIUNO", FINE_ATTO_I, INIZIO_ATTO_II})
 
     def lette_da(battute):
         out = set()
@@ -249,6 +291,7 @@ def esplora(m):
     padre = {inizio: None}
     coda = deque([inizio])
     dette_prima, dette_dopo, dette_trama = set(), set(), set()
+    consegne_lette, pota = consegne(m), potatura(m)
     passi = []          # (stato, azione, stato dopo, scena giocata o None)
     voci_viste = {}     # id della scelta -> {voce: stati dopo}
 
@@ -297,6 +340,10 @@ def esplora(m):
                 if dette:
                     etichetta = f"parla con {p['nome']}" + "".join(f" «{v}»" for _, v in voci)
                     uscite.append((etichetta, (frozenset(fin), fatte), None, dette, voci))
+        for q in consegne_lette:
+            if consegnabile(q, accese):
+                uscite.append((f"consegna {q['id']}", (accese | {q["consegnata"]}, fatte), None, [], []))
+        uscite = [(et, (pota(d[0]), d[1])) + tuple(resto) for et, d, *resto in uscite]
         precedente = None
         for n, (etichetta, dopo, codice, dette, voci) in enumerate(uscite):
             # una scena a schermo intero in fila parte dallo stato della scena prima, non da quello libero; lo
@@ -305,7 +352,7 @@ def esplora(m):
             in_mezzo = n + 1 < len(uscite) and uscite[n + 1][0].endswith(" (subito)")
             precedente = dopo
             (dette_dopo if finita else dette_prima).update(dette)
-            if not finita and "ATTO_I_COMPLETATO" not in da[0]:
+            if not finita and (codice or nella_trama(da[0])):
                 dette_trama.update(dette)
             for idb, v in voci:
                 voci_viste.setdefault(idb, set()).add(v)
@@ -344,6 +391,7 @@ def esplora_mappa(m, grafo):
     recita_scena, recita_npc = _memo_recita()
     dette_prima, dette_dopo, dette_trama = set(), set(), set()
     passi, voci_viste = [], {}
+    consegne_lette, pota = consegne(m), potatura(m)
     # le scene di ogni area e gli NPC che stanno sempre in un'area, nell'ordine del copione (solo per
     # cercare meno: l'ordine e i risultati sono quelli del giro su tutte le scene e tutti gli NPC)
     scene_di = {}
@@ -366,7 +414,7 @@ def esplora_mappa(m, grafo):
         if s is None:
             s = next((s for s in scene_di.get(SCHERMO_INTERO, ()) if pronta(s, accese, fatte)), None)
         if s is None:
-            return [(etichetta, (frozenset(accese), frozenset(fatte), area), dette, voci, [])]
+            return [(etichetta, (pota(accese), frozenset(fatte), area), dette, voci, [])]
         esiti = []
         for fin, d, v in recita_scena(s, set(accese)):
             fin = set(fin) | set(s["imposta"])
@@ -409,9 +457,12 @@ def esplora_mappa(m, grafo):
                 if dette:
                     et = f"parla con {p['nome']}" + "".join(f" «{v}»" for _, v in voci)
                     uscite += scene_in(set(fin), fatte, qui, et, dette, voci)
+        for q in consegne_lette:
+            if q["consegna"] == qui and consegnabile(q, accese):
+                uscite += scene_in(set(accese) | {q["consegnata"]}, fatte, qui, f"consegna {q['id']}", [], [])
         for et, dopo, dette, voci, giocate in uscite:
             (dette_dopo if finita else dette_prima).update(dette)
-            if not finita and "ATTO_I_COMPLETATO" not in accese:
+            if not finita and (giocate or nella_trama(accese)):
                 dette_trama.update(dette)
             for idb, v in voci:
                 voci_viste.setdefault(idb, set()).add(v)
@@ -491,7 +542,7 @@ def chi_accende(m):
     return accensioni
 
 
-RIGHE_CAPITE = [r"^(?:Se|Con) «(.+?)»(.*):$", r"^Se almeno due indizi:$", r"^Se `([A-Z_0-9]+)`(, al posto della battuta di \w+)?.*:$",
+RIGHE_CAPITE = [r"^Se «(.+?)» e (non )?`([A-Z_0-9]+)`:$", r"^(?:Se|Con) «(.+?)»(.*):$", r"^Se almeno due indizi:$", r"^Se `([A-Z_0-9]+)`(, al posto della battuta di \w+)?.*:$",
                 r"^Altrimenti:$", r"^Poi, per tutti:$", r"almeno una Crescia di Pasqua e non c'è `([A-Z_0-9]+)`"]
 
 
@@ -586,13 +637,13 @@ def controlla_v1(m, e):
             continue
         cosa = f"{b['chi']}{' (' + b['fase'] + ')' if b['fase'] else ''}: «{b['frase'][:70]}»"
         guardia = ", ".join(bandiere_della_guardia(b["guardia"])) or b["guardia"][0]
+        if b["fase"] in ("MATTINO", "ASSEDIO") and b["id"] in e["dette_prima"] | e["dette_dopo"]:
+            continue                    # il dopo-finale dell'Atto I (D138), e l'assedio dopo l'ultima scena scritta
         if b["id"] in e["dette_prima"]:
             pr.append(problema(AVVISO, "BATTUTA_SOLO_NELL_EPILOGO", f"{dove} ({b['dove']})",
                                f"{cosa} si sente solo fra la terza alba e la vetrata, camminando fino a {finale['area']} per "
                                f"{finale['codice']} (guardia: {guardia}).",
                                "Decidere se fra E-01 ed E-02 si gioca: se no, E-02 deve partire subito e la battuta va spostata."))
-        elif b["id"] in e["dette_dopo"] and b["fase"] == "MATTINO":
-            continue                    # la fase del dopo-finale: si sente li' apposta (D138)
         elif b["id"] in e["dette_dopo"]:
             pr.append(problema(AVVISO, "BATTUTA_DOPO_I_TITOLI", f"{dove} ({b['dove']})",
                                f"{cosa} si sente solo dopo i titoli di coda (guardia: {guardia}).",

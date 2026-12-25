@@ -21,6 +21,8 @@ Varianti con bandiera (v2): una riga `- NOTTE (se BANDIERA): ...` vale solo con 
 
 **Il console Guido** (sotto il portone dei Consoli). Le sue battute di trama sono in A1-01, A1-05 ed E-01. Nella NOTTE rifà la domanda di B-05 a chi ha detto «Non ancora»: con «Sì, è ora» accende `ALBA_CONFERMATA` e parte E-01.
 
+- ASSEDIO (se VALERIO_SCONFITTO): GUIDO (calmo): Cagli ha levato le tende, monsignore. Le ho contate due volte: restano dieci stendardi.
+- ASSEDIO: GUIDO (preoccupato): Ho messo due guardie al granaio. Non per i ladri, monsignore: per i topi.
 - MATTINO: GUIDO (calmo): Gubbio ha risposto, monsignore. Adesso torno ai conti del grano: ci serviranno tutti.
 - NOTTE: GUIDO (preoccupato): Non ho dormito, monsignore. Ho contato i fuochi nella piana. Sono di più.
 
@@ -41,6 +43,7 @@ Con «Sì, è ora» (`ALBA_CONFERMATA`):
 
 **Berto il Tagliapietre** (sul selciato, verso il parapetto)
 
+- ASSEDIO: BERTO: Le tende sono a un tiro d'arco. In mezzo ci sono le mie pietre: ne rispondo io.
 - MATTINO: BERTO: Il Campanone ha scosso anche le mie pietre. Le mura però non si sono mosse di un dito.
 - NOTTE: BERTO: Siete tornati dal Bottaccione! L'avete vista, laggiù, la roccia nera?
 - DIGIUNO: BERTO: Mio nonno faceva lo scalpellino. Ha tagliato le pietre del condotto, giù nella gola del Bottaccione.
@@ -50,6 +53,8 @@ Con «Sì, è ora» (`ALBA_CONFERMATA`):
 
 **Popolana** (vicino al parapetto)
 
+- ASSEDIO (se PANE_DATO): POPOLANA: Mio figlio divide la sua fetta col gatto. Dice che gliel'ha insegnato il vescovo.
+- ASSEDIO: POPOLANA: Una fetta a testa, hanno detto i consoli. La mia la tengo per lui.
 - MATTINO: POPOLANA: Mio figlio ha visto il drappo sul palazzo. Adesso ne vuole uno anche lui.
 - NOTTE (se PANE_DATO): POPOLANA: Dicono che sul monte si sono accese tre luci. Le ho viste anch'io, giuro.
 - NOTTE: POPOLANA: Dicono che sul monte si sono accese tre luci. Mio figlio non le ha viste: dormiva, sfinito dalla fame.
@@ -77,6 +82,7 @@ Con «Non ora»:
 
 **Merciaio** (davanti a una bottega chiusa)
 
+- ASSEDIO: MERCIAIO: Vendo la lana a metà prezzo. Nessuno compra: vogliono solo fazzoletti per la tosse.
 - MATTINO: MERCIAIO: Ho riportato su le stoffe dalla cantina. Se restiamo chiusi qui, vestiamoci bene.
 - ULTIMATUM: MERCIAIO: Se entrano i perugini, la prima cosa che rubano sono le stoffe. Le nascondo in cantina.
 
@@ -86,6 +92,7 @@ Con «Non ora»:
 
 **Mastro Tano** (accanto alla Fontana dei Matti). La Patente da Matto è fuori dalla v1: Tano la promette e basta.
 
+- ASSEDIO: TANO: Dalla Fontana dei Matti l'acqua esce pulita. Bevo io per primo: tanto matto lo sono già.
 - MATTINO: TANO: Avete detto di no a undici città. E poi i matti saremmo noi della fontana!
 - NOTTE: TANO: Ancora in giro a quest'ora? Qui si dice che di notte girano solo i matti.
 - DIGIUNO: TANO: Questa è la Fontana dei Matti. A città libera, tre giri intorno e vi faccio matti anche voi.
@@ -97,6 +104,8 @@ Con «Non ora»:
 
 **Cecco il Balestriere** (alla postierla). Le battute di trama sono in A1-03.
 
+- ASSEDIO (se VALERIO_SCONFITTO): CECCO: Siete tornati con la puzza di pece addosso, ma siete tornati. Adesso dormo mezz'ora.
+- ASSEDIO: CECCO: La spia nelle celle chiede un'altra fetta. Le ho detto che la chiede anche Gubbio.
 - MATTINO: CECCO: L'araldo è passato al galoppo. Da qui lo prendevo, ma a un araldo non si tira.
 - NOTTE (se ESULE_LIBERATO): CECCO: Avete lasciato andare quel ragazzo? Speriamo che trovi la strada di casa.
 - NOTTE: CECCO: Siete rientrati da Porta Metauro? Allora la gola è di nuovo nostra. Stanotte dormo un'ora.
@@ -105,6 +114,8 @@ Con «Non ora»:
 
 **Lavandaia** (sul Camignano)
 
+- ASSEDIO (se VALERIO_SCONFITTO): LAVANDAIA: Guardate, monsignore: si rivede il fondo. Domani riprovo col lenzuolo.
+- ASSEDIO: LAVANDAIA: I panni li lavo alla vasca, adesso. Il fosso lascia tutto nero, anche le mani.
 - MATTINO: LAVANDAIA: L'acqua è limpida e ho tre giorni di panni arretrati. Questa è la mia battaglia.
 - NOTTE: LAVANDAIA: Stasera l'acqua del Camignano è tornata limpida. Non so cosa sia successo, ma ringrazio il cielo.
 - DIGIUNO: LAVANDAIA: L'acqua del fosso ha un colore strano, verdastro. Non ci lavo più nemmeno gli stracci.
@@ -124,6 +135,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Venditore delle Logge dei Tiratori**. Se F5 prevede un negozio, è qui; altrimenti diventa un dono una tantum.
 
+- ASSEDIO: VENDITORE: Vendo al prezzo di prima. Se lo alzo adesso, finito l'assedio chi mi saluta più?
 - MATTINO: VENDITORE: Il digiuno è finito e il banco è aperto. Crescia e biscotti, finché ce n'è.
 - NOTTE: VENDITORE: Col digiuno non dovrei vendere. Ma chi combatte può mangiare, l'ha detto il vescovo.
 - DIGIUNO (se BORGO_DENTRO): VENDITORE: Con la gente del borgo dentro, il cibo non basta. Ho meno Crescia per voi, mi spiace.
@@ -132,6 +144,8 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Fra' Matteo il Pescatore**. Nota: la battuta del DIGIUNO imposta `DONO_MATTEO`. La prima volta parla la variante «se non `DONO_MATTEO`», dopo la riga senza condizione. Il dono del Baccalà alla Ceraiola non è nel gioco, quindi le battute non lo promettono più (21 dicembre 2026).
 
+- ASSEDIO (se VALERIO_SCONFITTO): FRA' MATTEO: Ho visto una trota, piccola. L'ho salutata e l'ho lasciata dov'era.
+- ASSEDIO: FRA' MATTEO: I pesci del fosso sono spariti. Spero che abbiano trovato un'acqua migliore.
 - MATTINO: FRA' MATTEO: L'acqua è chiara e i pesci sono tornati. Adesso devo solo convincerli a salire.
 - DIGIUNO (se non DONO_MATTEO): FRA' MATTEO: Il Camignano è torbido e non si pesca. Per i feriti il convento ha ancora del baccalà.
 - DIGIUNO: FRA' MATTEO: Un pescatore senza pesce, eccomi qua. Per fortuna è tempo di digiuno.
@@ -142,6 +156,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Lucia la Tessitrice**. Nel GDD cuce i Fazzoletti Ceraioli, che sono della festa di oggi: qui cuce bende e stendardi.
 
+- ASSEDIO: LUCIA: Cucio fazzoletti da bagnare nell'aceto e tenere sulla bocca. Ne ho già finiti quaranta.
 - MATTINO: LUCIA: Avete visto il drappo sul palazzo, stamattina? L'ultimo orlo l'ho cucito io.
 - NOTTE: LUCIA: Ho cucito bende tutta la notte. Domani ne serviranno tante.
 - DIGIUNO: LUCIA: Quando tornerete dal monte vi cucirò uno stendardo nuovo, rosso col monte bianco. Ma tornate.
@@ -153,6 +168,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Vecchio sulla scalinata**
 
+- ASSEDIO: VECCHIO: Da giovane, in un assedio, ho mangiato una cintura. Questa me la tengo stretta.
 - MATTINO: VECCHIO: Il Campanone mi ha svegliato, Ubaldo. Stavolta il calcio l'hai dato tu a me.
 - NOTTE: VECCHIO: Ho sentito l'acqua tornare nelle fontane. Alla mia età il sonno è leggero, si sente tutto.
 - DIGIUNO: VECCHIO: Anni fa abbiamo cacciato i Valmarcola dalle loro torri. Dicono che ora sono là fuori, con Perugia.
@@ -166,6 +182,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Frate agostiniano**
 
+- ASSEDIO: FRATE: Suoniamo le ore anche di notte. Così chi sta sulle mura sa che siamo svegli.
 - MATTINO: FRATE: Stanotte abbiamo pregato, stamattina abbiamo cantato. Adesso, se permettete, si dorme.
 - NOTTE (se BORGO_FUORI): FRATE: Hanno bruciato tre case del borgo, fuori dalle mura. Il convento si è salvato.
 - NOTTE: FRATE: Preghiamo a turno, tutta la notte. Il mio turno è finito, ma non riesco a dormire.
@@ -179,6 +196,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Sentinella di Porta Romana**
 
+- ASSEDIO: SENTINELLA: Adesso sono così vicini che la sera li sento parlare. Hanno fame anche loro.
 - MATTINO: SENTINELLA: L'araldo è tornato al campo senza le chiavi. Da qui si vedeva che aveva fretta.
 - NOTTE: SENTINELLA: I fuochi dei perugini sono fermi. Anche loro aspettano l'alba, come noi.
 - DIGIUNO: SENTINELLA: Da qui si vedono gli stendardi di Spoleto e Foligno. Sono tanti, monsignore.
@@ -191,6 +209,7 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Canonico** (sul varco del monte). La battuta di trama è in A1-06.
 
+- ASSEDIO: CANONICO: Il capitolo divide il pane come tutti. Qualcuno di noi prega più a lungo del solito.
 - MATTINO: CANONICO: Le campane hanno suonato così forte che è caduta la polvere dalle travi del Duomo.
 - NOTTE: CANONICO: Noi canonici abbiamo pregato per voi tutte le notti. Vedo che è servito.
 - ULTIMATUM: CANONICO: Il vescovo sale al monte? Allora vi preparo tre candele, una per ciascuno.

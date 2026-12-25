@@ -16,6 +16,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Ciaccio**, possidente e arciere. Luogo: sulle mura sopra la postierla. Figura: soldato con l'arco lungo. Con «Giustizia agli esuli» (D4) la sua battuta amara è in piazza, dentro E-01 (`02_bottaccione_epilogo.md`), e la riprende nel MATTINO.
 
+- ASSEDIO: CIACCIO: Da quassù vedo la mia vigna, cavaliere. Ogni giorno ne vedo un po' meno.
 - MATTINO (se GIUSTIZIA_OFFERTA): CIACCIO: Un giudizio per i Valmarcola non mi va giù. Ma l'arco resta dalla vostra parte.
 - MATTINO: CIACCIO: Le chiavi non le abbiamo date. Per la vigna si vedrà: adesso dormo, con l'arco vicino.
 - NOTTE: CIACCIO: Ho tirato tutta la notte. Domani si esce, vero, cavaliere?
@@ -24,6 +25,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Giuliana**, maestra di canto, moglie di Ciaccio. Luogo: sulla soglia della chiesa di San Martino. Figura: popolana col salterio.
 
+- ASSEDIO: GIULIANA: I bambini cantano sottovoce, per non tossire. Non è così che gliel'ho insegnato.
 - MATTINO: GIULIANA: I bambini adesso cantano forte. Nessuno ha il coraggio di dirgli di smettere.
 - NOTTE: GIULIANA: Flaviano ha la canzone nuova. Io le ho trovato le note. Domani la sentirete.
 - DIGIUNO: GIULIANA: I bambini cantano piano, come ha chiesto il vescovo. Piano, ma cantano.
@@ -31,6 +33,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Flaviano**, cantore con la viella. Luogo: sul Ponte di San Martino. Figura: mercante con la viella.
 
+- ASSEDIO: FLAVIANO: Dal ponte il fosso sembra inchiostro. Ci scriverei una canzone, se non puzzasse.
 - MATTINO: FLAVIANO: Il primo canto è finito. L'ultimo verso l'ha suonato il Campanone.
 - NOTTE: FLAVIANO: Tre luci sul monte. Ecco la canzone nuova. Manca solo l'alba.
 - DIGIUNO: FLAVIANO: C'è una canzone di undici anni fa, sui Valmarcola. Non la canto più.
@@ -38,6 +41,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Masio il Romano**, gabelliere romano bloccato in città. Luogo: casotto del pedaggio a Porta Metauro, con Nello. Figura: mercante con la fascia gialla e rossa.
 
+- ASSEDIO: MASIO: Undici città qua fuori, e nessuna che paga er pedaggio. A Roma li mettevano in riga.
 - MATTINO: MASIO: Er Campanone s'è sentito fino a qua. A Roma 'na campana così ce la sognamo.
 - NOTTE: MASIO: Gualdo e Nocera vogliono solo er pedaggio. Gli fate lo sconto e tornano a casa.
 - DIGIUNO: MASIO: Da fuori, Gubbio è quella che s'allarga. Da dentro, ve lo giuro, è più carina.
@@ -49,6 +53,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Montano**, cavadenti e ritrattista, eugubino che lavora a Bergamo. Tornato per affari del mestiere (pinze e ferri dai fabbri eugubini), è rimasto chiuso dentro dall'assedio. Luogo: un banco all'aperto sotto le case di via dei Consoli (nessun edificio nuovo). Figura: mercante con le pinze alla cintura e una tavoletta dipinta. Galante con tutte, ma sempre con garbo: nessuna battuta lo mette in ridicolo.
 
+- ASSEDIO: MONTANO: Con una fetta di pane al giorno i denti quasi non servono. Mi rovinate, monsignore.
 - MATTINO: MONTANO: Stamattina in piazza gridavano tutti a bocca aperta. Quanti denti da cavare, monsignore!
 - NOTTE: MONTANO: Stanotte ho ritratto le ragazze di guardia. Tutte più belle del Grifo, s'intende.
 - DIGIUNO: MONTANO: A Bergamo cavo denti da dieci anni. Qui li cavo gratis, finché dura l'assedio.
@@ -60,6 +65,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Giordano**, fontaniere. Luogo: vasca del fontaniere. Figura: anziano con secchio e corda, senza barba bianca. Nota: la battuta del DIGIUNO imposta `INDIZIO_ACQUA`; è anche il terzo indizio di Q-SP01.
 
+- ASSEDIO: GIORDANO: La vasca è pulita, la assaggio io ogni ora. Nel fosso non ci metto neanche il bastone.
 - MATTINO: GIORDANO: La vasca è piena fino all'orlo. Vengono tutti a bere, e io conto i secchi.
 - NOTTE: GIORDANO: L'acqua è tornata su, due spanne giuste. Non so chi è stato, ma gli offro da bere.
 - DIGIUNO: GIORDANO: Stanotte la vasca è calata di due spanne. Da qualche parte il condotto perde.
@@ -71,6 +77,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Febo**, costruttore di congegni e tamburino. Luogo: ai piedi del campanile di San Pietro. Figura: soldato col tamburo.
 
+- ASSEDIO: FEBO: Di notte batto piano sul tamburo. Un colpo: tutto bene. Due non li ho ancora dati.
 - MATTINO: FEBO: Il Campanone ha chiamato e San Pietro ha risposto. Avevo dato la mia parola.
 - NOTTE: FEBO: All'alba, se il Campanone chiama, San Pietro risponde. Parola.
 - DIGIUNO: FEBO: Campane mute per tre giorni. Le dita mi tremano da sole.
@@ -78,6 +85,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Giambono**, cavatore e balestriere. Luogo: sulle mura di San Pietro. Figura: soldato con la balestra. Nota: la battuta del DIGIUNO imposta `INDIZIO_ROCCIA`.
 
+- ASSEDIO (se VALERIO_SCONFITTO): GIAMBONO: Il fumo giallo non c'è più, e la grotta è ancora in piedi. È roccia buona, l'ho sempre detto.
+- ASSEDIO: GIAMBONO: Dalle grotte sopra la gola esce un fumo giallo. La roccia non fuma: lassù c'è qualcuno.
 - MATTINO: GIAMBONO: Cecco dice che l'araldo lo prendeva da lontano. Io lo prendevo da più lontano.
 - NOTTE: GIAMBONO: Il frate dice che con la balestra non si tira ai cristiani. Ai perugini, però, sì.
 - DIGIUNO: GIAMBONO: La pietra nera della gola si sbriciola come pane secco. Lì scava chiunque.
@@ -85,6 +94,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Ricciardo**, interprete dell'abate. Luogo: chiostro dell'abbazia di San Pietro. Figura: mercante con tavoletta di cera e stilo. Nota: una qualunque sua battuta imposta `RICCIARDO_ASCOLTATO`.
 
+- ASSEDIO: RICCIARDO: Di notte ascolto il campo. Sento Perugia, sento Spoleto. E due che parlano come voi.
 - MATTINO: RICCIARDO: L'araldo ha detto una parola sola, andando via. Quella, monsignore, non ve la traduco.
 - NOTTE: RICCIARDO: La Rosa d'Argento ce la donò Perugia, in un anno di pace. L'abate se lo ricorda.
 - DIGIUNO: RICCIARDO: I soldati di Gualdo cantano che il soldo non arriva. In tre dialetti.
@@ -92,6 +102,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Aurelia**, maestra dei fanciulli, fidanzata di Giambono. Luogo: chiostro dell'abbazia. Figura: popolana con un libro.
 
+- ASSEDIO: AURELIA: I bambini hanno scritto «sete». L'abbiamo cancellata, e abbiamo scritto «pozzo».
 - MATTINO: AURELIA: Stamattina i bambini hanno scritto «campana». Con quel rumore era facile.
 - NOTTE: AURELIA: Ho insegnato una parola nuova: «alba». La scrivono tutti, storta ma la scrivono.
 - DIGIUNO: AURELIA: I bambini sono nel chiostro. Imparano le lettere, così non sentono i tamburi.
@@ -99,6 +110,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Leonora**, tiene i turni di guardia, fidanzata di Febo. Luogo: torre della porta di San Pietro. Figura: popolana col rotolo dei turni.
 
+- ASSEDIO: LEONORA: Due ore sulle mura e quattro di sonno. Nessuno dorme, ma il turno è scritto bene.
 - MATTINO: LEONORA: Ho mandato a dormire chi ha vegliato. Poi toccherebbe a me, ma chi li conta?
 - NOTTE: LEONORA: Tutti al loro posto, stanotte. Anche quelli che avevano la febbre. Contati.
 - DIGIUNO: LEONORA: Un pellegrino si era messo nei turni di guardia. Mai visto alla torre. Strano.
@@ -110,6 +122,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Renzo**, custode delle carte della pieve. Luogo: cella delle carte nella chiesa. Figura: frate senza tonsura, con un rotolo. Nota: la battuta del DIGIUNO imposta `INDIZIO_CARTA`.
 
+- ASSEDIO: RENZO: Cerco chi ha preso il disegno del condotto. Manca la firma, e la firma si mette sempre.
 - MATTINO: RENZO: Ho scritto l'ora in cui ha suonato il Campanone. Fra cent'anni qualcuno vorrà saperla.
 - NOTTE: RENZO: Le carte le ho salvate tutte. Ne manca una sola: il disegno del condotto.
 - DIGIUNO: RENZO: Manca il disegno del condotto. L'avevano chiesto i canonici del Duomo, e non è più tornato.
@@ -118,6 +131,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Valeriana**, guardia di ronda del borgo, fidanzata di Renzo. Luogo: strada verso Porta Romana. Figura: popolana con lanterna e bastone.
 
+- ASSEDIO: VALERIANA: Faccio la ronda con la lanterna coperta. Così vedo prima io chi gira al buio.
 - MATTINO: VALERIANA: Giro finito, lanterna spenta. Renzo scrive ancora: qualcuno gli dica che è giorno.
 - NOTTE: VALERIANA: Stanotte ho visto un canonico andare verso il monte, da solo. A quest'ora, che ci fa?
 - DIGIUNO: VALERIANA: Botteghe chiuse anche nel borgo. Renzo, quel rotolo lo leggi domani.
@@ -125,6 +139,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Ragnetto**, lavorante della calcara. Luogo: la calcara (edificio nuovo). Figura: soldato senza elmo, braccia nude, trave in spalla.
 
+- ASSEDIO: RAGNETTO: Chi bolle la pece si brucia le mani anche lui. Lo so io, che lavoro con la calce.
 - MATTINO: RAGNETTO: Questa trave la porto dove serve. Dopo una notte così, le braccia non le sento più.
 - NOTTE (se BORGO_FUORI): RAGNETTO: Il fuoco ha preso la calcara. La calce no: quella non brucia, è già bruciata.
 - NOTTE: RAGNETTO: Un muratore una volta vi buttò nella calce, e voi l'avete perdonato. Io non ci riuscirei.
@@ -133,6 +148,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Andreuccio**, miliziano di Porta Romana. Luogo: fuori Porta Romana. Figura: soldato con lo scudo col monte bianco.
 
+- ASSEDIO (se BORGO_DENTRO): ANDREUCCIO: Dentro dormono stretti stretti. Io resto qui fuori: c'è aria, e si vede bene.
+- ASSEDIO: ANDREUCCIO: Dieci case e una chiesa, tutte ancora in piedi. Le conto prima di dormire.
 - MATTINO: ANDREUCCIO: Il Campanone ha suonato anche per noi del borgo. Da qui si sentiva benissimo.
 - NOTTE (se BORGO_DENTRO): ANDREUCCIO: Dormono tutti dentro. Io resto fuori: la mia porta è questa.
 - NOTTE (se BORGO_FUORI): ANDREUCCIO: Hanno bruciato tre case. Ne abbiamo salvate dieci. Ho contato.
@@ -145,6 +162,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Milia**, miniatrice del capitolo dei canonici, sorella di Ciotto e di Michelino (Milena, sorella di Cioti, studia storia dell'arte: aggiunta da Cioti il 4 nov 2026). Luogo: davanti alla casa dei canonici, dove c'è lo scrittoio. Figura: bassa, mora, capelli lunghi, la tavoletta e il pennello; porta le «pietre da leggere», due lenti di berillo che le ha molato il fratello (gli occhiali veri arriveranno un secolo dopo: qui sono un'invenzione di Michelino, scelta di gioco).
 
+- ASSEDIO: MILIA: Il nero lo compro sempre a caro prezzo. Oggi bastava intingere il pennello nel fosso.
 - MATTINO: MILIA: Il drappo l'ho già disegnato. Per quel rosso finirò tutto il vermiglio.
 - NOTTE: MILIA: Nell'angolo del foglio ho dipinto il monte con tre lumi. Piccoli, ma chi guarda li vede.
 - DIGIUNO: MILIA: Queste lenti le ha molate Michelino da due berilli. Ci vedo fino al pelo del pennello.
@@ -156,6 +174,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Michelino**, garzone di macchine, fratello di Ciotto e di Milia (Michele, fratello di Cioti, studia ingegneria informatica e robotica ed è appassionato di Zelda: aggiunto da Cioti il 4 nov 2026). Luogo: sulle mura di Sant'Andrea, accanto alla torre. Figura: berretto verde, un ingranaggio in mano. L'omaggio è discreto: il berretto verde e i tre triangoli d'oro.
 
+- ASSEDIO: MICHELINO: Faccio una carrucola che cala un secchio senza rumore. Per ora fa «gnic», ma piano.
 - MATTINO: MICHELINO: Il drappo è sceso giù in un fiato. Chi ha fatto quella carrucola lo voglio conoscere.
 - NOTTE: MICHELINO: Un giorno farò un uomo di legno che cammina da solo. Stanotte mi basta che giri la ruota.
 - DIGIUNO: MICHELINO: Sulla mia ruota ho inciso tre triangoli d'oro. Saggezza, forza e coraggio, diceva la nonna.
@@ -167,6 +186,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Padellino**, oste. Luogo: taverna del corso, verso Sant'Andrea (edificio nuovo). Figura: mercante col fiasco e il grembiule. Nota: le tre righe «se non INDIZIO_...» sono l'aiuto: dicono dove cercare l'indizio che manca.
 
+- ASSEDIO (se VALERIO_SCONFITTO): PADELLINO: Il bicchiere offerto vale ancora. E adesso lo posso anche annacquare senza paura.
+- ASSEDIO: PADELLINO: Cercate chi sporca il fosso? Sentite Rufino e Giambono: guardano sempre verso la gola.
 - MATTINO: PADELLINO: Taverna aperta, monsignore! Il primo bicchiere lo offro io, come avevo promesso.
 - NOTTE: PADELLINO: All'alba riapro. Il primo bicchiere lo offro io, a chi torna dalle mura.
 - DIGIUNO (se non INDIZIO_CARTA): PADELLINO: Renzo cercava una carta e non la trovava. Renzo non perde mai niente.
@@ -181,6 +202,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Gabrione**, speziale, ritrae tutto a carboncino. Luogo: spezieria e ospizio (edificio nuovo). Figura: figura nuova: una testa più alta, pelata, carboncino in mano.
 
+- ASSEDIO (se VALERIO_SCONFITTO): GABRIONE: Aceto, miele e malva, tiepido. La scrivo col nome di chi l'ha data: è giusto così.
+- ASSEDIO: GABRIONE: Ho ritratto il fosso. Un foglio tutto nero: mai finito un disegno così in fretta.
 - MATTINO: GABRIONE: Stamattina ho finito il carboncino. Avevano tutti una faccia da ritratto.
 - NOTTE: GABRIONE: Ho ritratto chi passava stanotte. Uno aveva l'abito da canonico.
 - DIGIUNO: GABRIONE: Quest'acqua sa di veratro, l'elleboro bianco. Agnese lo sa curare.
@@ -188,6 +211,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Valenza**, tiene l'ospizio dei poveri e dei matti, moglie di Gabrione. Luogo: spezieria e ospizio. Figura: popolana col grembiule e la ciotola.
 
+- ASSEDIO (se VALERIO_SCONFITTO): VALENZA: Stanotte hanno dormito tutti e cinque. Il più piccolo ha contato fino a venti.
+- ASSEDIO: VALENZA: Di notte sento tossire i bambini, uno per uno. Ormai li riconosco anche al buio.
 - MATTINO: VALENZA: Oggi c'è il pane per tutti. Qualcuno ha cantato, e non era nemmeno uno dei miei matti.
 - NOTTE (se PANE_DATO): VALENZA: Una popolana mi ha portato mezza crescia per gli altri. Gliel'avete data voi?
 - NOTTE: VALENZA: Gabrione ha ritratto anche me, stanotte. Dice che ho la faccia dell'alba.
@@ -200,6 +225,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Ciotto**, maestro dei conti e giocatore di tavola. Luogo: bottega dei conti e dei congegni (edificio nuovo). Figura: mercante col tavoliere sotto il braccio.
 
+- ASSEDIO: CIOTTO: A filetto chi ha poche pedine gioca più attento. Noi ne abbiamo poche, monsignore.
 - MATTINO: CIOTTO: La vostra mossa l'avete fatta, monsignore. Adesso tocca a loro. A filetto funziona così.
 - NOTTE (se BORGO_DENTRO): CIOTTO: Ho salvato il tavoliere e le pedine. Tutte tranne una: l'ha mangiata un mulo.
 - NOTTE (se BORGO_FUORI): CIOTTO: La bottega l'hanno rovesciata. Il tavoliere l'avevo sotto il mantello.
@@ -208,6 +234,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Fazio**, maestro di congegni e d'opera (l'argano di Porta Romana è suo), e suona la chiarina, la tromba lunga dei cortei. Luogo: bottega dei conti e dei congegni. Figura: mercante con una grande chiave. Entrando nella sua bottega si sente il suo segnale di chiarina (brano `fazio` dell'audio).
 
+- ASSEDIO: FAZIO: Ho messo un chiavistello in più all'argano. Per aprire Porta Romana ora servono due uomini.
 - MATTINO: FAZIO: L'avete sentita la chiarina, in mezzo alle campane? Ero io, con tutto il fiato che ho.
 - NOTTE (se BORGO_FUORI): FAZIO: Serrature e chiavi le ho salvate tutte. Domani rimetto in piedi la bottega.
 - NOTTE: FAZIO: Ho unto i cardini e pulito la chiarina. All'alba, se serve, suono io il segnale.
@@ -216,6 +243,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Lauretta**, maestra dei numeri, moglie di Fazio. Luogo: bottega di famiglia. Figura: popolana con la tavoletta dei conti.
 
+- ASSEDIO (se BORGO_DENTRO): LAURETTA: Settanta fette in più al giorno. Le taglio sottili, ma le taglio tutte uguali.
+- ASSEDIO: LAURETTA: Il grano del borgo ormai lo conto a chicchi. Per Nicoluccio è un buon esercizio.
 - MATTINO: LAURETTA: Ho rifatto i conti stamattina. Il grano è quello di ieri, la gente ha un'altra faccia.
 - NOTTE (se BORGO_FUORI): LAURETTA: Stanotte eravamo nella pieve, con Renzo e le carte. Nicoluccio ha dormito tutta la notte.
 - NOTTE: LAURETTA: Nicoluccio dorme sulle pedine di Ciotto. Prima le ha contate: ne manca una.
@@ -226,6 +255,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Nicoluccio**, bambino, figlio di Lauretta e Fazio. Luogo: con Lauretta. Figura: figura nuova: bambino.
 
+- ASSEDIO: NICOLUCCIO: So contare fino a cento. Le tende sono di più, allora ricomincio da capo.
 - MATTINO: NICOLUCCIO: Ho contato i colpi del Campanone. Poi sono finiti i numeri.
 - NOTTE: NICOLUCCIO: Ho visto tre luci sul monte. Le ho contate: sono tre.
 - DIGIUNO: NICOLUCCIO: Ciotto mi ha insegnato il filetto. Gli ho vinto tre volte. Quasi.
@@ -237,6 +267,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Mastro Rufino**, carradore: costruisce e prepara i carri da corsa e da traino. Luogo: bottega del carradore (edificio nuovo). Figura: mercante con una ruota cerchiata di ferro. Nota: la battuta del DIGIUNO imposta `RUFINO_ASCOLTATO`.
 
+- ASSEDIO (se VALERIO_SCONFITTO): RUFINO: I carri di Cagli sono ripassati, verso casa. Botti vuote: si sente dalle ruote.
+- ASSEDIO: RUFINO: Di notte passano carri su per la gola, carichi di botti. Vanno piano: sono piene.
 - MATTINO: RUFINO: L'araldo è scappato a cavallo. Con un carro dei miei sarebbe già a Perugia.
 - NOTTE: RUFINO: Finito l'assedio, si rifà la corsa dei carri giù per la piana. Il mio è già unto.
 - DIGIUNO: RUFINO: Dicono che Corrado di Spoleto ha il ferro stregato. Storie: col calore ogni ferro si apre.
@@ -248,6 +280,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Vanni**, medico, studioso di assedi. Luogo: casa del medico (edificio nuovo). Figura: anziano con la borsa del medico, senza barba bianca.
 
+- ASSEDIO: VANNI: Nei miei libri è scritto: chi non riesce a entrare, sporca l'acqua. Speravo si sbagliassero.
 - MATTINO: VANNI: Nei miei libri chi assedia conta sulla paura. Stamattina ha sbagliato i conti.
 - NOTTE: VANNI: Undici eserciti mangiano la piana in due settimane. Monaldo ha fretta.
 - DIGIUNO: VANNI: Nel 1140 cacciammo i Valmarcola. Chi è cacciato prima o poi torna.
