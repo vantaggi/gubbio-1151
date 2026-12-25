@@ -214,6 +214,7 @@ VINTA_A_META = {"B-03": "GUERRIERI_VINTI"}
 PRIMA_SCENA_CON_ATTORI = "A2-01"
 ATTORI_FIGURA = {"RINALDO": "rinaldo", "MEO": "ragazzo", "RAGAZZO": "ragazzo", "AMBASCIATORE": "ambasciatore",
                  "CARRETTIERE": "carrettiere", "NELLO": "soldato", "AGNESE": "popolana"}
+ATTORI_DATORI = {"AGNESE": "Monna Agnese"}       # chi da' una quest ha la stessa figura anche nelle scene
 ATTORI_NEMICO = {"VALERIO": "VALERIO_DI_CAGLI", "CORRADO": "CORRADO_RIFATTO", "MONALDO": "MONALDO", "BERARDO": "BERARDO",
                  "BERARDINO": "BERARDINO"}
 TRIO = ("UBALDO", "GIORGIO", "ANTONIO")
@@ -1448,7 +1449,7 @@ def attori(scene, npc):
             if chi in ATTORI_NEMICO:
                 out.append((chi, -1, None, ATTORI_NEMICO[chi]))
             elif chi in ATTORI_FIGURA:
-                out.append((chi, -1, figura_popolo(ATTORI_FIGURA[chi]), None))
+                out.append((chi, -1, figura_popolo(ATTORI_FIGURA[chi], None, ATTORI_DATORI.get(chi)), None))
             elif chi in parla:
                 out.append((chi, parla[chi], figura_dell_npc(npc[parla[chi]]), None))
             else:
