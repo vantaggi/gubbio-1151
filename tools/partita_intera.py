@@ -46,8 +46,8 @@ VECCHIE = os.path.join(P.RADICE, "tests", "dati", "salvataggi_1_0")
 PARTITE |= {f"vecchia_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=9"]
             for n in sorted(os.listdir(VECCHIE)) if n.endswith(".sav")}
 
-# le partite salvate alla fine dell'assaggio dell'atto II (la ROM del 25 dicembre, gia' nel formato 5): solo con --atto2
-# e --atto3, che continuano la storia da li'
+# le partite salvate con le ROM di prova del 25 dicembre (l'assaggio dell'atto II e i tre atti, gia' nel formato 5): solo
+# con --atto2 e --atto3, che continuano la storia da li'; quelle dei tre atti solo con --atto3
 ASSAGGIO = os.path.join(P.RADICE, "tests", "dati", "salvataggi_assaggio")
 DALL_ASSAGGIO = {f"assaggio_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=10"]
                  for n in sorted(os.listdir(ASSAGGIO)) if n.endswith(".sav")}
@@ -114,7 +114,7 @@ def gioca(nome, argomenti, giocatore, rom, dove, foto=None):
                 f.write(f"ERRORE {guasto}\n")
     testo = open(log, encoding="utf-8", errors="replace").read()
     esito = re.search(r"ESITO (.*)", testo)
-    titoli = "[01]" if nome.startswith("vecchia_finita") else "1"      # una partita gia' finita non li rivede
+    titoli = "[01]" if "_finita_" in nome else "1"      # una partita gia' finita non li rivede
     buona = (r.returncode == 0 and esito is not None and not guasto and
              re.search(rf"finita 1 titoli {titoli} errori 0 guida 0 ", esito.group(1)) is not None)
     return nome, buona, esito.group(1) if esito else "non finita", testo, time.perf_counter() - t0
@@ -130,7 +130,7 @@ def main():
     a.add_argument("--atto3", action="store_true")
     o = a.parse_args()
     if o.atto2 or o.atto3:
-        PARTITE.update(DALL_ASSAGGIO)
+        PARTITE.update({n: a for n, a in DALL_ASSAGGIO.items() if o.atto3 or "tre_atti" not in n})
     ignote = [n for n in o.nomi if n not in PARTITE]
     if ignote:
         a.error("partite sconosciute: " + ", ".join(ignote))

@@ -21,7 +21,8 @@ from _stile import RADICE  # noqa: E402
 
 CARTELLA = os.path.join(RADICE, "tests", "dati", "salvataggi_1_0")
 ATTESO = os.path.join(CARTELLA, "atteso.json")
-# Tre partite salvate alla fine dell'assaggio dell'atto II (la ROM del 25 dicembre 2026, data solo a Cioti): anche quelle
+# Le partite salvate con le ROM di prova del 25 dicembre 2026, date solo a Cioti: tre alla fine dell'assaggio
+# dell'atto II e tre dei tre atti (le partenze preparate, a meta' dell'atto III, a gioco finito): anche quelle
 # continuano. Li' la storia finiva dopo A2-05, e le scene, le bandiere e le aree venute dopo sono in coda.
 ASSAGGIO = os.path.join(RADICE, "tests", "dati", "salvataggi_assaggio")
 ATTESO_ASSAGGIO = os.path.join(ASSAGGIO, "atteso.json")
