@@ -946,6 +946,10 @@ namespace
         bool una = incarichi_aperti(p) == 1;
         accendi_una(p, QUEST_V1[0].consegnata);
         bool nessuna = incarichi_aperti(p) == 0;
+        accendi_una(p, QUEST_GIOCO[1].presa);
+        nessuna = nessuna && incarichi_aperti(p) == 1;
+        accendi_una(p, int(Bandiera::ATTO_I_COMPLETATO));     // scaduto: non e' piu' aperto
+        nessuna = nessuna && incarichi_aperti(p) == 0;
         GameState fine = partita();
         gioca_tutta(fine);
         constexpr FaseCronaca ULTIMA = ATTO_III ? FaseCronaca::FESTA :

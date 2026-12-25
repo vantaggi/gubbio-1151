@@ -1828,7 +1828,7 @@ inline constexpr Npc NPC_AMBIENTE[NPC] = {
     { int8_t(mondo::AreaId::CARRADORE_INTERNO), 10, 16, { 539, 540, 541, 542, 543, 544, 545 }, { 1, 1, 1, 1, 1, 1, 1 }, 67, 255, 0, 0, 0, false },  // Il Garzone del carradore
 };
 
-inline constexpr int GUARDIE = 78;
+inline constexpr int GUARDIE = 80;
 inline constexpr Guardia GUARDIA[GUARDIE] = {
     { TipoGuardia::SEMPRE, 0, 0, 0 },
     { TipoGuardia::SCELTA, 0, 0, 0 },
@@ -1898,9 +1898,11 @@ inline constexpr Guardia GUARDIA[GUARDIE] = {
     { TipoGuardia::VARIANTE_NON_BANDIERA, 64, 0, 0 },
     { TipoGuardia::VARIANTE_NON_BANDIERA, 65, 0, 0 },
     { TipoGuardia::VARIANTE_NON_BANDIERA, 66, 0, 0 },
-    { TipoGuardia::CONTEGGIO, 0, 1, 255 },
-    { TipoGuardia::CONTEGGIO, 0, 2, 255 },
-    { TipoGuardia::CONTEGGIO, 0, 3, 255 },
+    { TipoGuardia::BANDIERA, 5, 0, 0 },
+    { TipoGuardia::CONTEGGIO, 0, 1, 77 },
+    { TipoGuardia::CONTEGGIO, 0, 2, 77 },
+    { TipoGuardia::CONTEGGIO, 0, 3, 77 },
+    { TipoGuardia::NON_BANDIERA, 77, 0, 0 },
     { TipoGuardia::CONTEGGIO, 0, 1, 5 },
     { TipoGuardia::BANDIERA, 17, 0, 0 },
     { TipoGuardia::CONTEGGIO, 1, 1, 255 },
@@ -1992,7 +1994,7 @@ struct Righe
     uint8_t quante;
 };
 
-inline constexpr int FRASI_QUEST = 141;
+inline constexpr int FRASI_QUEST = 142;
 inline constexpr Battuta FRASE_QUEST[FRASI_QUEST] = {
     { testi::TestoId::QST_SM01_00, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_01, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
@@ -2004,22 +2006,23 @@ inline constexpr Battuta FRASE_QUEST[FRASI_QUEST] = {
     { testi::TestoId::QST_SM01_07, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_08, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_09, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SM01_10, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_10, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 68, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_11, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_12, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_13, testi::TestoId::QST_SM01_13, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_14, testi::TestoId::QST_SM01_14, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SM01_15, testi::TestoId::QST_SM01_15, TipoBattuta::SISTEMA, Espressione::CALMO, 68, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SM01_16, testi::TestoId::QST_SM01_16, TipoBattuta::SISTEMA, Espressione::CALMO, 69, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SM01_17, testi::TestoId::QST_SM01_17, TipoBattuta::SISTEMA, Espressione::CALMO, 70, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SM01_18, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 71, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SM01_19, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_15, testi::TestoId::QST_SM01_15, TipoBattuta::SISTEMA, Espressione::CALMO, 69, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_16, testi::TestoId::QST_SM01_16, TipoBattuta::SISTEMA, Espressione::CALMO, 70, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_17, testi::TestoId::QST_SM01_17, TipoBattuta::SISTEMA, Espressione::CALMO, 71, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_18, testi::TestoId::QST_SM01_18, TipoBattuta::SISTEMA, Espressione::CALMO, 72, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_19, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 73, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_20, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_21, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_22, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_23, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_24, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_25, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_26, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_00, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_01, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_02, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
@@ -2034,10 +2037,10 @@ inline constexpr Battuta FRASE_QUEST[FRASI_QUEST] = {
     { testi::TestoId::QST_SA01_11, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_12, testi::TestoId::QST_SA01_12, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_13, testi::TestoId::QST_SA01_13, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA01_14, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 72, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA01_14, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 74, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_15, testi::TestoId::QST_SA01_15, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA01_16, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 73, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA01_17, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 74, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA01_16, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 75, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA01_17, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 76, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_18, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_19, testi::TestoId::PARLANTE_FERITO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_20, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
@@ -2100,11 +2103,11 @@ inline constexpr Battuta FRASE_QUEST[FRASI_QUEST] = {
     { testi::TestoId::QST_SA02_17, testi::TestoId::PARLANTE_BICE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA02_18, testi::TestoId::QST_SA02_18, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA02_19, testi::TestoId::QST_SA02_19, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA02_20, testi::TestoId::QST_SA02_20, TipoBattuta::SISTEMA, Espressione::CALMO, 75, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA02_21, testi::TestoId::QST_SA02_21, TipoBattuta::SISTEMA, Espressione::CALMO, 76, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA02_22, testi::TestoId::QST_SA02_22, TipoBattuta::SISTEMA, Espressione::CALMO, 77, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA02_23, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 75, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA02_24, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 75, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA02_20, testi::TestoId::QST_SA02_20, TipoBattuta::SISTEMA, Espressione::CALMO, 77, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA02_21, testi::TestoId::QST_SA02_21, TipoBattuta::SISTEMA, Espressione::CALMO, 78, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA02_22, testi::TestoId::QST_SA02_22, TipoBattuta::SISTEMA, Espressione::CALMO, 79, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA02_23, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 77, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA02_24, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 77, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA02_25, testi::TestoId::PARLANTE_BICE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA02_26, testi::TestoId::PARLANTE_BICE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA02_27, testi::TestoId::PARLANTE_BICE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
@@ -2157,11 +2160,11 @@ struct QuestGioco
 };
 
 inline constexpr QuestGioco QUEST_GIOCO[QUEST] = {
-    { Q_SM01_PRESA, 80, 3, int8_t(mondo::AreaId::SAN_MARTINO), 34, 81, 68, { 0, 6 }, { 6, 1 }, { 7, 8 }, { 15, 4 }, { { 19, 1 }, { 20, 1 }, { 21, 1 }, { 22, 1 }, { 23, 1 }, { 24, 1 }, { 25, 1 } }, { 26, 0 } },  // Q-SM01, Mastro Raniero
-    { Q_SA01_PRESA, 83, 4, int8_t(mondo::AreaId::SANT_ANDREA), 25, 21, 69, { 26, 8 }, { 34, 1 }, { 35, 6 }, { 41, 3 }, { { 44, 0 }, { 44, 1 }, { 45, 2 }, { 47, 2 }, { 49, 1 }, { 50, 1 }, { 51, 1 } }, { 52, 0 } },  // Q-SA01, Monna Agnese
-    { Q_SP01_PRESA, 87, 1, int8_t(mondo::AreaId::SAN_PIETRO), 16, 23, 70, { 52, 6 }, { 58, 1 }, { 59, 6 }, { 65, 0 }, { { 65, 0 }, { 65, 1 }, { 66, 1 }, { 67, 1 }, { 68, 1 }, { 69, 1 }, { 70, 1 } }, { 77, 1 } },  // Q-SP01, Fra' Bernardo
-    { Q_SA02_PRESA, 106, 3, int8_t(mondo::AreaId::SANT_ANDREA), 25, 24, 71, { 86, 10 }, { 96, 2 }, { 98, 8 }, { 106, 5 }, { { 111, 0 }, { 111, 0 }, { 111, 0 }, { 111, 0 }, { 111, 1 }, { 112, 1 }, { 113, 1 } }, { 114, 0 } },  // Q-SA02, Monna Bice
-    { Q_SM02_PRESA, 109, 3, int8_t(mondo::AreaId::SAN_MARTINO), 69, 85, 72, { 114, 8 }, { 122, 1 }, { 123, 9 }, { 132, 0 }, { { 132, 0 }, { 132, 0 }, { 132, 0 }, { 132, 0 }, { 132, 0 }, { 132, 1 }, { 133, 1 } }, { 140, 1 } },  // Q-SM02, Bindo
+    { Q_SM01_PRESA, 80, 3, int8_t(mondo::AreaId::SAN_MARTINO), 34, 81, 68, { 0, 6 }, { 6, 1 }, { 7, 8 }, { 15, 5 }, { { 20, 1 }, { 21, 1 }, { 22, 1 }, { 23, 1 }, { 24, 1 }, { 25, 1 }, { 26, 1 } }, { 27, 0 } },  // Q-SM01, Mastro Raniero
+    { Q_SA01_PRESA, 83, 4, int8_t(mondo::AreaId::SANT_ANDREA), 25, 21, 69, { 27, 8 }, { 35, 1 }, { 36, 6 }, { 42, 3 }, { { 45, 0 }, { 45, 1 }, { 46, 2 }, { 48, 2 }, { 50, 1 }, { 51, 1 }, { 52, 1 } }, { 53, 0 } },  // Q-SA01, Monna Agnese
+    { Q_SP01_PRESA, 87, 1, int8_t(mondo::AreaId::SAN_PIETRO), 16, 23, 70, { 53, 6 }, { 59, 1 }, { 60, 6 }, { 66, 0 }, { { 66, 0 }, { 66, 1 }, { 67, 1 }, { 68, 1 }, { 69, 1 }, { 70, 1 }, { 71, 1 } }, { 78, 1 } },  // Q-SP01, Fra' Bernardo
+    { Q_SA02_PRESA, 106, 3, int8_t(mondo::AreaId::SANT_ANDREA), 25, 24, 71, { 87, 10 }, { 97, 2 }, { 99, 8 }, { 107, 5 }, { { 112, 0 }, { 112, 0 }, { 112, 0 }, { 112, 0 }, { 112, 1 }, { 113, 1 }, { 114, 1 } }, { 115, 0 } },  // Q-SA02, Monna Bice
+    { Q_SM02_PRESA, 109, 3, int8_t(mondo::AreaId::SAN_MARTINO), 69, 85, 72, { 115, 8 }, { 123, 1 }, { 124, 9 }, { 133, 0 }, { { 133, 0 }, { 133, 0 }, { 133, 0 }, { 133, 0 }, { 133, 0 }, { 133, 1 }, { 134, 1 } }, { 141, 1 } },  // Q-SM02, Bindo
 };
 
 // Gli oggetti da raccogliere sulla mappa: ci sono finche' la loro bandiera e' spenta (anche se la quest non
@@ -2244,12 +2247,12 @@ struct Indizio
 inline constexpr int QUEST_DEGLI_INDIZI = 2;
 inline constexpr int INDIZI = 6;
 inline constexpr Indizio INDIZIO[INDIZI] = {
-    { 9, INDIZIO_LUCIA, 2, { 71, 2 } },  // Lucia la Tessitrice
-    { 7, INDIZIO_VENDITORE, 2, { 73, 2 } },  // Venditore delle Logge
-    { 22, INDIZIO_FONTANIERE, 2, { 75, 2 } },  // Giordano il fontaniere
-    { 10, STROFA_VECCHIO, 4, { 134, 2 } },  // Vecchio sulla scalinata
-    { 1, STROFA_BERTO, 4, { 136, 2 } },  // Berto il Tagliapietre
-    { 9, STROFA_LUCIA, 4, { 138, 2 } },  // Lucia la Tessitrice
+    { 9, INDIZIO_LUCIA, 2, { 72, 2 } },  // Lucia la Tessitrice
+    { 7, INDIZIO_VENDITORE, 2, { 74, 2 } },  // Venditore delle Logge
+    { 22, INDIZIO_FONTANIERE, 2, { 76, 2 } },  // Giordano il fontaniere
+    { 10, STROFA_VECCHIO, 4, { 135, 2 } },  // Vecchio sulla scalinata
+    { 1, STROFA_BERTO, 4, { 137, 2 } },  // Berto il Tagliapietre
+    { 9, STROFA_LUCIA, 4, { 139, 2 } },  // Lucia la Tessitrice
 };
 
 // L'infiltrato sotto le Logge: compare con i tre indizi; parlargli fa dire le righe di prima, la battaglia,
@@ -2265,7 +2268,7 @@ struct Infiltrato
     Righe dopo;
 };
 
-inline constexpr Infiltrato INFILTRATO = { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 82, 48, 73, 6, { 78, 3 }, { 81, 5 } };
+inline constexpr Infiltrato INFILTRATO = { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 82, 48, 73, 6, { 79, 3 }, { 82, 5 } };
 
 // --- La gola del Bottaccione (T2) ----------------------------------------------------------------
 // Le scene che partono su una cella dell'area (non entrando): B-02 sulla prima nebbia, B-03 sotto l'arco.

@@ -254,6 +254,30 @@ namespace
 
     static_assert(ceri_contano(), "i Ceri risvegliati non cambiano la battaglia");
 
+    // La Crescia sotto la cenere (il premio di Q-SP01): le firme del C++ con porta_cenere(1) sono quelle del mirror, qualcuno
+    // si rialza davvero, e mai due volte con una sola.
+    consteval bool verifica_cenere()
+    {
+        int rialzati = 0;
+
+        for(const battaglia::Attesa& a : battaglia::ATTESE_CENERE)
+        {
+            battaglia::Firma f = battaglia::gioca(a.incontro, a.seme, a.pilota_debole, 0, false, 1);
+
+            if(f.hash != a.hash || f.eventi != a.eventi || f.round != a.round || f.esito != a.esito || f.tipi != a.tipi ||
+               f.traboccato)
+            {
+                return false;
+            }
+
+            rialzati += (f.tipi >> int(battaglia::EventKind::RIALZATO)) & 1;
+        }
+
+        return rialzati > 0;
+    }
+
+    static_assert(battaglia::ATTESE_CENERE_CONTEGGIO == 100 && verifica_cenere(), "autotest della Crescia sotto la cenere");
+
     // Il Fervore iniziale: meta' barra per tutti senza i Ceri, il 65 per cento con.
     consteval bool fervore_iniziale(int eroe, bool ceri, int percento)
     {

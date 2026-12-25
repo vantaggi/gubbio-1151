@@ -236,7 +236,7 @@ class Insieme(Accorto):
 PILOTI = {"insieme": Insieme, "medio": Medio, "curioso": Curioso, "accorto": Accorto, "accorto_senza": AccortoSenza}
 
 
-def gioca(incontro, liv, pilota, seme, scudo_meno=0, ceri=False, scorte=None):
+def gioca(incontro, liv, pilota, seme, scudo_meno=0, ceri=False, scorte=None, cenere=0):
     crescita = leggi_tabella("CRESCITA_PERCENTO")
     base = M.STATISTICHE_EROI
     try:
@@ -244,19 +244,19 @@ def gioca(incontro, liv, pilota, seme, scudo_meno=0, ceri=False, scorte=None):
                               for s in base]
         # lo scudo in meno passa dalla stessa manopola del C++ (Battaglia::ricomincia, scudi_in_meno)
         if pilota in PILOTI:
-            b = PILOTI[pilota](incontro, seme, scudi_in_meno=scudo_meno, ceri=ceri)
+            b = PILOTI[pilota](incontro, seme, scudi_in_meno=scudo_meno, ceri=ceri, cenere=cenere)
             b.rng = random.Random(seme * 7919)
             b.scorte = dict(scorte) if scorte else None
         else:
-            b = M.Battaglia(incontro, seme, pilota_debole=(pilota == "debole"), scudi_in_meno=scudo_meno, ceri=ceri)
+            b = M.Battaglia(incontro, seme, pilota_debole=(pilota == "debole"), scudi_in_meno=scudo_meno, ceri=ceri, cenere=cenere)
         return b.gioca()
     finally:
         M.STATISTICHE_EROI = base
 
 
-def misura(incontro, liv, pilota, semi=200, scudo_meno=0, ceri=False, scorte=None):
+def misura(incontro, liv, pilota, semi=200, scudo_meno=0, ceri=False, scorte=None, cenere=0):
     """(percentuale di vittorie, round mediano delle vittorie)."""
-    vinte = sorted(f.round for f in (gioca(incontro, liv, pilota, s, scudo_meno, ceri, scorte)
+    vinte = sorted(f.round for f in (gioca(incontro, liv, pilota, s, scudo_meno, ceri, scorte, cenere)
                                      for s in range(1, semi + 1))
                    if f.esito == M.VITTORIA)
     return len(vinte) * 100 // semi, (vinte[len(vinte) // 2] if vinte else None)
@@ -294,6 +294,8 @@ def main():
                 riga.append(f"medio senza ceri {v}% r{r}")
                 v, r = misura(i, livelli[i], "medio", ceri=True, scorte=BISACCIA_PIENA)
                 riga.append(f"medio bisaccia piena {v}% r{r}")
+                v, r = misura(i, livelli[i], "medio", ceri=True, cenere=1)
+                riga.append(f"medio con la cenere {v}% r{r}")
             print("  " + " | ".join(riga))
         for scudo in (0, 1):
             liv = livelli[2]

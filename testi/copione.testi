@@ -924,7 +924,7 @@ C_A3_08_15                | DIALOGO | Allora è l'ora. Se Monaldo vede che è so
 C_A3_08_16                | DIALOGO | Scendiamo in tre?
 C_A3_08_17                | DIALOGO | Siamo sempre scesi in tre.
 C_A3_08_18                | DIALOGO | In quindici, cavaliere. Dietro ci siamo noi, e facciamo poco rumore.
-C_A3_08_19                | DIALOGO | Dal campo si torna solo alla fine. Se vuoi, prima puoi ancora comprare e salvare.
+C_A3_08_19                | DIALOGO | Dal campo si torna solo alla fine. Prima puoi ancora comprare, salvare e chiudere gli incarichi.
 C_A3_08_20                | DIALOGO | Prima dell'alba, scendi al Teatro Romano: il campo comincia lì.
 C_A3_08B_00               | DIALOGO | Ci siamo tutti, monsignore. Ho fatto togliere gli speroni, le catene e i campanelli.
 C_A3_08B_01               | DIALOGO | E la mia armatura?
@@ -1604,14 +1604,15 @@ QST_SM01_14               | DIALOGO | San Martino ti è grato.
 QST_SM01_15               | DIALOGO | Hai preso un blocco di ferro. Ancora 2.
 QST_SM01_16               | DIALOGO | Hai preso un blocco di ferro. Ancora 1.
 QST_SM01_17               | DIALOGO | Hai preso l'ultimo blocco di ferro. Riportalo a Raniero.
-QST_SM01_18               | DIALOGO | Ferro buono. Peccato per chi l'ha rubato: sapeva rubare, non fondere.
-QST_SM01_19               | DIALOGO | La fornace è accesa. Spoleto si tenga pure il suo passo.
-QST_SM01_20               | DIALOGO | Le fornaci tornano a fumare. È il fumo più bello che si veda in città.
-QST_SM01_21               | DIALOGO | Ho riacceso la fornace. Lavoro di notte, per non rompere il digiuno con il rumore di giorno.
-QST_SM01_22               | DIALOGO | Il martello adesso lo batto di giorno. Col Campanone non mi sentiva nessuno lo stesso.
-QST_SM01_23               | DIALOGO | Col vostro ferro ho cerchiato quaranta scudi. Li vedete, sulle mura? Quelli che brillano.
-QST_SM01_24               | DIALOGO | Ho fuso anche l'insegna della bottega. Tanto chi cerca un fabbro segue il rumore.
-QST_SM01_25               | DIALOGO | Il martello di Corrado l'ho appeso in bottega. Non per usarlo: per ricordarmi com'è finita.
+QST_SM01_18               | DIALOGO | Hai preso un blocco di ferro. Può servire a Mastro Raniero, a San Martino.
+QST_SM01_19               | DIALOGO | Ferro buono. Peccato per chi l'ha rubato: sapeva rubare, non fondere.
+QST_SM01_20               | DIALOGO | La fornace è accesa. Spoleto si tenga pure il suo passo.
+QST_SM01_21               | DIALOGO | Le fornaci tornano a fumare. È il fumo più bello che si veda in città.
+QST_SM01_22               | DIALOGO | Ho riacceso la fornace. Lavoro di notte, per non rompere il digiuno con il rumore di giorno.
+QST_SM01_23               | DIALOGO | Il martello adesso lo batto di giorno. Col Campanone non mi sentiva nessuno lo stesso.
+QST_SM01_24               | DIALOGO | Col vostro ferro ho cerchiato quaranta scudi. Li vedete, sulle mura? Quelli che brillano.
+QST_SM01_25               | DIALOGO | Ho fuso anche l'insegna della bottega. Tanto chi cerca un fabbro segue il rumore.
+QST_SM01_26               | DIALOGO | Il martello di Corrado l'ho appeso in bottega. Non per usarlo: per ricordarmi com'è finita.
 QST_SA01_00               | DIALOGO | Cagli versa veleno nel fosso. I feriti di Porta Romana hanno le labbra viola.
 QST_SA01_01               | DIALOGO | Le bende non bastano. Mi serve l'elleboro, quello che cresce solo sulle rocce umide del Bottaccione.
 QST_SA01_02               | DIALOGO | Gabrione dice che è veratro. Lui lo riconosce, io lo curo.

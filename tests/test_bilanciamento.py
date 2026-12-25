@@ -153,6 +153,15 @@ class Bilanciamento(unittest.TestCase):
                        for ev in B.gioca(2, liv, "medio", s, ceri=True, scorte=B.BISACCIA_PIENA).lista if ev[0] == cura)
         self.assertGreater(mangiate, 25)
 
+    def test_la_cenere_aiuta_ma_il_duello_resta(self):
+        """La Crescia sotto la cenere (il premio di Q-SP01) si sente contro Corrado, e chi usa solo Attacco perde lo stesso.
+        Negativa: con meta' dei PV invece di un quarto il duello non si perde quasi piu'."""
+        liv = B.livelli_lungo_la_storia(con_quest=True)[2]
+        senza = B.misura(2, liv, "medio", ceri=True)[0]
+        con = B.misura(2, liv, "medio", ceri=True, cenere=1)[0]
+        self.assertTrue(senza + 15 <= con <= 95, (senza, con))
+        self.assertLessEqual(B.misura(2, liv, "debole", semi=50, ceri=True, cenere=1)[0], 5)
+
     def test_senza_scorte_niente_cambia(self):
         liv = B.livelli_lungo_la_storia()[2]
         self.assertEqual(B.misura(2, liv, "medio", semi=50, ceri=True),

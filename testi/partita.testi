@@ -56,6 +56,8 @@ DOVE_ERAVAMO_TEMPO        | HUD     | Tempo
 DOVE_ERAVAMO_AIUTO        | HUD     | A per riprendere
 PUNTO                     | HUD     | .
 VIRGOLA                   | HUD     | ,
+# il premio di un incarico che non entra nella bisaccia (negozio::paga_l_avanzo)
+PREMIO_AVANZO             | DIALOGO | La bisaccia è piena: per quello che non ci sta ricevi denari.
 SCONFITTA_INGRESSO        | DIALOGO | Sconfitti, tornate all'ingresso dell'area. Il nemico è ancora lì.
 SCONFITTA_ARCO            | DIALOGO | Sconfitti, ripiegate verso i miasmi. Per andare avanti si ripassa sotto l'arco.
 SCONFITTA_SUBITO          | DIALOGO | Sconfitti. Riprendete fiato: lo scontro ricomincia.
@@ -91,6 +93,8 @@ DIARIO_INCARICHI          | HUD     | Incarichi
 DIARIO_NESSUNO            | DIALOGO | Per ora nessun incarico: chi ha bisogno di voi ve lo chiederà.
 DIARIO_COMPIUTO           | AREA    | Incarico compiuto: torna a riferire
 DIARIO_CONSEGNATO         | AREA    | Consegnato
+DIARIO_SCADUTO            | AREA    | Il suo tempo è passato
+DIARIO_LOGGE              | AREA    | Sotto le Logge dei Tiratori
 MENU_SCHEDA               | HUD     | A: scheda
 INC_SM01_TITOLO           | AREA    | Il ferro del Monte Calvo
 INC_SM01_DA               | AREA    | Mastro Raniero, San Martino
@@ -120,7 +124,7 @@ BISACCIA_AIUTO_A          | HUD     | A: usa
 OGG_CENERE                | AREA    | Crescia sotto la cenere
 DESCR_CRESCIA             | NARRATORE | Crescia di Pasqua: rende 100 PV. Fuori battaglia cura le ferite dei miasmi.
 DESCR_BISCOTTI            | NARRATORE | Biscotti all'anice: spengono le bruciature, e si mangiano in un attimo.
-DESCR_CENERE              | NARRATORE | Crescia sotto la cenere: si tiene da conto per quando servirà davvero.
+DESCR_CENERE              | NARRATORE | Crescia sotto la cenere: in battaglia rialza da sola chi cade. Una volta.
 BISACCIA_GUARITI          | NARRATORE | Un boccone di Crescia, e le ferite dei miasmi non pesano più.
 BISACCIA_SANI             | NARRATORE | Nessuno ha ferite da curare: la Crescia resta nella bisaccia.
 BISACCIA_NON_ORA          | NARRATORE | Questa si usa in battaglia.

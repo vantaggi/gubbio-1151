@@ -37,6 +37,8 @@ PARTITE = {
     "tutto_seconde": ["borgo=1", "voce=1", "pilota=medio", "quest=1", "gente=1", "seme=5"],
     "caso_1": ["borgo=1", "voce=11", "pilota=medio", "seme=6"],
     "caso_2": ["borgo=1", "voce=12", "pilota=medio", "quest=1", "seme=7"],
+    "mai_consegnati": ["borgo=1", "voce=0", "pilota=medio", "quest=2", "seme=11"],
+    "all_ultimo": ["borgo=1", "voce=1", "pilota=medio", "quest=3", "seme=12"],
     "forte": ["voce=0", "pilota=forte", "seme=8"],
 }
 
@@ -92,7 +94,7 @@ def compila(flag=()):
     return uscita
 
 
-def gioca(nome, argomenti, giocatore, rom, dove, foto=None):
+def gioca(nome, argomenti, giocatore, rom, dove, foto=None, flag=()):
     t0 = time.perf_counter()
     log = os.path.join(P.LOG, f"partita_{nome}.txt")
     with tempfile.TemporaryDirectory() as tmp:
@@ -117,6 +119,13 @@ def gioca(nome, argomenti, giocatore, rom, dove, foto=None):
     titoli = "[01]" if "_finita_" in nome else "1"      # una partita gia' finita non li rivede
     buona = (r.returncode == 0 and esito is not None and not guasto and
              re.search(rf"finita 1 titoli {titoli} errori 0 guida 0 ", esito.group(1)) is not None)
+    quest = next((a[6:] for a in argomenti if a.startswith("quest=")), "0")
+    if esito and quest != "0":      # gli incarichi: presi tutti, e consegnati tutti (o nessuno con quest=2)
+        n = 5 if "-DGUBBIO_ATTO_III" in flag else 4 if "-DGUBBIO_ATTO_II" in flag else 3
+        voluto = f"prese {n} consegnate {0 if quest == '2' else n}"
+        if not esito.group(1).endswith(voluto):
+            buona = False
+            testo += f"ERRORE gli incarichi: aspettavo {voluto}\n"
     return nome, buona, esito.group(1) if esito else "non finita", testo, time.perf_counter() - t0
 
 
@@ -145,7 +154,7 @@ def main():
     giocatore = compila(flag)
     fallite = 0
     with concurrent.futures.ThreadPoolExecutor(o.j) as gruppo:
-        lavori = [gruppo.submit(gioca, n, PARTITE[n] + o.altro, giocatore, rom, dove, o.foto) for n in o.nomi or PARTITE]
+        lavori = [gruppo.submit(gioca, n, PARTITE[n] + o.altro, giocatore, rom, dove, o.foto, flag) for n in o.nomi or PARTITE]
         for lavoro in concurrent.futures.as_completed(lavori):
             nome, buona, esito, testo, secondi = lavoro.result()
             fallite += not buona

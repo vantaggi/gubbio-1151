@@ -1119,9 +1119,10 @@ namespace
         // sceglie: chi cade prima di agire non lo spreca.
         void consuma_oggetto(const Evento& e)
         {
-            OggettoId usato = e.kind == EventKind::CURA ? OggettoId::CRESCIA : OggettoId::BISCOTTI;
+            OggettoId usato = e.kind == EventKind::CURA ? OggettoId::CRESCIA :
+                              e.kind == EventKind::RIALZATO ? OggettoId::CENERE : OggettoId::BISCOTTI;
 
-            if(! _partita || (e.kind != EventKind::CURA && e.kind != EventKind::PURIFICA))
+            if(! _partita || (e.kind != EventKind::CURA && e.kind != EventKind::PURIFICA && e.kind != EventKind::RIALZATO))
             {
                 return;
             }
@@ -1636,6 +1637,10 @@ namespace
                     {
                         _titolo.scrivi(TestoId::BATT_INSIEME);
                     }
+                    else if(evento.kind == EventKind::RIALZATO)
+                    {
+                        _titolo.scrivi(TestoId::BATT_RIALZATO);
+                    }
 
                     if((m.gesto == Gesto::COLPO || m.gesto == Gesto::USTIONE) && _vista.pv(m.bersaglio) == 0)
                     {
@@ -1791,7 +1796,8 @@ namespace
                 _titolo.nascondi();
             }
 
-            if(evento.kind == EventKind::FERVOR_LOSS || evento.kind == EventKind::INFURIATO || evento.kind == EventKind::INSIEME)
+            if(evento.kind == EventKind::FERVOR_LOSS || evento.kind == EventKind::INFURIATO || evento.kind == EventKind::INSIEME ||
+               evento.kind == EventKind::RIALZATO)
             {
                 aspetta(_veloce ? 1 : FRAME_AIUTO);
                 _titolo.nascondi();
@@ -1851,6 +1857,7 @@ Esito scena_battaglia(int incontro, uint32_t seme, Guida guida, const bn::sprite
     // e i PV che i miasmi della gola hanno tolto: pesano su questa battaglia, poi si azzerano (storia::guarisci)
     g_scena.ricomincia(scontro, seme, false, eroi, presenti, scudi_in_meno, a_digiuno, partita ? partita->ferite : nullptr,
                        ceri);
+    g_scena.porta_cenere(partita ? partita->oggetti[int(OggettoId::CENERE)] : 0);
     Esito esito;
     audio::battaglia(incontro);
 

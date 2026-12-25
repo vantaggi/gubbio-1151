@@ -411,11 +411,15 @@ struct Oggetto
 
 inline constexpr Oggetto OGGETTI[int(OggettoId::CONTEGGIO)] = {
     { true, 100, false, 6, 5 },     // Crescia
-    { false, 0, false, 6, 2 },      // Cenere (la rianimazione: piu' avanti)
+    { false, 0, false, 6, 2 },      // Cenere: non si sceglie, rialza da sola chi cade (Battaglia::rialza)
     { false, 0, false, 6, 1 },      // Baccala' (tutto il Fervore: piu' avanti)
     { true, 0, true, 10, 5 },       // Biscotti: consumabile rapido, priorita' sopra il Bastione
     { false, 0, false, 6, 3 },      // Vino (il potenziamento: piu' avanti)
 };
+
+// Chi si rialza con la Crescia sotto la cenere (Battaglia::rialza) torna con questa parte dei PV: uno su quattro. Con meta'
+// il duello con Corrado non si perdeva quasi piu' (docs/bilanciamento.md).
+inline constexpr int CENERE_PV = 4;
 
 inline constexpr int ROUND_MAX = 40;            // per ondata: oltre, la battaglia finisce in parita'
 

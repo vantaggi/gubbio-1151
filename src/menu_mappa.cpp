@@ -263,17 +263,13 @@ namespace
         int nodo;
     };
 
-    // Dove si fa ogni incarico (nell'ordine di storia::QUEST_V1): le fornaci del Teatro, le rocce del Bottaccione,
-    // e per la Rosa la citta' stessa, a partire da chi l'ha chiesta; le castagne sul monte, le strofe dalla piazza.
-    constexpr mondo::AreaId DOVE_SI_FA[storia::QUEST] = {
-        mondo::AreaId::TEATRO_ROMANO, mondo::AreaId::BOTTACCIONE, mondo::AreaId::SAN_PIETRO,
-        mondo::AreaId::MONTE_INGINO, mondo::AreaId::PIAZZA_GRANDE };
+    // nell'ordine di storia::QUEST_V1; dove si fa ogni incarico lo dice storia::area_dell_incarico()
     constexpr IconaMenu BANDIERA[storia::QUEST] = { IconaMenu::INCARICO_SM, IconaMenu::INCARICO_SA, IconaMenu::INCARICO_SP,
                                                      IconaMenu::INCARICO_SA, IconaMenu::INCARICO_SM };
     constexpr IconaMenu CONSEGNA[storia::QUEST] = { IconaMenu::CONSEGNA_SM, IconaMenu::CONSEGNA_SA, IconaMenu::CONSEGNA_SP,
                                                      IconaMenu::CONSEGNA_SA, IconaMenu::CONSEGNA_SM };
 
-    static_assert(storia::QUEST == 5, "la mappa conosce cinque incarichi: aggiungere i nuovi a DOVE_SI_FA");
+    static_assert(storia::QUEST == 5, "la mappa conosce cinque incarichi: aggiungere i nuovi a BANDIERA e CONSEGNA");
 
     constexpr int SEGNALINI_MAX = 12;
 
@@ -297,14 +293,8 @@ namespace
                 continue;
             }
 
-            if(storia::obiettivo_fatto(p, q))
-            {
-                aggiungi(GUBBIO_VOCE(CONSEGNA, q), nodo_di(GUBBIO_VOCE(storia::QUEST_V1, q).consegna));
-            }
-            else
-            {
-                aggiungi(GUBBIO_VOCE(BANDIERA, q), nodo_dell_area(GUBBIO_VOCE(DOVE_SI_FA, q)));
-            }
+            bool fatto = storia::obiettivo_fatto(p, q);
+            aggiungi(fatto ? GUBBIO_VOCE(CONSEGNA, q) : GUBBIO_VOCE(BANDIERA, q), nodo_di(storia::area_dell_incarico(p, q)));
         }
 
         // i posti fissi, solo nelle aree gia' viste

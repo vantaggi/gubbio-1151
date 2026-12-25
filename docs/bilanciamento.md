@@ -83,6 +83,19 @@ Il primo capo dell'atto II arriva dopo una prima ondata di due balestrieri (`INC
 
 E' piu' lungo di Corrado (le ondate) ma un po' piu' facile per chi usa le mosse finali. Le firme: 200 battaglie in piu' (900 in tutto), le 700 di prima non cambiano. Obiettivi in `tests/test_bilanciamento.py`, classe `AttoSecondo`.
 
+## La Crescia sotto la cenere (25 dic 2026)
+
+Il premio di Q-SP01 rialza da solo, a fine round e una volta, un Santo caduto (`Battaglia::rialza`, `CENERE_PV`): torna con un quarto dei PV. Pilota medio contro Corrado coi Ceri, 200 semi:
+
+| | senza | con la Cenere |
+| :-- | :-- | :-- |
+| livello 5 | 62% | 87% |
+| livello 5, scudo in meno | 69% | 93% |
+| livello 6 | 64% | 92% |
+| livello 6, scudo in meno | 68% | 96% |
+
+Con metà dei PV si arrivava al 98%. Il solo Attacco resta allo 0%. L'obiettivo 55-75% vale per chi non ha il premio: chi ha fatto l'incarico più lungo se l'è guadagnato, e se un Santo cade prima la Cenere è già spesa quando arriva Corrado. Le firme: 100 battaglie in più (`ATTESE_CENERE`), le altre non cambiano.
+
 ## Il secondo scontro con Corrado (25 dic 2026, atto II)
 Due ondate (`INCONTRO_PASSO`), o la seconda sola (`INCONTRO_PASSO_CORRADO`) per una scelta fatta nell'atto I. La mossa nuova è lo **Scudo Alto**: un round sì e uno no il nemico si ripara per primo e, finché è al riparo, il fuoco non lo accende; i danni passano lo stesso. Così l'ustione, che nell'atto I si teneva accesa sempre, va messa nel round giusto. Il nome della mossa e la nota compaiono nel pannello prima che agisca.
 

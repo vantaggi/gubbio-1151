@@ -4,6 +4,7 @@
 // battaglie del mirror non cambiano.
 
 #include "battaglia.h"
+#include "vista_battaglia.h"
 
 namespace gubbio
 {
@@ -95,9 +96,59 @@ namespace
     static_assert(usa(OggettoId::BISCOTTI, 1).purifiche == 1 && usa(OggettoId::BISCOTTI, 1).cure == 0,
                   "i Biscotti non purificano");
 
-    // Negativa: la Crescia sotto la Cenere non e' ancora usabile: nessun evento, nulla si consuma.
+    // Negativa: la Crescia sotto la Cenere non si sceglie nel menu: nessun evento, nulla si consuma.
     static_assert(! OGGETTI[int(OggettoId::CENERE)].usabile && usa(OggettoId::CENERE, 1).cure == 0 &&
                   usa(OggettoId::CENERE, 1).purifiche == 0, "un oggetto non usabile ha fatto qualcosa");
+
+    // La Crescia sotto la Cenere rialza da sola: contro Corrado, col pilota debole, i Santi cadono. Ritorna quanti si sono
+    // rialzati, -1 se qualcosa non torna: un quarto dei PV, in piedi nel modello e nella vista, mai un digiuno o un assente.
+    consteval int rialzati(int cenere, uint8_t presenti, uint8_t digiuno)
+    {
+        Battaglia b(2, 1);
+        b.ricomincia(2, 1, true, nullptr, presenti, 0, digiuno);
+        b.porta_cenere(cenere);
+        VistaBattaglia v;
+        v.inizia(b, b.nemici());
+        int quanti = 0;
+        bool avanti = true;
+
+        while(avanti)
+        {
+            b.avanza();     // SCELTA_COMANDI
+            b.avanza();     // CODA
+            b.avanza();     // ESECUZIONE
+            b.avanza();     // FINE_ROUND
+
+            for(int i = 0; i < b.eventi_round(); ++i)
+            {
+                const Evento& e = b.evento(i);
+                bool prima = v.caduto(e.bersaglio);
+                v.consuma(e);
+
+                if(e.kind == EventKind::RIALZATO)
+                {
+                    ++quanti;
+                    const Unita& u = b.eroe(e.bersaglio);
+
+                    if(! prima || v.caduto(e.bersaglio) || v.pv(e.bersaglio) != u.pv || u.pv != u.pv_max / CENERE_PV ||
+                       ! ((presenti >> e.bersaglio) & 1) || ((digiuno >> e.bersaglio) & 1))
+                    {
+                        return -1;
+                    }
+                }
+            }
+
+            avanti = b.avanza();    // ESITO
+        }
+
+        return quanti;
+    }
+
+    static_assert(rialzati(1, TUTTI_PRESENTI, 0) == 1 && rialzati(2, TUTTI_PRESENTI, 0) == 2, "la Cenere non rialza chi cade");
+    static_assert(rialzati(1, 1 << GIORGIO, 0) == 1 && rialzati(2, TUTTI_PRESENTI, 1 << UBALDO) == 2,
+                  "la Cenere rialza un assente o chi e' a digiuno");
+    static_assert(rialzati(0, TUTTI_PRESENTI, 0) == 0 && rialzati(1, 1 << UBALDO, 1 << UBALDO) == 0,
+                  "negativa: qualcuno si rialza senza la Cenere, o a digiuno");
 
     // I Biscotti sono un consumabile rapido: la loro priorita' supera quella del Bastione.
     static_assert(OGGETTI[int(OggettoId::BISCOTTI)].priorita > ABILITA[int(AbilitaId::BASTIONE_AZZURRO)].priorita,

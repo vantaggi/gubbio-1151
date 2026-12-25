@@ -6,7 +6,9 @@
 //   giocatore ROM.gba FILE.sav g_game_state g_scena chiave=valore...
 //     voce=0|1|N     le scelte: sempre la prima, sempre la seconda, o a caso col seme N (N > 1)
 //     pilota=forte|medio|debole    come combatte (docs/bilanciamento.md)
-//     quest=0|1      fa anche incarichi, forzieri, guardie e infiltrato
+//     quest=0|1|2|3  1: fa anche incarichi, forzieri, guardie e infiltrato; 2: gli incarichi li prende e li finisce, ma non
+//                    li consegna mai; 3: prima raccoglie, e li prende il piu' tardi possibile (quelli dell'atto I di notte,
+//                    quello dell'atto II nel III)
 //     borgo=0|1      passa dalla scelta facoltativa di A1-05b (Sant'Andrea)
 //     gente=0|1      parla con tutti, in ogni fase
 //     salva=0|1      dopo ogni scena salva dalla pausa, spegne la console, riaccende, Continua e confronta
@@ -935,11 +937,40 @@ Persona persona(const GameState& p, int i)
 
 // --- La partita ---------------------------------------------------------------------------------------------
 
-bool con_quest = false, con_il_borgo = false, con_la_gente = false, con_salva = false, con_vecchia = false;
+int con_quest = 0;
+bool con_il_borgo = false, con_la_gente = false, con_salva = false, con_vecchia = false;
 std::set<std::pair<int, int>> parlato;      // (persona, fase)
 std::set<std::pair<int, int>> visitata;     // (area, fase)
 std::set<std::string> rinunce;
 int conversazioni = 0;
+
+// Se con quest=N si parla adesso col datore di q: 2 non consegna mai (e quindi non prende un incarico gia' finito: la consegna
+// seguirebbe subito), 3 aspetta l'ultimo momento.
+bool vuole_il_datore(const GameState& p, int q)
+{
+    Momento d = momento_del_datore(p, q);
+
+    if(d == Momento::CONSEGNA)
+    {
+        return con_quest != 2;
+    }
+
+    bool tardi = q < QUEST_ATTO_I ? fase_npc(p) == Fase::NOTTE : accesa(p, Bandiera::ATTO_III_INIZIATO);
+    return d == Momento::PROPOSTA && (con_quest != 3 || tardi) && (con_quest != 2 || ! obiettivo_fatto(p, q));
+}
+
+int quante_quest(bool consegnate)
+{
+    GameState p = stato();
+    int n = 0;
+
+    for(int q = 0; q < QUEST; ++q)
+    {
+        n += consegnate ? accesa(p, int(QUEST_V1[q].consegnata)) : presa(p, q);
+    }
+
+    return n;
+}
 
 // Le cose facoltative nell'area dove si e'.
 bool meta_facoltativa(const GameState& p, int area, Meta& m)
@@ -1016,7 +1047,7 @@ bool meta_facoltativa(const GameState& p, int area, Meta& m)
         {
             Momento d = momento_del_datore(p, q);
 
-            if(QUEST_GIOCO[q].area == area && (d == Momento::PROPOSTA || d == Momento::CONSEGNA) &&
+            if(QUEST_GIOCO[q].area == area && vuole_il_datore(p, q) &&
                prova("datore " + std::to_string(q) + (d == Momento::CONSEGNA ? " consegna" : ""),
                      intorno(area, QUEST_GIOCO[q].tx, QUEST_GIOCO[q].ty, 14), true))
             {
@@ -1098,9 +1129,7 @@ int area_facoltativa(const GameState& p, int qui)
     {
         for(int q = 0; q < QUEST; ++q)
         {
-            Momento d = momento_del_datore(p, q);
-
-            if(d == Momento::PROPOSTA || d == Momento::CONSEGNA)
+            if(vuole_il_datore(p, q))
             {
                 mete.push_back(QUEST_GIOCO[q].area);
             }
@@ -1108,7 +1137,7 @@ int area_facoltativa(const GameState& p, int qui)
 
         for(int k = 0; k < RACCOLTE; ++k)
         {
-            if(raccolta_presente(p, k) && presa(p, RACCOLTA[k].quest) && quest_consegnabile(p, RACCOLTA[k].quest) &&
+            if(raccolta_presente(p, k) && (presa(p, RACCOLTA[k].quest) || con_quest == 3) && quest_consegnabile(p, RACCOLTA[k].quest) &&
                accesa(p, Bandiera::ANTONIO_NEL_GRUPPO))
             {
                 mete.push_back(RACCOLTA[k].area);
@@ -1456,7 +1485,7 @@ int main(int argc, char** argv)
 
         if(k == "voce") voce_voluta = atoi(v.c_str());
         else if(k == "pilota") pilota = v;
-        else if(k == "quest") con_quest = v == "1";
+        else if(k == "quest") con_quest = atoi(v.c_str());
         else if(k == "borgo") con_il_borgo = v == "1";
         else if(k == "gente") con_la_gente = v == "1";
         else if(k == "vecchia") con_vecchia = v == "1";
@@ -1506,8 +1535,9 @@ int main(int argc, char** argv)
         salva_spegni_continua("vecchia_slot_1");
         gioca();
         racconta("FINALE");
-        printf("[%ld] ESITO finita %d titoli %d errori %d guida %d persi %d salvataggi %d conversazioni %d\n", frame_n,
-               int(accesa(stato(), FINE_DEL_GIOCO)), int(titoli), conta_errori, conta_guida, persi, prove_salvataggio, conversazioni);
+        printf("[%ld] ESITO finita %d titoli %d errori %d guida %d persi %d salvataggi %d conversazioni %d prese %d consegnate %d\n", frame_n,
+               int(accesa(stato(), FINE_DEL_GIOCO)), int(titoli), conta_errori, conta_guida, persi, prove_salvataggio, conversazioni,
+               quante_quest(false), quante_quest(true));
         return conta_errori ? 1 : 0;
     }
 
@@ -1526,8 +1556,9 @@ int main(int argc, char** argv)
     gioca();
     GameState p = stato();
     racconta("FINALE");
-    printf("[%ld] ESITO finita %d titoli %d errori %d guida %d persi %d salvataggi %d conversazioni %d\n", frame_n,
-           int(accesa(p, FINE_DEL_GIOCO)), int(titoli), conta_errori, conta_guida, persi, prove_salvataggio, conversazioni);
+    printf("[%ld] ESITO finita %d titoli %d errori %d guida %d persi %d salvataggi %d conversazioni %d prese %d consegnate %d\n", frame_n,
+           int(accesa(p, FINE_DEL_GIOCO)), int(titoli), conta_errori, conta_guida, persi, prove_salvataggio, conversazioni,
+               quante_quest(false), quante_quest(true));
 
     // dopo il finale: si torna alla mappa, si salva, si spegne, si continua e si gira ancora
     if(accesa(p, FINE_DEL_GIOCO))

@@ -36,11 +36,15 @@ Regole comuni:
 
 ### Teatro Romano: le fornaci
 
-Regia: tre fornaci basse sotto le arcate, ognuna guardata da un Guerriero della Roccia visibile sulla mappa. Battuto il guerriero, il blocco si raccoglie toccando la fornace. Il contatore sale di 1. Ogni guerriero si batte una volta sola (battaglia: un Guerriero della Roccia); perso lo scontro, il gruppo torna all'ingresso del Teatro e il guerriero resta. I guerrieri ci sono anche se la quest non è presa, come i blocchi. Le tre righe di SISTEMA valgono una per blocco, nell'ordine.
+Regia: tre fornaci basse sotto le arcate, ognuna guardata da un Guerriero della Roccia visibile sulla mappa. Battuto il guerriero, il blocco si raccoglie toccando la fornace. Il contatore sale di 1. Ogni guerriero si batte una volta sola (battaglia: un Guerriero della Roccia); perso lo scontro, il gruppo torna all'ingresso del Teatro e il guerriero resta. I guerrieri ci sono anche se la quest non è presa, come i blocchi. Le tre righe di SISTEMA valgono una per blocco, nell'ordine, a incarico preso.
 
 - SISTEMA: Hai preso un blocco di ferro. Ancora 2.
 - SISTEMA: Hai preso un blocco di ferro. Ancora 1.
 - SISTEMA: Hai preso l'ultimo blocco di ferro. Riportalo a Raniero.
+
+Se la quest non è attiva:
+
+- SISTEMA: Hai preso un blocco di ferro. Può servire a Mastro Raniero, a San Martino.
 
 Al primo blocco, una volta sola, se Antonio è nel gruppo (`ANTONIO_NEL_GRUPPO`):
 
@@ -57,7 +61,13 @@ Dopo `CITTA_IN_DIGIUNO` la postierla di San Martino è chiusa. Se Q-SM01 è atti
 - RANIERO: Tre blocchi. E li hai portati tu, non i muli. Ti ho giudicato male, ragazzo.
 - RANIERO: Ascolta. Il ferro di Spoleto è battuto a freddo, a strati. Contro la lama regge come un muro.
 - RANIERO: Ma col fuoco gli strati si aprono come un libro bagnato. Ricordalo, coi grossi.
+
+Se `ANTONIO_NEL_GRUPPO`:
+
 - ANTONIO (calmo): Col fuoco. Sento che questa la ricorderò io.
+
+Poi, per tutti:
+
 - RANIERO: E per la strada, prendete queste.
 - RANIERO: Mia moglie le ha fatte prima dell'assedio. Chissà quando ne rifà.
 - SISTEMA: Ricevi 3 fette di Crescia di Pasqua.

@@ -41,6 +41,7 @@ ROUND_MAX = 40
 
 NEMICO_B, ALLEATO_B, SE_STESSO_B = 0, 1, 2
 NESSUN_EFFETTO, USTIONE, MURO, BASTIONE, DIFESA_SU, RIPARO, TOGLIE_FERVORE = range(7)
+CENERE_PV = 4                            # chi si rialza con la Crescia sotto la cenere torna con un quarto dei PV
 FERVORE_TOLTO, INFURIATO_DIFESA, INSIEME_PERCENTO = 15, -50, 30      # l'atto III
 DIFESA_SU_PERCENTO = 50
 ATTACCO, MURO_DELLA_FEDE, GIUDIZIO, FENDENTE, BASTIONE_AZZURRO, FUOCO, COLPO_NEMICO, SCUDO_DI_FORGIA, MARTELLO, \
@@ -139,9 +140,11 @@ EVENT_KINDS = ["HIT", "SHIELD_BREAK", "BARRIER_ABSORB", "GUARD_REDIRECT", "FERVO
                # caduti tutti i nemici ne arrivano altri: solo negli incontri a ondate
                "NUOVA_ONDATA",
                # l'atto III: lo stendardo che toglie Fervore, chi resta solo, le tre Supreme nello stesso round
-               "FERVOR_LOSS", "INFURIATO", "INSIEME"]
+               "FERVOR_LOSS", "INFURIATO", "INSIEME",
+               # la Crescia sotto la cenere: un consumabile, ma si usa da sola
+               "RIALZATO"]
 NUOVA_ONDATA = EVENT_KINDS.index("NUOVA_ONDATA")
-FERVOR_LOSS, INFURIATO, INSIEME = range(NUOVA_ONDATA + 1, NUOVA_ONDATA + 4)
+FERVOR_LOSS, INFURIATO, INSIEME, RIALZATO = range(NUOVA_ONDATA + 1, NUOVA_ONDATA + 5)
 TIPI_DEL_PILOTA = EVENT_KINDS.index("CURA")
 IN_CORSO, VITTORIA, SCONFITTA, PARITA = range(4)
 T_ABILITA, T_CARICA, T_SUPREMA, T_OGGETTO = range(4)
@@ -246,9 +249,12 @@ class Battaglia:
     """Opzioni per le prove negative: senza_redirect toglie l'emissione di GUARD_REDIRECT.
     scudi_in_meno: quanti scudi in meno hanno i nemici (mai sotto 0), come Battaglia::ricomincia() del C++:
     Corrado ne ha uno in meno con Q-SM01 consegnata o RUFINO_ASCOLTATO (storia::scudi_in_meno()).
-    ceri: i Ceri risvegliati (storia::ceri_accesi()): il Fervore iniziale sale di FERVORE_CERI punti percentuali."""
+    ceri: i Ceri risvegliati (storia::ceri_accesi()): il Fervore iniziale sale di FERVORE_CERI punti percentuali.
+    cenere: quante Crescia sotto la cenere ha il gruppo (Battaglia::porta_cenere): ognuna rialza un caduto, da sola."""
 
-    def __init__(self, incontro, seme, senza_redirect=False, pilota_debole=False, scudi_in_meno=0, ceri=False):
+    def __init__(self, incontro, seme, senza_redirect=False, pilota_debole=False, scudi_in_meno=0, ceri=False,
+                 cenere=0):
+        self.cenere = cenere
         self.caso = Caso(seme)
         self.senza_redirect = senza_redirect
         self.pilota_debole = pilota_debole
@@ -620,6 +626,18 @@ class Battaglia:
             if u.rotto == 0:
                 u.scudo = u.scudo_max
 
+    def rialza(self, ultima):
+        if self.cenere <= 0 or (self.tutti_morti(True) and self.ondata == ultima):
+            return
+        for e, u in enumerate(self.eroi):
+            if not u.vivo():
+                self.cenere -= 1
+                u.pv = u.pv_max // CENERE_PV
+                u.barriera = u.guardia = u.ustione_cariche = u.ustione_turni = 0
+                u.carica = False
+                self.emetti(RIALZATO, False, e, False, e, u.pv, u.pv)
+                return
+
     def gioca(self):
         while True:
             self.firma.round += 1
@@ -635,8 +653,9 @@ class Battaglia:
                 self.fine_round(u, True, n)
             for e, u in enumerate(self.eroi):
                 self.fine_round(u, False, e)
-            self.chi_resta_solo()
             ultima = len(self.ondate) - 1
+            self.rialza(ultima)
+            self.chi_resta_solo()
             if self.ondata < ultima and self.tutti_morti(True) and not self.tutti_morti(False):
                 self.schiera(self.ondata + 1)
                 self.emetti(NUOVA_ONDATA, True, 0, True, 0, self.ondata, len(self.nemici))
@@ -680,6 +699,12 @@ INCONTRI_CON_I_CERI = (INCONTRO_CORRADO, 4)
 def firme_ceri():
     return {(i, s, d): gioca(i, s, pilota_debole=d, ceri=True)
             for d in PILOTI for i in INCONTRI_CON_I_CERI for s in SEMI}
+
+
+def firme_cenere():
+    """Corrado con una Crescia sotto la cenere (Q-SP01): chi cade si rialza una volta. 50 semi x 2 piloti, a parte."""
+    return {(INCONTRO_CORRADO, s, d): gioca(INCONTRO_CORRADO, s, pilota_debole=d, cenere=1)
+            for d in PILOTI for s in SEMI}
 
 
 def firme_ondate():
@@ -731,6 +756,12 @@ def header(firme, scudo_in_meno=None, ceri=None):
             f"inline constexpr int ATTESE_CERI_CONTEGGIO = {len(ceri)};",
             "inline constexpr Attesa ATTESE_CERI[ATTESE_CERI_CONTEGGIO] = {"]
     out += righe_attese(ceri)
+    cenere = firme_cenere()
+    out += ["};", "",
+            "// Il duello con Corrado con una Crescia sotto la cenere (Battaglia::porta_cenere(1)).",
+            f"inline constexpr int ATTESE_CENERE_CONTEGGIO = {len(cenere)};",
+            "inline constexpr Attesa ATTESE_CENERE[ATTESE_CENERE_CONTEGGIO] = {"]
+    out += righe_attese(cenere)
     ondate = firme_ondate()
     out += ["};", "",
             "// Lo scontro finto a tre ondate (INCONTRO_DI_PROVA, non un indice di INCONTRO: il primo numero e' sempre 0).",

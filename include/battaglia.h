@@ -40,12 +40,13 @@ enum class EventKind : uint8_t
     FERVOR_LOSS,      // Fervore portato via da un nemico: quantita = quanto, pv_dopo = Fervore rimasto
     INFURIATO,        // un nemico rimasto solo: un'azione in piu' e meno Difesa (quantita, in percento)
     INSIEME,          // le tre Supreme nello stesso round: quantita = danno, pv_dopo = PV rimasti
+    RIALZATO,         // la Crescia sotto la cenere rialza un caduto a fine round: quantita = pv_dopo = PV con cui torna
     COUNT,
 };
 
 inline constexpr uint8_t TUTTI_PRESENTI = 0b111;
 
-// I tipi che il pilota puo' emettere: tutti tranne CURA e PURIFICA (i consumabili li usa solo il
+// I tipi che il pilota puo' emettere: tutti tranne CURA, PURIFICA e RIALZATO (i consumabili li ha solo il
 // giocatore). E' la copertura che prova_battaglia e il mirror controllano.
 inline constexpr uint32_t TIPI_DEL_PILOTA = ((1u << int(EventKind::CURA)) - 1) | (1u << int(EventKind::NUOVA_ONDATA)) |
         (1u << int(EventKind::FERVOR_LOSS)) | (1u << int(EventKind::INFURIATO)) | (1u << int(EventKind::INSIEME));
@@ -68,7 +69,7 @@ inline constexpr int EVENTI_PER_COLPO = 7;
 inline constexpr int AZIONI_MAX = EROI + NEMICI_MAX * 2;
 inline constexpr int EVENTI_ROUND_MAX =
         EROI * NEMICI_MAX * EVENTI_PER_COLPO + NEMICI_MAX * 2 * EVENTI_PER_COLPO + AZIONI_MAX * 3 + (EROI + NEMICI_MAX) * 3 +
-        1 + EROI + NEMICI_MAX * 2 + 1;      // l'ondata col Fervore che torna a meta', le tre Supreme insieme, chi si infuria
+        1 + EROI + NEMICI_MAX * 2 + 2;      // l'ondata col Fervore che torna a meta', le tre Supreme insieme, chi si infuria, chi si rialza
 
 enum class Esito : uint8_t
 {
@@ -333,9 +334,18 @@ public:
             }
         }
 
+        _presenti = presenti;
+        _cenere = 0;
         _incontro = &incontro;
         _scudi_in_meno = scudi_in_meno;
         schiera(0);
+    }
+
+    // Quante Crescia sotto la cenere ha il gruppo (GameState::oggetti): ognuna rialza un caduto, da sola (rialza()). Va
+    // chiamata dopo ricomincia(), che le azzera; il mirror Python ha la stessa manopola.
+    constexpr void porta_cenere(int quante)
+    {
+        _cenere = int8_t(quante);
     }
 
     // I comandi degli eroi per il round che sta per cominciare, scelti da fuori (la scena, il
@@ -390,6 +400,7 @@ public:
                 fine_round(_eroi[e], false, e);
             }
 
+            rialza();
             chi_resta_solo();
 
             // caduti tutti i nemici, arrivano gli altri: i Santi restano come sono, coi PV e il Fervore che hanno
@@ -494,6 +505,8 @@ private:
     Evento _eventi[EVENTI_ROUND_MAX] = {};
     Fase _fase = Fase::SCELTA_COMANDI;
     bool _pilota_debole = false;
+    uint8_t _presenti = TUTTI_PRESENTI;
+    int8_t _cenere = 0;                 // le Crescia sotto la cenere rimaste (porta_cenere())
     // l'unico puntatore, per ultimo: tools/giocatore.cpp legge la Battaglia del GBA da un PC, dove un puntatore e' lungo
     // il doppio, e cosi' tutti gli altri campi stanno allo stesso posto
     const Incontro* _incontro = nullptr;
@@ -569,6 +582,34 @@ private:
                 bool sale = u.fervore > prima;
                 emetti(sale ? EventKind::FERVOR_GAIN : EventKind::FERVOR_SPEND, false, e, false, e,
                        sale ? u.fervore - prima : prima - u.fervore, u.fervore);
+            }
+        }
+    }
+
+    // La Crescia sotto la cenere: a fine round, se la battaglia va avanti, il primo dei Santi caduti che puo' mangiarla si
+    // rialza con un quarto dei PV e il Fervore che aveva, anche se erano caduti tutti. Una per round.
+    constexpr void rialza()
+    {
+        if(_cenere <= 0 || (tutti_morti(true) && _ondata == _incontro->altre_ondate))
+        {
+            return;
+        }
+
+        for(int e = 0; e < EROI; ++e)
+        {
+            Unita& u = _eroi[e];
+
+            if(! u.vivo() && ((_presenti >> e) & 1) && ! u.a_digiuno)
+            {
+                --_cenere;
+                u.pv = u.pv_max / CENERE_PV;
+                u.barriera = 0;
+                u.guardia = 0;
+                u.carica = false;
+                u.ustione_cariche = 0;
+                u.ustione_turni = 0;
+                emetti(EventKind::RIALZATO, false, e, false, e, u.pv, u.pv);
+                return;
             }
         }
     }
@@ -1280,7 +1321,7 @@ private:
 };
 
 [[nodiscard]] constexpr Firma gioca(int incontro, uint32_t seme, bool pilota_debole = false, int scudi_in_meno = 0,
-                                   bool ceri = false)
+                                   bool ceri = false, int cenere = 0)
 {
     Battaglia b(incontro, seme, pilota_debole);
 
@@ -1289,6 +1330,7 @@ private:
         b.ricomincia(incontro, seme, pilota_debole, nullptr, TUTTI_PRESENTI, scudi_in_meno, 0, nullptr, ceri);
     }
 
+    b.porta_cenere(cenere);
     return b.gioca();
 }
 
