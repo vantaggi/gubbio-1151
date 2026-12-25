@@ -925,7 +925,7 @@ Persona persona(const GameState& p, int i)
         return { -1, 0, 0 };
     }
 
-    if(n.del_borgo && accesa(p, Bandiera::BORGO_DENTRO) && fase_npc(p) != Fase::ULTIMATUM)
+    if(n.del_borgo && borgo_dentro(p))
     {
         return { int(mondo::AreaId::SANT_ANDREA), n.tx_borgo, n.ty_borgo };
     }
