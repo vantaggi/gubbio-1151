@@ -781,7 +781,7 @@ C_A3_02_12                | DIALOGO | Ma scendono addosso a noi!
 C_A3_02_13                | DIALOGO | Sì. Mi dispiace, ragazzo.
 C_A3_02_14                | DIALOGO | Non dispiacerti. È la cosa giusta, ed è anche quella scomoda.
 C_A3_02_15                | DIALOGO | Arrivano a ondate: PV e Fervore restano quelli che hai. Cura i tuoi prima dell'ultimo nemico.
-C_A3_02_16                | DIALOGO | C'è rimasto qualcuno? Ultima voce! ...No. Bene.
+C_A3_02_16                | DIALOGO | C'è rimasto qualcuno? Ultima voce! No? Bene.
 C_A3_02_17                | DIALOGO | Brucia! Brucia tutta! Posso suonare?
 C_A3_02_18                | DIALOGO | Suona, Febo. Ma piano: qualcuno, laggiù, ci è salito per fame.
 C_A3_02_19                | DIALOGO | Tamburi. Ma non sono i nostri. Vengono dritti alla porta.
@@ -856,7 +856,7 @@ C_A3_05_11                | DIALOGO | Non è in cella. Credevo... Chiudete! Chiu
 C_A3_05_12                | DIALOGO | È aperta! Monsignore, sono dentro! E davanti a tutti c'è Rinaldo!
 C_A3_05_13                | DIALOGO | Dov'è mio fratello? In quale cella l'avete messo?
 C_A3_05_14                | DIALOGO | Guardati alle spalle, Rinaldo! Quelli non cercano nessun fratello!
-C_A3_05_15                | DIALOGO | ...Mi avevano promesso cinque minuti. Mi avevano promesso il sacco no.
+C_A3_05_15                | DIALOGO | ...Mi avevano promesso il tempo di trovarlo. Del sacco non mi aveva parlato nessuno.
 C_A3_05_16                | DIALOGO | Le promesse dopo. Adesso aiutaci a richiudere!
 C_A3_05_17                | DIALOGO | Chiusa! Tre catenacci e la mia schiena! Fuori c'è ancora uno, sotto l'arco. Non se ne va.
 C_A3_05_18                | DIALOGO | Chiusa! Tre catenacci e la mia schiena! Rinaldo è saltato fuori un attimo prima.

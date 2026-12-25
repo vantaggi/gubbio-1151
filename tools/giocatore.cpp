@@ -1533,8 +1533,8 @@ int main(int argc, char** argv)
     {
         fino_a_camminare();
 
-        // la versione 1 invita una volta (i titoli), l'assaggio dell'Atto II due (anche alla sua fine)
-        if(invito != 2 || inviti_serviti != (ATTO_II ? 2 : 1))
+        // la versione 1 invita una volta (i titoli), l'Atto II due (anche alla sua fine), il gioco intero tre
+        if(invito != 2 || inviti_serviti != (ATTO_III ? 3 : ATTO_II ? 2 : 1))
         {
             errore("dopo i titoli di coda il gioco non ha fatto salvare (inviti serviti: %d)", inviti_serviti);
         }

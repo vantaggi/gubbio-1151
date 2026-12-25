@@ -48,8 +48,8 @@ namespace
 
     TestoId testo_della_fase(aiuti::FaseCronaca f)
     {
-        constexpr TestoId FASI[5] = { TestoId::FASE_ULTIMATUM, TestoId::FASE_DIGIUNO, TestoId::FASE_NOTTE,
-                                      TestoId::FASE_DOPO_L_ALBA, TestoId::FASE_ASSEDIO };
+        constexpr TestoId FASI[6] = { TestoId::FASE_ULTIMATUM, TestoId::FASE_DIGIUNO, TestoId::FASE_NOTTE,
+                                      TestoId::FASE_DOPO_L_ALBA, TestoId::FASE_ASSEDIO, TestoId::FASE_FESTA };
         return FASI[int(f)];
     }
 

@@ -229,5 +229,33 @@ class AttoSecondo(unittest.TestCase):
             M.INCONTRO[8], M.ONDATE[8] = vecchio
 
 
+class AttoTerzo(unittest.TestCase):
+    """L'atto III, sui tre percorsi: chi gioca bene vince sempre, chi usa le abilita' senza calcolo quasi sempre, il Grifo
+    chiede di piu'; chi usa solo Attacco non passa."""
+
+    def test_i_livelli(self):
+        self.assertEqual([B.livelli_atto_terzo(p)[1] for p in ("corto", "lungo", "tutto")], [9, 10, 11])
+        self.assertEqual([B.livelli_atto_terzo(p)[0][-1] for p in ("corto", "lungo", "tutto")],
+                         [(B.GRIFO, 9), (B.GRIFO, 9), (B.GRIFO, 11)])
+
+    def test_ogni_scontro_si_vince(self):
+        for percorso in B.PERCORSI_ATTO_III:
+            for i, liv in dict(B.livelli_atto_terzo(percorso)[0]).items():
+                self.assertEqual(B.misura(i, liv, "forte", semi=40, ceri=True)[0], 100, (percorso, i))
+                self.assertGreaterEqual(B.misura(i, liv, "medio", semi=100, ceri=True)[0], 55 if i == B.GRIFO else 70, (percorso, i))
+
+    def test_solo_attacco_non_basta(self):
+        for i in (B.TORRE, B.GEMELLI, B.GRIFO):
+            self.assertEqual(B.misura(i, 9, "debole", semi=40, ceri=True)[0], 0, i)
+
+    def test_le_misure_brevi_sono_piu_corte(self):
+        for lunga, breve in ((B.TORRE, B.TORRE_BREVE), (B.PORTA, B.PORTA_BREVE)):
+            self.assertLess(B.misura(breve, 9, "medio", semi=100, ceri=True)[1], B.misura(lunga, 9, "medio", semi=100, ceri=True)[1])
+
+    def test_insieme_conviene(self):
+        """Le tre mosse finali nello stesso round: chi segue il consiglio finisce prima di chi le spende appena puo'."""
+        self.assertLess(B.misura(B.GRIFO, 9, "insieme", semi=60, ceri=True)[1], B.misura(B.GRIFO, 9, "curioso", semi=60, ceri=True)[1])
+
+
 if __name__ == "__main__":
     unittest.main()

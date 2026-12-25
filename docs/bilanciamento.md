@@ -95,6 +95,23 @@ Due ondate (`INCONTRO_PASSO`), o la seconda sola (`INCONTRO_PASSO_CORRADO`) per 
 
 Chi perde sceglie «Riprova lo scontro», come nel duello dell'atto I. Le firme sono 1100 (200 in più); le prime 900 non cambiano. Lo scudo in meno di Corrado (il consiglio di Rufino o la quest del ferro) vale solo nell'atto I: la corazza qui è rifatta.
 
+## L'atto III (25 dic 2026)
+Tre regole nuove, una per scontro, dette a parole nel pannello mentre succedono:
+
+- **si infuria**: in una coppia, chi resta solo attacca una volta in più per round ma ha la difesa dimezzata. Conviene ferirli tutti e due e abbatterli vicini;
+- **stoffa**: un nemico che solo la Fiamma tocca, e che toglie 15 di Fervore a chi ne ha di più (non a chi ha già caricato la mossa finale). La scheda della mossa dice «non serve» prima di sceglierla;
+- **insieme**: contro l'ultimo capo le tre mosse finali nello stesso round tolgono anche il 30% dei PV massimi. Alla seconda ondata il Fervore dei tre riparte da almeno metà.
+
+La torre e la porta hanno due misure (una scelta o una quest fatta tolgono un'ondata) e la porta può anche non combattersi. Le sentinelle del campo si schivano. Punti: soldati scelti 30 e 35, i due della coppia 120, la stoffa 60, l'ultimo capo 200.
+
+| Percorso | livelli | torre | coppia | porta | ultimo capo (medio, curioso, insieme) | livello alla fine |
+| :-- | :-- | --: | --: | --: | :-- | --: |
+| corto (misure brevi) | 8-9 | 93% | 85% | 100% | 68%, 93%, 100% | 9 |
+| lungo | 8-9 | 83% | 85% | 78% | 68%, 93%, 100% | 10 |
+| tutto fatto, sentinelle battute | 9-11 | 95% | 98% | 96% | 98%, 100%, 100% | 11 |
+
+Le percentuali senza nome sono del pilota medio; il forte vince sempre, chi usa solo Attacco mai. Chi perde sceglie «Riprova lo scontro». Le firme sono 1900 (800 in più). Obiettivi in `tests/test_bilanciamento.py`, classe `AttoTerzo`.
+
 ## Risultati (200 semi)
 
 | Scontro | forte | medio | debole |

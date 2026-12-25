@@ -258,7 +258,8 @@ def luce(chi):
 
 PITTORI = {"ritratto_ubaldo": ritratto_ubaldo, "ritratto_giorgio": ritratto_giorgio,
            "ritratto_antonio": ritratto_antonio, "ritratto_corrado": ritratto_corrado,
-           "ritratto_valerio": ritratto_valerio, "ritratto_rinaldo": ritratto_rinaldo}
+           "ritratto_valerio": ritratto_valerio, "ritratto_rinaldo": ritratto_rinaldo,
+           "ritratto_gemelli": lambda momento: (ritratto("gemelli"), PALETTE_RITRATTO, False)}
 for _chi in ("ubaldo", "giorgio", "antonio", "valerio", "rinaldo", "gemelli"):
     PITTORI.update(luce(_chi))
 

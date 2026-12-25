@@ -31,7 +31,7 @@ def area_preparata(aid, mondo, src=None):
 class AreeScritteDalPittore(unittest.TestCase):
 
     def test_sei_interni_e_due_grotte(self):
-        self.assertEqual(len(PI.INTERNI), 6 + 2 + 1)          # le stanze, le grotte, il passo
+        self.assertEqual(len(PI.INTERNI), 6 + 2 + 1 + 3)      # le stanze, le grotte, il passo, le mura e il campo
         self.assertEqual(sorted(PI.STANZA_DELL_AREA), sorted(v[0] for v in PI.INTERNI.values()))
 
     def test_ogni_area_coincide_col_pittore(self):
@@ -51,7 +51,7 @@ class AreeScritteDalPittore(unittest.TestCase):
                     for dy in (0, 1):
                         for dx in (0, 1):
                             c = g[ty + dy][tx + dx]
-                            if nome in ("grotte_eremiti", "grotta_pece") and c == "E":
+                            if nome in ("grotte_eremiti", "grotta_pece", "campo_nebbia") and c == "E":
                                 continue            # la bocca della grotta grande o del passo, nel muro di fondo
                             self.assertEqual(c, atteso, (nome, cx, cy))
 
@@ -73,6 +73,9 @@ class SiEntraESiEsce(unittest.TestCase):
     def test_portone_della_facciata_e_varco(self):
         for nome, (aid, fuori, mid, lettera, spawn) in PI.INTERNI.items():
             a = area_preparata(fuori, self.mondo)
+            if mid == "trasporto":          # l'atto III: ci porta la storia (storia::TRASPORTO), non un varco
+                self.assertNotIn(aid, [u[1] for u in a["uscite"]], nome)
+                continue
             self.assertEqual(a["ingressi"].get(lettera), mid, nome)
             self.assertTrue(G.celle_varco(a, lettera), nome)
             self.assertIn((lettera, aid, spawn), [u[:3] for u in a["uscite"]], nome)
@@ -177,6 +180,11 @@ class ArriviDelleAree(unittest.TestCase):
             G.leggi_area(src[0], testo)
 
 
+# le grotte e i luoghi dell'atto III non hanno la variante di notte da tenere accanto: il tetto e' piu' alto (un BG tiene
+# 1024 tile; quanta VRAM resta lo misurano le prove con GUBBIO_LIMITI)
+TETTI = {"grotta_pece": 600, "passo_scheggia": 600, "campo_nebbia": 760, "campo_grifo": 600, "mura_romana": 600}
+
+
 class FondaleNeiBanchi(unittest.TestCase):
 
     @classmethod
@@ -191,8 +199,7 @@ class FondaleNeiBanchi(unittest.TestCase):
 
     def test_budget_dei_tile(self):
         for aid, a in self.aree.items():
-            # le grotte non hanno la variante di notte da tenere accanto: il tetto e' piu' alto (un BG ne tiene 1024)
-            self.assertLessEqual(len(a["tile"]), 600 if aid in ("grotta_pece", "passo_scheggia") else 400, aid)
+            self.assertLessEqual(len(a["tile"]), TETTI.get(aid, 400), aid)
 
     def test_compromessi_pochi_e_vicini(self):
         """Nota alla regola C1: dove nessun banco ha tutti i colori di un tile, il pittore mette un tono della

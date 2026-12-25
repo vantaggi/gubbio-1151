@@ -1362,7 +1362,8 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
         _invito = false;
         _apri_salva = true;
         BN_LOG("Invito a salvare");
-        di_sistema(accesa(g_game_state, Bandiera::CRONACA_FINITA) ? testi::TestoId::INVITO_FINALE : testi::TestoId::INVITO_A_SALVARE,
+        di_sistema(accesa(g_game_state, Bandiera::CRONACA_FINITA) ? testi::TestoId::INVITO_FINALE :
+                   (accesa(g_game_state, Bandiera::VALERIO_SCONFITTO) ? testi::TestoId::INVITO_AL_TERZO : testi::TestoId::INVITO_A_SALVARE),
                    &esplorazione, palette_testo);
         return true;
     }

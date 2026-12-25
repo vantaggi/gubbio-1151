@@ -1617,8 +1617,9 @@ namespace
                     {
                         _immune.scrivi(TestoId::BATT_IMMUNE);
                         _immune.contorna(INCHIOSTRO_CONTORNO);
-                        const Unita& b = g_scena.nemico(m.bersaglio - EROI);
-                        _titolo.scrivi((b.tratti & TRATTO_SOLO_FUOCO) ? TestoId::BATT_INDIZIO_STOFFA : TestoId::BATT_INDIZIO);
+                        // dallo scontro e non dall'unita': il round e' gia' tutto giocato, e al suo posto puo' esserci
+                        // chi e' entrato con l'ondata dopo
+                        _titolo.scrivi(_incontro == INCONTRO_GRIFO ? TestoId::BATT_INDIZIO_STOFFA : TestoId::BATT_INDIZIO);
                     }
 
                     // le regole nuove dell'atto III si dicono a parole mentre succedono

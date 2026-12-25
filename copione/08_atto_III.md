@@ -139,7 +139,7 @@ Poi, per tutti:
 
 Regia: la torre è vuota. Antonio guarda dentro, conta con le dita, poi lancia la torcia.
 
-- ANTONIO (deciso): C'è rimasto qualcuno? Ultima voce! ...No. Bene.
+- ANTONIO (deciso): C'è rimasto qualcuno? Ultima voce! No? Bene.
 - FEBO: Brucia! Brucia tutta! Posso suonare?
 - UBALDO (calmo): Suona, Febo. Ma piano: qualcuno, laggiù, ci è salito per fame.
 - GIAMBONO: Tamburi. Ma non sono i nostri. Vengono dritti alla porta.
@@ -287,7 +287,7 @@ Se `ILARIO_AI_CONSOLI` e non `GIUSTIZIA_OFFERTA`:
 - NELLO: È aperta! Monsignore, sono dentro! E davanti a tutti c'è Rinaldo!
 - RINALDO: Dov'è mio fratello? In quale cella l'avete messo?
 - GIORGIO (deciso): Guardati alle spalle, Rinaldo! Quelli non cercano nessun fratello!
-- RINALDO: ...Mi avevano promesso cinque minuti. Mi avevano promesso il sacco no.
+- RINALDO: ...Mi avevano promesso il tempo di trovarlo. Del sacco non mi aveva parlato nessuno.
 - UBALDO (deciso): Le promesse dopo. Adesso aiutaci a richiudere!
 
 ### Dopo la vittoria

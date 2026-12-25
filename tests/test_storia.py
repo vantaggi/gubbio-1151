@@ -21,7 +21,7 @@ GS = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(GS)
 
 SCENE, NPC = GS.leggi_copione()
-ATTO_I = [s for s in SCENE if not s["codice"].startswith("A2-")]
+ATTO_I = [s for s in SCENE if not s["codice"].startswith(("A2-", "A3-")) and s["codice"] != "E-03"]
 MONDO_H = open(os.path.join(RADICE, "include", "mondo.h"), encoding="utf-8").read()
 AREE_ID = re.findall(r"^    (\w+),$", re.search(r"enum class AreaId : uint8_t\n\{(.*?)\};", MONDO_H, re.S).group(1), re.M)
 QUEST_MD = open(os.path.join(RADICE, "copione", "04_quest.md"), encoding="utf-8").read()
@@ -216,7 +216,7 @@ class Tabelle(unittest.TestCase):
 
     def test_le_scene_del_copione(self):
         self.assertEqual(len(ATTO_I), 20)
-        self.assertEqual(len(SCENE), 20 + 17)             # l'Atto II, da A2-01 a A2-13
+        self.assertEqual(len(SCENE), 20 + 17 + 16)        # l'Atto II, da A2-01 a A2-13; l'Atto III, da A3-01 a E-03
         self.assertEqual(sum(len(s["battute"]) for s in ATTO_I), 239)       # 21 dic 2026: revisione della storia, +5
         self.assertEqual(len(NPC), 14 + 26 + 25 + 1 + 2)        # NPC d'ambiente (con Fra' Matteo), amici (con Milia e Michelino), mestieri (VIVA, INTC), il Vecchio eremita e altri due canonici (atto II)
 
@@ -265,7 +265,8 @@ class Tabelle(unittest.TestCase):
         ordine, accese = giro(SCENE)
         self.assertEqual(sorted(ordine), sorted(s["codice"] for s in SCENE))
         self.assertEqual(ordine[0], "P-00")
-        self.assertEqual(ordine[-1], "A2-13")
+        self.assertEqual(ordine[-1], "E-03")
+        self.assertEqual(ordine[len(ATTO_I) + 17 - 1], "A2-13")
         self.assertEqual(ordine[len(ATTO_I) - 1], "E-02")
         self.assertIn("CRONACA_V1_FINITA", accese)
 

@@ -176,7 +176,7 @@ def ingombri_della_stanza(fare):
     return rec
 
 
-GROTTE = ("grotte_eremiti", "grotta_pece", "passo_scheggia")
+GROTTE = ("grotte_eremiti", "grotta_pece", "passo_scheggia", "mura_romana", "campo_nebbia", "campo_grifo")
 
 
 class PareteDegliInterni(unittest.TestCase):
@@ -186,7 +186,7 @@ class PareteDegliInterni(unittest.TestCase):
         for nome, stanza in sorted(PI.STANZE.items()):
             for variante in ("giorno", "notte"):
                 rec = ingombri_della_stanza(lambda: stanza(variante))
-                if nome in GROTTE:              # la roccia non ha finestre: niente da guardare
+                if nome in GROTTE:              # la roccia e l'aperto non hanno finestre: niente da guardare
                     self.assertEqual([r for r in rec if r[0] == "finestra"], [], nome)
                     continue
                 self.assertTrue(rec, nome)

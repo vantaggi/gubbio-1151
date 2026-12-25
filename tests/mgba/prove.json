@@ -88,6 +88,30 @@
       }
     },
     {
+      "nome": "storia_atto3",
+      "cosa": "Con GUBBIO_ATTO_III (il gioco intero): la storia intera senza camminare, nei due giri di scelte: ogni scena e cutscene nell'ordine registrato in tests/dati/storia_atto3_mgba.txt.",
+      "modo": 8,
+      "copione": [
+        "finche Storia: 200000"
+      ],
+      "attese": [
+        "^Storia: 53 scene visitate su 53, 0 mancanti, titoli di coda raggiunti"
+      ],
+      "registrazione": {
+        "file": "tests/dati/storia_atto3_mgba.txt",
+        "filtro": "."
+      },
+      "flag": [
+        "-DGUBBIO_ATTO_III",
+        "-DGUBBIO_LIMITI",
+        "-DGUBBIO_FRAME"
+      ],
+      "impuntamenti": 0,
+      "tetti": {
+        "fondali": 100
+      }
+    },
+    {
       "nome": "prologo",
       "cosa": "Il prologo giocabile col pilota: Giorgio nel gruppo, la Pattuglia, Antonio salvato (tests/dati/prologo_mgba.txt).",
       "modo": 9,
@@ -110,13 +134,13 @@
     },
     {
       "nome": "battaglie",
-      "cosa": "I 900 scontri col seme e il pilota: uguali al mirror Python (tests/dati/battaglia_mgba.txt).",
+      "cosa": "I 1900 scontri col seme e il pilota: uguali al mirror Python (tests/dati/battaglia_mgba.txt).",
       "modo": 3,
       "copione": [
         "finche Battaglie: 50000"
       ],
       "attese": [
-        "^Battaglie: 900 uguali al mirror, 0 diverse"
+        "^Battaglie: 1900 uguali al mirror, 0 diverse"
       ],
       "registrazione": {
         "file": "tests/dati/battaglia_mgba.txt",
@@ -238,14 +262,14 @@
     },
     {
       "nome": "palette_battaglie",
-      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 9 incontri col pilota, lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
+      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 19 incontri col pilota, lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
       "modo": 5,
       "flag": [
         "-DGUBBIO_PALETTE",
         "-DGUBBIO_LIMITI",
         "-DGUBBIO_FRAME"
       ],
-      "impuntamenti": 10,
+      "impuntamenti": 20,
       "copione": [
         "finche Istantanee 200000"
       ],

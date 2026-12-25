@@ -6,6 +6,7 @@
     python3 tools/partita_intera.py prime tutto    # quelle nominate
     opzioni: -j N, --foto CARTELLA (una schermata a ogni scena: attenzione, sono spoiler),
              --atto2 (la ROM e il giocatore con GUBBIO_ATTO_II: la storia continua dopo i titoli)
+             --atto3 (con GUBBIO_ATTO_III: il gioco intero, fino all'ultima vetrata)
 
 La ROM e' quella dei giocatori (GUBBIO_AVVIO 0, nessun flag), compilata da tools/prove_mgba.py. Il giocatore legge
 lo stato dalla memoria agli indirizzi del file .map e non scrive mai. Fallisce se una partita non arriva in fondo,
@@ -76,7 +77,7 @@ def indirizzi(rom):
 
 def compila(flag=()):
     os.makedirs(P.CARTELLA, exist_ok=True)
-    uscita = os.path.join(P.CARTELLA, "giocatore" + ("_atto2" if flag else ""))
+    uscita = os.path.join(P.CARTELLA, "giocatore" + "".join(f[len("-DGUBBIO"):].lower() for f in flag))
     b = os.path.join(P.RADICE, "butano", "butano")
     subprocess.run(["g++", "-std=c++20", "-O2", "-w", "-fpermissive", "-fconstexpr-ops-limit=1073741824",
                     "-DBN_CFG_ASSERT_ENABLED=0", *flag, "-I" + os.path.join(P.RADICE, "include"), f"-I{b}/include",
@@ -118,6 +119,7 @@ def main():
     a.add_argument("--foto")
     a.add_argument("--altro", nargs="*", default=[], help="argomenti in piu' per il giocatore, per esempio ogni=60 da=80000")
     a.add_argument("--atto2", action="store_true")
+    a.add_argument("--atto3", action="store_true")
     o = a.parse_args()
     ignote = [n for n in o.nomi if n not in PARTITE]
     if ignote:
@@ -127,7 +129,7 @@ def main():
         print("[partita] saltate:", manca)
         return 0
     os.makedirs(P.LOG, exist_ok=True)
-    flag = ("-DGUBBIO_ATTO_II",) if o.atto2 else ()
+    flag = ("-DGUBBIO_ATTO_III",) if o.atto3 else ("-DGUBBIO_ATTO_II",) if o.atto2 else ()
     rom = P.rom(0, flag)[0]
     dove = indirizzi(rom)
     giocatore = compila(flag)

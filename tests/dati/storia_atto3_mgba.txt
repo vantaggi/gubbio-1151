@@ -1,0 +1,272 @@
+Giro 0
+Scena P-00
+Scena P-01
+Cutscene C1
+Cutscene C1 finita
+Scena P-02
+Cutscene P-02 dentro la precedente
+Scena A1-01
+Cutscene C3U
+Cutscene C3U finita
+Istantanea storia_dialogo
+Cutscene C3G
+Cutscene C3G finita
+Cutscene C2
+Cutscene C2 finita
+Cutscene C2P
+Cutscene C2P finita
+Scena A1-02
+Scena A1-03
+Scena A1-04
+Cutscene C3A
+Cutscene C3A finita
+Battaglia 0 data per vinta
+Scena A1-05
+Scena A1-05b
+Istantanea scelta_0
+Scelta 0
+Scena A1-06
+Scena A1-07
+Cutscene C7S
+Cutscene C7S finita
+Battaglia 1 data per vinta
+Scena A1-08
+Cutscene C5
+Cutscene C5 finita
+Battaglia 3 data per vinta
+Scena A1-09
+Cutscene C6
+Cutscene C6 finita
+Scena B-01
+Cutscene C7B
+Cutscene C7B finita
+Scena B-02
+Scena B-03
+Battaglia 4 data per vinta
+Istantanea scelta_1
+Scelta 0
+Scena B-04
+Cutscene C3C
+Cutscene C3C finita
+Battaglia 2 data per vinta
+Scena B-05
+Istantanea scelta_2
+Scelta 0
+Scena E-01
+Istantanea scelta_3
+Scelta 0
+Scena E-02
+Cutscene C4
+Cutscene C4 finita
+Fine dell'atto I
+Scena A2-01
+Istantanea scelta_4
+Scelta 0
+Cutscene C10
+Cutscene C10 finita
+Scena A2-02
+Scena A2-02b
+Scena A2-03
+Scena A2-04
+Scena A2-04b
+Scena A2-05
+Cutscene C3V
+Cutscene C3V finita
+Battaglia 8 data per vinta
+Scena A2-06
+Cutscene C3R
+Cutscene C3R finita
+Scena A2-07
+Risposta a un NPC
+Scena A2-07b
+Scena A2-08
+Istantanea scelta_5
+Scelta 0
+Scena A2-09
+Scena A2-10
+Battaglia 10 data per vinta
+Scena A2-10b
+Scena A2-11
+Istantanea scelta_6
+Scelta 0
+Scena A2-12
+Cutscene C11
+Cutscene C11 finita
+Scena A2-13
+Cutscene C12S
+Cutscene C12S finita
+Fine dell'atto II
+Scena A3-01
+Scena A3-01b
+Scena A3-02
+Battaglia 11 data per vinta
+Scena A3-04
+Cutscene C3B
+Cutscene C3B finita
+Battaglia 13 data per vinta
+Scena A3-06
+Istantanea scelta_7
+Scelta 0
+Scena A3-05
+Battaglia 15 data per vinta
+Scena A3-07
+Scena A3-07b
+Scena A3-08
+Cutscene C13
+Cutscene C13 finita
+Scena A3-08b
+Scena A3-09
+Scena A3-10
+Cutscene C14
+Cutscene C14 finita
+Battaglia 18 data per vinta
+Istantanea scelta_8
+Scelta 0
+Scena A3-11
+Istantanea scelta_9
+Scelta 0
+Scena A3-12
+Scena A3-12b
+Scena E-03
+Cutscene C15S
+Cutscene C15S finita
+Titoli di coda
+Crediti finiti
+Giro 0: 53 scene, borgo dentro, esule prigioniero, giustizia offerta
+Giro 1
+Scena P-00
+Scena P-01
+Cutscene C1
+Cutscene C1 finita
+Scena P-02
+Cutscene P-02 dentro la precedente
+Scena A1-01
+Cutscene C3U
+Cutscene C3U finita
+Cutscene C3G
+Cutscene C3G finita
+Cutscene C2
+Cutscene C2 finita
+Cutscene C2P
+Cutscene C2P finita
+Scena A1-02
+Scena A1-03
+Scena A1-04
+Cutscene C3A
+Cutscene C3A finita
+Battaglia 0 data per vinta
+Scena A1-05
+Scena A1-05b
+Istantanea scelta_10
+Scelta 1
+Scena A1-06
+Scena A1-07
+Cutscene C7S
+Cutscene C7S finita
+Battaglia 1 data per vinta
+Scena A1-08
+Cutscene C5
+Cutscene C5 finita
+Battaglia 3 data per vinta
+Scena A1-09
+Cutscene C6
+Cutscene C6 finita
+Scena B-01
+Cutscene C7B
+Cutscene C7B finita
+Scena B-02
+Scena B-03
+Battaglia 4 data per vinta
+Istantanea scelta_11
+Scelta 1
+Scena B-04
+Cutscene C3C
+Cutscene C3C finita
+Battaglia 2 data per vinta
+Scena B-05
+Istantanea scelta_12
+Scelta 1
+Risposta a un NPC
+Scena E-01
+Istantanea scelta_13
+Scelta 1
+Scena E-02
+Cutscene C4
+Cutscene C4 finita
+Fine dell'atto I
+Scena A2-01
+Istantanea scelta_14
+Scelta 1
+Cutscene C10
+Cutscene C10 finita
+Scena A2-02
+Scena A2-02b
+Scena A2-03
+Scena A2-04
+Scena A2-04b
+Scena A2-05
+Cutscene C3V
+Cutscene C3V finita
+Battaglia 8 data per vinta
+Scena A2-06
+Cutscene C3R
+Cutscene C3R finita
+Scena A2-07
+Risposta a un NPC
+Scena A2-07b
+Scena A2-08
+Istantanea scelta_15
+Scelta 1
+Scena A2-09
+Scena A2-10
+Battaglia 9 data per vinta
+Scena A2-10b
+Scena A2-11
+Istantanea scelta_16
+Scelta 1
+Scena A2-12
+Cutscene C11
+Cutscene C11 finita
+Scena A2-13
+Cutscene C12
+Cutscene C12 finita
+Fine dell'atto II
+Scena A3-01
+Scena A3-01b
+Scena A3-02
+Battaglia 11 data per vinta
+Scena A3-04
+Cutscene C3B
+Cutscene C3B finita
+Battaglia 13 data per vinta
+Scena A3-06
+Istantanea scelta_17
+Scelta 1
+Scena A3-05
+Battaglia 15 data per vinta
+Scena A3-07
+Scena A3-07b
+Scena A3-08
+Cutscene C13
+Cutscene C13 finita
+Scena A3-08b
+Scena A3-09
+Scena A3-10
+Cutscene C14
+Cutscene C14 finita
+Battaglia 18 data per vinta
+Istantanea scelta_18
+Scelta 1
+Scena A3-11
+Istantanea scelta_19
+Scelta 1
+Scena A3-12
+Scena A3-12b
+Scena E-03
+Cutscene C15G
+Cutscene C15G finita
+Titoli di coda
+Crediti finiti
+Giro 1: 53 scene, borgo fuori, esule liberato, giustizia no
+Istantanee finite
+Storia: 53 scene visitate su 53, 0 mancanti, titoli di coda raggiunti
