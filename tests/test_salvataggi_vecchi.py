@@ -26,6 +26,10 @@ ATTESO = os.path.join(CARTELLA, "atteso.json")
 # continuano. Li' la storia finiva dopo A2-05, e le scene, le bandiere e le aree venute dopo sono in coda.
 ASSAGGIO = os.path.join(RADICE, "tests", "dati", "salvataggi_assaggio")
 ATTESO_ASSAGGIO = os.path.join(ASSAGGIO, "atteso.json")
+# Le partite salvate con la 2.0 pubblicata (SHA-256 in atteso.json): a meta', nell'atto III e a gioco finito.
+DUE_ZERO = os.path.join(RADICE, "tests", "dati", "salvataggi_2_0")
+ATTESO_DUE_ZERO = os.path.join(DUE_ZERO, "atteso.json")
+ROM_2_0 = "94b280fc5756cfc6629e8f9bce1acd8aa4f0bd4062c47d008b5f7fc1817fb056"
 ROM_1_0 = "49e8e742767b54cc1e03c4ab77af5b73ca41b75c046b53c15732d0fff3b130aa"
 
 
@@ -79,6 +83,13 @@ class TestSalvataggiVecchi(unittest.TestCase):
         with open(ATTESO_ASSAGGIO, encoding="utf-8") as f:
             self.assertEqual(tutti(ASSAGGIO), json.load(f)["partite"])
 
+    def test_anche_la_2_0(self):
+        with open(ATTESO_DUE_ZERO, encoding="utf-8") as f:
+            atteso = json.load(f)
+        self.assertEqual(atteso["rom"], ROM_2_0)
+        self.assertGreaterEqual(len(atteso["partite"]), 3)
+        self.assertEqual(tutti(DUE_ZERO), atteso["partite"])
+
     def test_negativa(self):
         """Una bandiera infilata in mezzo si vede."""
         vere = GS.TUTTE
@@ -97,6 +108,9 @@ if __name__ == "__main__":
             f.write("\n")
         with open(ATTESO_ASSAGGIO, "w", encoding="utf-8") as f:
             json.dump({"partite": tutti(ASSAGGIO)}, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        with open(ATTESO_DUE_ZERO, "w", encoding="utf-8") as f:
+            json.dump({"rom": ROM_2_0, "partite": tutti(DUE_ZERO)}, f, indent=1, ensure_ascii=False)
             f.write("\n")
     else:
         unittest.main()

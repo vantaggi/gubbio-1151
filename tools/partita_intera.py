@@ -53,6 +53,11 @@ ASSAGGIO = os.path.join(P.RADICE, "tests", "dati", "salvataggi_assaggio")
 PARTITE |= {f"assaggio_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=10"]
             for n in sorted(os.listdir(ASSAGGIO)) if n.endswith(".sav")}
 
+# le partite salvate con la 2.0 pubblicata il 25 dicembre 2026 (tests/dati/salvataggi_2_0)
+DUE_ZERO = os.path.join(P.RADICE, "tests", "dati", "salvataggi_2_0")
+PARTITE |= {f"due_zero_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=14"]
+            for n in sorted(os.listdir(DUE_ZERO)) if n.endswith(".sav")}
+
 
 def aggiornato(prima, dopo):
     """Perche' il .sav di una partita vecchia, risalvato nei due slot, non e' quello che deve essere; None se lo e'."""
@@ -108,6 +113,8 @@ def gioca(nome, argomenti, giocatore, rom, dove, foto=None):
             prima = open(sav, "rb").read()
         elif nome.startswith("assaggio_"):
             shutil.copy(os.path.join(ASSAGGIO, nome.removeprefix("assaggio_") + ".sav"), sav)
+        elif nome.startswith("due_zero_"):
+            shutil.copy(os.path.join(DUE_ZERO, nome.removeprefix("due_zero_") + ".sav"), sav)
         with open(log, "w", encoding="utf-8") as f:
             r = subprocess.run([giocatore, rom, sav, *dove, *argomenti], stdout=f, stderr=subprocess.STDOUT)
             guasto = aggiornato(prima, open(sav, "rb").read()) if vecchia else None
