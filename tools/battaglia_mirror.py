@@ -24,7 +24,7 @@ ELEMENTO_DEBOLE, ELEMENTO_NEUTRO, ELEMENTO_RESISTE = 150, 100, 50
 BOOST_SUPREMA = 3
 BOOST_COSTO = [0, 25, 50, 100]
 BOOST_COLPI = [1, 1, 2, 1]
-BOOST_DANNO = [100, 150, 100, 350]
+BOOST_DANNO = [100, 150, 100, 450]
 BOOST_SCUDO_PER_COLPO = [1, 1, 1, 3]
 BOOST_SOSTEGNO = [100, 200, 200, 350]
 DURATA_BREAK = 2
@@ -35,6 +35,7 @@ DURATA_GUARDIA = 1
 FERVORE_GIORGIO_COLPITO = 15
 FERVORE_UBALDO_SOSTEGNO = 20
 FERVORE_ANTONIO_USTIONE = 10
+FERVORE_A_TURNO = 15          # a ogni Santo vivo, alla fine di ogni round
 VARIANZA_MINIMA, VARIANZA_PASSI = 90, 21
 ROUND_MAX = 40
 
@@ -45,7 +46,7 @@ ATTACCO, MURO_DELLA_FEDE, GIUDIZIO, FENDENTE, BASTIONE_AZZURRO, FUOCO, COLPO_NEM
 # (elemento, bersaglio, effetto, costo, potenza, danno_mistico, perforazione, priorita)
 ABILITA = [
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 0, 100, 0, 0, 0),
-    (FEDE, ALLEATO_B, MURO, 25, 0, 0, 0, 4),
+    (FEDE, ALLEATO_B, MURO, 15, 0, 0, 0, 4),
     (FEDE, NEMICO_B, NESSUN_EFFETTO, 20, 0, 35, 0, 0),
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 20, 160, 0, 50, 0),
     (NESSUNO, ALLEATO_B, BASTIONE, 15, 0, 0, 0, 8),
@@ -57,11 +58,12 @@ ABILITA = [
 EROI, UBALDO, GIORGIO, ANTONIO = 3, 0, 1, 2
 # (pv, fervore, attacco, difesa, mistico, resistenza, velocita, scudo, debolezza, resiste)
 STATISTICHE_EROI = [
-    (240, 180, 25, 45, 95, 72, 30, 0, NESSUNO, NESSUNO),
-    (380, 120, 90, 80, 25, 40, 42, 0, NESSUNO, NESSUNO),
-    (210, 210, 18, 28, 95, 56, 38, 0, NESSUNO, NESSUNO),
+    (240, 150, 25, 45, 95, 72, 30, 0, NESSUNO, NESSUNO),
+    (380, 150, 90, 80, 25, 40, 42, 0, NESSUNO, NESSUNO),
+    (210, 150, 18, 28, 95, 56, 38, 0, NESSUNO, NESSUNO),
 ]
-FERVORE_INIZIALE = [80, 45, 20]
+FERVORE_INIZIALE = [50, 50, 50]
+# La barra e' la stessa per tutti e non cresce col livello (tools/bilanciamento.py).
 # Con i Ceri risvegliati (CERI_RISVEGLIATI, A1-08) ogni Santo parte con questi punti percentuali in piu' del
 # suo Fervore massimo, mai oltre il massimo (FERVORE_CERI di battaglia_dati.h).
 FERVORE_CERI = 15
@@ -83,7 +85,7 @@ SCRIPT = [(0, 1), (1, 1), (2, 3)]
 NEMICI = [
     ((228, 0, 45, 40, 8, 20, 26, 2, FIAMMA, NESSUNO), 1, False, SCRIPT_MOB),
     ((456, 0, 62, 55, 12, 26, 34, 3, FEDE, FISICO), 1, False, SCRIPT_MOB),
-    ((1520, 0, 95, 60, 20, 30, 22, 4, FIAMMA, FISICO), 2, True, SCRIPT_CORRADO),
+    ((1680, 0, 101, 60, 20, 30, 22, 4, FIAMMA, FISICO), 2, True, SCRIPT_CORRADO),
     ((180, 0, 50, 30, 10, 22, 44, 2, FEDE, NESSUNO), 1, False, SCRIPT_SPIA),
     ((300, 0, 40, 30, 30, 40, 30, 2, FEDE, FISICO), 1, False, SCRIPT_SPIA),
     ((520, 0, 60, 62, 10, 22, 24, 3, FIAMMA, FISICO), 1, False, SCRIPT_MOB),
@@ -474,7 +476,7 @@ class Battaglia:
         if not b.vivo():
             return
         elemento, _, effetto = ab[0], ab[1], ab[2]
-        if b.immune_al_taglio and elemento == FISICO and b.ustione_cariche == 0:
+        if b.immune_al_taglio and elemento == FISICO and b.ustione_cariche == 0 and boost != BOOST_SUPREMA:
             self.emetti(IMMUNE, an, a_slot, lato_nemico, slot, 0, b.pv)
             return
         if elemento == b.debolezza and b.scudo > 0:
@@ -519,6 +521,10 @@ class Battaglia:
             if u.ustione_turni <= 0:
                 u.ustione_cariche = 0
                 u.ustione_turni = 0
+        if not nemico and u.vivo() and u.fervore < u.fervore_max:
+            guadagno = min(FERVORE_A_TURNO, u.fervore_max - u.fervore)
+            u.fervore += guadagno
+            self.emetti(FERVOR_GAIN, False, slot, False, slot, guadagno, u.fervore)
         if u.guardia > 0:
             u.guardia -= 1
         u.ia_round_bit = 0

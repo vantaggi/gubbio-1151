@@ -251,7 +251,7 @@ namespace
 
     static_assert(ceri_contano(), "i Ceri risvegliati non cambiano la battaglia");
 
-    // Il Fervore iniziale: 80, 45, 20 per cento del massimo senza i Ceri, 95, 60, 35 con.
+    // Il Fervore iniziale: meta' barra per tutti senza i Ceri, il 65 per cento con.
     consteval bool fervore_iniziale(int eroe, bool ceri, int percento)
     {
         battaglia::Battaglia b(2, 1);
@@ -259,11 +259,49 @@ namespace
         return b.eroe(eroe).fervore == b.eroe(eroe).fervore_max * percento / 100;
     }
 
-    static_assert(battaglia::FERVORE_CERI == 15 && fervore_iniziale(0, false, 80) && fervore_iniziale(0, true, 95) &&
-                  fervore_iniziale(1, true, 60) && fervore_iniziale(2, true, 35) && fervore_iniziale(2, false, 20),
+    static_assert(battaglia::FERVORE_CERI == 15 && fervore_iniziale(0, false, 50) && fervore_iniziale(0, true, 65) &&
+                  fervore_iniziale(1, true, 65) && fervore_iniziale(2, true, 65) && fervore_iniziale(2, false, 50),
                   "il Fervore dei Ceri");
-    static_assert(! fervore_iniziale(1, true, 45) && ! fervore_iniziale(1, false, 60),
+    static_assert(! fervore_iniziale(1, true, 50) && ! fervore_iniziale(1, false, 65),
                   "negativa: con i Ceri il Fervore di Giorgio parte come senza");
+
+    // La mossa finale di Giorgio non viene mai respinta da Corrado, anche se non brucia; il Fendente e l'Attacco si'.
+    consteval bool colpo_su_corrado(bool suprema)
+    {
+        battaglia::Statistiche eroi[battaglia::EROI] = { battaglia::STATISTICHE_EROI[0], battaglia::STATISTICHE_EROI[1],
+                                                         battaglia::STATISTICHE_EROI[2] };
+        eroi[battaglia::GIORGIO].pv = 9999;
+        battaglia::Battaglia b(battaglia::INCONTRO[2], 1);
+        b.ricomincia(2, 1, false, eroi, 1 << battaglia::GIORGIO, 0, 0, nullptr, true);
+
+        // Giorgio da solo, nessun fuoco: Bastione mai, solo la Carica quando si puo' e poi la Suprema
+        for(int round = 0; round < 12; ++round)
+        {
+            b.avanza();
+            const battaglia::Unita& g = b.eroe(battaglia::GIORGIO);
+            battaglia::Comando c(battaglia::TipoComando::USA_ABILITA, battaglia::AbilitaId::ATTACCO, 0, 0);
+
+            if(suprema && g.carica)
+            {
+                c = battaglia::Comando(battaglia::TipoComando::SUPREMA, battaglia::AbilitaId::FENDENTE_DEL_DRAGO, 0, battaglia::BOOST_SUPREMA);
+            }
+            else if(suprema && g.fervore >= 120)
+            {
+                c = battaglia::Comando(battaglia::TipoComando::CARICA, battaglia::AbilitaId::FENDENTE_DEL_DRAGO, -1, 0);
+            }
+
+            b.imposta_comando(battaglia::GIORGIO, c);
+
+            while(b.avanza() && b.fase() != battaglia::Fase::SCELTA_COMANDI)
+            {
+            }
+        }
+
+        return b.nemico(0).pv < b.nemico(0).pv_max;
+    }
+
+    static_assert(colpo_su_corrado(true), "Corrado respinge la mossa finale di Giorgio");
+    static_assert(! colpo_su_corrado(false), "negativa: senza fuoco l'Attacco non deve scalfire Corrado");
 }
 
 }

@@ -29,6 +29,10 @@ BATT_SCEGLI               | DIALOGO | Su e giù per scegliere, A per confermare.
 BATT_SALE_UBALDO          | DIALOGO | Ubaldo sale di livello!
 BATT_SALE_GIORGIO         | DIALOGO | Giorgio sale di livello!
 BATT_SALE_ANTONIO         | DIALOGO | Antonio sale di livello!
+# gli aiuti sul Fervore, una volta sola (battaglia::Aiuto)
+BATT_A_FERVORE            | DIALOGO | La barra gialla è il Fervore: le mosse lo spendono, e sale a ogni turno.
+BATT_A_SUPREMA            | DIALOGO | Il Fervore ora basta per la Suprema: un turno per caricarla, poi colpisce tutti.
+BATT_A_AVANTI             | DIALOGO | A: avanti
 BATT_CRESCIA              | DIALOGO | Crescia di Pasqua
 BATT_BISCOTTI             | DIALOGO | Biscotti all'anice
 

@@ -13,8 +13,8 @@ namespace
 {
     using namespace salvataggio;
 
-    constexpr GameState STATO_A = { 1000, 3600, { 40, 40, 40 }, 120, 340, 2, { 2, 2, 2 }, { 2, 0, 0, 1 }, { 1 }, { 3 }, { 7 }, { 0 }, {}, {}, 0, {}, 0, 0, {}, {}, {}, {} };
-    constexpr GameState STATO_B = { 2000, 7260, { 300, 290, 310 }, -5, 17, 9, { 4, 4, 5 }, { 0, 1 }, { 7 }, {}, {}, { 0 }, {}, {}, 0, {}, 0, 0, {}, {}, {}, {} };
+    constexpr GameState STATO_A = { 1000, 3600, { 40, 40, 40 }, 120, 340, 2, { 2, 2, 2 }, { 2, 0, 0, 1 }, { 1 }, { 3 }, { 7 }, { 0 }, {}, {}, 0, {}, 0, 0, {}, {}, {}, 0, {} };
+    constexpr GameState STATO_B = { 2000, 7260, { 300, 290, 310 }, -5, 17, 9, { 4, 4, 5 }, { 0, 1 }, { 7 }, {}, {}, { 0 }, {}, {}, 0, {}, 0, 0, {}, {}, {}, 0, {} };
 
     // Andata e ritorno: lo stato estratto dal record e' lo stesso, byte per byte.
     static_assert(stessi_byte(estrai(componi(STATO_A, 1)), STATO_A), "il record non restituisce lo stato");
@@ -213,7 +213,7 @@ namespace
                   "un salvataggio v3 non si carica");
     static_assert(prefisso_uguale(estrai(V3), STATO_A) && estrai(V3).ferite[0] == STATO_A.ferite[0] &&
                   estrai(V3).obiettivo == NESSUN_OBIETTIVO && estrai(V3).aree_viste[0] == 0 &&
-                  estrai(V3).scorte_comprate == 0 && estrai(V3).denari == 0 && estrai(V3).riservato[4] == 0,
+                  estrai(V3).scorte_comprate == 0 && estrai(V3).denari == 0 && estrai(V3).aiuti_visti == 0 && estrai(V3).riservato[3] == 0,
                   "l'aggiornamento dalla v3 non copia i 59 byte comuni o legge il residuo dei riservati");
 
     // Negativa: senza aggiornamento (i byte copiati cosi' come sono) il residuo diventerebbe un obiettivo.

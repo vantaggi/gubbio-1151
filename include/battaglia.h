@@ -31,7 +31,7 @@ enum class EventKind : uint8_t
     GUARD_UP,         // Bastione alzato: quantita = round di guardia
     CHARGE,           // carica della Suprema
     BREAK_SKIP,       // azione annullata dallo Shield Break
-    IMMUNE,           // colpo fisico su Corrado non ustionato: nessun danno
+    IMMUNE,           // colpo fisico su Corrado non ustionato, che non sia la Suprema: nessun danno
     FERVOR_SPEND,     // un eroe spende Fervore per agire: quantita = spesa, pv_dopo = Fervore rimasto
     DEF_UP,           // Scudo di Forgia: quantita = percento di Difesa in piu'
     CURA,             // un consumabile cura un alleato: quantita = PV restituiti, pv_dopo = PV dopo
@@ -466,7 +466,6 @@ private:
     Unita _eroi[EROI];
     Unita _nemici[NEMICI_MAX];
     int _n_nemici = 0;
-    const Incontro* _incontro = nullptr;
     int _ondata = 0;
     int _round_ondata = 0;
     int _scudi_in_meno = 0;
@@ -478,6 +477,9 @@ private:
     Evento _eventi[EVENTI_ROUND_MAX] = {};
     Fase _fase = Fase::SCELTA_COMANDI;
     bool _pilota_debole = false;
+    // l'unico puntatore, per ultimo: tools/giocatore.cpp legge la Battaglia del GBA da un PC, dove un puntatore e' lungo
+    // il doppio, e cosi' tutti gli altri campi stanno allo stesso posto
+    const Incontro* _incontro = nullptr;
 
     static constexpr Unita da_statistiche(const Statistiche& s, bool nemico)
     {
@@ -1029,7 +1031,8 @@ private:
             return;
         }
 
-        if(bersaglio.immune_al_taglio && abilita.elemento == Elemento::FISICO && bersaglio.ustione_cariche == 0)
+        if(bersaglio.immune_al_taglio && abilita.elemento == Elemento::FISICO && bersaglio.ustione_cariche == 0 &&
+           boost != BOOST_SUPREMA)
         {
             emetti(EventKind::IMMUNE, azione.nemico, azione.slot, lato_nemico, slot, 0, bersaglio.pv);
             return;
@@ -1116,6 +1119,15 @@ private:
                 u.ustione_cariche = 0;
                 u.ustione_turni = 0;
             }
+        }
+
+        // il Fervore sale da solo, a chi e' in piedi
+        if(! nemico && u.vivo() && u.fervore < u.fervore_max)
+        {
+            int manca = u.fervore_max - u.fervore;
+            int guadagno = manca < FERVORE_A_TURNO ? manca : FERVORE_A_TURNO;
+            u.fervore += guadagno;
+            emetti(EventKind::FERVOR_GAIN, false, slot, false, slot, guadagno, u.fervore);
         }
 
         if(u.guardia > 0)

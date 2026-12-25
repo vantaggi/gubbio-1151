@@ -54,13 +54,13 @@ inline constexpr int ESPERIENZA_NEMICO[int(battaglia::NemicoId::CONTEGGIO)] = { 
     return valore * CRESCITA_PERCENTO[livello - 1] / 100;
 }
 
-// Le statistiche di un Santo al suo livello: crescono PV, Fervore, Attacco, Difesa, Mistico e
-// Resistenza; la Velocita' no (l'ordine dei turni resta quello dei personaggi).
+// Le statistiche di un Santo al suo livello: crescono PV, Attacco, Difesa, Mistico e Resistenza; la
+// Velocita' no (l'ordine dei turni resta quello dei personaggi) e il Fervore neanche: i costi delle mosse sono fissi, e
+// una barra che cresce li renderebbe gratis (D151).
 [[nodiscard]] constexpr battaglia::Statistiche statistiche_al_livello(const battaglia::Statistiche& base, int livello)
 {
     battaglia::Statistiche s = base;
     s.pv = cresci(base.pv, livello);
-    s.fervore = cresci(base.fervore, livello);
     s.attacco = cresci(base.attacco, livello);
     s.difesa = cresci(base.difesa, livello);
     s.mistico = cresci(base.mistico, livello);
@@ -156,6 +156,7 @@ constexpr void partita_nuova(GameState& partita)
     }
 
     partita.scorte_comprate = 0;
+    partita.aiuti_visti = 0;
     partita.denari = 0;
 }
 

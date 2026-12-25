@@ -80,7 +80,7 @@ namespace
                 return false;
             }
 
-            if(massimo.pv <= base.pv || massimo.velocita != base.velocita)
+            if(massimo.fervore != base.fervore || massimo.pv <= base.pv || massimo.velocita != base.velocita)
             {
                 return false;
             }

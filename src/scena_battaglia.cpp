@@ -94,6 +94,7 @@ namespace
     constexpr int ENTRATA_ONDATA = 96;                  // da quanto fuori dal bordo entrano i nemici di un'ondata
     constexpr int PASSO_ONDATA = 3;
     constexpr int FRAME_ONDATA = 30;
+    constexpr int FRAME_AIUTO = 20;
     constexpr int FRECCIA_Y_MIN = -72;                  // la freccia del bersaglio resta tutta sullo schermo
 
     // Indici della palette dei Santi usati dalle barre (tools/genera_battaglia.py).
@@ -1197,6 +1198,36 @@ namespace
             _aiuto.nascondi();
         }
 
+        // Gli aiuti sul Fervore, nel pannello, prima della scelta: si va avanti con A.
+        void dai_gli_aiuti()
+        {
+            constexpr TestoId TESTI[int(Aiuto::NESSUNO)] = { TestoId::BATT_A_FERVORE, TestoId::BATT_A_SUPREMA };
+
+            while(_partita)
+            {
+                Aiuto aiuto = aiuto_da_dare(g_scena, _partita->aiuti_visti);
+
+                if(aiuto == Aiuto::NESSUNO)
+                {
+                    return;
+                }
+
+                _titolo.scrivi(GUBBIO_VOCE(TESTI, int(aiuto)));
+                _aiuto.scrivi(TestoId::BATT_A_AVANTI);
+                aspetta(FRAME_AIUTO);       // chi sta premendo A per i colpi non lo salta senza vederlo
+
+                while(! bn::keypad::a_pressed())
+                {
+                    aspetta(1);
+                }
+
+                audio::suona(colonna::Suono::CONFERMA);
+                _partita->aiuti_visti = uint8_t(_partita->aiuti_visti | (1 << int(aiuto)));
+                nascondi_menu();
+                aspetta(1);
+            }
+        }
+
         // I comandi dei Santi vivi, uno per volta, nella schermata delle mosse. B torna al Santo prima.
         void scegli_comandi()
         {
@@ -1206,6 +1237,7 @@ namespace
             }
 
             nascondi_menu();
+            dai_gli_aiuti();
             PannelloMosse pannello;
             Comando scelti[EROI];
             int e = 0;

@@ -57,6 +57,41 @@ class Bilanciamento(unittest.TestCase):
         self.assertTrue(55 <= senza <= 75, senza)
         self.assertTrue(55 <= con <= 80, con)
 
+    # Il Fervore (D151): nei duelli tutti e tre arrivano alla mossa finale, e conviene usarla.
+    def scenari_di_corrado(self):
+        return ((B.livelli_lungo_la_storia()[2], 0), (B.livelli_lungo_la_storia(con_quest=True)[2], 1))
+
+    def test_la_mossa_finale_si_paga(self):
+        for liv, scudo in self.scenari_di_corrado():
+            for e, percento in enumerate(B.pagabile(2, liv, "medio", scudo_meno=scudo, ceri=True)):
+                self.assertGreaterEqual(percento, 80, (liv, e))
+
+    def test_si_parte_sempre_sotto_il_costo(self):
+        """pagabile() legge i guadagni: se si partisse gia' oltre il costo non lo vedrebbe."""
+        for u, e in zip(M.Battaglia(2, 1, ceri=True).eroi, range(M.EROI)):
+            self.assertLess(u.fervore, B.costo_finale(e))
+
+    def test_negativa_senza_il_fervore_a_turno(self):
+        vecchio = M.FERVORE_A_TURNO
+        try:
+            M.FERVORE_A_TURNO = 0
+            self.assertLess(min(B.pagabile(2, 5, "medio", ceri=True)), 80)
+        finally:
+            M.FERVORE_A_TURNO = vecchio
+
+    def test_chi_carica_appena_puo(self):
+        for liv, scudo in self.scenari_di_corrado():
+            v = B.misura(2, liv, "curioso", scudo_meno=scudo, ceri=True)[0]
+            self.assertTrue(55 <= v <= 80, (liv, v))
+
+    def test_la_mossa_finale_conviene(self):
+        """Chi gioca accorto vince anche senza, ma con la mossa finale lo scontro non si allunga."""
+        for liv, scudo in self.scenari_di_corrado():
+            con = B.misura(2, liv, "accorto", semi=100, scudo_meno=scudo, ceri=True)
+            senza = B.misura(2, liv, "accorto_senza", semi=100, scudo_meno=scudo, ceri=True)
+            self.assertGreaterEqual(con[0], senza[0] - 5)
+            self.assertLessEqual(con[1], senza[1])
+
     def test_i_ceri_aiutano_poco(self):
         """I Ceri alzano la percentuale di Corrado al livello atteso, ma di poco (non piu' di 5 punti)."""
         liv = B.livelli_lungo_la_storia()[2]
