@@ -213,7 +213,7 @@ def header(correnti, punti):
         out.append("    " + " ".join(f"{{ {x}, {y} }}," for x, y in punti[i:i + 8]))
     out += ["};", "",
             "struct Corrente", "{", "    int8_t area;                  // mondo::AreaId",
-            "    uint8_t fasi;                 // bit 0 ULTIMATUM, 1 DIGIUNO, 2 NOTTE, 3 MATTINO (storia::Fase)",
+            "    uint8_t fasi;                 // bit 0 ULTIMATUM, 1 DIGIUNO, 2 NOTTE, 3 MATTINO, 4 ASSEDIO (storia::Fase)",
             "    uint8_t figura;               // FIGURA_PASSANTE o, se animale, FIGURA_ANIMALE",
             "    bool animale;", "    uint16_t primo;               // in PUNTO", "    uint8_t punti;",
             "    uint8_t quanti;", "    uint8_t lentezza;             // frame per pixel",

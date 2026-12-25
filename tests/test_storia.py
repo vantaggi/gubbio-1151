@@ -21,6 +21,7 @@ GS = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(GS)
 
 SCENE, NPC = GS.leggi_copione()
+ATTO_I = [s for s in SCENE if not s["codice"].startswith("A2-")]
 MONDO_H = open(os.path.join(RADICE, "include", "mondo.h"), encoding="utf-8").read()
 AREE_ID = re.findall(r"^    (\w+),$", re.search(r"enum class AreaId : uint8_t\n\{(.*?)\};", MONDO_H, re.S).group(1), re.M)
 QUEST_MD = open(os.path.join(RADICE, "copione", "04_quest.md"), encoding="utf-8").read()
@@ -71,6 +72,7 @@ def codice_che_legge():
                r"inline constexpr Indizio INDIZIO\[INDIZI\] = \{.*?\n\};",
                r"inline constexpr Forziere FORZIERE\[FORZIERI\] = \{.*?\n\};",
                r"inline constexpr GuardiaFornace GUARDIA_FORNACE\[GUARDIE_FORNACE\] = \{.*?\n\};",
+               r"inline constexpr Vedetta VEDETTA\[VEDETTE\] = \{.*?\n\};",
                r"inline constexpr Dono DONO\[DONI\] = \{.*?\n\};"]
     return codice + "".join(re.search(r, storia_h, re.S).group(0) for r in tabelle)
 
@@ -209,9 +211,10 @@ class GeneratoAggiornato(unittest.TestCase):
 class Tabelle(unittest.TestCase):
 
     def test_le_scene_del_copione(self):
-        self.assertEqual(len(SCENE), 20)
-        self.assertEqual(sum(len(s["battute"]) for s in SCENE), 239)       # 21 dic 2026: revisione della storia, +5
-        self.assertEqual(len(NPC), 14 + 26 + 25)            # NPC d'ambiente (con Fra' Matteo), amici (con Milia e Michelino), mestieri (VIVA, INTC)
+        self.assertEqual(len(ATTO_I), 20)
+        self.assertEqual(len(SCENE), 20 + 7)              # l'assaggio dell'Atto II, da A2-01 a A2-05
+        self.assertEqual(sum(len(s["battute"]) for s in ATTO_I), 239)       # 21 dic 2026: revisione della storia, +5
+        self.assertEqual(len(NPC), 14 + 26 + 25 + 1)            # NPC d'ambiente (con Fra' Matteo), amici (con Milia e Michelino), mestieri (VIVA, INTC), il Vecchio eremita (atto II)
 
     def test_ogni_bandiera_scritta_e_letta(self):
         """Letta da una scena, dal gioco (LETTE_DAL_GIOCO, ognuna col suo punto nel codice) o in elenco
@@ -258,7 +261,8 @@ class Tabelle(unittest.TestCase):
         ordine, accese = giro(SCENE)
         self.assertEqual(sorted(ordine), sorted(s["codice"] for s in SCENE))
         self.assertEqual(ordine[0], "P-00")
-        self.assertEqual(ordine[-1], "E-02")
+        self.assertEqual(ordine[-1], "A2-05")
+        self.assertEqual(ordine[len(ATTO_I) - 1], "E-02")
         self.assertIn("CRONACA_V1_FINITA", accese)
 
     def test_negativa_scena_irraggiungibile(self):
@@ -292,11 +296,11 @@ class Tabelle(unittest.TestCase):
     def test_la_storia_sul_gba(self):
         """La ROM GUBBIO_AVVIO=8 ha recitato ogni scena, dalla prima ai titoli di coda (log in tests/dati)."""
         log = open(os.path.join(RADICE, "tests", "dati", "storia_mgba.txt"), encoding="utf-8").read()
-        self.assertEqual(scene_del_log(log), sorted(s["codice"] for s in SCENE))
+        self.assertEqual(scene_del_log(log), sorted(s["codice"] for s in ATTO_I))
         self.assertIn("Storia: 20 scene visitate su 20, 0 mancanti, titoli di coda raggiunti", log)
         # due giri: ogni menu prende la prima voce, poi la seconda; ogni scena in tutti e due
         primo, secondo = log.split("Giro 1\n")
-        self.assertEqual(sorted(re.findall(r"^Scena (\S+)$", secondo, re.M)), sorted(s["codice"] for s in SCENE))
+        self.assertEqual(sorted(re.findall(r"^Scena (\S+)$", secondo, re.M)), sorted(s["codice"] for s in ATTO_I))
         self.assertIn("Giro 0: 20 scene, borgo dentro, esule prigioniero, giustizia offerta", primo)
         self.assertIn("Giro 1: 20 scene, borgo fuori, esule liberato, giustizia no", secondo)
         # quattro menu per giro: D1, D2, D3 e la conferma dell'alba di B-05 (ALBA_CONFERMATA, REVa)
@@ -374,10 +378,18 @@ class Inserti(unittest.TestCase):
         self.assertEqual(GS.INSERTI["A1-01"][self.prima_volta("A1-01", "GIORGIO")], "C3G")
         self.assertEqual(GS.INSERTI["A1-04"][self.prima_volta("A1-04", "ANTONIO")], "C3A")
         self.assertEqual(GS.INSERTI["B-04"][self.prima_volta("B-04", "CORRADO")], "C3C")
+        self.assertEqual(GS.INSERTI["A2-05"][self.prima_volta("A2-05", "VALERIO")], "C3V")
         a101 = next(s for s in SCENE if s["codice"] == "A1-01")["battute"]
         self.assertEqual(GS.INSERTI["A1-01"][1], "C3U")
         self.assertNotIn(a101[0][0], GS.PARLANTI)
         self.assertIn(a101[1][0], GS.PARLANTI)
+
+    def test_gli_indici_delle_cutscene_sono_quelli_della_regia(self):
+        """genera_storia.py le contava in ordine alfabetico, include/regia.h nell'ordine del salvataggio: la prima cutscene
+        dell'Atto II spostava tutte quelle dopo (25 dic 2026)."""
+        regia_h = open(os.path.join(RADICE, "include", "regia.h"), encoding="utf-8").read()
+        tabella = re.search(r"CUTSCENE_DATI\[CUTSCENE\] = \{(.*?)\n\};", regia_h, re.S).group(1)
+        self.assertEqual(GS.codici_regia(), re.findall(r'\{ "(\w+)"', tabella))
 
     def test_negativa_presentazione_dopo_la_prima_battuta(self):
         self.assertNotEqual(self.prima_volta("A1-04", "ANTONIO") + 1, [k for k, c in GS.INSERTI["A1-04"].items() if c == "C3A"][0])

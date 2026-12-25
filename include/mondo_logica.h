@@ -161,18 +161,24 @@ constexpr bool muovi(Esploratore& e, int dx, int dy)
     return true;
 }
 
-// Come muovi(), ma il passo che porterebbe il giocatore sul varco 'chiuso' (indice nell'area, -1 nessuno) non
-// si fa: il varco si vede ma si urta come un muro. Quale varco sia chiuso lo dice chi chiama (il duello del
-// Condotto, varco_chiuso in storia_logica.h): la logica del mondo resta senza stato di partita. False anche per
+// Come muovi(), ma il passo che porterebbe il giocatore su un varco dei 'chiusi' (un bit per varco dell'area, 0
+// nessuno) non si fa: il varco si vede ma si urta come un muro. Quali varchi siano chiusi lo dice chi chiama (il
+// duello del Condotto, varchi_chiusi in storia_logica.h): la logica del mondo resta senza stato di partita. False anche per
 // l'urto col varco: chi chiama distingue con urta_il_varco().
-[[nodiscard]] constexpr bool urta_il_varco(const Esploratore& e, int dx, int dy, int chiuso)
+[[nodiscard]] constexpr bool urta_il_varco(const Esploratore& e, int dx, int dy, unsigned chiusi)
 {
-    return chiuso >= 0 && cella(area(e.area), (e.x + dx) / TILE_PX, (e.y + dy - 1) / TILE_PX) == PRIMO_VARCO + chiuso;
+    if(! chiusi)
+    {
+        return false;
+    }
+
+    int c = cella(area(e.area), (e.x + dx) / TILE_PX, (e.y + dy - 1) / TILE_PX);
+    return varco(c) && ((chiusi >> (c - PRIMO_VARCO)) & 1);
 }
 
-constexpr bool muovi_fino_al_varco(Esploratore& e, int dx, int dy, int chiuso)
+constexpr bool muovi_fino_al_varco(Esploratore& e, int dx, int dy, unsigned chiusi)
 {
-    return ! urta_il_varco(e, dx, dy, chiuso) && muovi(e, dx, dy);
+    return ! urta_il_varco(e, dx, dy, chiusi) && muovi(e, dx, dy);
 }
 
 // La scivolata sugli spigoli: chi spinge contro uno spigolo (un portone, l'imbocco di un vicolo, l'angolo di una
@@ -180,7 +186,7 @@ constexpr bool muovi_fino_al_varco(Esploratore& e, int dx, int dy, int chiuso)
 // entro SCIVOLATA px. Solo per un passo dritto (dx o dy, l'altro zero) che non e' passato. True se ha scivolato.
 inline constexpr int SCIVOLATA = 5;
 
-constexpr bool scivola(Esploratore& e, int dx, int dy, int chiuso)
+constexpr bool scivola(Esploratore& e, int dx, int dy, unsigned chiusi)
 {
     if((dx != 0) == (dy != 0))
     {
@@ -207,8 +213,8 @@ constexpr bool scivola(Esploratore& e, int dx, int dy, int chiuso)
             prova.x += lx * o;
             prova.y += ly * o;
 
-            if(via && libero(a, prova.x + dx, prova.y + dy) && ! urta_il_varco(prova, dx, dy, chiuso) &&
-               ! urta_il_varco(e, lx, ly, chiuso))
+            if(via && libero(a, prova.x + dx, prova.y + dy) && ! urta_il_varco(prova, dx, dy, chiusi) &&
+               ! urta_il_varco(e, lx, ly, chiusi))
             {
                 e.x += lx;
                 e.y += ly;

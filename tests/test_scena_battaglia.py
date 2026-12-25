@@ -96,7 +96,7 @@ class Grafica(unittest.TestCase):
         for tile, mappa in fondali:
             self.assertLessEqual(len(tile), GB.TILE_SFONDO_MAX)
             self.assertEqual(len(mappa), 1024)
-        self.assertEqual(GB.FONDALE_DI, (0, 1, 2, 3, 4, 0, 2))
+        self.assertEqual(GB.FONDALE_DI, (0, 1, 2, 3, 4, 0, 2, 4, 4))
         for k in range(5):
             palette = FB.fondale(k)[1]
             self.assertEqual(len(palette), 16)
@@ -291,6 +291,7 @@ class ScontriSullaMappa(unittest.TestCase):
             ("TEATRO_ROMANO", "0", "PATTUGLIA_SCONFITTA"),
             ("MONTE_INGINO", "1", "IMBOSCATA_SCONFITTA"),
             ("CONDOTTO", "2", "CORRADO_SCONFITTO"),
+            ("GROTTA_PECE", "8", "VALERIO_SCONFITTO"),       # atto II
         ])
 
     def test_negativa_corrado_fuori_posto(self):

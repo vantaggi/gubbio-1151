@@ -59,7 +59,8 @@ long massimo = 3000000;
 bool crollato = false;
 bool titoli = false;
 bool slot_usato[2] = {};
-int invito = 0;                 // l'invito a salvare dopo i titoli: 0 mai, 1 da servire, 2 servito
+int invito = 0;                 // l'invito a salvare dopo i titoli (e alla fine dell'assaggio): 0 no, 1 da servire, 2 servito
+int inviti_serviti = 0;
 bool duello_perso = false;
 int ultima_scelta = -1;
 int scelte_di_fila = 0;              // dall'ultima scena finita
@@ -109,14 +110,21 @@ void logga(mLogger*, int cat, mLogLevel lv, const char* f, va_list a)
 
     titoli = titoli || strstr(r, "Titoli di coda");
 
-    if(strstr(r, "Invito a salvare"))
+    if(strstr(r, "Invito a salvare") || strstr(r, "Fine dell'assaggio"))
     {
         invito = 1;
     }
     else if(const char* s = strstr(r, "SALVA: slot "); s && invito == 1)
     {
         invito = 2;
+        ++inviti_serviti;
         slot_usato[s[12] - '0'] = true;
+    }
+
+    // con GUBBIO_ATTO_II la storia riprende appena si esce dalla pagina Salva: da qui B non serve piu'
+    if(ATTO_II && invito == 2 && ! strncmp(r, "Scena ", 6))
+    {
+        invito = 0;
     }
 
     if(strstr(r, "Duello perso: il menu"))
@@ -727,7 +735,7 @@ struct Meta
 
 // Le distanze in celle dalla meta: si cammina scendendo. Gli altri varchi non si attraversano.
 // muro: celle da non attraversare (per sapere se una strada le evita).
-std::vector<int> campo(const mondo::Area& a, const Meta& m, int chiuso, const std::vector<std::pair<int, int>>& muro = {})
+std::vector<int> campo(const mondo::Area& a, const Meta& m, unsigned chiusi, const std::vector<std::pair<int, int>>& muro = {})
 {
     int w = a.larghezza, h = a.altezza;
     std::vector<int> d(size_t(w * h), -1);
@@ -742,7 +750,7 @@ std::vector<int> campo(const mondo::Area& a, const Meta& m, int chiuso, const st
 
     for(int i = 0; i < w * h; ++i)
     {
-        bool e = m.varco >= 0 && a.griglia[i] == mondo::PRIMO_VARCO + m.varco && m.varco != chiuso;
+        bool e = m.varco >= 0 && a.griglia[i] == mondo::PRIMO_VARCO + m.varco && ! ((chiusi >> m.varco) & 1);
 
         for(auto& c : m.celle)
         {
@@ -781,7 +789,7 @@ bool raggiungibile(const Meta& m, const GameState& p)
 {
     mondo::Esploratore e = piedi();
     const mondo::Area& a = mondo::area(e.area);
-    return campo(a, m, varco_chiuso(p, int(e.area)))[size_t(mondo::cella_x(e) + mondo::cella_y(e) * a.larghezza)] >= 0;
+    return campo(a, m, varchi_chiusi(p, int(e.area)))[size_t(mondo::cella_x(e) + mondo::cella_y(e) * a.larghezza)] >= 0;
 }
 
 // Cammina coi tasti fino alla meta. True se ci e' arrivato (o l'area e' cambiata, o e' partito qualcosa).
@@ -790,7 +798,7 @@ bool cammina(const Meta& m)
     mondo::Esploratore e = piedi();
     mondo::AreaId area = e.area;
     const mondo::Area& a = mondo::area(area);
-    std::vector<int> d = campo(a, m, varco_chiuso(stato(), int(area)));
+    std::vector<int> d = campo(a, m, varchi_chiusi(stato(), int(area)));
     int senza_muoversi = 0;
     int mx = 0, my = 0;
 
@@ -958,6 +966,17 @@ bool meta_facoltativa(const GameState& p, int area, Meta& m)
             }
         }
 
+        for(int k = 0; k < VEDETTE; ++k)
+        {
+            const Vedetta& v = VEDETTA[k];
+
+            if(v.area == area && vedetta_presente(p, k) &&
+               prova("vedetta " + std::to_string(k), intorno(area, v.tx, v.ty, progressione::DISTANZA_CONTATTO), false))
+            {
+                return true;
+            }
+        }
+
         for(int k = 0; k < RACCOLTE; ++k)
         {
             const Raccolta& r = RACCOLTA[k];
@@ -1020,6 +1039,24 @@ bool meta_facoltativa(const GameState& p, int area, Meta& m)
 
 bool facoltativa(int k) { return SCENA[k].imposta == 0 && SCENA[k].area >= 0; }
 
+// La strada piu' corta da qui all'area a non passa da un varco chiuso dalla storia (la bottega sbarrata, le grotte).
+bool strada_aperta(const GameState& p, int qui, int a)
+{
+    for(int x = qui; x != a;)
+    {
+        int y = aiuti::prossima_area(x, a);
+
+        if(y < 0 || ((varchi_chiusi(p, x) >> mondo::varco_verso(mondo::AreaId(x), mondo::AreaId(y))) & 1))
+        {
+            return false;
+        }
+
+        x = y;
+    }
+
+    return true;
+}
+
 // Un'altra area dove c'e' qualcosa di facoltativo da fare, -1 se nessuna. Non si sale al monte prima di aver
 // deciso del borgo, e nella gola ci si va solo con la storia: sono strade senza ritorno.
 int area_facoltativa(const GameState& p, int qui)
@@ -1029,8 +1066,7 @@ int area_facoltativa(const GameState& p, int qui)
         bool monte = a == int(mondo::AreaId::MONTE_INGINO) || a == int(mondo::AreaId::BASILICA) ||
                      a == int(mondo::AreaId::BASILICA_INTERNO) || a == int(mondo::AreaId::BOTTACCIONE);
         bool notte = fase_npc(p) == Fase::NOTTE;
-        bool sbarrata = a == int(mondo::AreaId::BOTTEGA_CONTI_INTERNO) && bottega_sbarrata(p);
-        return a != qui && ! sbarrata && (notte || (! gola && ! monte)) && aiuti::passi_fino_a(qui, a) > 0;
+        return a != qui && (notte || (! gola && ! monte)) && strada_aperta(p, qui, a);
     };
 
     std::vector<int> mete;
@@ -1114,7 +1150,7 @@ bool meta_della_scena(const GameState& p, int area, Meta& m)
     {
         int b = SCENA[k].battaglia;
 
-        if(b >= 0 && b < progressione::SCONTRI)
+        if(b >= 0 && progressione::scontro_dell_incontro(b) >= 0)
         {
             for(const progressione::ScontroSullaMappa& s : progressione::SCONTRI_SULLA_MAPPA)
             {
@@ -1197,7 +1233,7 @@ bool sulla_strada_della_freccia(const GameState& p, int area, int obiettivo)
     varco.varco = mondo::varco_verso(mondo::AreaId(area), mondo::AreaId(prossima));
     mondo::Esploratore e = piedi();
     const mondo::Area& a = mondo::area(e.area);
-    return campo(a, varco, -1, scena.celle)[size_t(mondo::cella_x(e) + mondo::cella_y(e) * a.larghezza)] < 0;
+    return campo(a, varco, 0u, scena.celle)[size_t(mondo::cella_x(e) + mondo::cella_y(e) * a.larghezza)] < 0;
 }
 
 void racconta(const char* titolo)
@@ -1481,9 +1517,10 @@ int main(int argc, char** argv)
     {
         fino_a_camminare();
 
-        if(invito != 2)
+        // la versione 1 invita una volta (i titoli), l'assaggio dell'Atto II due (anche alla sua fine)
+        if(invito != 2 || inviti_serviti != (ATTO_II ? 2 : 1))
         {
-            errore("dopo i titoli di coda il gioco non ha fatto salvare");
+            errore("dopo i titoli di coda il gioco non ha fatto salvare (inviti serviti: %d)", inviti_serviti);
         }
 
         invito = 3;
@@ -1499,7 +1536,7 @@ int main(int argc, char** argv)
             const mondo::Area& a = mondo::area(mondo::AreaId(area));
             int v = int(caso(a.varchi));
 
-            if(a.varco[v].destinazione < 0 || v == varco_chiuso(p, area))
+            if(a.varco[v].destinazione < 0 || ((varchi_chiusi(p, area) >> v) & 1))
             {
                 continue;
             }

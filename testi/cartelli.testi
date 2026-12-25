@@ -63,3 +63,7 @@ CARTELLO_GOLA_MIASMI_GOLA_ARCO                  | AREA | il Condotto
 CARTELLO_GOLA_ARCO_GOLA_MIASMI                  | AREA | la gola
 CARTELLO_GOLA_ARCO_CONDOTTO                     | AREA | Qui la strada finisce.
 CARTELLO_CONDOTTO_GOLA_ARCO                     | AREA | i miasmi
+CARTELLO_CONDOTTO_GROTTE_EREMITI                | AREA | La porta è aperta.
+CARTELLO_GROTTE_EREMITI_CONDOTTO                | AREA | l'arco
+CARTELLO_GROTTE_EREMITI_GROTTA_PECE             | AREA | La porta è aperta.
+CARTELLO_GROTTA_PECE_GROTTE_EREMITI             | AREA | La porta è aperta.

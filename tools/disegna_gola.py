@@ -200,6 +200,11 @@ def condotto(g):
         if g[11][x] == "#":
             g[11][x] = "."
     g[11][49] = "k"
+    # la bocca delle grotte degli eremiti, nella rupe sopra lo slargo (Atto II): il varco I e il passo che ci sale
+    for x in range(51, 55):
+        for y in (8, 9, 10):
+            g[y][x] = "I"
+        g[11][x] = ","
 
 
 TORRENTI = {

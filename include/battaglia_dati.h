@@ -75,6 +75,7 @@ enum class AbilitaId : uint8_t
     COLPO_NEMICO,
     SCUDO_DI_FORGIA,
     MARTELLO_DASSEDIO,
+    PECE_BOLLENTE,
     CONTEGGIO,
 };
 
@@ -101,6 +102,8 @@ inline constexpr Abilita ABILITA[int(AbilitaId::CONTEGGIO)] = {
     // Le due abilita' di Corrado, da docs/piano_ia_boss.md del prototipo (Sezione 26A del GDD).
     { Elemento::NESSUNO, Bersaglio::SE_STESSO, Effetto::DIFESA_SU,     0,   0,  0,  0, 6 },  // Scudo di Forgia
     { Elemento::FISICO,  Bersaglio::NEMICO,  Effetto::NESSUNO,         0, 220,  0, 25, -4 }, // Martello d'Assedio
+    // L'abilita' di Valerio di Cagli (atto II): scotta, e chi e' colpito resta ustionato
+    { Elemento::FIAMMA,  Bersaglio::NEMICO,  Effetto::USTIONE,         0,   0, 30,  0, 0 },  // Pece Bollente
 };
 
 // I tre Santi (Sezione 5 del GDD). Il Fervore (D151): la stessa barra per tutti, 150, che non cresce col livello, parte
@@ -146,6 +149,7 @@ enum class NemicoId : uint8_t
     SPETTRO_DEL_DUBBIO,
     GUERRIERO_DELLA_ROCCIA,
     INFILTRATO,
+    VALERIO_DI_CAGLI,
     CONTEGGIO,
 };
 
@@ -203,12 +207,17 @@ inline constexpr Regola REGOLE[] = {
     { Condizione::ROUND_UGUALE, 1, Limite::UNA_PER_BATTAGLIA, AbilitaId::SCUDO_DI_FORGIA, Mira::SE_STESSO, 0 },
     { Condizione::ROUND_PARI, 0, Limite::UNA_PER_ROUND, AbilitaId::MARTELLO_DASSEDIO, Mira::EROE, GIORGIO },
     { Condizione::SEMPRE, 0, Limite::RIPETIBILE, AbilitaId::COLPO_NEMICO, Mira::MENO_DIFESA, 0 },
+    // 5-6. Valerio di Cagli: nei round dispari la Pece Bollente su chi ha meno PV (una volta per round), sempre
+    // il Colpo su chi ha meno Difesa
+    { Condizione::ROUND_DISPARI, 0, Limite::UNA_PER_ROUND, AbilitaId::PECE_BOLLENTE, Mira::MENO_PV, 0 },
+    { Condizione::SEMPRE, 0, Limite::RIPETIBILE, AbilitaId::COLPO_NEMICO, Mira::MENO_DIFESA, 0 },
 };
 
 inline constexpr int SCRIPT_MOB = 0;
 inline constexpr int SCRIPT_SPIA = 1;
 inline constexpr int SCRIPT_CORRADO = 2;
-inline constexpr Script SCRIPT[] = { { 0, 1 }, { 1, 1 }, { 2, 3 } };
+inline constexpr int SCRIPT_VALERIO = 3;
+inline constexpr Script SCRIPT[] = { { 0, 1 }, { 1, 1 }, { 2, 3 }, { 5, 2 } };
 
 struct Nemico
 {
@@ -235,6 +244,9 @@ inline constexpr Nemico NEMICI[int(NemicoId::CONTEGGIO)] = {
     // L'infiltrato delle Logge (Q-SP01): l'esule dei Valmarcola col mantello da pellegrino, la mano sotto il
     // mantello. Il capo delle spie umbre: piu' robusto di loro, rapido, colpisce chi ha meno PV come loro.
     { { 300, 0, 56, 36, 16, 28, 46, 3, Elemento::FEDE,   Elemento::NESSUNO }, 1, false, SCRIPT_SPIA },    // Infiltrato
+    // Valerio di Cagli (atto II, A2-05), dopo i suoi due balestrieri: lo speziale non porta ferro, ma colpisce due
+    // volte per round e scotta. Tarato con tools/bilanciamento.py fra il livello 6 e l'8.
+    { { 2000, 0, 145, 48, 75, 60, 34, 4, Elemento::FEDE, Elemento::NESSUNO }, 2, false, SCRIPT_VALERIO }, // Valerio di Cagli
 };
 
 inline constexpr int NEMICI_MAX = 6;
@@ -258,7 +270,10 @@ struct Incontro : Ondata
     return k ? incontro.seguono[k - 1] : incontro;
 }
 
-inline constexpr int INCONTRI = 7;
+// Chi segue i due balestrieri di Valerio (A2-05).
+inline constexpr Ondata ONDATE_VALERIO[] = { { 1, { NemicoId::VALERIO_DI_CAGLI } } };
+
+inline constexpr int INCONTRI = 9;
 inline constexpr Incontro INCONTRO[INCONTRI] = {
     { 3, { NemicoId::FANTE_DI_PERUGIA, NemicoId::FANTE_DI_PERUGIA, NemicoId::BALESTRIERE_PESANTE } },  // Pattuglia Perugina
     { 3, { NemicoId::SPIA_UMBRA, NemicoId::SPIA_UMBRA, NemicoId::SPIA_UMBRA } },                      // Imboscata agli Stradoni
@@ -267,12 +282,16 @@ inline constexpr Incontro INCONTRO[INCONTRI] = {
     { 2, { NemicoId::GUERRIERO_DELLA_ROCCIA, NemicoId::GUERRIERO_DELLA_ROCCIA } },                     // Guerrieri della Roccia (B-03)
     { 1, { NemicoId::GUERRIERO_DELLA_ROCCIA } },                                                      // Guardia della fornace (Q-SM01)
     { 3, { NemicoId::INFILTRATO, NemicoId::SPIA_UMBRA, NemicoId::SPIA_UMBRA } },                       // L'infiltrato delle Logge (Q-SP01)
+    { 2, { NemicoId::BALESTRIERE_PESANTE, NemicoId::BALESTRIERE_PESANTE } },                           // Balestrieri di Cagli (atto II)
+    { { 2, { NemicoId::BALESTRIERE_PESANTE, NemicoId::BALESTRIERE_PESANTE } }, 1, ONDATE_VALERIO },     // Valerio di Cagli (A2-05)
 };
 
 // Gli incontri per nome, dove il codice li chiama (le scene, le quest, le prove).
 inline constexpr int INCONTRO_GUERRIERI = 4;
 inline constexpr int INCONTRO_FORNACE = 5;
 inline constexpr int INCONTRO_INFILTRATO = 6;
+inline constexpr int INCONTRO_CAGLI = 7;
+inline constexpr int INCONTRO_VALERIO = 8;
 
 // Uno scontro finto a tre ondate, fuori da INCONTRO: nel gioco non c'e'. Lo giocano le prove (src/autotest_battaglia.cpp,
 // il mirror, e la scena con -DGUBBIO_PROVA_ONDATE).

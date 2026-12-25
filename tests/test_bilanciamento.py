@@ -136,7 +136,7 @@ class Bilanciamento(unittest.TestCase):
     def test_doni_e_forzieri_dentro_la_bisaccia(self):
         import genera_storia as GS
         regalati = {}
-        for d in GS.FORZIERI + GS.DONI:
+        for d in GS.FORZIERI + [d for d in GS.DONI if d["npc"] != "Vecchio eremita"]:     # lui e' dell'Atto II
             regalati[d["oggetto"]] = regalati.get(d["oggetto"], 0) + d["quanti"]
         self.assertEqual(regalati, {"CRESCIA": 3, "BISCOTTI": 5})
         self.assertLessEqual(regalati["CRESCIA"], B.BISACCIA_PIENA[M.CRESCIA])
@@ -167,6 +167,45 @@ class Bilanciamento(unittest.TestCase):
         for oggetto, nome in ((M.CRESCIA, "Crescia"), (M.BISCOTTI, "Biscotti")):
             self.assertEqual(M.OGGETTI[oggetto], oggetti[nome][:3], nome)
             self.assertEqual(B.BISACCIA_PIENA[oggetto], oggetti[nome][3], nome)
+
+
+class AttoSecondo(unittest.TestCase):
+    """Il primo capo dell'atto II (Valerio di Cagli, due ondate) ai livelli con cui ci si arriva."""
+
+    ARRIVI = ((False, False), (False, True), (True, True))
+
+    def test_i_livelli_di_arrivo(self):
+        self.assertEqual([B.livello_da_valerio(*a) for a in self.ARRIVI], [6, 7, 8])
+
+    def test_le_vedette_sono_uno_scontro_normale(self):
+        for p in ("forte", "medio"):
+            v, r = B.misura(7, 6, p, semi=100, ceri=True)
+            self.assertGreaterEqual(v, 90, p)
+            self.assertTrue(3 <= r <= 6, (p, r))
+
+    def test_valerio(self):
+        for a, (basso, alto) in zip(self.ARRIVI, ((60, 85), (65, 90), (80, 97))):
+            liv = B.livello_da_valerio(*a)
+            self.assertTrue(basso <= B.misura(B.VALERIO, liv, "medio", ceri=True)[0] <= alto, liv)
+            self.assertEqual(B.misura(B.VALERIO, liv, "forte", semi=50, ceri=True)[0], 100, liv)
+            self.assertEqual(B.misura(B.VALERIO, liv, "debole", semi=50, ceri=True)[0], 0, liv)
+
+    def test_la_mossa_finale_si_paga_e_conviene(self):
+        for a in self.ARRIVI:
+            liv = B.livello_da_valerio(*a)
+            for e, percento in enumerate(B.pagabile(B.VALERIO, liv, "medio", ceri=True)):
+                self.assertGreaterEqual(percento, 80, (liv, e))
+            self.assertGreater(B.misura(B.VALERIO, liv, "curioso", ceri=True)[0],
+                               B.misura(B.VALERIO, liv, "medio", ceri=True)[0], liv)
+
+    def test_negativa_valerio_senza_la_prima_ondata(self):
+        vecchio = M.INCONTRO[8], M.ONDATE[8]
+        con = B.misura(B.VALERIO, 6, "medio", ceri=True)[1]
+        try:
+            M.INCONTRO[8], M.ONDATE[8] = [7], []
+            self.assertLess(B.misura(B.VALERIO, 6, "medio", ceri=True)[1], con)
+        finally:
+            M.INCONTRO[8], M.ONDATE[8] = vecchio
 
 
 if __name__ == "__main__":

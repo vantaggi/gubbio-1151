@@ -23,11 +23,12 @@ import sagome_battaglia as SB
 import fondali_battaglia as FB  # noqa: E402
 
 USCITA = os.path.join(RADICE, "include", "battaglia_grafica.h")
-INCONTRI = ("pattuglia", "imboscata", "duello", "rito", "guerrieri", "fornace", "infiltrato")
+INCONTRI = ("pattuglia", "imboscata", "duello", "rito", "guerrieri", "fornace", "infiltrato", "cagli", "valerio")
 # Gli incontri che riusano lo sfondo di un altro (nessun tile in piu'): la guardia della fornace al Teatro Romano,
 # appena fuori dalle mura, ha le mura della Pattuglia; l'infiltrato sotto le Logge, in citta', la piazza del
-# Palazzo dei Consoli del Duello. I Guerrieri della Roccia (B-03) hanno la gola del Bottaccione.
-SFONDO_DI = {5: 0, 6: 2}
+# Palazzo dei Consoli del Duello. I Guerrieri della Roccia (B-03) hanno la gola del Bottaccione, e cosi'
+# i balestrieri di Cagli e Valerio, che ci stanno.
+SFONDO_DI = {5: 0, 6: 2, 7: 4, 8: 4}
 PANNELLO_Y = 104      # da qui in giu' il pannello dei comandi
 TILE_SFONDO_MAX = 480  # i tile di un fondale nella VRAM degli sfondi, con quelli del testo
 

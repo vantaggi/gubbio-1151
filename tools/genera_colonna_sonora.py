@@ -25,7 +25,7 @@ import genera_audio as GA  # noqa: E402
 
 DATI = os.path.join(RADICE, "musica", "colonna_sonora.txt")
 USCITA = os.path.join(RADICE, "include", "colonna_sonora.h")
-FASI = ("giorno", "digiuno", "notte", "alba")
+FASI = ("giorno", "digiuno", "notte", "alba", "assedio")
 MODI = ("fondo", "segnale")
 LATO_MAX = 255      # le celle di un luogo stanno in un uint8_t
 
@@ -309,7 +309,7 @@ def scrivi_header(r, gioco, brani, effetti, anelli):
     o += ["enum class Effetto : uint8_t", "{"] + [f"    {_id(e)}," for e in effetti]
     o += ["};", "", f"inline constexpr int EFFETTI = {len(effetti)};", ""]
 
-    o += ["// Le fasi della musica: quelle degli NPC (storia::Fase) piu' l'alba dell'epilogo.",
+    o += ["// Le fasi della musica: quelle degli NPC (storia::Fase) piu' l'alba dell'epilogo e l'assedio.",
           "enum class Fase : uint8_t", "{"] + [f"    {f.upper()}," for f in FASI]
     o += ["};", "", f"inline constexpr int FASI = {len(FASI)};", f"inline constexpr int AREE = {len(gioco['aree'])};", "",
           "// Il brano di ogni area (mondo::AreaId) in ogni fase.",

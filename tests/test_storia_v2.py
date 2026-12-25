@@ -65,12 +65,13 @@ class BattaglieAlLoroPosto(unittest.TestCase):
     Fino al 21 dicembre 2026 solo B-03 lo faceva: nelle altre si leggeva l'esito e poi si combatteva."""
 
     PRIMA_DI_DOPO = {"A1-04": "Dopo la vittoria:", "A1-07": "Al termine:", "A1-08": "Dopo la vittoria, ognuno",
-                     "B-03": "### Il ragazzo eugubino", "B-04": "### Dopo la vittoria"}
+                     "B-03": "### Il ragazzo eugubino", "B-04": "### Dopo la vittoria",
+                     "A2-05": "### Dopo la vittoria"}
 
     def sbagliate(self, numeri):
         """Le scene con una battaglia in cui il numero non e' la prima battuta dopo la riga di regia dello scontro."""
         pagine = "".join(open(os.path.join(RADICE, "copione", f), encoding="utf-8").read()
-                         for f in ("01_atto_I.md", "02_bottaccione_epilogo.md"))
+                         for f in ("01_atto_I.md", "02_bottaccione_epilogo.md", "07_atto_II.md"))
         errori = []
         for codice in GS.BATTAGLIE:
             scena = pagine.split(f"\n## {codice} ·")[1].split("\n## ")[0]
@@ -260,7 +261,7 @@ class Npc(unittest.TestCase):
     def test_se_non(self):
         cecco = next(p for p in NPC if p["nome"].startswith("Cecco"))
         varianti = [b for b in cecco["frasi"] if b["guardia"][0].startswith("VARIANTE")]
-        self.assertEqual([GS.TUTTE[b["guardia"][1]] for b in varianti], ["ESULE_LIBERATO", "INDIZIO_ROCCIA"])  # NOTTE: il ragazzo di B-03 lasciato andare
+        self.assertEqual([GS.TUTTE[b["guardia"][1]] for b in varianti], ["VALERIO_SCONFITTO", "ESULE_LIBERATO", "INDIZIO_ROCCIA"])  # NOTTE: il ragazzo di B-03 lasciato andare
 
 
 class Bandiere(unittest.TestCase):

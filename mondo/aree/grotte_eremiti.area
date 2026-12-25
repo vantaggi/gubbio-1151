@@ -1,0 +1,39 @@
+# GENERATO da tools/pittore_interni.py --aree: non modificare a mano (la stanza e' scritta li').
+# Le grotte degli eremiti, sopra il Condotto (A2-04b): il fuoco, i pagliericci, la croce di rami. In fondo a
+# destra la bocca buia che porta alla grotta grande. Antonio ci ha abitato e la chiama la sua reggia.
+id grotte_eremiti
+etichetta AREA_GROTTE_EREMITI
+dimensioni 32 22
+monte basso
+interno
+riferimento 16 11
+fattore 0.73
+spawn 0 15 15
+spawn 1 15 15
+uscita A condotto 1
+spawn 2 24 12
+ingresso E roccia
+uscita E grotta_pece 2
+griglia
+################################
+################################
+################################
+################################
+################################
+#######################EEEE#####
+#######################EEEE#####
+###LLLLLLLLLLLLLLLL##LLLLLLLLLL#
+###LLLLLLLLLLLLLLLL##LLLLLLLLLL#
+#LL####LLLLLLLLLLLLLLLLLLLLLLLL#
+#LL####LLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLL##LLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLL##LLLLLLLLLLLLLL#
+#LL####LLLLLLLLLLLLLLLLLLLL##LL#
+#LL####LLLLLLLLLLLLLLLLLLLL##LL#
+#LLLLLLLLLLLLLLLLLL####LLLLLLLL#
+#LLLLLLLLLLLLLLLLLL####LLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+###LLLLLLLLLLLLLLLLLLLLLLLL##LL#
+###LLLLLLLLLLLLLLLLLLLLLLLL##LL#
+#############AAAA###############

@@ -21,7 +21,7 @@ namespace
     }
 
     // --- Le cose da esaminare -------------------------------------------------------------------------
-    static_assert(COSE == 12, "le cose da esaminare sono 12, due per stanza (interni/COPIONE_INTERNI.md sez. 3)");
+    static_assert(COSE == 16, "le cose da esaminare sono 16, due per stanza e due per grotta");
 
     consteval bool cose_negli_interni()
     {
@@ -133,9 +133,10 @@ namespace
     static_assert(cose_raggiungibili(), "una cosa da esaminare non si raggiunge camminando");
 
     // --- I doni (INTB) --------------------------------------------------------------------------------
-    static_assert(DONI == 2 && DONO[0].oggetto == int(battaglia::OggettoId::CRESCIA) && DONO[0].quanti == 1 &&
-                  DONO[1].oggetto == int(battaglia::OggettoId::BISCOTTI) && DONO[1].quanti == 2,
-                  "i doni: 1 Crescia (Padellino) e 2 Biscotti (Valenza)");
+    static_assert(DONI == 3 && DONO[0].oggetto == int(battaglia::OggettoId::CRESCIA) && DONO[0].quanti == 1 &&
+                  DONO[1].oggetto == int(battaglia::OggettoId::BISCOTTI) && DONO[1].quanti == 2 &&
+                  DONO[2].oggetto == int(battaglia::OggettoId::BISCOTTI) && DONO[2].quanti == 3,
+                  "i doni: 1 Crescia (Padellino), 2 Biscotti (Valenza), 3 Biscotti (il Vecchio eremita, atto II)");
     static_assert(NPC_AMBIENTE[DONO[0].npc].area == int8_t(mondo::AreaId::TAVERNA_INTERNO) &&
                   NPC_AMBIENTE[DONO[1].npc].area == int8_t(mondo::AreaId::SPEZIERIA_INTERNO),
                   "chi fa i doni non sta nella sua bottega");
@@ -214,10 +215,10 @@ namespace
     constexpr int SANT_AGOSTINO = int(mondo::AreaId::SANT_AGOSTINO);
     constexpr int PORTA = mondo::varco_verso(mondo::AreaId::SANT_AGOSTINO, mondo::AreaId::BOTTEGA_CONTI_INTERNO);
 
-    static_assert(PORTA >= 0 && varco_chiuso(in_fase(1, 1), SANT_AGOSTINO) == PORTA &&
-                  varco_chiuso(in_fase(2, 1), SANT_AGOSTINO) == PORTA, "la bottega col borgo dentro non e' sbarrata");
-    static_assert(varco_chiuso(in_fase(0, 1), SANT_AGOSTINO) < 0 && varco_chiuso(in_fase(2, 2), SANT_AGOSTINO) < 0 &&
-                  varco_chiuso(in_fase(1, 0), SANT_AGOSTINO) < 0, "negativa: la bottega sbarrata quando non deve");
+    static_assert(PORTA >= 0 && varchi_chiusi(in_fase(1, 1), SANT_AGOSTINO) == 1u << PORTA &&
+                  varchi_chiusi(in_fase(2, 1), SANT_AGOSTINO) == 1u << PORTA, "la bottega col borgo dentro non e' sbarrata");
+    static_assert(varchi_chiusi(in_fase(0, 1), SANT_AGOSTINO) == 0 && varchi_chiusi(in_fase(2, 2), SANT_AGOSTINO) == 0 &&
+                  varchi_chiusi(in_fase(1, 0), SANT_AGOSTINO) == 0, "negativa: la bottega sbarrata quando non deve");
 
     static_assert(mondo::VARIANTI == 2 && mondo::VARIANTE[0].area == mondo::AreaId::TAVERNA_INTERNO &&
                   mondo::VARIANTE[1].area == mondo::AreaId::BOTTEGA_CONTI_INTERNO, "le due varianti di fase");

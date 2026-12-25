@@ -72,6 +72,17 @@ Piloti nuovi di `tools/bilanciamento.py`: **curioso** (come il medio, ma carica 
 
 Gli obiettivi li controlla `tests/test_bilanciamento.py`. Le firme della battaglia sono cambiate tutte: mirror, `include/battaglia_attese.h` e il log del GBA si sono rigenerati insieme. Le misure delle sezioni sopra sono quelle della versione 1.
 
+## Il primo scontro a ondate (25 dic 2026, atto II)
+Il primo capo dell'atto II arriva dopo una prima ondata di due balestrieri (`INCONTRO_VALERIO`); prima di lui ci sono due vedette, che si possono schivare (`INCONTRO_CAGLI`, 90 punti l'una). Vale 150 punti, e nessuna difesa speciale: colpisce due volte per round e una volta ogni due la pece lascia l'ustione, che i Biscotti tolgono.
+
+| Come ci si arriva | livello | forte | medio | curioso | solo Attacco | mossa finale pagabile |
+| :-- | --: | :-- | :-- | :-- | :-- | :-- |
+| senza quest, vedette schivate | 6 | 100%, 9 round | 69%, 12 | 83%, 10 | 0% | 90, 88, 100% |
+| senza quest, vedette battute | 7 | 100%, 8 | 78%, 12 | 96%, 10 | 0% | 88, 85, 99% |
+| tutto fatto | 8 | 100%, 7 | 93%, 11 | 98%, 8 | 0% | 94, 80, 100% |
+
+E' piu' lungo di Corrado (le ondate) ma un po' piu' facile per chi usa le mosse finali. Le firme: 200 battaglie in piu' (900 in tutto), le 700 di prima non cambiano. Obiettivi in `tests/test_bilanciamento.py`, classe `AttoSecondo`.
+
 ## Risultati (200 semi)
 
 | Scontro | forte | medio | debole |

@@ -42,7 +42,8 @@ ROUND_MAX = 40
 NEMICO_B, ALLEATO_B, SE_STESSO_B = 0, 1, 2
 NESSUN_EFFETTO, USTIONE, MURO, BASTIONE, DIFESA_SU = range(5)
 DIFESA_SU_PERCENTO = 50
-ATTACCO, MURO_DELLA_FEDE, GIUDIZIO, FENDENTE, BASTIONE_AZZURRO, FUOCO, COLPO_NEMICO, SCUDO_DI_FORGIA, MARTELLO = range(9)
+ATTACCO, MURO_DELLA_FEDE, GIUDIZIO, FENDENTE, BASTIONE_AZZURRO, FUOCO, COLPO_NEMICO, SCUDO_DI_FORGIA, MARTELLO, \
+    PECE_BOLLENTE = range(10)
 # (elemento, bersaglio, effetto, costo, potenza, danno_mistico, perforazione, priorita)
 ABILITA = [
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 0, 100, 0, 0, 0),
@@ -54,6 +55,7 @@ ABILITA = [
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 0, 100, 0, 0, 0),
     (NESSUNO, SE_STESSO_B, DIFESA_SU, 0, 0, 0, 0, 6),
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 0, 220, 0, 25, -4),
+    (FIAMMA, NEMICO_B, USTIONE, 0, 0, 30, 0, 0),
 ]
 EROI, UBALDO, GIORGIO, ANTONIO = 3, 0, 1, 2
 # (pv, fervore, attacco, difesa, mistico, resistenza, velocita, scudo, debolezza, resiste)
@@ -78,9 +80,11 @@ REGOLE = [
     (ROUND_UGUALE, 1, UNA_PER_BATTAGLIA, SCUDO_DI_FORGIA, SE_STESSO, 0),
     (ROUND_PARI, 0, UNA_PER_ROUND, MARTELLO, EROE, GIORGIO),
     (SEMPRE, 0, RIPETIBILE, COLPO_NEMICO, MENO_DIFESA, 0),
+    (ROUND_DISPARI, 0, UNA_PER_ROUND, PECE_BOLLENTE, MENO_PV, 0),
+    (SEMPRE, 0, RIPETIBILE, COLPO_NEMICO, MENO_DIFESA, 0),
 ]
-SCRIPT_MOB, SCRIPT_SPIA, SCRIPT_CORRADO = range(3)
-SCRIPT = [(0, 1), (1, 1), (2, 3)]
+SCRIPT_MOB, SCRIPT_SPIA, SCRIPT_CORRADO, SCRIPT_VALERIO = range(4)
+SCRIPT = [(0, 1), (1, 1), (2, 3), (5, 2)]
 # (statistiche, azioni per turno, immune al taglio, script)
 NEMICI = [
     ((228, 0, 45, 40, 8, 20, 26, 2, FIAMMA, NESSUNO), 1, False, SCRIPT_MOB),
@@ -90,15 +94,17 @@ NEMICI = [
     ((300, 0, 40, 30, 30, 40, 30, 2, FEDE, FISICO), 1, False, SCRIPT_SPIA),
     ((520, 0, 60, 62, 10, 22, 24, 3, FIAMMA, FISICO), 1, False, SCRIPT_MOB),
     ((300, 0, 56, 36, 16, 28, 46, 3, FEDE, NESSUNO), 1, False, SCRIPT_SPIA),
+    ((2000, 0, 145, 48, 75, 60, 34, 4, FEDE, NESSUNO), 2, False, SCRIPT_VALERIO),
 ]
 NEMICI_MAX = 6
-INCONTRO = [[0, 0, 1], [3, 3, 3], [2], [4, 4], [5, 5], [5], [6, 3, 3]]
+INCONTRO = [[0, 0, 1], [3, 3, 3], [2], [4, 4], [5, 5], [5], [6, 3, 3], [1, 1], [1, 1]]
 # Gli incontri a ondate: la prima e' quella di INCONTRO, le altre in fila (Incontro::seguono). Nell'Atto I nessuno.
-ONDATE = {}
+ONDATE = {8: [[7]]}
 # Lo scontro finto a tre ondate di battaglia_dati.h (INCONTRO_DI_PROVA): fuori da INCONTRO, nel gioco non c'e'.
 INCONTRO_DI_PROVA = [[0], [0, 3, 0], [1, 3]]
 NOMI_INCONTRI = ["Pattuglia perugina", "Imboscata agli Stradoni", "Duello con Corrado", "Il rito della Basilica",
-                 "Guerrieri della Roccia", "Guardia della fornace", "L'infiltrato delle Logge"]
+                 "Guerrieri della Roccia", "Guardia della fornace", "L'infiltrato delle Logge",
+                 "Balestrieri di Cagli", "Valerio di Cagli"]
 
 (HIT, SHIELD_BREAK, BARRIER_ABSORB, GUARD_REDIRECT, FERVOR_GAIN, BURN_TICK, DEFEAT, BARRIER_UP, GUARD_UP,
  CHARGE, BREAK_SKIP, IMMUNE, FERVOR_SPEND, DEF_UP) = range(14)

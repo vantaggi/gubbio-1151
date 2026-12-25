@@ -64,6 +64,30 @@
       }
     },
     {
+      "nome": "storia_atto2",
+      "cosa": "Con GUBBIO_ATTO_II (l'assaggio): la storia intera senza camminare, nei due giri di scelte: ogni scena e cutscene nell'ordine registrato in tests/dati/storia_atto2_mgba.txt.",
+      "modo": 8,
+      "copione": [
+        "finche Storia: 200000"
+      ],
+      "attese": [
+        "^Storia: 27 scene visitate su 27, 0 mancanti, titoli di coda raggiunti"
+      ],
+      "registrazione": {
+        "file": "tests/dati/storia_atto2_mgba.txt",
+        "filtro": "."
+      },
+      "flag": [
+        "-DGUBBIO_ATTO_II",
+        "-DGUBBIO_LIMITI",
+        "-DGUBBIO_FRAME"
+      ],
+      "impuntamenti": 0,
+      "tetti": {
+        "fondali": 100
+      }
+    },
+    {
       "nome": "prologo",
       "cosa": "Il prologo giocabile col pilota: Giorgio nel gruppo, la Pattuglia, Antonio salvato (tests/dati/prologo_mgba.txt).",
       "modo": 9,
@@ -86,13 +110,13 @@
     },
     {
       "nome": "battaglie",
-      "cosa": "I 700 scontri col seme e il pilota: uguali al mirror Python (tests/dati/battaglia_mgba.txt).",
+      "cosa": "I 900 scontri col seme e il pilota: uguali al mirror Python (tests/dati/battaglia_mgba.txt).",
       "modo": 3,
       "copione": [
         "finche Battaglie: 50000"
       ],
       "attese": [
-        "^Battaglie: 700 uguali al mirror, 0 diverse"
+        "^Battaglie: 900 uguali al mirror, 0 diverse"
       ],
       "registrazione": {
         "file": "tests/dati/battaglia_mgba.txt",
@@ -137,7 +161,7 @@
     },
     {
       "nome": "folla",
-      "cosa": "La gente e gli animali in 10 aree per 4 fasi, con Ubaldo e la fila (Giorgio, Antonio) che ci passano in mezzo: il frame piu' pesante per area (oggi al massimo 32%). Poi il passaggio vero da via XX Settembre a Sant'Andrea con la dissolvenza. Con -DGUBBIO_PALETTE, in ogni area della prima fase una battaglia (ogni incontro almeno una volta) come se partisse dalla mappa, e i picchi delle palette di sprite e fondali: al massimo 224 colori su 256, due palette libere (prova di Cioti del 5 nov: 'There are no more available colors'; prima della correzione la battaglia dalla mappa arrivava a 256). Con i 16 strati di ordinamento predefiniti di Butano si fermava in San Martino ('No more sprite sort layers available', prova di Cioti del 5 nov): le 40 righe non arrivano.",
+      "cosa": "La gente e gli animali in 10 aree per 5 fasi, con Ubaldo e la fila (Giorgio, Antonio) che ci passano in mezzo: il frame piu' pesante per area (oggi al massimo 32%). Poi il passaggio vero da via XX Settembre a Sant'Andrea con la dissolvenza. Con -DGUBBIO_PALETTE, in ogni area della prima fase una battaglia (ogni incontro almeno una volta) come se partisse dalla mappa, e i picchi delle palette di sprite e fondali: al massimo 224 colori su 256, due palette libere (prova di Cioti del 5 nov: 'There are no more available colors'; prima della correzione la battaglia dalla mappa arrivava a 256). Con i 16 strati di ordinamento predefiniti di Butano si fermava in San Martino ('No more sprite sort layers available', prova di Cioti del 5 nov): le 40 righe non arrivano.",
       "modo": 12,
       "flag": [
         "-DGUBBIO_PRESTAZIONI",
@@ -151,7 +175,7 @@
         {
           "regex": "^PREST folla area \\d+ fase \\d cpu (\\d+)",
           "massimo": 60,
-          "righe": 40
+          "righe": 50
         },
         {
           "regex": "^PREST passaggio via XX Settembre -> Sant'Andrea arrivato si frame \\d+ cpu (\\d+)",
@@ -214,14 +238,14 @@
     },
     {
       "nome": "palette_battaglie",
-      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 7 incontri col pilota, lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
+      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 9 incontri col pilota, lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
       "modo": 5,
       "flag": [
         "-DGUBBIO_PALETTE",
         "-DGUBBIO_LIMITI",
         "-DGUBBIO_FRAME"
       ],
-      "impuntamenti": 8,
+      "impuntamenti": 10,
       "copione": [
         "finche Istantanee 200000"
       ],

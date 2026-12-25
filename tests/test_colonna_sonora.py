@@ -70,7 +70,7 @@ class ColonnaSonora(unittest.TestCase):
     def test_ogni_area_ha_un_brano_in_ogni_fase(self):
         brani = set(self.audio[0])
         self.assertEqual(sorted(self.dati["aree"]), sorted(self.gioco["aree"]))
-        self.assertEqual(len(self.gioco["aree"]), 25)   # le 19 di prima e i 6 interni esplorabili
+        self.assertEqual(len(self.gioco["aree"]), 27)   # le 19 di prima, i 6 interni esplorabili e le 2 grotte
         for area, riga in self.dati["aree"].items():
             self.assertEqual(len(riga), len(GC.FASI), area)
             for b in riga:
@@ -91,10 +91,11 @@ class ColonnaSonora(unittest.TestCase):
 
     def test_le_fasi_seguono_la_storia(self):
         pg = self.dati["aree"]["PIAZZA_GRANDE"]
-        self.assertEqual(dict(zip(GC.FASI, pg)), {"giorno": "citta", "digiuno": "citta", "notte": "notte", "alba": "bandiere"})
-        self.assertEqual(self.dati["aree"]["BASILICA_INTERNO"], ["basilica"] * 4)
+        self.assertEqual(dict(zip(GC.FASI, pg)), {"giorno": "citta", "digiuno": "citta", "notte": "notte", "alba": "bandiere",
+                                                   "assedio": "citta"})
+        self.assertEqual(self.dati["aree"]["BASILICA_INTERNO"], ["basilica"] * 5)
         for gola in ("BOTTACCIONE", "GOLA_STRISCIA", "GOLA_MIASMI", "GOLA_ARCO", "CONDOTTO"):
-            self.assertEqual(self.dati["aree"][gola], ["bottaccione"] * 4, gola)
+            self.assertEqual(self.dati["aree"][gola], ["bottaccione"] * 5, gola)
 
     # --- ogni brano citato esiste ---------------------------------------------------------------------
     def test_negativa_brano_che_non_esiste(self):
@@ -169,7 +170,7 @@ class ColonnaSonora(unittest.TestCase):
         brani = [b.strip() for b in riga.split(",")]
         self.assertEqual(len(brani), self.gioco["incontri"])
         self.assertEqual(brani[2], "Brano::CORRADO")
-        self.assertEqual(brani.count("Brano::CORRADO"), 1)
+        self.assertEqual([i for i, b in enumerate(brani) if b == "Brano::CORRADO"], [2, 8])     # i due capi
         self.assertTrue(all(b in ("Brano::BATTAGLIA", "Brano::CORRADO") for b in brani))
 
     def test_ogni_evento_ha_la_sua_riga(self):

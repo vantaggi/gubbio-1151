@@ -25,6 +25,8 @@ BATT_RITO                 | DIALOGO | Il rito della Basilica
 BATT_GUERRIERI            | DIALOGO | Guerrieri della Roccia
 BATT_FORNACE              | DIALOGO | Guardia della fornace
 BATT_INFILTRATO           | DIALOGO | L'infiltrato delle Logge
+BATT_CAGLI                | DIALOGO | Balestrieri di Cagli
+BATT_VALERIO              | DIALOGO | Valerio di Cagli
 BATT_SCEGLI               | DIALOGO | Su e giù per scegliere, A per confermare.
 BATT_SALE_UBALDO          | DIALOGO | Ubaldo sale di livello!
 BATT_SALE_GIORGIO         | DIALOGO | Giorgio sale di livello!

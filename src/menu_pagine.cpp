@@ -54,8 +54,8 @@ bool navigazione(Esito& esito)
 
 TestoId testo_della_fase(aiuti::FaseCronaca f)
 {
-    constexpr TestoId FASI[4] = { TestoId::FASE_ULTIMATUM, TestoId::FASE_DIGIUNO, TestoId::FASE_NOTTE,
-                                  TestoId::FASE_DOPO_L_ALBA };
+    constexpr TestoId FASI[5] = { TestoId::FASE_ULTIMATUM, TestoId::FASE_DIGIUNO, TestoId::FASE_NOTTE,
+                                  TestoId::FASE_DOPO_L_ALBA, TestoId::FASE_ASSEDIO };
     return FASI[int(f)];
 }
 

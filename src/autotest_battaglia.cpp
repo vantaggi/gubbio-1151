@@ -196,12 +196,12 @@ namespace
 
     static_assert(ondate_in_fila(0) && ondate_in_fila(1), "le ondate non arrivano come devono");
 
-    // Negativa: negli scontri dell'Atto I non arriva nessuna ondata.
+    // Negativa: negli scontri dell'Atto I non arriva nessuna ondata; nel resto del gioco solo con Valerio (A2-05).
     consteval bool atto_uno_senza_ondate()
     {
-        for(const battaglia::Incontro& i : battaglia::INCONTRO)
+        for(int i = 0; i < battaglia::INCONTRI; ++i)
         {
-            if(i.altre_ondate)
+            if((battaglia::INCONTRO[i].altre_ondate > 0) != (i == battaglia::INCONTRO_VALERIO))
             {
                 return false;
             }

@@ -238,7 +238,7 @@ namespace
             }
         }
 
-        return controlli == SCENE;
+        return controlli == SCENE_APERTE;
     }
 
     static_assert(ricavato_come_recitato(0), "l'obiettivo ricavato dalle scene non e' quello della recita (prima voce)");
@@ -246,7 +246,7 @@ namespace
     consteval uint8_t obiettivo_finale(int voce)
     {
         GameState p = partita();
-        gioca_tutta(p, SCENA, SCENE, voce);
+        gioca_tutta(p, SCENA, SCENE_ATTO_I, voce);
         return p.obiettivo;
     }
 
@@ -275,9 +275,9 @@ namespace
     {
         GameState p = partita();
 
-        for(int k = 0; k < SCENE; ++k)
+        for(int k = 0; k < SCENE_ATTO_I; ++k)
         {
-            for(int j = 0; j < SCENE; ++j)
+            for(int j = 0; j < SCENE_ATTO_I; ++j)
             {
                 if(pronta(p, j, SCENA[j].area))
                 {
@@ -934,7 +934,8 @@ namespace
         bool nessuna = incarichi_aperti(p) == 0;
         GameState fine = partita();
         gioca_tutta(fine);
-        return inizio && una && nessuna && fase_della_cronaca(fine) == FaseCronaca::DOPO_L_ALBA;
+        constexpr FaseCronaca ULTIMA = ATTO_II ? FaseCronaca::ASSEDIO : FaseCronaca::DOPO_L_ALBA;
+        return inizio && una && nessuna && fase_della_cronaca(fine) == ULTIMA;
     }
 
     static_assert(fasi_e_incarichi(), "la fase della cronaca o il conto degli incarichi aperti sbaglia");

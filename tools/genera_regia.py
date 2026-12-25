@@ -49,6 +49,7 @@ ORDINE = (
     "c0_prova", "c1_prologo", "c2_undici_bandiere", "c2p_pastorale", "c3_antonio", "c3_corrado", "c3_giorgio",
     "c3_ubaldo", "c4_terza_alba", "c5_risveglio_ceri", "c6_visione_vetro", "c7b_bottaccione", "c7s_stradoni",
     "c9_panorami",
+    "c3_valerio", "c10_assedio",                                                      # atto II
 )
 TESTI_COPIONE = os.path.join(RADICE, "testi", "copione.testi")
 SECONDI_MAX = 60

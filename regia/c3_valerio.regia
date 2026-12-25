@@ -1,0 +1,6 @@
+# C3 Presentazione di Valerio di Cagli (atto II, A2-05): fermo immagine in controluce col cartiglio vermiglio del
+# nome; le due righe le dice il narratore (testi/regia.testi). Poi lo stacco sulla luce: la pece del mestolo accesa.
+cutscene C3V | Presentazione di Valerio di Cagli
+inquadratura 3.5 | ritratto_valerio_sfondo ritratto_valerio_ombra | 0 | entra
+narratore R_C3_VALERIO
+inquadratura 2 | ritratto_valerio_sfondo ritratto_valerio_luce | 0 | lampo

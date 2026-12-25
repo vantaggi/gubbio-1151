@@ -279,25 +279,28 @@ namespace
         return p;
     }
 
-    static_assert(VARCO_A >= 0 && varco_chiuso(al_duello(false), CONDOTTO) == VARCO_A,
+    // La bocca delle grotte (A2-04) resta chiusa per tutto l'atto I.
+    constexpr unsigned GROTTE = 1u << mondo::varco_verso(mondo::AreaId::CONDOTTO, mondo::AreaId::GROTTE_EREMITI);
+
+    static_assert(VARCO_A >= 0 && varchi_chiusi(al_duello(false), CONDOTTO) == ((1u << VARCO_A) | GROTTE),
                   "durante il duello l'uscita del Condotto non si chiude");
-    static_assert(varco_chiuso(al_duello(true), CONDOTTO) < 0, "negativa: battuto Corrado l'uscita resta chiusa");
-    static_assert(varco_chiuso(dopo("B-03"), CONDOTTO) < 0, "negativa: l'uscita e' chiusa prima dell'incontro");
-    static_assert(varco_chiuso(al_duello(false), ARCO) < 0, "negativa: si chiude un varco fuori dal Condotto");
+    static_assert(varchi_chiusi(al_duello(true), CONDOTTO) == GROTTE, "negativa: battuto Corrado l'uscita resta chiusa");
+    static_assert(varchi_chiusi(dopo("B-03"), CONDOTTO) == GROTTE, "negativa: l'uscita e' chiusa prima dell'incontro");
+    static_assert(varchi_chiusi(al_duello(false), ARCO) == 0, "negativa: si chiude un varco fuori dal Condotto");
     static_assert(gia_incontrata(al_duello(false), B04) && ! gia_incontrata(dopo("B-03"), B04),
                   "al secondo tentativo le battute di B-04 si ripetono");
     static_assert(incontro_della_scena(B03) == 0 && incontro_della_scena(scena("A1-04")) == 0,
                   "negativa: altre scene accendono bandiere all'incontro");
 
     // Dallo spawn del Condotto si cammina verso il varco A: chiuso lo si urta, aperto lo si attraversa.
-    consteval mondo::Evento verso_l_uscita(int chiuso)
+    consteval mondo::Evento verso_l_uscita(unsigned chiusi)
     {
         mondo::Esploratore e;
         mondo::colloca(e, mondo::AreaId::CONDOTTO, 0);
 
         for(int passo = 0; passo < 200; ++passo)
         {
-            if(! mondo::muovi_fino_al_varco(e, -1, 0, chiuso))
+            if(! mondo::muovi_fino_al_varco(e, -1, 0, chiusi))
             {
                 return mondo::Evento::NESSUNO;
             }
@@ -313,8 +316,8 @@ namespace
         return mondo::Evento::NESSUNO;
     }
 
-    static_assert(verso_l_uscita(VARCO_A) == mondo::Evento::NESSUNO, "il varco chiuso del Condotto si attraversa");
-    static_assert(verso_l_uscita(-1) == mondo::Evento::CAMBIO_AREA, "negativa: il varco aperto del Condotto non si attraversa");
+    static_assert(verso_l_uscita(1u << VARCO_A) == mondo::Evento::NESSUNO, "il varco chiuso del Condotto si attraversa");
+    static_assert(verso_l_uscita(0) == mondo::Evento::CAMBIO_AREA, "negativa: il varco aperto del Condotto non si attraversa");
 
     // --- I forzieri ------------------------------------------------------------------------------------
 

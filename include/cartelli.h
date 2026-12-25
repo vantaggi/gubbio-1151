@@ -19,7 +19,7 @@ struct Cartello
     testi::TestoId oltre;
 };
 
-inline constexpr int CARTELLI = 62;
+inline constexpr int CARTELLI = 66;
 inline constexpr Cartello CARTELLO[CARTELLI] = {
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), int8_t(mondo::AreaId::VIA_DEI_CONSOLI), testi::TestoId::CARTELLO_PIAZZA_GRANDE_VIA_DEI_CONSOLI },
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), testi::TestoId::CARTELLO_PIAZZA_GRANDE_VIA_XX_SETTEMBRE },
@@ -83,6 +83,10 @@ inline constexpr Cartello CARTELLO[CARTELLI] = {
     { int8_t(mondo::AreaId::GOLA_ARCO), int8_t(mondo::AreaId::GOLA_MIASMI), testi::TestoId::CARTELLO_GOLA_ARCO_GOLA_MIASMI },
     { int8_t(mondo::AreaId::GOLA_ARCO), int8_t(mondo::AreaId::CONDOTTO), testi::TestoId::CARTELLO_GOLA_ARCO_CONDOTTO },
     { int8_t(mondo::AreaId::CONDOTTO), int8_t(mondo::AreaId::GOLA_ARCO), testi::TestoId::CARTELLO_CONDOTTO_GOLA_ARCO },
+    { int8_t(mondo::AreaId::CONDOTTO), int8_t(mondo::AreaId::GROTTE_EREMITI), testi::TestoId::CARTELLO_CONDOTTO_GROTTE_EREMITI },
+    { int8_t(mondo::AreaId::GROTTE_EREMITI), int8_t(mondo::AreaId::CONDOTTO), testi::TestoId::CARTELLO_GROTTE_EREMITI_CONDOTTO },
+    { int8_t(mondo::AreaId::GROTTE_EREMITI), int8_t(mondo::AreaId::GROTTA_PECE), testi::TestoId::CARTELLO_GROTTE_EREMITI_GROTTA_PECE },
+    { int8_t(mondo::AreaId::GROTTA_PECE), int8_t(mondo::AreaId::GROTTE_EREMITI), testi::TestoId::CARTELLO_GROTTA_PECE_GROTTE_EREMITI },
 };
 
 }

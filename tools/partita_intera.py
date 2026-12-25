@@ -4,7 +4,8 @@
 
     python3 tools/partita_intera.py                # tutte le partite di PARTITE, in parallelo
     python3 tools/partita_intera.py prime tutto    # quelle nominate
-    opzioni: -j N, --foto CARTELLA (una schermata a ogni scena: attenzione, sono spoiler)
+    opzioni: -j N, --foto CARTELLA (una schermata a ogni scena: attenzione, sono spoiler),
+             --atto2 (la ROM e il giocatore con GUBBIO_ATTO_II: la storia continua dopo i titoli)
 
 La ROM e' quella dei giocatori (GUBBIO_AVVIO 0, nessun flag), compilata da tools/prove_mgba.py. Il giocatore legge
 lo stato dalla memoria agli indirizzi del file .map e non scrive mai. Fallisce se una partita non arriva in fondo,
@@ -60,10 +61,11 @@ def aggiornato(prima, dopo):
     return None
 
 
-def indirizzi():
+def indirizzi(rom):
     """(GameState, Battaglia) dal .map e dall'oggetto della battaglia della ROM dei giocatori."""
-    cartella = os.path.join(P.RADICE, "banco_obj0")
-    mappa = open(os.path.join(cartella, "banco_rom0.map"), encoding="utf-8", errors="replace").read()
+    nome = os.path.basename(rom).removeprefix("gubbio_avvio").removesuffix(".gba")
+    cartella = os.path.join(P.RADICE, "banco_obj" + nome)
+    mappa = open(os.path.join(cartella, f"banco_rom{nome}.map"), encoding="utf-8", errors="replace").read()
     stato = re.search(r"^\s+(0x[0-9a-f]+)\s+gubbio::g_game_state$", mappa, re.M).group(1)
     base = re.search(r"^ \.ewram\s+(0x[0-9a-f]+)\s+0x[0-9a-f]+ scena_battaglia\.o$", mappa, re.M).group(1)
     simboli = subprocess.run(["readelf", "-s", "-W", os.path.join(cartella, "scena_battaglia.o")],
@@ -72,12 +74,12 @@ def indirizzi():
     return stato, hex(int(base, 16) + int(scarto, 16))
 
 
-def compila():
+def compila(flag=()):
     os.makedirs(P.CARTELLA, exist_ok=True)
-    uscita = os.path.join(P.CARTELLA, "giocatore")
+    uscita = os.path.join(P.CARTELLA, "giocatore" + ("_atto2" if flag else ""))
     b = os.path.join(P.RADICE, "butano", "butano")
     subprocess.run(["g++", "-std=c++20", "-O2", "-w", "-fpermissive", "-fconstexpr-ops-limit=1073741824",
-                    "-DBN_CFG_ASSERT_ENABLED=0", "-I" + os.path.join(P.RADICE, "include"), f"-I{b}/include",
+                    "-DBN_CFG_ASSERT_ENABLED=0", *flag, "-I" + os.path.join(P.RADICE, "include"), f"-I{b}/include",
                     f"-I{b}/hw/include", os.path.join(P.RADICE, "tools", "giocatore.cpp"), "-o", uscita, "-lmgba"],
                    check=True)
     return uscita
@@ -114,6 +116,7 @@ def main():
     a.add_argument("nomi", nargs="*")
     a.add_argument("-j", type=int, default=os.cpu_count() or 4)
     a.add_argument("--foto")
+    a.add_argument("--atto2", action="store_true")
     o = a.parse_args()
     ignote = [n for n in o.nomi if n not in PARTITE]
     if ignote:
@@ -123,9 +126,10 @@ def main():
         print("[partita] saltate:", manca)
         return 0
     os.makedirs(P.LOG, exist_ok=True)
-    rom = P.rom(0)[0]
-    dove = indirizzi()
-    giocatore = compila()
+    flag = ("-DGUBBIO_ATTO_II",) if o.atto2 else ()
+    rom = P.rom(0, flag)[0]
+    dove = indirizzi(rom)
+    giocatore = compila(flag)
     fallite = 0
     with concurrent.futures.ThreadPoolExecutor(o.j) as gruppo:
         lavori = [gruppo.submit(gioca, n, PARTITE[n], giocatore, rom, dove, o.foto) for n in o.nomi or PARTITE]

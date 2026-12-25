@@ -34,6 +34,8 @@ PARLANTI = {
     "MASIO", "ANDREUCCIO", "GIORDANO", "GABRIONE", "RENZO", "RAGNETTO", "RICCIARDO",
     "GIULIANA", "LAURETTA", "AURELIA", "VALERIANA", "LEONORA", "VALENZA", "NICOLUCCIO",
     "PADELLINO", "MONTANO",
+    # Atto II (07_atto_II.md)
+    "MEO", "EREMITA", "VALERIO",
 }
 # Gli amici di dati/amici.json (anche quelli aggiunti dopo, come MILIA e MICHELINO) e i mestieri di contorno
 # di 06_npc_mestieri.md (pezzo VIVA): i loro parlanti si leggono dai dati, cosi' nessuna battuta resta fuori
@@ -47,7 +49,7 @@ def _parlanti_dai_dati():
             nomi |= set(json.load(f)["amici"])
     mestieri = os.path.join(QUI, "06_npc_mestieri.md")
     if os.path.exists(mestieri):
-        riga_npc = re.compile(r"^- (?:ULTIMATUM|DIGIUNO|NOTTE|MATTINO)(?: \(se (?:non )?[A-Z_0-9]+\))?: ([A-Z][A-Z']*)(?: \([a-z]+\))?: ")
+        riga_npc = re.compile(r"^- (?:ULTIMATUM|DIGIUNO|NOTTE|MATTINO|ASSEDIO)(?: \(se (?:non )?[A-Z_0-9]+\))?: ([A-Z][A-Z']*)(?: \([a-z]+\))?: ")
         with open(mestieri, encoding="utf-8") as f:
             for riga in f:
                 m = riga_npc.match(riga)

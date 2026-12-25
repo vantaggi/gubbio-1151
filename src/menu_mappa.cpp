@@ -50,10 +50,16 @@ namespace
             return -1;
         }
 
-        const mondo::Area& a = mondo::area(mondo::AreaId(area));
-
-        if(a.interno && a.varchi > 0 && a.varco[0].destinazione >= 0)
+        // un interno sta nel nodo di fuori; le grotte sono un interno dentro un altro: si esce finche' si e' all'aperto
+        for(int k = 0; k < mondo::AREE_CONTEGGIO; ++k)
         {
+            const mondo::Area& a = mondo::area(mondo::AreaId(area));
+
+            if(! a.interno || a.varchi == 0 || a.varco[0].destinazione < 0)
+            {
+                break;
+            }
+
             area = a.varco[0].destinazione;
         }
 

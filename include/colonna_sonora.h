@@ -76,45 +76,48 @@ enum class Effetto : uint8_t
 
 inline constexpr int EFFETTI = 13;
 
-// Le fasi della musica: quelle degli NPC (storia::Fase) piu' l'alba dell'epilogo.
+// Le fasi della musica: quelle degli NPC (storia::Fase) piu' l'alba dell'epilogo e l'assedio.
 enum class Fase : uint8_t
 {
     GIORNO,
     DIGIUNO,
     NOTTE,
     ALBA,
+    ASSEDIO,
 };
 
-inline constexpr int FASI = 4;
-inline constexpr int AREE = 25;
+inline constexpr int FASI = 5;
+inline constexpr int AREE = 27;
 
 // Il brano di ogni area (mondo::AreaId) in ogni fase.
 inline constexpr Brano BRANO_AREA[AREE][FASI] = {
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::BANDIERE },   // PIAZZA_GRANDE
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // VIA_XX_SETTEMBRE
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // DUOMO_DUCALE
-    { Brano::STRADONI, Brano::STRADONI, Brano::STRADONI, Brano::STRADONI },   // MONTE_INGINO
-    { Brano::STRADONI, Brano::STRADONI, Brano::STRADONI, Brano::STRADONI },   // BASILICA
-    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // BOTTACCIONE
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // SAN_MARTINO
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // LARGO_BARGELLO
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // VIA_DEI_CONSOLI
-    { Brano::BASILICA, Brano::BASILICA, Brano::BASILICA, Brano::BASILICA },   // BASILICA_INTERNO
-    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // CONDOTTO
-    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // GOLA_ARCO
-    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // GOLA_MIASMI
-    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // GOLA_STRISCIA
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // PIAZZA_QUARANTA_MARTIRI
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // SAN_PIETRO
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // SANT_AGOSTINO
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // SANT_ANDREA
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // TEATRO_ROMANO
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // TAVERNA_INTERNO
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // SPEZIERIA_INTERNO
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // BOTTEGA_CONTI_INTERNO
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // CARRADORE_INTERNO
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO },   // CASA_MEDICO_INTERNO
-    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::BANDIERE },   // SALA_CONSOLI
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::BANDIERE, Brano::CITTA },   // PIAZZA_GRANDE
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // VIA_XX_SETTEMBRE
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // DUOMO_DUCALE
+    { Brano::STRADONI, Brano::STRADONI, Brano::STRADONI, Brano::STRADONI, Brano::STRADONI },   // MONTE_INGINO
+    { Brano::STRADONI, Brano::STRADONI, Brano::STRADONI, Brano::STRADONI, Brano::STRADONI },   // BASILICA
+    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // BOTTACCIONE
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // SAN_MARTINO
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // LARGO_BARGELLO
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // VIA_DEI_CONSOLI
+    { Brano::BASILICA, Brano::BASILICA, Brano::BASILICA, Brano::BASILICA, Brano::BASILICA },   // BASILICA_INTERNO
+    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // CONDOTTO
+    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // GOLA_ARCO
+    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // GOLA_MIASMI
+    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // GOLA_STRISCIA
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // PIAZZA_QUARANTA_MARTIRI
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // SAN_PIETRO
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // SANT_AGOSTINO
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // SANT_ANDREA
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // TEATRO_ROMANO
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // TAVERNA_INTERNO
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // SPEZIERIA_INTERNO
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // BOTTEGA_CONTI_INTERNO
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // CARRADORE_INTERNO
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // CASA_MEDICO_INTERNO
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::BANDIERE, Brano::CITTA },   // SALA_CONSOLI
+    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // GROTTE_EREMITI
+    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // GROTTA_PECE
 };
 
 enum class Modo : uint8_t
@@ -139,16 +142,16 @@ struct Luogo
 inline constexpr int LUOGHI = 2;
 inline constexpr Luogo LUOGO[2] = {
     { 19, 0, 0, 29, 19, Brano::TAVERNA, Modo::FONDO, -1 },   // taverna
-    { 21, 0, 0, 29, 19, Brano::FAZIO, Modo::SEGNALE, 35 },   // fazio
+    { 21, 0, 0, 29, 19, Brano::FAZIO, Modo::SEGNALE, 36 },   // fazio
 };
 
 inline constexpr int LUOGO_TAVERNA = 0;
 inline constexpr int LUOGO_FAZIO = 1;
 
-inline constexpr int CUTSCENE = 14;
+inline constexpr int CUTSCENE = 16;
 // Per cutscene (regia::CUTSCENE_DATI): il codice (ricontrollato), il brano (Brano, o NESSUNO: resta
 // quello che suonava) e l'effetto del primo quadro (Effetto, o NESSUNO).
-inline constexpr const char* CODICE_CUTSCENE[CUTSCENE] = { "C0", "C1", "C2", "C2P", "C3A", "C3C", "C3G", "C3U", "C4", "C5", "C6", "C7B", "C7S", "C9" };
+inline constexpr const char* CODICE_CUTSCENE[CUTSCENE] = { "C0", "C1", "C2", "C2P", "C3A", "C3C", "C3G", "C3U", "C4", "C5", "C6", "C7B", "C7S", "C9", "C3V", "C10" };
 inline constexpr int8_t BRANO_CUTSCENE[CUTSCENE] = {
     NESSUNO,   // C0
     int8_t(Brano::PROLOGO),   // C1
@@ -164,6 +167,8 @@ inline constexpr int8_t BRANO_CUTSCENE[CUTSCENE] = {
     int8_t(Brano::BOTTACCIONE),   // C7B
     int8_t(Brano::STRADONI),   // C7S
     NESSUNO,   // C9
+    int8_t(Brano::PRESENTAZIONE),   // C3V
+    int8_t(Brano::UNDICI_BANDIERE),   // C10
 };
 inline constexpr int8_t EFFETTO_CUTSCENE[CUTSCENE] = {
     NESSUNO,   // C0
@@ -180,15 +185,17 @@ inline constexpr int8_t EFFETTO_CUTSCENE[CUTSCENE] = {
     NESSUNO,   // C7B
     NESSUNO,   // C7S
     NESSUNO,   // C9
+    NESSUNO,   // C3V
+    NESSUNO,   // C10
 };
 
 inline constexpr Brano BRANO_TITOLO = Brano::TITOLO;
 inline constexpr Brano BRANO_VITTORIA = Brano::VITTORIA;
 inline constexpr Brano BRANO_SCONFITTA = Brano::SCONFITTA;
 
-inline constexpr int INCONTRI = 7;
+inline constexpr int INCONTRI = 9;
 // Il brano di ogni incontro (battaglia::INCONTRO): la battaglia, o il duello.
-inline constexpr Brano BRANO_INCONTRO[INCONTRI] = { Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA };
+inline constexpr Brano BRANO_INCONTRO[INCONTRI] = { Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO };
 
 inline constexpr int EVENTI = 17;
 // L'effetto di ogni evento della battaglia (battaglia::EventKind), o NESSUNO.

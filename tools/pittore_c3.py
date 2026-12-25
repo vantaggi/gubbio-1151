@@ -25,7 +25,8 @@ CENTRO = (150, 52)
 SUOLO = 100
 
 # il nome nel cartiglio: quello del copione (PARLANTI di tools/genera_storia.py)
-NOMI = {"ubaldo": "Ubaldo", "giorgio": "Giorgio", "antonio": "Antonio", "corrado": "Corrado di Spoleto"}
+NOMI = {"ubaldo": "Ubaldo", "giorgio": "Giorgio", "antonio": "Antonio", "corrado": "Corrado di Spoleto",
+        "valerio": "Valerio di Cagli"}
 
 
 def bagliore(t):
@@ -107,7 +108,7 @@ def sagoma_corrado():
 # e un altro profilo della figura che compare subito dopo. Ora lo stacco accende la stessa forma. La fiamma di
 # Antonio resta accesa anche nel controluce (il fuoco e' luce, non sagoma).
 FIAMMA_ACCESA = {("vermiglio comunale", 2): 6, ("oro e bronzo", 2): R_ORO_S, ("oro e bronzo", 3): R_BORDO}
-FIAMMA_X_MAX = 140          # la fiamma sta nella mano tesa, a sinistra del viso
+FIAMMA_X_MAX = {"antonio": 140, "valerio": 140}    # la fiamma sta nella mano tesa, a sinistra del viso
 
 
 def sagoma_dalla_luce(chi):
@@ -118,7 +119,7 @@ def sagoma_dalla_luce(chi):
         for x, c in enumerate(riga):
             if c:
                 figura.add((x, y))
-                if chi == "antonio" and x < FIAMMA_X_MAX and palette[c] in FIAMMA_ACCESA:
+                if chi in FIAMMA_X_MAX and x < FIAMMA_X_MAX[chi] and palette[c] in FIAMMA_ACCESA:
                     accesi[(x, y)] = FIAMMA_ACCESA[palette[c]]
     for (x, y) in list(accesi):                          # il contorno della fiamma e' luce anche lui
         for u, v in ((x - 1, y), (x + 1, y), (x, y - 1)):
@@ -161,6 +162,10 @@ def ritratto_corrado(momento):
     return ritratto("corrado"), PALETTE_RITRATTO, False
 
 
+def ritratto_valerio(momento):
+    return ritratto("valerio"), PALETTE_RITRATTO, False
+
+
 # --- la luce (pezzo SAG): dopo la sagoma, lo stacco sul protagonista vero, a colori -----------------
 # Cioti (4 nov 2026): le cutscene sono belle ma i protagonisti non si vedono mai. Dopo il controluce
 # un secondo fermo immagine: lo stesso bagliore, il cartiglio, e davanti la figura a colori, la stessa
@@ -177,7 +182,7 @@ def sfondo_luce(chi):
 
 
 # Giorgio con la spada levata, Antonio con la fiamma in mano e il maialino ai piedi, Ubaldo col pastorale
-GESTO = {"ubaldo": {}, "giorgio": {"spada_levata": True}, "antonio": {"fiamma": True}}
+GESTO = {"ubaldo": {}, "giorgio": {"spada_levata": True}, "antonio": {"fiamma": True}, "valerio": {}}
 
 
 def maialino(t, x0, y0, indici):
@@ -247,8 +252,9 @@ def luce(chi):
 
 
 PITTORI = {"ritratto_ubaldo": ritratto_ubaldo, "ritratto_giorgio": ritratto_giorgio,
-           "ritratto_antonio": ritratto_antonio, "ritratto_corrado": ritratto_corrado}
-for _chi in ("ubaldo", "giorgio", "antonio"):
+           "ritratto_antonio": ritratto_antonio, "ritratto_corrado": ritratto_corrado,
+           "ritratto_valerio": ritratto_valerio}
+for _chi in ("ubaldo", "giorgio", "antonio", "valerio"):
     PITTORI.update(luce(_chi))
 
 

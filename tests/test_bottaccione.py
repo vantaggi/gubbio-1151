@@ -65,7 +65,7 @@ class Gola(unittest.TestCase):
             vicini.setdefault(e["da"], set()).add(e["a"])
             vicini.setdefault(e["a"], set()).add(e["da"])
         for i, aid in enumerate(GOLA[1:], 1):
-            attesi = {GOLA[i - 1]} | ({GOLA[i + 1]} if i + 1 < len(GOLA) else set())
+            attesi = {GOLA[i - 1]} | ({GOLA[i + 1]} if i + 1 < len(GOLA) else {"GROTTE_EREMITI"})      # in fondo, le grotte dell'Atto II
             self.assertEqual(vicini[aid], attesi, aid)
         quote = {a["id"]: M.quota_media(a) for a in self.grafo["aree"]}
         self.assertTrue(all(quote[a] < quote[b] for a, b in zip(GOLA, GOLA[1:])))
@@ -120,7 +120,7 @@ class Gola(unittest.TestCase):
     def test_palette_cupa_solo_nella_gola(self):
         h = open(os.path.join(RADICE, "include", "mondo.h"), encoding="utf-8").read()
         blocchi = re.findall(r"\{   // (\w+)\n(.*?)\n    \},", h, re.S)
-        self.assertEqual(len(blocchi), 25)
+        self.assertEqual(len(blocchi), 27)
         for blocco in blocchi:
             aid, corpo = blocco
             cupa = corpo.strip().endswith("true,")

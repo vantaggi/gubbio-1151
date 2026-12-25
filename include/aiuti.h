@@ -26,10 +26,16 @@ enum class FaseCronaca : uint8_t
     DIGIUNO,
     NOTTE,
     DOPO_L_ALBA,
+    ASSEDIO,
 };
 
 [[nodiscard]] constexpr FaseCronaca fase_della_cronaca(const GameState& p)
 {
+    if(accesa(p, Bandiera::ATTO_II_INIZIATO))
+    {
+        return FaseCronaca::ASSEDIO;
+    }
+
     if(accesa(p, Bandiera::ATTO_I_COMPLETATO))
     {
         return FaseCronaca::DOPO_L_ALBA;

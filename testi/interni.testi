@@ -1,4 +1,4 @@
-# Gli interni esplorabili (INTC, interni/COPIONE_INTERNI.md): le cose da esaminare e i due doni.
+# Gli interni esplorabili (INTC, interni/COPIONE_INTERNI.md): le cose da esaminare e i doni.
 # Formato come testi/prova.testi. Le posizioni sono in tools/pittore_interni.py (COSE), i doni in genera_storia (DONI).
 ESAMINA_TAVERNA_CAMINO       | DIALOGO | Il paiolo di rame sopra il camino. Padellino dice che ha visto più zuppe lui dei consoli.
 ESAMINA_TAVERNA_FIASCHI      | DIALOGO | Fiaschi di rosso di Gubbio, in fila. Uno ha il tappo segnato: «di Padellino».
@@ -12,6 +12,11 @@ ESAMINA_MEDICO_ROTOLI        | DIALOGO | Rotoli sugli assedi, annotati a margine
 ESAMINA_MEDICO_LETTO         | DIALOGO | Un letto pulito, pronto. Vanni dice che serve sempre, prima o poi.
 ESAMINA_SALA_STEMMA          | DIALOGO | Lo stemma della città: il monte a cinque cime, in campo rosso.
 ESAMINA_SALA_LEGGIO          | DIALOGO | Gli statuti del Comune, aperti sul leggio. Le pagine nuove sono scritte fitte.
+ESAMINA_EREMITI_CROCE        | DIALOGO | Due rami legati con lo spago. Sotto, una tacca per ogni inverno passato qui.
+ESAMINA_EREMITI_LETTO        | DIALOGO | Un pagliericcio di foglie. Antonio lo chiama ancora «il letto buono».
+ESAMINA_PECE_CALDERONE       | DIALOGO | Pece e zolfo, densi come fango. L'odore prende alla gola.
+ESAMINA_PECE_CONTI           | DIALOGO | Un conto scritto fitto: tanta pece, tante botti, tanti giorni di sete.
 DONO_PADELLINO               | DIALOGO | Padellino: «Questa è per dopo.» Ricevi 1 fetta di Crescia di Pasqua.
 DONO_VALENZA                 | DIALOGO | Valenza: «Per la salita, che sul monte si sviene.» Ricevi 2 Biscotti all'anice.
+DONO_EREMITA                 | DIALOGO | L'eremita: «Anice. Contro il fuoco e contro i pensieri.» Ricevi 3 Biscotti all'anice.
 BOTTEGA_SBARRATA             | DIALOGO | La porta è sbarrata. Fazio e i suoi sono dentro le mura, in Sant'Andrea.

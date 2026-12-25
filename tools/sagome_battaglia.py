@@ -868,6 +868,59 @@ def infiltrato(nome_posa, k=1):
     return f
 
 
+def valerio(nome_posa, k=1):
+    """Valerio di Cagli, lo speziale: la veste scura fino ai piedi, il grembiule di cuoio, la berretta piatta, la
+    barba grigia corta; per arma il mestolo dal manico lungo, colmo di pece accesa."""
+    VESTE = M("veste", ("cielo e acqua", 0), ("cielo e acqua", 1), ("cielo e acqua", 2))
+    CUOIO = M("cuoio", ("legno e cuoio", 1), ("legno e cuoio", 2), ("legno e cuoio", 3))
+    GRIGIO = M("grigio", ("neutri", 2), ("neutri", 3), ("neutri", 4))
+    PECE = M("pece", ("neutri", 0), ("neutri", 0), ("neutri", 0))
+    FUOCO = M("fuoco", ("vermiglio comunale", 2), ("oro e bronzo", 2), ("oro e bronzo", 3))
+    pal, ind, sing = palette_di([PELLE, VESTE, CUOIO, GRIGIO, PECE, FUOCO], [OCCHIO])
+    f = Figura(32, pal, ind, sing, k)
+    f.profondi = True
+    f.inclina = 16 if nome_posa == "colpito" else 0
+    s = Scheletro(POSE_BASE[nome_posa])
+    b_ = s.posa.braccio
+    if b_ == "basso":
+        sposta_mano(s, 3, -2)
+    elif b_ == "alto":
+        sposta_mano(s, 1, 3)
+    braccio_b(f, s, "veste", "pelle")
+    piedi_sotto(f, s, "pece")
+    veste_lunga(f, s, "veste", orlo_largo=6)
+    c, b = s.collo, s.bacino
+    # il grembiule: la pettorina e il telo, dal lato del nemico, con la macchia di pece
+    f.parte_nuova("grembiule", "cuoio").poligono([(c[0] - 1.5, c[1] + 2), (c[0] + 4, c[1] + 2), (b[0] + 5, b[1]),
+                                                 (b[0] + 5.5, s.piedi - 4), (b[0] - 2, s.piedi - 4), (b[0] - 1.5, b[1])])
+    f.dettaglio_linea(b[0] - 5, b[1] - 1, b[0] + 5, b[1] - 1, ("cuoio", 0))
+    f.dettaglio_rett(_i(b[0]) + 1, _i(b[1]) + 2, 2, 2, ("pece", 0))
+    testa(f, s, "pelle", capelli="grigio", barba="grigio", occhi=False)
+    tx, ty = s.testa
+    f.parte_nuova("berretta", "veste").poligono([(tx - 5, ty - 1.4), (tx - 5.4, ty - 4), (tx - 2, ty - 5.6), (tx + 3, ty - 5.4),
+                                                (tx + 4.6, ty - 3.6), (tx + 4.4, ty - 2)])
+    f.dettaglio_linea(tx - 4.6, ty - 2, tx + 4, ty - 2.4, ("grigio", 1))
+    occhio(f, s, dx=1)
+    # il mestolo: il manico passa per la mano, la coppa in punta, la fiamma sopra la coppa
+    angolo = {"basso": 60, "dietro": 135, "avanti": 4, "alto": 80, "giu": 0}[b_]
+    davanti, dietro = {"basso": (8, 6), "dietro": (8, 4), "avanti": (7, 5), "alto": (5, 9), "giu": (6, 6)}[b_]
+    if b_ == "giu":
+        s.mano_a = (s.mano_a[0] + 1, s.piedi - 1)
+    px, py = asta(f, "manico", "grigio", s.mano_a, angolo, davanti, dietro)
+    x, y = _i(px), _i(py)
+    f.parte_nuova("coppa", "grigio").poligono([(x - 2, y - 1), (x + 4, y - 1), (x + 3, y + 2), (x - 1, y + 2)])
+    if b_ == "giu":                                           # rovesciato: la pece si spande e si spegne
+        f.parte_nuova("pozza", "pece").rett(x + 1, s.piedi - 1, 7, 2)
+    else:
+        alta = 6 if b_ in ("avanti", "alto") else 4
+        f.parte_nuova("fiamma", "fuoco").poligono([(x - 2, y - 1), (x + 4, y - 1), (x + 3.5, y - 3), (x + 1.5, y - 1 - alta),
+                                                  (x + 0.5, y - alta + 1), (x - 1.5, y - 3.5)])
+        f.dettaglio_rett(x, y - 3, 2, 2, ("fuoco", 2))
+    braccio_a(f, s, "veste", "pelle")
+    f.taglia_a_terra(31)
+    return f
+
+
 def spettro(nome_posa):
     """Spettro del Dubbio: un velo grigio che fluttua (nessun piede a terra) e finisce in tre code strappate
     che ondeggiano, due occhi vuoti che brillano, le mani lunghe; nel colpo si allungano. Non ha scheletro."""
@@ -1006,7 +1059,7 @@ def corrado(nome_posa):
 
 SANTI = (("UBALDO", ubaldo), ("GIORGIO", giorgio), ("ANTONIO", antonio))
 NEMICI = (("FANTE", fante), ("BALESTRIERE", balestriere), ("CORRADO", corrado), ("SPIA", spia),
-          ("SPETTRO", spettro), ("GUERRIERO", guerriero), ("INFILTRATO", infiltrato))
+          ("SPETTRO", spettro), ("GUERRIERO", guerriero), ("INFILTRATO", infiltrato), ("VALERIO", valerio))
 
 
 def pose_di(pittore, nemico):

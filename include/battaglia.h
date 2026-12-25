@@ -44,7 +44,7 @@ inline constexpr uint8_t TUTTI_PRESENTI = 0b111;
 
 // I tipi che il pilota puo' emettere: tutti tranne CURA e PURIFICA (i consumabili li usa solo il
 // giocatore). E' la copertura che prova_battaglia e il mirror controllano.
-inline constexpr uint32_t TIPI_DEL_PILOTA = (1u << int(EventKind::CURA)) - 1;
+inline constexpr uint32_t TIPI_DEL_PILOTA = ((1u << int(EventKind::CURA)) - 1) | (1u << int(EventKind::NUOVA_ONDATA));
 
 struct Evento
 {
