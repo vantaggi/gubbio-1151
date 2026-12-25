@@ -303,7 +303,7 @@ class Tabelle(unittest.TestCase):
     def test_la_storia_sul_gba(self):
         """La ROM GUBBIO_AVVIO=8 ha recitato ogni scena, dalla prima ai titoli di coda (log in tests/dati)."""
         log = open(os.path.join(RADICE, "tests", "dati", "storia_mgba.txt"), encoding="utf-8").read()
-        self.assertEqual(scene_del_log(log), sorted(s["codice"] for s in SCENE))
+        self.assertEqual(scene_del_log(log), sorted(s["codice"] for s in SCENE if s["codice"] not in GS.FACOLTATIVE))
         self.assertIn("Storia: 54 scene visitate su 54, 0 mancanti, titoli di coda raggiunti", log)
         # due giri: ogni menu prende la prima voce, poi la seconda; ogni scena in tutti e due, quella
         # facoltativa solo nel secondo, che ha lasciato fuori il borgo

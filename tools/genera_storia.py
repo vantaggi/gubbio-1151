@@ -1238,7 +1238,8 @@ def obiettivi(scene, quest):
         for k, b in enumerate(s["battute"]):
             if b["chi"] != "OBIETTIVO":
                 continue
-            meta = b["meta"] or next((AREE[t["codice"]] for t in scene[i + 1:] if AREE.get(t["codice"])), None)
+            meta = b["meta"] or next((AREE[t["codice"]] for t in scene[i + 1:]
+                                       if AREE.get(t["codice"]) and t["codice"] not in FACOLTATIVE), None)
             righe.append({"testo": id_battuta(s["codice"], k), "area": meta, "quest": -1, "scena": i,
                           "dove": b["dove"], "frase": b["frase"]})
     for qi, d in enumerate(QUEST):

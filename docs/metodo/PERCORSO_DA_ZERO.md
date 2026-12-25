@@ -170,6 +170,9 @@ mosse, una cutscene con i protagonisti, il menù di pausa: tutti al livello fina
 Prima gli amici offline (D003), poi, se piace, la checklist di rilascio (D110, D111): persone vere,
 beni culturali, dichiarazione IA, crediti, pagina, ROM della CI.
 
+Il lavoro che cresce nascosto dietro un flag ha scritto quando il flag sparisce; si pubblica la ROM senza flag, quella
+su cui girano tutte le prove (L26, D174).
+
 ---
 
 ## Le prime dieci decisioni, in ordine
