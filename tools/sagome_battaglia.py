@@ -680,12 +680,15 @@ def fante(nome_posa, k=1):
     return f
 
 
-def balestriere(nome_posa, k=1):
+def balestriere(nome_posa, k=1, gemello=False):
     """Balestriere pesante: la cervelliera, il gambeson imbottito color cuoio, la balestra. Mira con la
     balestra alla spalla e tira da fermo: non fa l'affondo."""
     CUOIO = M("cuoio", ("legno e cuoio", 1), ("legno e cuoio", 2), ("legno e cuoio", 3))
     FERRO = M("ferro", ("neutri", 1), ("neutri", 2), ("neutri", 3))
     ROSSO = M("rosso", ("vermiglio comunale", 1), ("vermiglio comunale", 2), ("vermiglio comunale", 3))
+    if gemello:         # Berardo (atto III): la livrea azzurra e il pennacchio d'oro, gli stessi del fratello
+        CUOIO = M("cuoio", ("cielo e acqua", 1), ("cielo e acqua", 2), ("cielo e acqua", 3))
+        ROSSO = M("rosso", ("oro e bronzo", 1), ("oro e bronzo", 2), ("oro e bronzo", 3))
     ARCO = M("arco", ("neutri", 2), ("neutri", 3), ("neutri", 4))
     FUSTO = M("fusto", ("cotto e coppi", 2), ("cotto e coppi", 3), ("cotto e coppi", 3))
     pal, ind, sing = palette_di([PELLE, CUOIO, FERRO, ROSSO, ARCO, FUSTO], [OCCHIO])
@@ -713,6 +716,8 @@ def balestriere(nome_posa, k=1):
     tx, ty = s.testa
     f.parte_nuova("cervelliera", "ferro").poligono([(tx - 5, ty - 1), (tx - 3.5, ty - 4), (tx - 1, ty - 5.5),
                                                   (tx + 1.5, ty - 5.5), (tx + 4, ty - 3.5), (tx + 5.4, ty - 1)])
+    if gemello:
+        pennacchio(f, tx, max(ty, 11) if nome_posa == "slancio" else ty)
     occhio(f, s, dx=1)
     # la balestra: il fusto, l'arco di traverso in punta, la corda tesa in carica
     angolo = {"basso": 0, "avanti": 0, "alto": 90, "giu": 0, "dietro": 0}[p.braccio]
@@ -776,12 +781,21 @@ def spia(nome_posa, k=1):
     return f
 
 
-def guerriero(nome_posa, k=1):
+def pennacchio(f, tx, ty):
+    """Il pennacchio dei due gemelli: due piume d'oro piegate all'indietro (il materiale e' "rosso", ma e' oro)."""
+    f.parte_nuova("piuma", "rosso").poligono([(tx - 1, ty - 5), (tx + 1.5, ty - 5), (tx + 0.5, ty - 8), (tx - 3, ty - 9.5),
+                                             (tx - 6.5, ty - 7.5), (tx - 7, ty - 4.5), (tx - 4.5, ty - 6.5)])
+
+
+def guerriero(nome_posa, k=1, gemello=False):
     """Guerriero della Roccia di Spoleto: la corazza di ferro a fasce, l'elmo tondo col nasale, lo scudo
     lungo con la fascia rossa, il piccone da guerra."""
     FERRO = M("ferro", ("neutri", 1), ("neutri", 2), ("neutri", 3))
     ROSSO = M("rosso", ("vermiglio comunale", 1), ("vermiglio comunale", 2), ("vermiglio comunale", 3))
     LEGNO = M("legno", ("legno e cuoio", 0), ("legno e cuoio", 1), ("legno e cuoio", 2))
+    if gemello:         # Berardino (atto III): lo stesso azzurro e lo stesso oro del fratello, ma lui spinge con lo scudo
+        FERRO = M("ferro", ("cielo e acqua", 1), ("cielo e acqua", 2), ("cielo e acqua", 3))
+        ROSSO = M("rosso", ("oro e bronzo", 1), ("oro e bronzo", 2), ("oro e bronzo", 3))
     pal, ind, sing = palette_di([PELLE, FERRO, ROSSO, LEGNO, LEGNO_ASTA, FERRO_LAMA], [OCCHIO, ("fascia", ("neutri", 1)),
                                                                                       ("borchia", ("oro e bronzo", 2))])
     f = Figura(32, pal, ind, sing, k)
@@ -803,6 +817,8 @@ def guerriero(nome_posa, k=1):
     f.parte_nuova("elmo", "ferro").poligono([(tx - 4.4, ty + 2), (tx - 4.2, ty - 3), (tx - 1, ty - 5.4), (tx + 2, ty - 5.4),
                                             (tx + 4.4, ty - 2.5), (tx + 4.4, ty - 0.8), (tx - 0.5, ty - 0.8), (tx - 0.5, ty + 2)])
     f.parte_nuova("nasale", "ferro").rett(_i(tx) + 4, _i(ty) - 1, 1, 3)
+    if gemello:
+        pennacchio(f, tx, max(ty, 11) if nome_posa == "slancio" else ty)
     occhio(f, s, dx=0.6)
     mb = (s.mano_b[0], min(s.mano_b[1], s.piedi - 5))
     f.parte_nuova("scudo", "rosso").rett(mb[0] - 4, mb[1] - 7, 6, 12)
@@ -963,22 +979,26 @@ def spettro(nome_posa):
     return f
 
 
-def corrado(nome_posa, rifatto=False):
+def corrado(nome_posa, rifatto=False, monaldo=False):
     """Corrado di Spoleto, 'rifatto' al passo della Scheggia (senza cimiero, la corazza rappezzata di bronzo coi
     ribattini, lo scudo di ferro alto quanto lui). Corrado di Spoleto, 64x64: il colosso in armatura scura, l'elmo chiuso col cimiero rosso, lo scudo
-    rosso con la fascia d'oro, il martello d'assedio. E' lo scheletro di 32 disegnato al doppio."""
+    rosso con la fascia d'oro, il martello d'assedio. E' lo scheletro di 32 disegnato al doppio.
+    'monaldo' (atto III): lo stesso scheletro, un po' meno colosso; il viso scoperto con la barba grigia e il cerchio d'oro,
+    il mantello rosso, la spada, lo scudo rosso col grifo nero."""
     FERRO = M("ferro", ("neutri", 1), ("neutri", 2), ("neutri", 3))
     ROSSO = M("rosso", ("vermiglio comunale", 1), ("vermiglio comunale", 2), ("vermiglio comunale", 3))
     ORO = M("oro", ("oro e bronzo", 1), ("oro e bronzo", 2), ("oro e bronzo", 3))
     LEGNO = M("legno", ("legno e cuoio", 1), ("legno e cuoio", 2), ("legno e cuoio", 3))
     ACCIAIO = M("acciaio", ("neutri", 2), ("neutri", 3), ("neutri", 4))
+    if monaldo:
+        LEGNO = PELLE_CHIARA
     pal, ind, sing = palette_di([FERRO, ROSSO, ORO, LEGNO, ACCIAIO], [("occhio", ("vermiglio comunale", 3)),
                                                                     ("buio", ("neutri", 0)), ("giunto", ("neutri", 1))])
     f = Figura(64, pal, ind, sing)
     f.profondi = True
     p = POSE_BASE[nome_posa]
     s = Scheletro(p)
-    k = 2.15      # piu' del doppio dello scheletro di 32: e' un colosso
+    k = 1.9 if monaldo else 2.15      # piu' del doppio dello scheletro di 32: e' un colosso
 
     def X(v):
         return (v - 13) * k + 24
@@ -989,6 +1009,9 @@ def corrado(nome_posa, rifatto=False):
     c = (X(s.collo[0]), Y(s.collo[1]) - 2)
     b = (X(s.bacino[0]), Y(s.bacino[1]))
     alza_a, alza_b = (X(s.piede_a[0]), Y(s.piede_a[1])), (X(s.piede_b[0]), Y(s.piede_b[1]))
+    if monaldo:         # il mantello, dietro a tutto
+        f.parte_nuova("mantello", "rosso").poligono([(c[0] - 8, c[1]), (c[0] + 7, c[1]), (b[0] + 6, b[1] + 8), (b[0] - 4, 60),
+                                                    (b[0] - 17, 60), (b[0] - 14, b[1])])
     # il braccio dietro con lo scudo
     mb = (X(s.mano_b[0]), min(Y(s.mano_b[1]), 48))
     f.parte_nuova("braccio_b", "ferro").arto([(X(s.spalla_b[0]), Y(s.spalla_b[1])), mb], 7)
@@ -1022,6 +1045,8 @@ def corrado(nome_posa, rifatto=False):
         f.parte_nuova("coscia", "ferro").poligono([(b[0], 48), (b[0] + 14, 48), (b[0] + 18, 51), (b[0] + 18, 60), (b[0] + 11, 60),
                                                   (b[0] + 11, 55), (b[0], 55)])
         f.parte_nuova("piede", "ferro").rett(b[0] + 10, 58, 11, 5)
+    if monaldo:
+        return monaldo_sopra(f, p, X, Y, s, c, tx, ty, mb)
     # l'elmo chiuso, la feritoia rossa che brilla, il cimiero
     f.parte_nuova("elmo", "ferro").poligono([(tx - 8, ty + 7), (tx - 8, ty - 5), (tx - 4, ty - 9), (tx + 5, ty - 9),
                                            (tx + 8, ty - 5), (tx + 8, ty + 7)])
@@ -1073,6 +1098,147 @@ def corrado(nome_posa, rifatto=False):
     return f
 
 
+PELLE_CHIARA = M("legno", ("pelle", 0), ("pelle", 1), ("pelle", 2))
+
+
+def monaldo_sopra(f, p, X, Y, s, c, tx, ty, mb):
+    """Monaldo dal collo in su, lo scudo e la spada (il resto e' lo scheletro di corrado)."""
+    f.parte_nuova("viso", "legno").ellisse(tx, ty, 7, 7.5)
+    f.parte_nuova("capelli", "acciaio").poligono([(tx - 7.5, ty + 5), (tx - 8, ty - 4), (tx - 4, ty - 8.5), (tx + 4, ty - 8.5),
+                                                 (tx + 7, ty - 4), (tx, ty - 4), (tx - 2.5, ty + 1), (tx - 3, ty + 5)])
+    f.parte_nuova("barba", "acciaio").poligono([(tx - 3, ty + 3), (tx + 7, ty + 3), (tx + 6, ty + 9), (tx + 2, ty + 11),
+                                               (tx - 2, ty + 8)])
+    f.parte_nuova("cerchio", "oro").rett(tx - 8, ty - 5, 15, 2)
+    if p.occhi == "aperti":
+        f.dettaglio_rett(tx + 3, ty - 1, 2, 2, "buio")
+        f.dettaglio_rett(tx + 1, ty - 3, 6, 1, ("acciaio", 0))
+    else:
+        f.dettaglio_rett(tx + 2, ty, 4, 1, "buio")
+    f.parte_nuova("scudo", "rosso").poligono([(mb[0] - 9, mb[1] - 12), (mb[0] + 6, mb[1] - 12), (mb[0] + 6, mb[1] + 3),
+                                            (mb[0] - 1.5, mb[1] + 13), (mb[0] - 9, mb[1] + 3)])
+    grifo = ["..##...##.", ".####.###.", "..###.##.#", "..######.#", "#######..#", "..######.#", ".#.#..###.", "...#..#.#."]
+    for j, r in enumerate(grifo):
+        for i, ch in enumerate(r):
+            if ch == "#":
+                f.dettaglio_rett(mb[0] - 6 + i, mb[1] - 8 + j, 1, 1, "buio")
+    ma = (X(s.mano_a[0]), Y(s.mano_a[1]))
+    if p.braccio == "basso":
+        ma = (ma[0] + 5, ma[1] - 4)
+    angolo = {"basso": 70, "dietro": 125, "avanti": 4, "alto": 80, "giu": 0}[p.braccio]
+    if p.braccio == "giu":
+        ma = (ma[0], 57)
+    a = math.radians(angolo)
+    ux, uy = math.cos(a), -math.sin(a)
+    lungo = {"avanti": 16, "alto": 20, "basso": 26}.get(p.braccio, 20)
+    f.parte_nuova("lama", "acciaio").linea(ma[0], ma[1], ma[0] + ux * lungo, ma[1] + uy * lungo, 3)
+    f.parte_nuova("punta", "acciaio").linea(ma[0] + ux * lungo, ma[1] + uy * lungo, ma[0] + ux * (lungo + 3), ma[1] + uy * (lungo + 3), 1)
+    f.parte_nuova("elsa", "oro").linea(ma[0] + ux * 3 - uy * 5, ma[1] + uy * 3 + ux * 5, ma[0] + ux * 3 + uy * 5, ma[1] + uy * 3 - ux * 5, 2)
+    f.parte_nuova("braccio_a", "ferro").arto([(X(s.spalla_a[0]), Y(s.spalla_a[1])), (X(s.gomito_a[0]), Y(s.gomito_a[1])), ma], 6)
+    f.parte_nuova("guanto", "acciaio").rett(ma[0] - 3, ma[1] - 3, 5, 5)
+    f.taglia_a_terra(63)
+    return f
+
+
+def monaldo(nome_posa):
+    return corrado(nome_posa, monaldo=True)
+
+
+def berardo(nome_posa, k=1):
+    return balestriere(nome_posa, k, gemello=True)
+
+
+def berardino(nome_posa, k=1):
+    return guerriero(nome_posa, k, gemello=True)
+
+
+# Il grifo dello stendardo, 44x29: la stessa figura di GRIFO in tools/pittore_interni.py, piu' piccola (o = l'occhio).
+GRIFO = """
+............................#...............
+............##.........#####............#...
+............###.##....######...........###..
+.........#########...######.###......######.
+....##############..######.###.......######.
+...######oo#######.######.###........######.
+..######################.###.###......#####.
+..###..################.###.###........####.
+...#......############.###.###..........###.
+..........###############.###...........###.
+...........##########.##.##.##..........###.
+...........#########.##.##.##...........###.
+...........###########.##.#............####.
+...........#######.#######..###.......####..
+..........#########.####..#########..#####..
+....#####.###########...#################...
+...#####################################....
+#.#####################################.....
+######.##############################.......
+#####.....##.#########################......
+####..........###########.############......
+.###..........####........############......
+.#............####.......#############......
+..............####.......####..#######......
+..............####.......###....#####.......
+..............####......####....###.........
+.............#####......####....####........
+............#######.....####....#####.......
+............########...######..#######......
+""".split()
+
+
+def stendardo(nome_posa):
+    """Il grande stendardo sul carro (atto III), 64x64: la stoffa rossa col grifo nero fra due pali, le ruote, i due
+    bracieri dietro. Respira col vento (l'onda dei bordi), nel colpo si piega in avanti; caduto, i pali neri e la stoffa giu'."""
+    ROSSO = M("rosso", ("vermiglio comunale", 1), ("vermiglio comunale", 2), ("vermiglio comunale", 3))
+    LEGNO = M("legno", ("legno e cuoio", 0), ("legno e cuoio", 1), ("legno e cuoio", 2))
+    NERO = M("nero", ("neutri", 0), ("neutri", 0), ("neutri", 1))
+    FUOCO = M("fuoco", ("vermiglio comunale", 2), ("oro e bronzo", 2), ("oro e bronzo", 3))
+    FERRO = M("ferro", ("neutri", 1), ("neutri", 2), ("neutri", 3))
+    pal, ind, sing = palette_di([ROSSO, LEGNO, NERO, FUOCO, FERRO], [("occhio", ("oro e bronzo", 3)), ("grifo", ("neutri", 0)),
+                                                                   ("piega", ("vermiglio comunale", 1))])
+    f = Figura(64, pal, ind, sing)
+    f.profondi = True
+    i = POSA[nome_posa]
+    caduto = nome_posa == "caduto"
+    # quanto pende in cima (positivo verso il nemico) e la fase dell'onda, posa per posa
+    pende = {"anticipa": -4, "colpo": 4, "colpito": -3, "potere": 0, "passo": 1, "slancio": 2}.get(nome_posa, 0)
+    su = 1 if nome_posa == "potere" else 0
+    x0, x1, cima, fondo = 7, 57, 6 - su, 47
+
+    def piega(y):
+        return pende * (fondo - y) / (fondo - cima)
+
+    for bx in (4, 59):                                               # i bracieri, dietro
+        f.parte_nuova("palo", "ferro").rett(bx - 1, 34, 2, 24)
+        if not caduto:
+            f.parte_nuova("fiamma", "fuoco").poligono([(bx - 2, 34), (bx + 2, 34), (bx + 2, 30), (bx + (i % 2) * 2 - 1, 24 + i % 3),
+                                                      (bx - 2, 30)])
+    legno = "nero" if caduto else "legno"
+    for px in (x0, x1):
+        alto = cima - 3 if not caduto else 28 + (px > 30) * 8
+        f.parte_nuova("asta", legno).linea(px + (piega(alto) if not caduto else 0), alto, px, 50, 2)
+    if not caduto:
+        f.parte_nuova("stoffa", "rosso")
+        for y in range(cima, fondo):
+            onda = round(1.4 * math.sin((y + i * 5) / 5))
+            f.rett(x0 + 1 + piega(y) + max(0, onda), y, x1 - x0 - 1 - max(0, onda) + min(0, onda), 1)
+        for px in (18, 31, 44):                                      # le pieghe
+            f.dettaglio_linea(px + piega(cima + 2), cima + 2, px + 1, fondo - 3, "piega")
+        for j, r in enumerate(GRIFO):
+            y = cima + 6 + j
+            for k_, ch in enumerate(reversed(r)):                    # il grifo guarda il nemico, a destra
+                if ch != ".":
+                    f.dettaglio(x0 + 4 + k_ + piega(y), y, "occhio" if ch == "o" else "grifo")
+    else:
+        f.parte_nuova("cenere", "nero").poligono([(12, 50), (16, 44), (28, 46), (38, 42), (50, 46), (54, 50)])
+        f.parte_nuova("stoffa", "rosso").poligono([(18, 50), (24, 46), (34, 47), (44, 45), (49, 50)])
+    f.parte_nuova("trave", "legno").rett(4, 49, 56, 5)
+    for px in (14, 32, 50):
+        f.parte_nuova("ruota", "ferro").ellisse(px, 57, 5.5, 5.5)
+        f.parte_nuova("mozzo", "legno").ellisse(px, 57, 3, 3)
+    f.taglia_a_terra(63)
+    return f
+
+
 def corrado_rifatto(nome_posa):
     return corrado(nome_posa, rifatto=True)
 
@@ -1080,7 +1246,8 @@ def corrado_rifatto(nome_posa):
 SANTI = (("UBALDO", ubaldo), ("GIORGIO", giorgio), ("ANTONIO", antonio))
 NEMICI = (("FANTE", fante), ("BALESTRIERE", balestriere), ("CORRADO", corrado), ("SPIA", spia),
           ("SPETTRO", spettro), ("GUERRIERO", guerriero), ("INFILTRATO", infiltrato), ("VALERIO", valerio),
-          ("CORRADO_RIFATTO", corrado_rifatto))
+          ("CORRADO_RIFATTO", corrado_rifatto), ("BERARDO", berardo), ("BERARDINO", berardino), ("STENDARDO", stendardo),
+          ("MONALDO", monaldo))
 
 
 def pose_di(pittore, nemico):

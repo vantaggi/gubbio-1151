@@ -12,7 +12,7 @@ Ogni fondale ha la sua palette di 16 colori, tutti della Guida: si dipinge con i
 la palette nasce da quelli usati. Le voci 0-2 sono sempre quelle del pannello dei comandi (PANNELLO), cosi'
 il pannello e' uguale in ogni scontro.
 
-    python tools/fondali_battaglia.py tavola.png      # la tavola dei cinque fondali (serve Pillow)
+    python tools/fondali_battaglia.py tavola.png      # la tavola dei fondali (serve Pillow)
 """
 import math
 import os
@@ -275,7 +275,7 @@ def chioma(t, cx, cy, rx, ry, rng):
             t.ellisse(x, y, 1.6, 1.2, VERDE[3] if luce else (VERDE[0] if ombra else VERDE[2]))
 
 
-# --- i cinque fondali ------------------------------------------------------------------------------------
+# --- i fondali -------------------------------------------------------------------------------------------
 def pattuglia(t, rng):
     """Fuori dalle mura, davanti alla porta: il monte dietro, le mura con le torri, la strada bianca."""
     cielo(t, 0, 16, [CIELO[2], CIELO[3], CIELO[4]])
@@ -454,7 +454,54 @@ def gola(t, rng):
               (PIETRA[2], PIETRA[3], PIETRA[4]))
 
 
-PITTORI = (pattuglia, imboscata, duello, rito, gola)
+def campo(t, rng):
+    """Il campo degli assedianti nella nebbia: il cielo basso, le tende in fila che schiariscono con la
+    distanza, una palizzata, l'erba calpestata e la pista dei carri fino a noi."""
+    cielo(t, 0, 14, [CIELO[3], CIELO[4], PIETRA[4]])
+    # la nebbia si mangia l'orizzonte: una fascia chiara dove le cose lontane perdono il contorno
+    for y in range(12, ORIZZONTE):
+        for x in range(VISTO_W):
+            t.punto(x, y, PIETRA[4] if y < 22 or (x + 2 * y) % 5 else PIETRA[3])
+    # le tende lontane (senza ombre), poi quelle vicine con la falda in luce e quella in ombra
+    for cx in range(8, VISTO_W, 26):
+        alto = 6 + (cx // 26) % 3
+        for y in range(24 - alto, 25):
+            m = (y - 24 + alto) + 1
+            for x in range(cx - m, cx + m + 1):
+                t.punto(x, y, PIETRA[3])
+    for n, cx in enumerate((26, 84, 158, 214)):
+        base, alto = ORIZZONTE + 1, 15 + n % 2 * 3
+        for y in range(base - alto, base):
+            m = int((y - base + alto) * 0.95) + 1
+            for x in range(cx - m, cx + m + 1):
+                riga = (x - cx) % 6 == 0 and y > base - alto + 3
+                c = PIETRA[5] if x < cx else PIETRA[2]
+                t.punto(x, y, PIETRA[1] if x == cx + m else (VERMIGLIO[1] if riga and n % 2 == 0 else c))
+            if y > base - alto // 2:                       # l'ingresso buio
+                for x in range(cx - (y - base + alto // 2) // 2, cx + 1 + (y - base + alto // 2) // 2):
+                    t.punto(x, y, LEGNO[0])
+        t.punto(cx, base - alto - 1, LEGNO[1])
+        t.punto(cx, base - alto - 2, LEGNO[1])
+    # la palizzata fra le tende, piu' bassa: i pali a punta
+    for x in range(108, 134):
+        cima = 21 + (x % 4 in (0, 3))
+        for y in range(cima, ORIZZONTE + 1):
+            t.punto(x, y, LEGNO[0] if x % 4 == 3 else LEGNO[2 if x % 4 == 0 else 1])
+    suolo_prospettico(t, ORIZZONTE, PANNELLO_Y, (VERDE[0], VERDE[1], VERDE[2]), rng, corsi=False)
+
+    def pista(y):
+        p = (y - ORIZZONTE) / (PANNELLO_Y - ORIZZONTE)
+        return 112 - 30 * p, 130 + 34 * p
+    strada(t, pista, (LEGNO[1], LEGNO[2], PIETRA[2]), rng)
+    ombra_portata_sotto(t, 0, VISTO_W, ORIZZONTE, 2)
+    for _ in range(16):
+        x, y = rng.randint(4, VISTO_W - 5), rng.randint(ORIZZONTE + 6, PANNELLO_Y - 4)
+        a, b = pista(y)
+        if not a - 6 < x < b + 6:
+            ciuffo(t, x, y, 1 + (y - ORIZZONTE) // 25)
+
+
+PITTORI = (pattuglia, imboscata, duello, rito, gola, campo)
 
 
 def pannello(t):
@@ -469,7 +516,7 @@ def pannello(t):
 
 
 def fondale(indice):
-    """(griglia 256x256 di indici, palette di 16 riferimenti) del fondale 'indice' (0-4)."""
+    """(griglia 256x256 di indici, palette di 16 riferimenti) del fondale 'indice' (0-5)."""
     t = Tela()
     PITTORI[indice](t, random.Random(1151 + indice))
     pannello(t)

@@ -14,6 +14,7 @@ import copy
 import importlib.util
 import os
 import re
+import sys
 import unittest
 
 from _stile import RADICE
@@ -21,6 +22,8 @@ from _stile import RADICE
 _spec = importlib.util.spec_from_file_location("battaglia_mirror", os.path.join(RADICE, "tools", "battaglia_mirror.py"))
 B = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(B)
+sys.path.insert(0, os.path.join(RADICE, "tools"))
+import bilanciamento as BIL  # noqa: E402
 
 DATI = open(os.path.join(RADICE, "include", "battaglia_dati.h"), encoding="utf-8").read()
 MOTORE = open(os.path.join(RADICE, "include", "battaglia.h"), encoding="utf-8").read()
@@ -43,7 +46,7 @@ def righe_tabella(testo, nome):
 def valore(token):
     nomi = {"FISICO": B.FISICO, "FEDE": B.FEDE, "FIAMMA": B.FIAMMA, "OMBRA": B.OMBRA, "NESSUNO": B.NESSUNO,
             "NEMICO": B.NEMICO_B, "ALLEATO": B.ALLEATO_B, "USTIONE": B.USTIONE, "MURO_DELLA_FEDE": B.MURO,
-            "BASTIONE": B.BASTIONE, "DIFESA_SU": B.DIFESA_SU, "SE_STESSO": B.SE_STESSO_B, "true": True, "false": False}
+            "BASTIONE": B.BASTIONE, "TOGLIE_FERVORE": B.TOGLIE_FERVORE, "DIFESA_SU": B.DIFESA_SU, "SE_STESSO": B.SE_STESSO_B, "true": True, "false": False}
     t = token.split("::")[-1]
     if t in nomi:
         return nomi[t]
@@ -53,7 +56,7 @@ def valore(token):
 def errori_tabelle(testo):
     """Le differenze fra le tabelle di battaglia_dati.h e quelle del mirror."""
     err = []
-    effetti = {"NESSUNO": B.NESSUN_EFFETTO, "USTIONE": B.USTIONE, "MURO_DELLA_FEDE": B.MURO, "BASTIONE": B.BASTIONE,
+    effetti = {"NESSUNO": B.NESSUN_EFFETTO, "USTIONE": B.USTIONE, "MURO_DELLA_FEDE": B.MURO, "BASTIONE": B.BASTIONE, "TOGLIE_FERVORE": B.TOGLIE_FERVORE,
                 "DIFESA_SU": B.DIFESA_SU, "RIPARO": B.RIPARO}
     abilita = [[effetti[t.split("::")[1]] if t.startswith("Effetto::") else valore(t) for t in r]
                for r in righe_tabella(testo, "ABILITA")]
@@ -65,17 +68,20 @@ def errori_tabelle(testo):
         err.append(f"STATISTICHE_EROI: C++ {eroi}, mirror {B.STATISTICHE_EROI}")
     nemici = []
     script = {"SCRIPT_MOB": B.SCRIPT_MOB, "SCRIPT_SPIA": B.SCRIPT_SPIA, "SCRIPT_CORRADO": B.SCRIPT_CORRADO,
-              "SCRIPT_VALERIO": B.SCRIPT_VALERIO, "SCRIPT_CORRADO_RIFATTO": B.SCRIPT_CORRADO_RIFATTO}
+              "SCRIPT_VALERIO": B.SCRIPT_VALERIO, "SCRIPT_CORRADO_RIFATTO": B.SCRIPT_CORRADO_RIFATTO,
+              "SCRIPT_STENDARDO": B.SCRIPT_STENDARDO, "SCRIPT_MONALDO": B.SCRIPT_MONALDO,
+              "TRATTO_INFURIA": B.TRATTO_INFURIA, "TRATTO_SOLO_FUOCO": B.TRATTO_SOLO_FUOCO, "TRATTO_INSIEME": B.TRATTO_INSIEME}
     for r in righe_tabella(testo, "NEMICI"):
         v = [script[t] if t in script else valore(t) for t in r]
-        nemici.append((tuple(v[:10]), v[10], v[11], v[12]))
+        nemici.append((tuple(v[:10]), *v[10:]))
     if nemici != B.NEMICI:
         err.append(f"NEMICI: C++ {nemici}, mirror {B.NEMICI}")
     for nome in ("BOOST_COSTO", "BOOST_COLPI", "BOOST_DANNO", "BOOST_SCUDO_PER_COLPO", "BOOST_SOSTEGNO", "FERVORE_INIZIALE"):
         c = [int(v) for v in re.search(r"%s\[[^\]]*\] = \{([^}]*)\}" % nome, testo).group(1).split(",")]
         if c != getattr(B, nome):
             err.append(f"{nome}: C++ {c}, mirror {getattr(B, nome)}")
-    for nome in ("FERVORE_A_TURNO", "FERVORE_GIORGIO_COLPITO", "FERVORE_UBALDO_SOSTEGNO", "FERVORE_ANTONIO_USTIONE"):
+    for nome in ("FERVORE_A_TURNO", "FERVORE_GIORGIO_COLPITO", "FERVORE_UBALDO_SOSTEGNO", "FERVORE_ANTONIO_USTIONE",
+                 "FERVORE_TOLTO", "INSIEME_PERCENTO"):
         c = int(re.search(r"inline constexpr int %s = (\d+);" % nome, testo).group(1))
         if c != getattr(B, nome):
             err.append(f"{nome}: C++ {c}, mirror {getattr(B, nome)}")
@@ -130,18 +136,23 @@ class FirmeEMirror(unittest.TestCase):
         with open(B.USCITA, encoding="utf-8") as f:
             self.assertEqual(f.read(), B.header(FIRME), "eseguire python tools/battaglia_mirror.py")
 
-    def test_millecento_battaglie_confrontate(self):
-        """11 incontri (Pattuglia Perugina, Imboscata agli Stradoni, Duello con Corrado, il rito della
+    def test_millenovecento_battaglie_confrontate(self):
+        """19 incontri (Pattuglia Perugina, Imboscata agli Stradoni, Duello con Corrado, il rito della
         Basilica con gli Spettri del Dubbio; da F10 i Guerrieri della Roccia di B-03, la guardia della fornace e
         l'infiltrato delle Logge; dell'atto II i balestrieri di Cagli,
-        Valerio e i due modi di trovare Corrado al passo) x 50 semi x 2 piloti."""
-        self.assertEqual(len(B.INCONTRO), 11)
-        self.assertEqual(len(FIRME), 11 * 50 * 2)
-        self.assertEqual(len({f.hash for f in FIRME.values()}), 1100 - 50 - 50, "ogni seme da' una battaglia diversa")
+        Valerio e i due modi di trovare Corrado al passo; dell'atto III gli otto da INCONTRO_TORRE in poi) x 50 semi x 2 piloti."""
+        self.assertEqual(len(B.INCONTRO), 19)
+        self.assertEqual(len(FIRME), 19 * 50 * 2)
+        self.assertEqual(len({f.hash for f in FIRME.values()}), 1900 - 4 * 50 - 49, "ogni seme da' una battaglia diversa")
         # le 50 uguali: il pilota debole cade alla prima ondata di Valerio, che e' lo scontro coi balestrieri di Cagli
         self.assertTrue(all(FIRME[(7, s, True)].hash == FIRME[(8, s, True)].hash for s in B.SEMI))
         # e le altre 50: al passo cade alla prima ondata, che e' lo scontro coi Guerrieri della Roccia
         self.assertTrue(all(FIRME[(4, s, True)].hash == FIRME[(9, s, True)].hash for s in B.SEMI))
+        # dell'atto III: la torre e la porta nelle due misure (cade prima dell'ultima ondata), e davanti allo stendardo il
+        # pilota debole, che attacca e basta, non gli toglie mai un PV: 50 battaglie tutte uguali
+        for a, b in ((11, 12), (14, 15)):
+            self.assertTrue(all(FIRME[(a, s, True)].hash == FIRME[(b, s, True)].hash for s in B.SEMI))
+        self.assertEqual(len({FIRME[(18, s, True)].hash for s in B.SEMI}), 1)
 
     def test_le_quattrocento_di_prima_non_cambiano(self):
         """Le firme dei quattro incontri di prima di F10 sono le stesse: le prime 400 righe di ATTESE, come
@@ -242,7 +253,12 @@ class Copertura(unittest.TestCase):
         for f in FIRME.values():
             tipi |= f.tipi
         self.assertTrue(tipi >> B.NUOVA_ONDATA & 1, "la seconda ondata di Valerio non arriva mai")
-        self.assertEqual(tipi & ~(1 << B.NUOVA_ONDATA), TUTTI_I_TIPI,
+        # dell'atto III: il Fervore tolto e il gemello infuriato li vede il pilota di sempre; le tre Supreme insieme no
+        # (non carica mai con tutti e tre), le vede quello che segue il consiglio di Giorgio
+        nuovi = 1 << B.NUOVA_ONDATA | 1 << B.FERVOR_LOSS | 1 << B.INFURIATO
+        self.assertEqual(tipi & nuovi, nuovi)
+        self.assertTrue(any(BIL.gioca(18, 9, "insieme", s).tipi >> B.INSIEME & 1 for s in range(1, 9)))
+        self.assertEqual(tipi & ~nuovi, TUTTI_I_TIPI,
                          [B.EVENT_KINDS[k] for k in range(len(B.EVENT_KINDS)) if not tipi >> k & 1])
 
     def test_negativa_senza_guard_redirect(self):
@@ -291,7 +307,7 @@ class LogDelGba(unittest.TestCase):
 class DecisioniDelPiano(unittest.TestCase):
 
     def test_boss_due_azioni_comuni_una(self):
-        self.assertEqual([n[1] for n in B.NEMICI], [1, 1, 2, 1, 1, 1, 1, 2, 2])
+        self.assertEqual([n[1] for n in B.NEMICI], [1, 1, 2, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2])
         self.assertIn("{ 1680, 0, 101, 60, 20, 30, 22, 4, Elemento::FIAMMA, Elemento::FISICO }, 2, true", DATI)
 
     def test_shield_break_annulla_entrambe(self):

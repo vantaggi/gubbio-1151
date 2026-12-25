@@ -100,7 +100,7 @@ class Regia(unittest.TestCase):
         nelle scene di notte di C5 e C6 (LUCI_ACCESE: le candele, i Ceri, il ferro, la maiolica)."""
         panorami = {(n, i) for n, i in self.accesi() if n not in GR.PP.LUCI_ACCESE}
         self.assertEqual({i for _, i in panorami}, {GR.PP.ALONE, GR.PP.ORO})
-        self.assertTrue({n for n, _ in panorami} <= {"monte", "gubbio", "campo", "gubbio_fede"})
+        self.assertTrue({n for n, _ in panorami} <= {"monte", "gubbio", "campo", "gubbio_fede", "c13_sette", "c13_tutti"})
         self.assertTrue(GR.PP.LUCI_ACCESE <= set(GR.PP.C5.PITTORI) | set(GR.PP.C6.PITTORI))
         for nome in GR.PP.LUCI_ACCESE:
             self.assertTrue(GR.PIANI[nome]("notte")[2], nome)                  # sono scene di notte
@@ -462,7 +462,8 @@ def figura_a_colori(tela):
 class C3(unittest.TestCase):
     """Pezzo X: le presentazioni a fermo immagine (tools/pittore_c3.py, regia/c3_*.regia)."""
 
-    PERSONAGGI = {"C3U": "ubaldo", "C3G": "giorgio", "C3A": "antonio", "C3C": "corrado", "C3V": "valerio"}
+    PERSONAGGI = {"C3U": "ubaldo", "C3G": "giorgio", "C3A": "antonio", "C3C": "corrado", "C3V": "valerio", "C3R": "rinaldo",
+                  "C3B": "gemelli"}
 
     def controluce(self, tela, palette, margine=0.3):
         """La sagoma scura (colore 1) col bordo acceso (colore 3) davanti a un bagliore piu' chiaro di
@@ -479,7 +480,7 @@ class C3(unittest.TestCase):
         sfondo = [luminanza(c) for r in righe for c in r[:240] if c not in (C3.R_SAGOMA, C3.R_BORDO)]
         return sagoma >= 1200 and bordo >= 40 and sum(sfondo) / len(sfondo) - luminanza(C3.R_SAGOMA) >= margine
 
-    def test_cinque_presentazioni_dal_copione(self):
+    def test_le_presentazioni_dal_copione(self):
         c = {GR.leggi(n, t)["codice"]: GR.leggi(n, t) for n, t in GR.sorgenti_del_repo()}
         for codice, chi in self.PERSONAGGI.items():
             q = c[codice]["inquadrature"]
@@ -508,7 +509,7 @@ class C3(unittest.TestCase):
         in avanti, il primo pixel dopo il viso e' vuoto (23 dic 2026: il braccio di Giorgio e l'asta di Ubaldo
         coprivano il viso). La negativa: con la spada nella posa di battaglia il profilo e' coperto."""
         import figure_grandi as FG
-        DEL_VISO = ("testa", "barba", "capelli", "cappuccio", "mitria", "fascia")
+        DEL_VISO = ("testa", "barba", "capelli", "cappuccio", "mitria", "fascia", "baffi", "elmo", "nasale", "pennacchio")
 
         def libero(f):
             righe = [y for y in range(f.h) if any(p and p.startswith("testa#") for p in f.parte[y])]
@@ -567,7 +568,10 @@ class C3(unittest.TestCase):
         bianco su vermiglio."""
         import genera_storia as GS
         for chi, nome in GR.PP.C3.NOMI.items():
-            self.assertEqual(GS.PARLANTI[chi.upper()], nome)
+            if chi == "gemelli":                # due in un cartiglio solo: i nomi senza la citta'
+                self.assertEqual(" e ".join(GS.PARLANTI[c].split()[0] for c in ("BERARDO", "BERARDINO")), nome)
+            else:
+                self.assertEqual(GS.PARLANTI[chi.upper()], nome)
             tela = GR.PP.PITTORI[f"ritratto_{chi}"]("giorno")[0]
             x0, y0, largo, alto = GR.PP.C3.cartiglio(GR.PP.Tela(512, 256), nome)
             dentro = [tela.px[y][x] for y in range(y0, y0 + alto) for x in range(x0, x0 + largo)]

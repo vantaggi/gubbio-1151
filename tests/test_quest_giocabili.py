@@ -121,9 +121,10 @@ class Bandiere(unittest.TestCase):
     def test_negativa_troppe_bandiere(self):
         # le bandiere delle quest dell'Atto I erano 32 (64-95: i due forzieri della gola, T2; la battaglia di B-03 e le tre
         # guardie delle fornaci, F10; i due doni degli interni, INTB; dell'Atto II il dono
-        # dell'eremita e le due guardie di Cagli): sono 35, e la trentesima in piu' cade a 128
-        self.assertEqual(len(GS.BANDIERE_QUEST), 35)
-        self.assertEqual(fuori_intervallo(GS.BANDIERE_QUEST + [f"X{i}" for i in range(64)])[:1], ["X29"])
+        # dell'eremita e le due guardie di Cagli; dell'Atto III le tre guardie del campo): sono 38, e la ventisettesima in
+        # piu' cade a 128
+        self.assertEqual(len(GS.BANDIERE_QUEST), 38)
+        self.assertEqual(fuori_intervallo(GS.BANDIERE_QUEST + [f"X{i}" for i in range(64)])[:1], ["X26"])
 
     def test_negativa_pezzi_sparsi(self):
         quest = copy.deepcopy(GS.QUEST)

@@ -17,6 +17,8 @@ build/
 
 # --- Salvataggi dell'emulatore ------------------------------------------------------------------
 *.sav
+# quelli delle prove invece si versionano: due volte sono rimasti fuori senza che nessuno se ne accorgesse
+!/tests/dati/**/*.sav
 
 # --- Python, sistema operativo, editor ----------------------------------------------------------
 __pycache__/

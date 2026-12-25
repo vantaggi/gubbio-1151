@@ -27,10 +27,16 @@ enum class FaseCronaca : uint8_t
     NOTTE,
     DOPO_L_ALBA,
     ASSEDIO,
+    FESTA,
 };
 
 [[nodiscard]] constexpr FaseCronaca fase_della_cronaca(const GameState& p)
 {
+    if(accesa(p, Bandiera::CRONACA_FINITA))
+    {
+        return FaseCronaca::FESTA;
+    }
+
     if(accesa(p, Bandiera::ATTO_II_INIZIATO))
     {
         return FaseCronaca::ASSEDIO;
@@ -509,12 +515,11 @@ inline constexpr int ALTEZZA_CARTELLO = 0;
 // --- La sconfitta --------------------------------------------------------------------------------------------
 
 // La scena k chiede «Riprova lo scontro / Carica / Titolo» quando la sua battaglia si perde: il duello con
-// Corrado (B-04), da cui non si fugge (l'incontro chiude l'uscita del Condotto), e quello al passo (A2-10), dove si
-// arriva col carro. Le altre sconfitte riportano
-// indietro come prima.
+// Corrado (B-04), da cui non si fugge (l'incontro chiude l'uscita del Condotto), e quelli dal passo in poi (A2-10,
+// l'Atto III), dove non si arriva a piedi o non si torna indietro. Le altre sconfitte riportano indietro come prima.
 [[nodiscard]] constexpr bool riprova_dopo_la_sconfitta(int k)
 {
-    return k >= 0 && k < SCENE && (incontro_della_scena(k) != 0 || SCENA[k].battaglia == battaglia::INCONTRO_PASSO);
+    return k >= 0 && k < SCENE && (incontro_della_scena(k) != 0 || SCENA[k].battaglia >= battaglia::INCONTRO_PASSO);
 }
 
 // Cosa dire dopo una sconfitta che riporta indietro.

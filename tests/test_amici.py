@@ -104,8 +104,11 @@ class Amici(unittest.TestCase):
 
     def test_prova_del_borgo_in_cpp(self):
         codice = open(os.path.join(RADICE, "src", "storia_scena.cpp"), encoding="utf-8").read()
-        self.assertIn("n.del_borgo && accesa(g_game_state, Bandiera::BORGO_DENTRO) && fase_npc(g_game_state) != Fase::ULTIMATUM",
-                      codice)
+        self.assertIn("n.del_borgo && borgo_dentro(g_game_state)", codice)
+        logica = open(os.path.join(RADICE, "include", "storia_logica.h"), encoding="utf-8").read()
+        corpo = logica.split("bool borgo_dentro(", 1)[1].split("\n}", 1)[0]
+        self.assertIn("BORGO_DENTRO", corpo)
+        self.assertIn("Fase::ULTIMATUM", corpo)
 
 
 if __name__ == "__main__":

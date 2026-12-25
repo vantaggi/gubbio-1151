@@ -61,7 +61,12 @@ enum class Effetto : uint8_t
     BASTIONE,
     DIFESA_SU,
     RIPARO,         // fino alla fine del round il fuoco ferisce ma non accende (Corrado al passo)
+    TOGLIE_FERVORE, // niente danno agli PV: porta via il Fervore (il grande stendardo dell'atto III)
 };
+
+inline constexpr int FERVORE_TOLTO = 15;        // al massimo, per colpo: quanto ne torna a fine round
+inline constexpr int INFURIATO_DIFESA = -50;    // chi resta solo (atto III): un'azione in piu', mezza Difesa
+inline constexpr int INSIEME_PERCENTO = 30;     // le tre Supreme nello stesso round: tanti PV in meno, sul massimo
 
 inline constexpr int DIFESA_SU_PERCENTO = 50;   // Scudo di Forgia: +50% di Difesa, per tutta la battaglia
 
@@ -78,6 +83,7 @@ enum class AbilitaId : uint8_t
     MARTELLO_DASSEDIO,
     PECE_BOLLENTE,
     SCUDO_ALTO,
+    OMBRA_DEL_GRIFO,
     CONTEGGIO,
 };
 
@@ -108,6 +114,8 @@ inline constexpr Abilita ABILITA[int(AbilitaId::CONTEGGIO)] = {
     { Elemento::FIAMMA,  Bersaglio::NEMICO,  Effetto::USTIONE,         0,   0, 30,  0, 0 },  // Pece Bollente
     // Il riparo di Corrado al passo (atto II): prima di tutti nel round, cosi' lo si vede prima del fuoco di Antonio
     { Elemento::NESSUNO, Bersaglio::SE_STESSO, Effetto::RIPARO,        0,   0,  0,  0, 20 }, // Scudo Alto
+    // Il grande stendardo (atto III): la paura porta via il Fervore; per ultimo nel round, il fuoco di Antonio parte sempre
+    { Elemento::OMBRA,   Bersaglio::NEMICO,  Effetto::TOGLIE_FERVORE,  0,   0,  0,  0, -20 }, // Ombra del Grifo
 };
 
 // I tre Santi (Sezione 5 del GDD). Il Fervore (D151): la stessa barra per tutti, 150, che non cresce col livello, parte
@@ -155,6 +163,12 @@ enum class NemicoId : uint8_t
     INFILTRATO,
     VALERIO_DI_CAGLI,
     CORRADO_RIFATTO,
+    FANTE_SCELTO,
+    BALESTRIERE_SCELTO,
+    BERARDO,
+    BERARDINO,
+    STENDARDO,
+    MONALDO,
     CONTEGGIO,
 };
 
@@ -181,6 +195,7 @@ enum class Mira : uint8_t
     MENO_PV,
     EROE,               // l'eroe param, se vivo; se no, chi ha meno Difesa
     SE_STESSO,
+    PIU_FERVORE,
 };
 
 struct Regola
@@ -221,6 +236,12 @@ inline constexpr Regola REGOLE[] = {
     { Condizione::ROUND_DISPARI, 0, Limite::UNA_PER_ROUND, AbilitaId::SCUDO_ALTO, Mira::SE_STESSO, 0 },
     { Condizione::ROUND_PARI, 0, Limite::UNA_PER_ROUND, AbilitaId::MARTELLO_DASSEDIO, Mira::EROE, GIORGIO },
     { Condizione::SEMPRE, 0, Limite::RIPETIBILE, AbilitaId::COLPO_NEMICO, Mira::MENO_DIFESA, 0 },
+    // 10. il grande stendardo: il Fervore a chi ne ha di piu'
+    { Condizione::SEMPRE, 0, Limite::RIPETIBILE, AbilitaId::OMBRA_DEL_GRIFO, Mira::PIU_FERVORE, 0 },
+    // 11-13. Monaldo: due mosse gia' viste, il Martello di Corrado nei round pari e la pece di Valerio nei dispari
+    { Condizione::ROUND_PARI, 0, Limite::UNA_PER_ROUND, AbilitaId::MARTELLO_DASSEDIO, Mira::EROE, GIORGIO },
+    { Condizione::ROUND_DISPARI, 0, Limite::UNA_PER_ROUND, AbilitaId::PECE_BOLLENTE, Mira::MENO_PV, 0 },
+    { Condizione::SEMPRE, 0, Limite::RIPETIBILE, AbilitaId::COLPO_NEMICO, Mira::MENO_DIFESA, 0 },
 };
 
 inline constexpr int SCRIPT_MOB = 0;
@@ -228,7 +249,14 @@ inline constexpr int SCRIPT_SPIA = 1;
 inline constexpr int SCRIPT_CORRADO = 2;
 inline constexpr int SCRIPT_VALERIO = 3;
 inline constexpr int SCRIPT_CORRADO_RIFATTO = 4;
-inline constexpr Script SCRIPT[] = { { 0, 1 }, { 1, 1 }, { 2, 3 }, { 5, 2 }, { 7, 3 } };
+inline constexpr int SCRIPT_STENDARDO = 5;
+inline constexpr int SCRIPT_MONALDO = 6;
+inline constexpr Script SCRIPT[] = { { 0, 1 }, { 1, 1 }, { 2, 3 }, { 5, 2 }, { 7, 3 }, { 10, 1 }, { 11, 3 } };
+
+// Le regole speciali dei nemici dell'atto III, un bit ciascuna (Nemico::tratti).
+inline constexpr int TRATTO_INFURIA = 1;        // rimasto solo si infuria: INFURIATO_DIFESA e un'azione in piu'
+inline constexpr int TRATTO_SOLO_FUOCO = 2;     // stoffa: lo tocca solo la Fiamma
+inline constexpr int TRATTO_INSIEME = 4;        // le tre Supreme nello stesso round lo piegano (INSIEME_PERCENTO)
 
 struct Nemico
 {
@@ -236,6 +264,7 @@ struct Nemico
     int azioni_per_turno;       // il boss due, i comuni una (decisione del piano F4)
     bool immune_al_taglio;      // Corrado: solo la Suprema lo scalfisce col ferro finche' non e' ustionato
     int script;
+    int tratti = 0;
 };
 
 inline constexpr Nemico NEMICI[int(NemicoId::CONTEGGIO)] = {
@@ -261,6 +290,16 @@ inline constexpr Nemico NEMICI[int(NemicoId::CONTEGGIO)] = {
     // Corrado al passo della Scheggia (atto II, A2-10): come al Condotto il ferro non lo scalfisce finche' non
     // brucia, ma un round si' e uno no il fuoco non lo accende.
     { { 2000, 0, 120, 66, 20, 40, 24, 4, Elemento::FIAMMA, Elemento::FISICO }, 2, true, SCRIPT_CORRADO_RIFATTO }, // Corrado rifatto
+    // Atto III. I soldati scelti della coalizione: come i fanti e i balestrieri dell'atto I, per i livelli 8-10.
+    { { 460, 0, 104, 60, 10, 34, 28, 2, Elemento::FIAMMA, Elemento::NESSUNO }, 1, false, SCRIPT_MOB },     // Fante scelto
+    { { 640, 0, 118, 72, 14, 40, 35, 3, Elemento::FEDE,   Elemento::FISICO },  1, false, SCRIPT_MOB },     // Balestriere scelto
+    // I due signori sotto Porta Romana (A3-04): uno tira a chi ha meno PV, l'altro spinge su chi ha meno Difesa.
+    { { 1300, 0, 122, 66, 20, 48, 40, 3, Elemento::FEDE,   Elemento::NESSUNO }, 1, false, SCRIPT_SPIA, TRATTO_INFURIA },  // Berardo
+    { { 1450, 0, 130, 84, 20, 44, 27, 3, Elemento::FIAMMA, Elemento::NESSUNO }, 1, false, SCRIPT_MOB, TRATTO_INFURIA },   // Berardino
+    // Il grande stendardo sul carro (A3-10, prima ondata): non ferisce, toglie Fervore; cade solo col fuoco.
+    { { 760, 0, 10, 40, 40, 30, 1, 3, Elemento::FIAMMA, Elemento::FISICO }, 2, false, SCRIPT_STENDARDO, TRATTO_SOLO_FUOCO },
+    // Monaldo (A3-10, seconda ondata): un uomo in corazza. Lo piegano i tre insieme, ma si vince anche senza.
+    { { 3300, 0, 122, 88, 90, 64, 33, 5, Elemento::FEDE, Elemento::NESSUNO }, 2, false, SCRIPT_MONALDO, TRATTO_INSIEME },
 };
 
 inline constexpr int NEMICI_MAX = 6;
@@ -269,6 +308,7 @@ struct Ondata
 {
     int nemici;
     NemicoId schieramento[NEMICI_MAX];
+    int fervore_percento = -1;      // entrando, il Fervore di ogni Santo torna a questa parte e le cariche cadono (-1: no)
 };
 
 // Uno scontro: chi c'e' all'inizio (la prima ondata, i campi di Ondata) e chi arriva quando tutti i nemici sono
@@ -290,7 +330,16 @@ inline constexpr Ondata ONDATE_VALERIO[] = { { 1, { NemicoId::VALERIO_DI_CAGLI }
 // Chi segue la scorta dei mangani (A2-10).
 inline constexpr Ondata ONDATE_PASSO[] = { { 1, { NemicoId::CORRADO_RIFATTO } } };
 
-inline constexpr int INCONTRI = 11;
+// L'atto III: la torre a Porta Romana (A3-02, tre ondate, o due se la porta e' rinforzata), la porta (A3-05, piena o breve)
+// e il Grifo (A3-10): caduta la stoffa i Santi ripartono a meta' Fervore, senza cariche: non a secco, e non si vince in due turni.
+inline constexpr Ondata ONDATE_TORRE[] = {
+    { 2, { NemicoId::BALESTRIERE_SCELTO, NemicoId::FANTE_SCELTO } },
+    { 2, { NemicoId::BALESTRIERE_SCELTO, NemicoId::FANTE_SCELTO } },
+};
+inline constexpr Ondata ONDATE_PORTA[] = { { 2, { NemicoId::BALESTRIERE_SCELTO, NemicoId::BALESTRIERE_SCELTO } } };
+inline constexpr Ondata ONDATE_GRIFO[] = { { 1, { NemicoId::MONALDO }, 50 } };
+
+inline constexpr int INCONTRI = 19;
 inline constexpr Incontro INCONTRO[INCONTRI] = {
     { 3, { NemicoId::FANTE_DI_PERUGIA, NemicoId::FANTE_DI_PERUGIA, NemicoId::BALESTRIERE_PESANTE } },  // Pattuglia Perugina
     { 3, { NemicoId::SPIA_UMBRA, NemicoId::SPIA_UMBRA, NemicoId::SPIA_UMBRA } },                      // Imboscata agli Stradoni
@@ -303,6 +352,14 @@ inline constexpr Incontro INCONTRO[INCONTRI] = {
     { { 2, { NemicoId::BALESTRIERE_PESANTE, NemicoId::BALESTRIERE_PESANTE } }, 1, ONDATE_VALERIO },     // Valerio di Cagli (A2-05)
     { { 2, { NemicoId::GUERRIERO_DELLA_ROCCIA, NemicoId::GUERRIERO_DELLA_ROCCIA } }, 1, ONDATE_PASSO }, // I mangani al passo (A2-10)
     { 1, { NemicoId::CORRADO_RIFATTO } },                                                              // A2-10, arrivati per primi: Corrado e basta
+    { { 3, { NemicoId::FANTE_SCELTO, NemicoId::FANTE_SCELTO, NemicoId::FANTE_SCELTO } }, 2, ONDATE_TORRE },    // La torre (A3-02)
+    { { 3, { NemicoId::FANTE_SCELTO, NemicoId::FANTE_SCELTO, NemicoId::FANTE_SCELTO } }, 1, ONDATE_TORRE },    // La torre, porta rinforzata
+    { 2, { NemicoId::BERARDO, NemicoId::BERARDINO } },                                                 // I Gemelli (A3-04)
+    { { 3, { NemicoId::FANTE_SCELTO, NemicoId::BALESTRIERE_SCELTO, NemicoId::FANTE_SCELTO } }, 1, ONDATE_PORTA },  // La porta (A3-05)
+    { 3, { NemicoId::FANTE_SCELTO, NemicoId::BALESTRIERE_SCELTO, NemicoId::FANTE_SCELTO } },           // La porta, breve
+    { 2, { NemicoId::FANTE_SCELTO, NemicoId::BALESTRIERE_SCELTO } },                                   // Le sentinelle del campo
+    { 3, { NemicoId::BALESTRIERE_SCELTO, NemicoId::BALESTRIERE_SCELTO, NemicoId::FANTE_SCELTO } },     // La guardia dei carri
+    { { 1, { NemicoId::STENDARDO } }, 1, ONDATE_GRIFO },                                               // Il Grifo di Sangue (A3-10)
 };
 
 // Gli incontri per nome, dove il codice li chiama (le scene, le quest, le prove).
@@ -313,6 +370,14 @@ inline constexpr int INCONTRO_CAGLI = 7;
 inline constexpr int INCONTRO_VALERIO = 8;
 inline constexpr int INCONTRO_PASSO = 9;
 inline constexpr int INCONTRO_PASSO_CORRADO = 10;     // la seconda ondata sola: storia::incontro_della_scena_ora()
+inline constexpr int INCONTRO_TORRE = 11;
+inline constexpr int INCONTRO_TORRE_BREVE = 12;       // anche questi due li sceglie storia::incontro_della_scena_ora()
+inline constexpr int INCONTRO_GEMELLI = 13;
+inline constexpr int INCONTRO_PORTA = 14;
+inline constexpr int INCONTRO_PORTA_BREVE = 15;
+inline constexpr int INCONTRO_CAMPO = 16;
+inline constexpr int INCONTRO_CARRI = 17;
+inline constexpr int INCONTRO_GRIFO = 18;
 
 // Uno scontro finto a tre ondate, fuori da INCONTRO: nel gioco non c'e'. Lo giocano le prove (src/autotest_battaglia.cpp,
 // il mirror, e la scena con -DGUBBIO_PROVA_ONDATE).

@@ -1,0 +1,9 @@
+# C13 I fuochi sui monti (atto III, A3-08): la cresta vista dal campo, dopo «Accendi, fratello». Fermo: a muoversi sono
+# le fiamme.
+cutscene C13 | I fuochi sui monti
+inquadratura 4 | cielo:notte monte:notte campo:notte | 0
+narratore R_C13_00
+inquadratura 4 | cielo:notte monte:notte c13_sette:notte campo:notte | 0
+narratore R_C13_01
+inquadratura 6 | cielo:notte monte:notte c13_tutti:notte campo:notte | 0
+narratore R_C13_02

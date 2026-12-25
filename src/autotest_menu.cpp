@@ -544,6 +544,20 @@ namespace
                 int n = passi_fino_a(a, b);
                 int p = prossima_area(a, b);
 
+                // sulle mura e nel campo (atto III) ci porta solo la storia: dal resto del gioco non c'e' strada
+                bool ci_porta_la_storia = (b == int(mondo::AreaId::MURA_ROMANA) && a != b) ||
+                                          (b >= int(mondo::AreaId::CAMPO_NEBBIA) && a < int(mondo::AreaId::CAMPO_NEBBIA));
+
+                if(ci_porta_la_storia)
+                {
+                    if(n != -1 || p != -1)
+                    {
+                        return false;
+                    }
+
+                    continue;
+                }
+
                 if(n < 0 || (a == b) != (n == 0) || (a == b) != (p < 0))
                 {
                     return false;
@@ -934,7 +948,8 @@ namespace
         bool nessuna = incarichi_aperti(p) == 0;
         GameState fine = partita();
         gioca_tutta(fine);
-        constexpr FaseCronaca ULTIMA = ATTO_II ? FaseCronaca::ASSEDIO : FaseCronaca::DOPO_L_ALBA;
+        constexpr FaseCronaca ULTIMA = ATTO_III ? FaseCronaca::FESTA :
+                                       (ATTO_II ? FaseCronaca::ASSEDIO : FaseCronaca::DOPO_L_ALBA);
         return inizio && una && nessuna && fase_della_cronaca(fine) == ULTIMA;
     }
 
@@ -957,7 +972,9 @@ namespace
         return n;
     }
 
-    static_assert(riprove() == 2 && riprova_dopo_la_sconfitta(scena_di("A2-10")), "il Riprova vale per i due scontri con Corrado");
+    static_assert(riprove() == 6 && riprova_dopo_la_sconfitta(scena_di("A2-10")) && riprova_dopo_la_sconfitta(scena_di("A3-02")) &&
+                  riprova_dopo_la_sconfitta(scena_di("A3-10")),
+                  "il Riprova vale per i due scontri con Corrado e per i quattro dell'atto III");
     static_assert(ritirata_della_scena(scena_di("B-03")) == Ritirata::ARCO &&
                   ritirata_della_scena(scena_di("A1-08")) == Ritirata::SUBITO &&
                   ritirata_della_scena(scena_di("A1-04")) == Ritirata::INGRESSO &&

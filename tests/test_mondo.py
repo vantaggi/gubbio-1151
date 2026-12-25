@@ -104,10 +104,10 @@ class Mondo(unittest.TestCase):
         with open(G.USCITA, encoding="utf-8") as f:
             self.assertEqual(f.read(), atteso, "eseguire python tools/genera_mondo.py")
 
-    def test_ventotto_aree(self):
+    def test_trentuno_aree(self):
         """Le 14 dell'anello e dei dintorni, l'interno della Basilica, le 4 stanze della gola, i 6 interni
         esplorabili della citta' (pezzo INT2) e le 2 grotte dell'Atto II."""
-        self.assertEqual(len(self.aree), 28)
+        self.assertEqual(len(self.aree), 31)
 
     def test_l_anello_si_chiude(self):
         giro = G.anello(self.mondo["grafo"])
@@ -115,9 +115,14 @@ class Mondo(unittest.TestCase):
             self.assertIn(verso, [u[1] for u in self.aree[da]["uscite"]], f"{da} -> {verso}")
 
     def test_ogni_varco_e_reciproco(self):
+        soli = {(e["a"].lower(), e["da"].lower()) for e in G.mondo_del_repo()["grafo"]["archi"] if e.get("solo_ritorno")}
+        self.assertEqual(soli, {("mura_romana", "sant_andrea"), ("campo_nebbia", "teatro_romano")})
         for a in self.aree.values():
             for _, dest, _, _ in a["uscite"]:
                 if dest in G.DUNGEON:
+                    continue
+                if (a["id"], dest) in soli:             # di la' ci porta la storia (atto III): nessuna uscita gemella
+                    self.assertNotIn(a["id"], [u[1] for u in self.aree[dest]["uscite"]], f"{a['id']} -> {dest}")
                     continue
                 self.assertIn(a["id"], [u[1] for u in self.aree[dest]["uscite"]], f"{a['id']} -> {dest}")
 
@@ -675,7 +680,7 @@ class FondaliInRom(unittest.TestCase):
                       for n, a in self.aree.items()}
 
     def test_ogni_fondale_e_la_sua_mappa(self):
-        self.assertEqual(len(self.fondali), 28)
+        self.assertEqual(len(self.fondali), 31)
         for nome, (fondale, fw, fh, grande) in self.fondali.items():
             a = self.aree[nome]
             self.assertEqual(grande, a["larghezza"] > 64 or a["altezza"] > 64, nome)
@@ -981,8 +986,8 @@ class FondaleControGriglia(unittest.TestCase):
         with open(G.USCITA, encoding="utf-8") as f:
             self.aree = griglie_e_mappe(f.read())
 
-    def test_ventotto_coppie(self):
-        self.assertEqual(len(self.aree), 28)
+    def test_trentuno_coppie(self):
+        self.assertEqual(len(self.aree), 31)
         for nome, (griglia, mappa) in self.aree.items():
             self.assertEqual(len(griglia), len(mappa), nome)
 

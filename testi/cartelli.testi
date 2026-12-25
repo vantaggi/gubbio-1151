@@ -17,6 +17,7 @@ CARTELLO_SAN_MARTINO_TEATRO_ROMANO              | AREA | Porta Castello, poi Qua
 CARTELLO_SAN_MARTINO_CASA_MEDICO_INTERNO        | AREA | La porta è aperta.
 CARTELLO_TEATRO_ROMANO_SAN_MARTINO              | AREA | Porta Castello, poi Bargello, Bottaccione
 CARTELLO_TEATRO_ROMANO_PIAZZA_QUARANTA_MARTIRI  | AREA | Porta degli Ortacci, poi San Martino
+CARTELLO_TEATRO_ROMANO_CAMPO_NEBBIA             | AREA | La porta è aperta.
 CARTELLO_PIAZZA_QUARANTA_MARTIRI_SAN_MARTINO    | AREA | Bargello, Bottaccione, Teatro Romano
 CARTELLO_PIAZZA_QUARANTA_MARTIRI_TEATRO_ROMANO  | AREA | Porta degli Ortacci, poi San Martino
 CARTELLO_PIAZZA_QUARANTA_MARTIRI_VIA_DEI_CONSOLI| AREA | Piazza Grande, Bargello
@@ -37,6 +38,7 @@ CARTELLO_SANT_AGOSTINO_BOTTEGA_CONTI_INTERNO    | AREA | La porta è aperta.
 CARTELLO_SANT_ANDREA_VIA_XX_SETTEMBRE           | AREA | Quaranta Martiri, Piazza Grande, Duomo
 CARTELLO_SANT_ANDREA_SANT_AGOSTINO              | AREA | Porta Romana, poi San Pietro
 CARTELLO_SANT_ANDREA_MONTE_INGINO               | AREA | Porta Sant'Ubaldo, poi Duomo, Basilica
+CARTELLO_SANT_ANDREA_MURA_ROMANA                | AREA | La porta è aperta.
 CARTELLO_DUOMO_DUCALE_VIA_XX_SETTEMBRE          | AREA | Quaranta Martiri, Piazza Grande
 CARTELLO_DUOMO_DUCALE_MONTE_INGINO              | AREA | Porta Sant'Ubaldo, poi Sant'Andrea, Basilica
 CARTELLO_DUOMO_DUCALE_LARGO_BARGELLO            | AREA | via dei Consoli, San Martino
@@ -69,3 +71,7 @@ CARTELLO_GROTTE_EREMITI_GROTTA_PECE             | AREA | La porta è aperta.
 CARTELLO_GROTTA_PECE_GROTTE_EREMITI             | AREA | La porta è aperta.
 CARTELLO_GROTTA_PECE_PASSO_SCHEGGIA             | AREA | La porta è aperta.
 CARTELLO_PASSO_SCHEGGIA_GROTTA_PECE             | AREA | La porta è aperta.
+CARTELLO_MURA_ROMANA_SANT_ANDREA                | AREA | via XX Settembre, Sant'Agostino
+CARTELLO_CAMPO_NEBBIA_TEATRO_ROMANO             | AREA | San Martino, Quaranta Martiri
+CARTELLO_CAMPO_NEBBIA_CAMPO_GRIFO               | AREA | La porta è aperta.
+CARTELLO_CAMPO_GRIFO_CAMPO_NEBBIA               | AREA | La porta è aperta.

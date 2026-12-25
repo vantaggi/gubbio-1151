@@ -518,10 +518,52 @@ def vetro_del_passo(t, accompagnato):
         t.rett(bx, vy + 18, 2, 8, V_ORO)
 
 
+def vetro_del_borgo(t):
+    """Il terzo vetro, in alto nella lancetta sinistra: Guido da' il pane in due (la citta' con la fame, il borgo dentro
+    le mura), sopra un filo di mura e una torre."""
+    vx, vy = 84, 46
+    for y in range(vy, vy + 24):
+        for x in range(vx - 2, vx + 34):
+            if nel_vetro(x, y):
+                t.punto(x, y, V_CHIARO if y < vy + 9 else V_ROSSO)
+    t.rett(vx + 11, vy + 4, 10, 8, V_PIETRA)                      # la torre merlata
+    for k in (0, 4, 8):
+        t.rett(vx + 11 + k, vy + 2, 2, 2, V_PIETRA)
+    t.rett(vx, vy + 9, 32, 4, V_PIETRA)
+    for x, veste in ((vx + 6, V_BIANCO), (vx + 21, V_VERDE)):     # chi da' e chi prende
+        t.rett(x, vy + 15, 6, 9, veste)
+        t.rett(x + 1, vy + 11, 4, 4, V_PELLE)
+    t.rett(vx + 12, vy + 16, 9, 2, V_PELLE)
+    t.rett(vx + 14, vy + 15, 5, 4, V_ORO)                         # il pane
+
+
+def vetro_della_porta(t, aperta):
+    """Il quarto vetro, in alto nella lancetta destra: la porta della citta'. Con "aperta" entrano in tre, se no uno
+    solo, e accanto alla porta c'e' la carta del giudizio col sigillo."""
+    vx, vy = 124, 46
+    for y in range(vy, vy + 28):
+        for x in range(vx - 2, vx + 34):
+            if nel_vetro(x, y):
+                t.punto(x, y, V_BLU)
+    t.ellisse(vx + 16, vy + 13, 11, 10, V_PIETRA)
+    t.rett(vx + 5, vy + 13, 22, 15, V_PIETRA)
+    t.ellisse(vx + 16, vy + 14, 8, 8, V_ORO)                      # il vano pieno di luce
+    t.rett(vx + 8, vy + 14, 16, 14, V_ORO)
+    t.rett(vx + 3, vy + 12, 4, 16, V_LEGNO)                       # i battenti aperti
+    t.rett(vx + 25, vy + 12, 4, 16, V_LEGNO)
+    for x, veste in (((vx + 9, V_VERDE), (vx + 14, V_ROSSO), (vx + 19, V_VERDE)) if aperta else ((vx + 11, V_ROSSO),)):
+        t.rett(x, vy + 20, 4, 8, veste)
+        t.rett(x + 1, vy + 16, 3, 4, V_PELLE)
+    if not aperta:
+        t.rett(vx + 17, vy + 16, 6, 9, V_BIANCO)
+        t.rett(vx + 19, vy + 23, 3, 3, V_ROSSO)
+
+
 def vetrata_disegno(vetri):
     """La bifora gotica nell'interno buio della Basilica: i pilastri e l'arco appena accennati, la luce
     che entra di sbieco, la cornice di pietra, i piombi neri. vetri: "chiari" (il prologo), "uno" (un
-    solo vetro ha preso colore, l'epilogo), "due" e "due_solo" (la fine dell'atto II), "storia" (la vetrata come la si vede oggi)."""
+    solo vetro ha preso colore, l'epilogo), "due" e "due_solo" (la fine dell'atto II), "tutti" con "_solo" e "_carta"
+    (la fine del gioco: il canonico solo, la porta col giudizio), "storia" (la vetrata come la si vede oggi)."""
     t = Tela(W, H, V_BUIO)
     # il muro di fondo in penombra, a conci (F2): lontano dalla finestra solo il filo dei conci sul buio,
     # vicino i conci prendono la luce che entra (il tono piu' scuro della pietra, il filo chiaro in alto e
@@ -596,8 +638,13 @@ def vetrata_disegno(vetri):
                 t.rett(vx + 4 + k * 10, vy + vh - 4, 3, 4, V_ROSSO)
                 t.punto(vx + 5 + k * 10, vy + vh - 5, V_ORO)
             t.rett(vx, vy + vh - 2, vw, 2, V_VERDE)
-        if vetri in ("due", "due_solo"):
-            vetro_del_passo(t, vetri == "due")
+        if vetri != "chiari" and vetri != "uno":
+            vetro_del_passo(t, "solo" not in vetri)
+        if vetri.startswith("tutti"):
+            vetro_del_borgo(t)
+            vetro_della_porta(t, "carta" not in vetri)
+            t.ellisse(*OCULO[:2], OCULO[2], OCULO[2], V_ORO)
+            t.ellisse(*OCULO[:2], OCULO[2] - 4, OCULO[2] - 4, V_BIANCO)
     # i piombi: lungo i bordi fra un colore e l'altro, piu' le traverse di ferro ogni 12 px e, nei vetri
     # chiari, i montanti ogni 9 px
     vetro = [[nel_vetro(x, y) for x in range(W)] for y in range(QUADRO)]
@@ -643,6 +690,10 @@ def vetrata_due(momento):
 def vetrata_due_solo(momento):
     """Lo stesso, ma il canonico in ginocchio e' solo (D6: giudicato dai consoli)."""
     return vetrata_disegno("due_solo"), PALETTE_VETRATA, False
+
+
+def _vetrata_tutti(vetri):
+    return lambda momento: (vetrata_disegno(vetri), PALETTE_VETRATA, False)
 
 
 def vetrata_storia(momento):
@@ -847,6 +898,7 @@ def pergamena_nomi2(momento):
 
 
 PITTORI.update({"vetrata": vetrata, "vetrata_due": vetrata_due, "vetrata_due_solo": vetrata_due_solo,
+                 **{f"vetrata_{v}": _vetrata_tutti(v) for v in ("tutti", "tutti_solo", "tutti_carta", "tutti_solo_carta")},
                  "vetrata_storia": vetrata_storia, "pergamena": pergamena,
                 "pergamena_nomi1": pergamena_nomi1, "pergamena_nomi2": pergamena_nomi2})
 
@@ -879,6 +931,10 @@ PITTORI.update(C7.PITTORI)
 import pittore_c11 as C11  # noqa: E402
 
 PITTORI.update(C11.PITTORI)
+# i piani di C13, C14 e C15 (tools/pittore_atto3.py)
+import pittore_atto3 as A3  # noqa: E402
+
+PITTORI.update(A3.PITTORI)
 CON_PASSO = C2.CON_PASSO | C5.CON_PASSO | C6.CON_PASSO
 # i piani di notte dove la luce della scena e' piu' di un fuoco: la navata coi Ceri accesi, la brocca alla
 # luce delle candele, la visione nel vetro (ferro, rosso e oro accesi)

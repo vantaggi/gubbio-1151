@@ -304,6 +304,13 @@ class Stanza:
             for i in range(uscita):
                 self.marchi[ch - 1][mezzo - uscita // 2 + i] = "A"
             return
+        if muro in ("merli", "campo"):
+            # all'aperto niente soglia ne' tappeto: le lastre o la terra piu' chiare dove si passa
+            self.t.r(ux0, Y + h, ux1 - ux0, 4, C("pietra calcarea", 4))
+            self.t.r(ux0 + 4, Y + h - 4, ux1 - ux0 - 8, 4, C("pietra calcarea", 3 if muro == "campo" else 4))
+            for i in range(uscita):
+                self.marchi[ch - 1][mezzo - uscita // 2 + i] = "A"
+            return
         # la soglia chiara e il tappeto davanti all'uscita (F6)
         self.t.r(ux0, Y + h, ux1 - ux0, 4, C("pietra calcarea", 4))
         self.t.r(ux0, Y + h + 3, ux1 - ux0, 1, C("pietra calcarea", 3))
@@ -326,6 +333,10 @@ class Stanza:
         rnd = random.Random(seme + 7)
         if muro == "roccia":
             return self.parete_di_roccia(X, Y, w, h, rnd)
+        if muro == "merli":
+            return self.veduta_dalle_mura(X, Y, w, h, rnd)
+        if muro == "campo":
+            return self.fondo_del_campo(X, Y, w, h, rnd)
         # le travi del soffitto in alto (il buio sopra la stanza)
         t.r(X, Y, w, 5, C("legno e cuoio", 0))
         for xx in range(X, X + w, 24):
@@ -392,6 +403,72 @@ class Stanza:
             if rnd.random() < 0.6:
                 t.r(X + x, Y + h - 5, rnd.randint(3, 6), 3, C("pietra calcarea", 2))
                 t.p(X + x, Y + h - 5, C("pietra calcarea", 3))
+
+    def veduta_dalle_mura(self, X, Y, w, h, rnd):
+        """Oltre il parapetto di Porta Romana (Atto III): il cielo, i colli, la piana con le tende, e davanti i merli."""
+        t = self.t
+        t.r(X, Y, w, 14, C("cielo e acqua", 3))
+        t.r(X, Y, w, 5, C("cielo e acqua", 2))
+        y = 11
+        for x in range(w):                                       # i colli di fronte
+            if x % 6 == 0:
+                y = max(8, min(13, y + rnd.randint(-1, 1)))
+            t.r(X + x, Y + y, 1, 16 - y, C("verde dei monti", 1))
+            t.p(X + x, Y + y, C("verde dei monti", 2))
+        t.r(X, Y + 16, w, h - 16, C("verde dei monti", 2))
+        for _ in range(w // 5):                                  # i campi a strisce
+            mx, my = rnd.randrange(X, X + w - 12), rnd.randrange(Y + 17, Y + h - 16)
+            t.r(mx, my, rnd.randint(6, 14), 1, C("verde dei monti", 3))
+        for x in range(8, w - 12, 22):                           # le tende, piccole e in fila
+            px, py = X + x + rnd.randint(-3, 3), Y + 19 + (x // 22) % 2 * 5
+            for i in range(6):
+                t.r(px + 5 - i, py + i, 2 * i + 1, 1, ROSSO.base)
+                t.p(px + 5 - i, py + i, ROSSO.luce)
+                t.p(px + 5 + i, py + i, ROSSO.ombra)
+            t.r(px + 4, py + 3, 2, 3, ROSSO.ombra)
+        for xx in range(0, w, 16):                               # il parapetto e i merli
+            t.r(X + xx, Y + h - 10, 16, 9, C("pietra calcarea", 3))
+            t.r(X + xx, Y + h - 10, 16, 1, C("pietra calcarea", 4))
+            t.solido(X + xx + 2, Y + h - 19, 10, 10, PIETRA, ombra=False)
+            t.r(X + xx + 6, Y + h - 16, 2, 5, C("pietra calcarea", 1))
+            t.r(X + xx + 15, Y + h - 9, 1, 8, C("pietra calcarea", 2))
+        t.r(X, Y + h - 5, w, 1, C("pietra calcarea", 2))
+        t.r(X, Y + h - 1, w, 1, C("pietra calcarea", 1))
+
+    def fondo_del_campo(self, X, Y, w, h, rnd):
+        """In fondo al campo (Atto III): la nebbia, le tende come schiene di buoi e la palizzata."""
+        t = self.t
+        t.r(X, Y, w, h, C("pietra calcarea", 1))
+        for yy in range(Y, Y + h - 12):                          # la nebbia a strisce morbide
+            for xx in range(X, X + w):
+                if (xx // 3 + yy * 2) % 7 < 2 + (yy - Y) // 9 and (xx + yy) % 2:
+                    t.p(xx, yy, C("pietra calcarea", 2))
+        for x in range(4, w - 28, 40):                           # le tende lontane, solo la sagoma
+            px, py = X + x + rnd.randint(-4, 6), Y + 12 + rnd.randint(0, 3)
+            for i in range(20):
+                meta = 3 + int(13 * (i / 19) ** 0.7)
+                t.r(px + 16 - meta, py + i, 2 * meta, 1, C("pietra calcarea", 2))
+                t.p(px + 16 - meta, py + i, C("pietra calcarea", 3))
+        for xx in range(0, w, 6):                                # la palizzata
+            a = 17 + (xx // 6 * 5) % 4
+            t.r(X + xx, Y + h - a, 5, a - 1, LEGNO.base)
+            t.r(X + xx, Y + h - a, 1, a - 1, LEGNO.luce)
+            t.r(X + xx + 4, Y + h - a, 1, a - 1, LEGNO.ombra)
+            t.r(X + xx + 1, Y + h - a - 2, 2, 2, LEGNO.luce)
+            t.r(X + xx + 5, Y + h - a + 2, 1, a - 3, LEGNO.bordo)
+        t.r(X, Y + h - 10, w, 2, LEGNO.ombra)
+        t.r(X, Y + h - 1, w, 1, C("pietra calcarea", 1))
+
+    def cancello(self, cx, lettera, larga=2):
+        """Il varco nella palizzata: due pali e il buio in mezzo."""
+        x, y = self.px(cx, 0)
+        t, w = self.t, larga * CELLA
+        t.r(x, y + 22, w, 3 * CELLA - 22, NERO())
+        t.r(x + 6, y + 3 * CELLA - 4, w - 12, 5, C("pietra calcarea", 1))
+        for px in (x - 2, x + w - 3):
+            t.solido(px, y + 18, 5, 3 * CELLA - 19, LEGNO, ombra=False)
+        for i in range(larga):
+            self.marchi[2][cx + i] = lettera
 
     def bocca(self, cx, lettera, larga=2):
         """Una bocca nella parete di fondo che porta altrove: il vano buio ad arco e, nella griglia, il varco."""
@@ -1388,6 +1465,247 @@ def passo_scheggia(variante="giorno"):
     return st
 
 
+def tenda(st, cx, cy, m=PAGLIA, insegna=None):
+    """Una tenda da campo, 3 celle per 2: il telo a due falde, l'ingresso in ombra, i tiranti."""
+    x, y = st.px(cx, cy)
+
+    def f():
+        t = st.t
+        cima, piede = y - 6, y + 30
+        t.ombra(x + 4, y + 6, 40, 24, alto=28)
+        for i in range(piede - cima):
+            meta = 2 + int(21 * (i / (piede - cima - 1)) ** 0.75)
+            yy = cima + i
+            t.r(x + 24 - meta - 1, yy, 1, 1, m.bordo)
+            t.r(x + 24 - meta, yy, meta, 1, m.luce if i % 7 else m.base)
+            t.r(x + 24, yy, meta, 1, m.base if i % 7 else m.ombra)
+            t.r(x + 24 + meta // 2, yy, meta - meta // 2, 1, m.ombra)
+            t.p(x + 24 + meta, yy, m.bordo)
+        for i in range(17):                                      # l'ingresso
+            t.r(x + 24 - i // 3 - 1, piede - 17 + i, 2 * (i // 3) + 2, 1, NERO())
+        t.r(x + 23, cima - 5, 2, 6, LEGNO.base)
+        t.r(x + 1, piede, 46, 1, m.bordo)
+        if insegna:
+            t.r(x + 25, cima - 5, 9, 5, insegna.base)
+            t.r(x + 25, cima - 5, 9, 1, insegna.luce)
+            t.r(x + 32, cima - 3, 2, 1, insegna.ombra)
+    st.metti(y + 30, f)
+    for i in range(3):
+        for j in range(2):
+            st.segna(cx + i, cy + j, "T")
+
+
+def sacchi(st, cx, cy):
+    """Due sacchi di grano, uno appoggiato all'altro."""
+    x, y = st.px(cx, cy)
+
+    def f():
+        t = st.t
+        for dx, dy in ((5, 0), (1, 5)):
+            t.ombra(x + dx, y + dy + 2, 9, 8, alto=8)
+            t.ellisse(x + dx + 4, y + dy + 6, 5, 4, PAGLIA.bordo)
+            t.ellisse(x + dx + 4, y + dy + 6, 4, 3, PAGLIA.base)
+            t.r(x + dx + 2, y + dy + 4, 3, 1, PAGLIA.luce)
+            t.r(x + dx + 3, y + dy, 3, 3, PAGLIA.ombra)
+            t.p(x + dx + 3, y + dy, PAGLIA.luce)
+    st.metti(y + 15, f)
+    st.segna(cx, cy, "g")
+
+
+def mucchio_di_pietre(st, cx, cy):
+    """Le pietre da tirare, in piramide."""
+    x, y = st.px(cx, cy)
+
+    def f():
+        t = st.t
+        t.ombra(x + 1, y + 5, 14, 10, alto=10)
+        for px, py in ((1, 10), (6, 10), (11, 10), (3, 6), (8, 6), (6, 2)):
+            t.ellisse(x + px + 2, y + py + 2, 3, 2, PIETRA_SCURA.bordo)
+            t.r(x + px + 1, y + py + 1, 3, 3, PIETRA_SCURA.base)
+            t.p(x + px + 1, y + py + 1, PIETRA_SCURA.luce)
+    st.metti(y + 15, f)
+    st.segna(cx, cy, "p")
+
+
+def fascio_di_frecce(st, cx, cy):
+    """Una botte aperta piena di frecce, le penne in su."""
+    x, y = st.px(cx, cy)
+
+    def f():
+        t = st.t
+        for i, dx in enumerate((3, 5, 7, 9, 11)):
+            t.r(x + dx, y - 5 - (i * 3) % 4, 1, 12, LEGNO.luce)
+            t.r(x + dx - 1, y - 5 - (i * 3) % 4, 3, 3, C("pietra calcarea", 4) if i % 2 else ROSSO.base)
+        t.solido(x + 2, y + 4, 12, 11, LEGNO)
+        t.r(x + 2, y + 7, 12, 1, C("pietra calcarea", 2))
+        t.r(x + 2, y + 12, 12, 1, C("pietra calcarea", 2))
+    st.metti(y + 15, f)
+    st.segna(cx, cy, "b")
+
+
+def argano(st, cx, cy):
+    """L'argano di Porta Romana (Fazio): il tamburo con la corda, le due manovelle. Due celle."""
+    x, y = st.px(cx, cy)
+
+    def f():
+        t = st.t
+        t.ombra(x + 2, y + 2, 28, 12, alto=12)
+        for px in (x + 2, x + 25):
+            t.solido(px, y - 2, 5, 16, LEGNO, ombra=False)
+        t.solido(x + 7, y + 1, 18, 8, LEGNO_SCURO, ombra=False)
+        for k in range(x + 9, x + 24, 3):
+            t.r(k, y + 1, 1, 8, PAGLIA.luce)
+        t.r(x - 1, y + 4, 3, 2, C("pietra calcarea", 2))
+        t.r(x - 1, y - 1, 2, 6, C("pietra calcarea", 2))
+    st.metti(y + 15, f)
+    st.segna(cx, cy, "k")
+    st.segna(cx + 1, cy, "k")
+
+
+# Il grifo dello stendardo, 66x42 pixel: passante, la zampa alzata, l'ala aperta (o = l'occhio).
+GRIFO = """
+.........................................##.......................
+....................##..............######........................
+....................###...#.......#######................##.......
+...................####..##......########...............####......
+................###########.....########.#####........#######.....
+............###############....########.#####........#########....
+.........##################...########.#####..........########....
+........########oo#########..########.#####...........#######.....
+.......####################.#########.####.#..........#######.....
+......##############################.####.#####........######.....
+......####..#######################.####.####...........#####.....
+.......##........#################.####.####.............#####....
+........#........################.####.####...............####....
+.................####################.###.#...............####....
+.................###############.###.###.###..............####....
+..................#############.###.###.####.............#####....
+..................############.###.###.###...............####.....
+..................###############.###.##.................####.....
+..................##################.##.................#####.....
+..................#########..##########..#####.........#####......
+.................############..#####...############..#######......
+.........#####...##############.....#######################.......
+........##################################################........
+.......##################################################.........
+...#..##################################################..........
+...###################################################............
+....#######..#########################################............
+...#######.......##.##################################............
+..#######............#################.################...........
+....#####.............###########......################...........
+.....###..............######..........#################...........
+....##................######..........#################...........
+....#.................######.........######.###########...........
+......................######.........#####....########............
+......................#####..........#####.....######.............
+......................#####.........#####......#####..............
+......................#####.........#####......####...............
+.....................#######........#####......#####..............
+....................########........#####......######.............
+....................#########......#######....########............
+...................###########....#########..##########...........
+""".split()
+
+
+def grande_stendardo(st, cx, cy, caduto=False):
+    """Il Grifo di Sangue (A3-10): uno stendardo largo sei celle montato su un carro, due bracieri dietro. Caduto: il
+    carro coi pali neri e la stoffa bruciata per terra. Le celle piene sono le stesse."""
+    x, y = st.px(cx, cy)
+    L = 96
+
+    def f():
+        t = st.t
+        suolo = y + 30
+        if not caduto:
+            for px in (x + 6, x + L - 9):
+                t.r(px, y - 44, 3, 58, LEGNO.base)
+                t.r(px, y - 44, 1, 58, LEGNO.luce)
+            for yy in range(52):                                 # la stoffa: rosso cupo, il bordo mosso
+                onda = (yy // 5) % 2
+                t.r(x + 9 + onda, y - 42 + yy, L - 20, 1, ROSSO.base)
+                t.r(x + 9 + onda, y - 42 + yy, 2, 1, ROSSO.luce)
+                t.r(x + L - 15 + onda, y - 42 + yy, 4, 1, ROSSO.ombra)
+            for k in range(x + 24, x + L - 18, 17):              # le pieghe
+                t.r(k, y - 40, 1, 48, ROSSO.ombra)
+            for j, r in enumerate(GRIFO):
+                for i, c in enumerate(r):
+                    if c != ".":
+                        t.p(x + 12 + i, y - 37 + j, NERO() if c == "#" else ORO.luce)
+        else:
+            for px, a in ((x + 6, 18), (x + L - 9, 26)):
+                t.r(px, y + 14 - a, 3, a, NERO())
+                t.r(px, y + 14 - a, 1, a, C("pietra calcarea", 1))
+            for i in range(14):
+                t.r(x + 14 + (i * 5) % 7, y + 1 + i, 58 - (i * 7) % 15, 1, ROSSO.ombra if i % 3 else NERO())
+        t.ombra(x, y + 12, L, 14, alto=16)
+        t.solido(x, y + 12, L, 10, LEGNO if not caduto else PIETRA_SCURA, ombra=False)
+        for k in range(x + 12, x + L - 4, 12):
+            t.r(k, y + 13, 1, 8, LEGNO.ombra)
+        for rx in (x + 14, x + L // 2, x + L - 14):
+            ruota_in_piedi(t, rx, suolo - 9, 7, 9)
+    st.metti(y + 30, f)
+    for i in range(6):
+        for j in range(2):
+            st.segna(cx + i, cy + j, "S")
+
+
+def mura_romana(variante="giorno"):
+    """Il cammino di ronda sopra Porta Romana (Atto III): il parapetto coi merli e sotto la piana, l'argano di Fazio, le
+    pietre e le frecce."""
+    st = Stanza("mura_romana", 16, 8, "lastre", seme=53, muro="merli")
+    argano(st, 1, 4)
+    for cx, cy in ((4, 3), (11, 3), (14, 6)):
+        mucchio_di_pietre(st, cx, cy)
+    for cx, cy in ((6, 3), (13, 3), (1, 6)):
+        fascio_di_frecce(st, cx, cy)
+    for cx, cy in ((0, 7), (15, 7)):
+        fiaccola(st, cx, cy, spenta=True)
+    esamina(st, 11, 4)
+    figura(st, 12, 5, "soldato", "tamburo", fumetto=True, nome="Febo")
+    figura(st, 8, 6, giocatore=True)
+    return st
+
+
+def campo_nebbia(variante="giorno"):
+    """Il campo della coalizione, nella nebbia (A3-09): le tende vuote di Nocera, i carri del grano di Perugia messi di
+    traverso con un passaggio solo, le tende di Monaldo in fondo."""
+    st = Stanza("campo_nebbia", 18, 20, "terra", seme=61, muro="campo")
+    st.cancello(8, "E")
+    for cx, cy, m, i in ((1, 3, ROSSO, ROSSO), (13, 3, ROSSO, ROSSO),
+                         (1, 11, PAGLIA, None), (7, 11, PAGLIA, VERDE), (13, 11, PAGLIA, None),
+                         (4, 15, PAGLIA, VERDE), (12, 15, PAGLIA, None)):
+        tenda(st, cx, cy, m, i)
+    for cx in (0, 11):                                           # i carri del grano, di traverso: si passa in mezzo
+        carro(st, cx, 7)
+    for cx, cy in ((5, 7), (5, 8), (6, 7), (6, 8), (16, 7), (16, 8), (17, 7), (17, 8)):
+        sacchi(st, cx, cy)
+    for cx, cy in ((5, 4), (12, 4)):
+        fiaccola(st, cx, cy)
+    fuoco(st, 4, 13); fuoco(st, 16, 14)
+    masso(st, 0, 18, 18); masso(st, 17, 18, 22); masso(st, 0, 14, 14)
+    esamina(st, 4, 8)
+    figura(st, 9, 9, "soldato", None, fumetto=True, nome="La guardia dei carri")
+    figura(st, 9, 18, giocatore=True)
+    return st
+
+
+def campo_grifo(variante="giorno"):
+    """Le tende di Monaldo, in fondo al campo (A3-10, A3-11): il grande stendardo sul carro, i bracieri, due tende rosse.
+    Variante «alba»: lo stendardo bruciato, i fuochi spenti."""
+    st = Stanza("campo_grifo", 18, 12, "terra", seme=67, muro="campo")
+    alba = variante == "alba"
+    grande_stendardo(st, 6, 4, caduto=alba)
+    tenda(st, 1, 4, ROSSO, ROSSO); tenda(st, 14, 4, ROSSO, ROSSO)
+    for cx, cy in ((5, 5), (12, 5), (4, 8), (13, 8)):
+        fiaccola(st, cx, cy, spenta=alba)
+    masso(st, 0, 10, 20); masso(st, 17, 9, 24); masso(st, 15, 11, 14)
+    esamina(st, 8, 6)
+    figura(st, 9, 7, "notaio", None, fumetto=True, nome="Monaldo di Perugia")
+    figura(st, 9, 10, giocatore=True)
+    return st
+
+
 def spezieria(variante="giorno"):
     """Spezieria e ospizio (San Pietro), di Gabrione e Valenza. A sinistra la spezieria: gli albarelli,
     il banco col mortaio e la bilancia, i disegni a carboncino. A destra l'ospizio: tre pagliericci.
@@ -1479,8 +1797,9 @@ def sala_consoli(variante="giorno"):
 STANZE = {"taverna": taverna, "bottega_conti": bottega_conti, "bottega_carradore": bottega_carradore,
           "spezieria": spezieria, "casa_medico": casa_medico, "sala_consoli": sala_consoli,
           "grotte_eremiti": grotte_eremiti, "grotta_pece": grotta_pece,
-          "passo_scheggia": passo_scheggia}
-VARIANTI = {"passo_scheggia": ("giorno", "bruciato"), "taverna": ("giorno", "digiuno"), "bottega_conti": ("giorno", "rovesciata")}
+          "passo_scheggia": passo_scheggia, "mura_romana": mura_romana, "campo_nebbia": campo_nebbia,
+          "campo_grifo": campo_grifo}
+VARIANTI = {"campo_grifo": ("giorno", "alba"), "passo_scheggia": ("giorno", "bruciato"), "taverna": ("giorno", "digiuno"), "bottega_conti": ("giorno", "rovesciata")}
 
 
 # --- nel gioco ---------------------------------------------------------------------------------------
@@ -1496,6 +1815,11 @@ INTERNI = {
     "grotte_eremiti": ("grotte_eremiti", "condotto", "roccia", "I", 2),
     "grotta_pece": ("grotta_pece", "grotte_eremiti", "roccia", "E", 2),
     "passo_scheggia": ("passo_scheggia", "grotta_pece", "roccia", "E", 2),
+    # l'Atto III: sulle mura e nel campo ci porta la storia (TRASPORTI di genera_storia.py), non un varco; dal campo alle
+    # tende di Monaldo si passa dal cancello nella palizzata
+    "mura_romana": ("mura_romana", "sant_andrea", "trasporto", None, None),
+    "campo_nebbia": ("campo_nebbia", "teatro_romano", "trasporto", None, None),
+    "campo_grifo": ("campo_grifo", "campo_nebbia", "roccia", "E", 2),
 }
 STANZA_DELL_AREA = {v[0]: k for k, v in INTERNI.items()}
 
@@ -1504,7 +1828,7 @@ STANZA_DELL_AREA = {v[0]: k for k, v in INTERNI.items()}
 # valgono lo decide la storia (storia::variante_dell_area: la taverna nel DIGIUNO, la bottega dei conti nella NOTTE
 # con BORGO_FUORI). La griglia resta quella della stanza di giorno: le varianti spostano solo cose piccole.
 VARIANTI_DI_GIOCO = [("taverna_interno", "digiuno"), ("bottega_conti_interno", "rovesciata"),
-                     ("passo_scheggia", "bruciato")]
+                     ("passo_scheggia", "bruciato"), ("campo_grifo", "alba")]
 
 
 def stanza_di_gioco(nome, variante="giorno"):
@@ -1697,6 +2021,12 @@ COSE = [
     ("grotta_pece", "conti", 14, 6, "ESAMINA_PECE_CONTI"),
     ("passo_scheggia", "carro", 2, 5, "ESAMINA_PASSO_CARRO"),
     ("passo_scheggia", "ruota", 14, 5, "ESAMINA_PASSO_RUOTA"),
+    ("mura_romana", "argano", 1, 4, "ESAMINA_MURA_ARGANO"),
+    ("mura_romana", "pietre", 11, 3, "ESAMINA_MURA_PIETRE"),
+    ("campo_nebbia", "tenda", 5, 16, "ESAMINA_CAMPO_TENDA"),
+    ("campo_nebbia", "grano", 6, 8, "ESAMINA_CAMPO_GRANO"),
+    ("campo_grifo", "stendardo", 8, 5, "ESAMINA_GRIFO_STENDARDO"),
+    ("campo_grifo", "tenda", 15, 5, "ESAMINA_GRIFO_TENDA"),
 ]
 
 

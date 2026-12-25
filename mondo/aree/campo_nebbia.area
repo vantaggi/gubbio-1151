@@ -1,0 +1,59 @@
+# GENERATO da tools/pittore_interni.py --aree: non modificare a mano (la stanza e' scritta li').
+# Il campo della coalizione, nella nebbia (A3-09): le tende vuote di Nocera, i carri del grano di Perugia messi di
+# traverso con un passaggio solo, le tende di Monaldo in fondo.
+id campo_nebbia
+etichetta AREA_CAMPO_NEBBIA
+dimensioni 38 42
+monte basso
+interno
+riferimento 19 21
+fattore 0.73
+spawn 0 19 35
+spawn 1 19 35
+uscita A teatro_romano 1
+spawn 2 18 12
+ingresso E roccia
+uscita E campo_grifo 2
+griglia
+######################################
+######################################
+######################################
+######################################
+######################################
+#################EEEE#################
+#################EEEE#################
+#LL######LLLLLLLLLLLLLLLLLL######LLLL#
+#LL######LLLLLLLLLLLLLLLLLL######LLLL#
+#LL######LL##LLLLLLLLLLLL########LLLL#
+#LL######LL##LLLLLLLLLLLL########LLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+###############LLLLLLLL###############
+###############LLLLLLLL###############
+###############LLLLLLLL###############
+###############LLLLLLLL###############
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LL######LLLLLL######LLLLLL######LLLL#
+#LL######LLLLLL######LLLLLL######LLLL#
+#LL######LLLLLL######LLLLLL######LLLL#
+#LL######LLLLLL######LLLLLL######LLLL#
+#LLLLLLLL##LLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLL##LLLLLLLLLLLLLLLLLLLLLLLLLL#
+###LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL##LL#
+###LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL##LL#
+#LLLLLLLL######LLLLLLLLLL######LLLLLL#
+#LLLLLLLL######LLLLLLLLLL######LLLLLL#
+#LLLLLLLL######LLLLLLLLLL######LLLLLL#
+#LLLLLLLL######LLLLLLLLLL######LLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+###LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL###
+###LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL###
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#################AAAA#################

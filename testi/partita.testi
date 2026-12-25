@@ -26,7 +26,9 @@ PAUSA_SALVATO             | DIALOGO | Partita salvata.
 PAUSA_NON_SALVATO         | DIALOGO | Il salvataggio non è riuscito.
 # dopo i titoli di coda, tornati in citta': poi si apre la pagina Salva (Storia::prendi_invito)
 INVITO_A_SALVARE          | DIALOGO | Il primo atto è finito. Salva: da qui comincerà il secondo.
+INVITO_AL_TERZO           | DIALOGO | Il secondo atto è finito. Salva: da qui comincerà il terzo.
 STORIA_FINE               | DIALOGO | Fine del primo atto. La cronaca continua...
+STORIA_FINE_TRE_ATTI      | DIALOGO | Fine della cronaca.
 # T2, la gola del Bottaccione: i forzieri negli slarghi e l'uscita del Condotto chiusa durante il duello
 FORZIERE_CRESCIA          | DIALOGO | Un forziere fra i sassi. Ricevi 2 fette di Crescia di Pasqua.
 FORZIERE_BISCOTTI         | DIALOGO | Un forziere fra i sassi. Ricevi 3 Biscotti all'anice.
@@ -34,6 +36,8 @@ FORZIERE_BISCOTTI         | DIALOGO | Un forziere fra i sassi. Ricevi 3 Biscotti
 GROTTA_CHIUSA             | DIALOGO | Una bocca buia nella roccia. Non è il momento di entrarci.
 ATTO_II_FINE              | DIALOGO | Fine del secondo atto. Salva: la cronaca riprenderà da questa partita.
 TITOLO_ASSAGGIO           | HUD     | Assaggio Atto II
+TITOLO_TRE_ATTI           | HUD     | Prova dei tre atti
+INVITO_FINALE             | DIALOGO | La cronaca è finita. Salva: la città in festa resta aperta.
 CONDOTTO_CHIUSO           | DIALOGO | Corrado vi sbarra il ritorno. Da qui si esce solo battendolo.
 # MOB: il cartiglio delle righe OBIETTIVO (la cronaca e gli incarichi), al posto del nome di chi parla
 ETICHETTA_OBIETTIVO       | HUD     | Obiettivo
@@ -44,6 +48,7 @@ FASE_DIGIUNO              | AREA    | Il digiuno
 FASE_NOTTE                | AREA    | La notte prima dell'alba
 FASE_DOPO_L_ALBA          | AREA    | La terza alba
 FASE_ASSEDIO              | AREA    | L'assedio
+FASE_FESTA                | AREA    | La città in festa
 TITOLO_LIVELLI            | HUD     | Liv.
 DOVE_ERAVAMO              | HUD     | Dove eravamo
 DOVE_ERAVAMO_INCARICHI    | HUD     | Incarichi aperti:

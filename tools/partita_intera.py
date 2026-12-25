@@ -6,6 +6,7 @@
     python3 tools/partita_intera.py prime tutto    # quelle nominate
     opzioni: -j N, --foto CARTELLA (una schermata a ogni scena: attenzione, sono spoiler),
              --atto2 (la ROM e il giocatore con GUBBIO_ATTO_II: la storia continua dopo i titoli)
+             --atto3 (con GUBBIO_ATTO_III: il gioco intero, fino all'ultima vetrata)
 
 La ROM e' quella dei giocatori (GUBBIO_AVVIO 0, nessun flag), compilata da tools/prove_mgba.py. Il giocatore legge
 lo stato dalla memoria agli indirizzi del file .map e non scrive mai. Fallisce se una partita non arriva in fondo,
@@ -45,6 +46,12 @@ VECCHIE = os.path.join(P.RADICE, "tests", "dati", "salvataggi_1_0")
 PARTITE |= {f"vecchia_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=9"]
             for n in sorted(os.listdir(VECCHIE)) if n.endswith(".sav")}
 
+# le partite salvate alla fine dell'assaggio dell'atto II (la ROM del 25 dicembre, gia' nel formato 5): solo con --atto2
+# e --atto3, che continuano la storia da li'
+ASSAGGIO = os.path.join(P.RADICE, "tests", "dati", "salvataggi_assaggio")
+DALL_ASSAGGIO = {f"assaggio_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=10"]
+                 for n in sorted(os.listdir(ASSAGGIO)) if n.endswith(".sav")}
+
 
 def aggiornato(prima, dopo):
     """Perche' il .sav di una partita vecchia, risalvato nei due slot, non e' quello che deve essere; None se lo e'."""
@@ -76,7 +83,7 @@ def indirizzi(rom):
 
 def compila(flag=()):
     os.makedirs(P.CARTELLA, exist_ok=True)
-    uscita = os.path.join(P.CARTELLA, "giocatore" + ("_atto2" if flag else ""))
+    uscita = os.path.join(P.CARTELLA, "giocatore" + "".join(f[len("-DGUBBIO"):].lower() for f in flag))
     b = os.path.join(P.RADICE, "butano", "butano")
     subprocess.run(["g++", "-std=c++20", "-O2", "-w", "-fpermissive", "-fconstexpr-ops-limit=1073741824",
                     "-DBN_CFG_ASSERT_ENABLED=0", *flag, "-I" + os.path.join(P.RADICE, "include"), f"-I{b}/include",
@@ -98,6 +105,8 @@ def gioca(nome, argomenti, giocatore, rom, dove, foto=None):
         if vecchia:
             shutil.copy(os.path.join(VECCHIE, nome.removeprefix("vecchia_") + ".sav"), sav)
             prima = open(sav, "rb").read()
+        elif nome.startswith("assaggio_"):
+            shutil.copy(os.path.join(ASSAGGIO, nome.removeprefix("assaggio_") + ".sav"), sav)
         with open(log, "w", encoding="utf-8") as f:
             r = subprocess.run([giocatore, rom, sav, *dove, *argomenti], stdout=f, stderr=subprocess.STDOUT)
             guasto = aggiornato(prima, open(sav, "rb").read()) if vecchia else None
@@ -118,7 +127,10 @@ def main():
     a.add_argument("--foto")
     a.add_argument("--altro", nargs="*", default=[], help="argomenti in piu' per il giocatore, per esempio ogni=60 da=80000")
     a.add_argument("--atto2", action="store_true")
+    a.add_argument("--atto3", action="store_true")
     o = a.parse_args()
+    if o.atto2 or o.atto3:
+        PARTITE.update(DALL_ASSAGGIO)
     ignote = [n for n in o.nomi if n not in PARTITE]
     if ignote:
         a.error("partite sconosciute: " + ", ".join(ignote))
@@ -127,7 +139,7 @@ def main():
         print("[partita] saltate:", manca)
         return 0
     os.makedirs(P.LOG, exist_ok=True)
-    flag = ("-DGUBBIO_ATTO_II",) if o.atto2 else ()
+    flag = ("-DGUBBIO_ATTO_III",) if o.atto3 else ("-DGUBBIO_ATTO_II",) if o.atto2 else ()
     rom = P.rom(0, flag)[0]
     dove = indirizzi(rom)
     giocatore = compila(flag)

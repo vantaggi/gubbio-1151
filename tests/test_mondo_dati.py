@@ -90,7 +90,8 @@ class Grafo(unittest.TestCase):
         g = guasto()
         g["archi"].remove(arco(g, "SAN_MARTINO", "TEATRO_ROMANO"))
         g["archi"].remove(arco(g, "PIAZZA_QUARANTA_MARTIRI", "TEATRO_ROMANO"))
-        self.assertEqual(M.errori_connessione(g), ["area irraggiungibile: TEATRO_ROMANO"])
+        self.assertEqual(M.errori_connessione(g), [f"area irraggiungibile: {a}" for a in
+                                                   ("CAMPO_GRIFO", "CAMPO_NEBBIA", "TEATRO_ROMANO")])
 
     def test_anello_chiuso(self):
         self.assertEqual(M.errori_anello(GRAFO), [])

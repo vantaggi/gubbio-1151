@@ -11,6 +11,7 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 from _stile import RADICE
 
@@ -69,13 +70,14 @@ class FineDelGioco(unittest.TestCase):
 
     def test_la_stessa_nel_grafo_e_nel_gioco(self):
         with open(os.path.join(GT.RADICE, "include", "storia_logica.h"), encoding="utf-8") as f:
-            self.assertIn(f"FINE_DEL_GIOCO = ATTO_II ? Bandiera::{GT.FINE} : Bandiera::CRONACA_V1_FINITA;", f.read())
+            self.assertIn(f"FINE_DEL_GIOCO = ATTO_III ? Bandiera::{GT.FINE} :", f.read())
 
 
 class CopioneRotto(unittest.TestCase):
-    """Ogni prova copia il copione, ne rompe un punto e controlla che l'errore giusto esca."""
+    """Ogni prova copia il copione, ne rompe un punto e controlla che l'errore giusto esca. Le rotture stanno nel primo
+    atto, e il giro si ferma alla sua fine: l'esplorazione dei tre atti dura quasi un minuto, e qui se ne fanno sette."""
 
-    def rompi(self, file, vecchio, nuovo):
+    def copia_rotta(self, file, vecchio, nuovo):
         cartella = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, cartella)
         dest = os.path.join(cartella, "copione")
@@ -84,7 +86,17 @@ class CopioneRotto(unittest.TestCase):
         testo = open(p, encoding="utf-8").read()
         self.assertIn(vecchio, testo)
         open(p, "w", encoding="utf-8").write(testo.replace(vecchio, nuovo, 1))
-        return GT.analizza(dest)
+        return dest
+
+    def rompi(self, file, vecchio, nuovo):
+        dest = self.copia_rotta(file, vecchio, nuovo)
+        for f in ("07_atto_II.md", "08_atto_III.md"):
+            open(os.path.join(dest, f), "w", encoding="utf-8").write("# Vuoto\n")
+        with mock.patch.object(GT, "FINE", "CRONACA_V1_FINITA"):
+            return GT.analizza(dest)
+
+    def test_senza_rotture_il_primo_atto_arriva_alla_fine(self):
+        self.assertNotIn("NESSUN_FINALE", codici(self.rompi("01_atto_I.md", "(area: SAN_MARTINO)", "(area: SAN_MARTINO)")))
 
     def test_bandiera_che_nessuno_accende(self):
         r = self.rompi("01_atto_I.md", "| Imposta | `PORTA_DEL_MONTE` |", "| Imposta | nessuna |")
@@ -120,9 +132,9 @@ class CopioneRotto(unittest.TestCase):
 
     def test_obiettivo_senza_scena_dopo(self):
         # MOB: una riga OBIETTIVO nell'ultima scena, senza «(area: ID)», non ha meta
-        r = self.rompi("07_atto_II.md", "A volte con un esercito, a volte con una candela.",
-                       "A volte con un esercito, a volte con una candela.\n- OBIETTIVO: Torna in città prima dell'alba.")
-        self.assertIn("OBIETTIVO_SENZA_META", codici(r))
+        dest = self.copia_rotta("08_atto_III.md", "Gubbio è salva. Anno Domini 1151.",
+                                "Gubbio è salva. Anno Domini 1151.\n- OBIETTIVO: Torna in città prima dell'alba.")
+        self.assertIn("OBIETTIVO_SENZA_META", {p["codice"] for p in GT.controlla_obiettivi(GT.carica_v1(dest))})
 
     def test_obiettivo_irraggiungibile(self):
         # MOB: senza il varco fra Piazza Grande e via XX Settembre la meta di A1-04 (Piazza Grande) non si raggiunge
@@ -171,15 +183,15 @@ class AttoII(unittest.TestCase):
         self.addCleanup(shutil.rmtree, cartella)
         p = os.path.join(cartella, "ATTO_II.md")
         open(p, "w", encoding="utf-8").write(SCALETTA)
-        r = GT.analizza(COPIONE, p)
-        a2 = {x["codice"] for x in r["problemi"] if x["atto"] == "II"}
+        scaletta = GT.carica_atto2(p)
+        a2 = {x["codice"] for x in GT.controlla_atto2(scaletta, GT.carica_v1(COPIONE))}
         self.assertIn("A2_LETTA_PRIMA", a2)            # PASSO_PRESO letta in A2-01, accesa in A2-03
         self.assertIn("A2_PROMESSA_SBAGLIATA", a2)     # «ripagato in A2-02», ma ripaga A2-03
         self.assertIn("A2_RIMANDO_ROTTO", a2)          # A2-09 non esiste
         self.assertIn("A2_ORDINE_DEL_TEMPO", a2)       # giorno 2 poi giorno 1
         self.assertIn("A2_SENZA_SEGUITO", a2)          # SI_DETTO e NO_DETTO non pesano mai
         self.assertIn("A2_SCELTA_V1_DIMENTICATA", a2)  # BORGO_FUORI, ESULE_PRIGIONIERO
-        self.assertEqual(len(r["grafo"]["atto2"]["nodi"]) > 0, True)
+        self.assertEqual(len(GT.grafo_atto2(scaletta)["nodi"]) > 0, True)
 
 
 if __name__ == "__main__":

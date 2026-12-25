@@ -304,4 +304,46 @@ def rinaldo(k):
     return f
 
 
-FIGURE = {"ubaldo": ubaldo, "giorgio": giorgio, "antonio": antonio, "valerio": valerio, "rinaldo": rinaldo}
+def testa_gemello(f, t):
+    """Lo stesso viso per tutti e due: i baffi, l'elmo aperto col nasale, il pennacchio."""
+    t.viso(("baffi", 0))
+    t.parte("baffi", "baffi", [(0.8, 1.9), (3.6, 1.7), (4.4, 2.6), (3.4, 3.2), (1.4, 2.9)])
+    t.parte("pennacchio", "pennacchio", [(0.2, -7), (-1.4, -9.8), (-4.8, -10), (-7, -7.6), (-7.2, -3.6), (-5.6, -5.6), (-3.4, -6.6)])
+    t.parte("elmo", "ferro", [(-3.9, 1.6), (-4.4, -2), (-3, -5.4), (0, -7.4), (2.8, -5.6), (4, -2.2), (1, -2.2), (-0.8, -1.4),
+                              (-1.4, 1.8)])
+    t.parte("nasale", "ferro", [(3.1, -2.4), (4.2, -2.4), (4.3, 0.4), (3.5, 0.4)])
+
+
+def gemelli(k):
+    """Berardo e Berardino, i signori di Foligno e di Todi: la stessa faccia, la stessa armatura e lo stesso pennacchio;
+    uno tiene la mazza sulla spalla, l'altro l'arco. Berardo sta davanti: e' nato prima."""
+    FERRO = M("ferro", ("neutri", 1), ("neutri", 2), ("neutri", 3))
+    ROSSO = M("rosso", ("vermiglio comunale", 0), ("vermiglio comunale", 1), ("vermiglio comunale", 2))
+    LEGNO = M("legno", ("legno e cuoio", 1), ("legno e cuoio", 2), ("legno e cuoio", 3))
+    BAFFI = M("baffi", ("legno e cuoio", 1), ("legno e cuoio", 2), ("legno e cuoio", 2))
+    PENNE = M("pennacchio", ("oro e bronzo", 1), ("oro e bronzo", 2), ("oro e bronzo", 3))
+    pal, ind, sing = palette_di([PELLE, FERRO, ROSSO, LEGNO, BAFFI, PENNE], [OCCHIO])
+    f = Figura(LATO + 14, pal, ind, sing, k)
+    piedi = PIEDI + 0
+    for dx, arciere in ((0, True), (15, False)):
+        for piede in (10.4, 15.6):
+            f.parte_nuova("gamba", "ferro").arto([(dx + 13, 22), (dx + piede + 0.8, 26), (dx + piede, 28)], 3)
+            f.parte_nuova("scarpa", "ferro").rett(dx + piede - 1.4, 28, 4.4, piedi - 27.8)
+        f.parte_nuova("corpo", "ferro").poligono([(dx + 9, 15), (dx + 17, 15), (dx + 17, 23), (dx + 9, 23)])
+        f.parte_nuova("tunica", "rosso").poligono([(dx + 9.6, 15.4), (dx + 16.6, 15.4), (dx + 17.8, 25.6), (dx + 8.2, 25.6)])
+        f.parte_nuova("cintura", "legno").rett(dx + 9, 21, 8.4, 1.2)
+        testa_gemello(f, Testa(f, dx + 14, 10.4))
+        if arciere:
+            for a in range(-60, 61, 2):                         # l'arco davanti a se', la corda dritta
+                f.parte_nuova("arco", "legno") if a == -60 else None
+                f.ellisse(dx + 17.4 + 5 * math.cos(math.radians(a)), 19.5 + 9 * math.sin(math.radians(a)), 0.55, 0.55)
+            f.parte_nuova("corda", "baffi").rett(dx + 19.7, 11.8, 0.35, 15.4)
+            braccio(f, "ferro", (dx + 14.4, 17.2), (dx + 17.8, 19.4), (dx + 21.8, 19.4))
+        else:
+            f.parte_nuova("manico", "legno").arto([(dx + 20.6, 22), (dx + 23.4, 9)], 1.1)
+            f.parte_nuova("mazza", "ferro").ellisse(dx + 23.8, 7, 2.7, 2.9)
+            braccio(f, "ferro", (dx + 14.4, 17.2), (dx + 17.4, 21), (dx + 20.8, 20.6))
+    return f
+
+
+FIGURE = {"gemelli": gemelli, "ubaldo": ubaldo, "giorgio": giorgio, "antonio": antonio, "valerio": valerio, "rinaldo": rinaldo}

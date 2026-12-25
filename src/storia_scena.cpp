@@ -512,7 +512,7 @@ namespace
             return { -1, 0, 0 };
         }
 
-        if(n.del_borgo && accesa(g_game_state, Bandiera::BORGO_DENTRO) && fase_npc(g_game_state) != Fase::ULTIMATUM)
+        if(n.del_borgo && borgo_dentro(g_game_state))
         {
             return { int(mondo::AreaId::SANT_ANDREA), n.tx_borgo, n.ty_borgo };
         }
@@ -868,12 +868,18 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
         attendi(1);
     }
 
-    bool finita_prima = accesa(g_game_state, Bandiera::CRONACA_V1_FINITA);
-    bool fine_prima = accesa(g_game_state, FINE_DEL_GIOCO);
+    // i titoli di coda: alla fine del gioco intero, e senza il terzo atto alla fine del primo (la versione 1)
+    constexpr int CON_I_TITOLI = scena_del_copione(ATTO_III ? "E-03" : "E-02");
+    bool fine_atto_i = k == scena_del_copione("E-02");
     chiudi_scena(g_game_state, k);
 
-    // i titoli di coda: la cronaca della v1 e' finita (il resto arriva con gli aggiornamenti)
-    if(! finita_prima && accesa(g_game_state, Bandiera::CRONACA_V1_FINITA))
+    if(ATTO_III && fine_atto_i)
+    {
+        BN_LOG("Fine dell'atto I");
+        _invito = esplorazione != nullptr;
+    }
+
+    if(k == CON_I_TITOLI)
     {
         BN_LOG("Titoli di coda");
 
@@ -895,7 +901,7 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
     }
 
     // l'atto II finisce qui: lo si dice, e si apre la pagina Salva come dopo i titoli
-    if(ATTO_II && ! fine_prima && accesa(g_game_state, FINE_DEL_GIOCO))
+    if(ATTO_II && k == scena_del_copione("A2-13"))
     {
         BN_LOG("Fine dell'atto II");
 
@@ -1356,7 +1362,9 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
         _invito = false;
         _apri_salva = true;
         BN_LOG("Invito a salvare");
-        di_sistema(testi::TestoId::INVITO_A_SALVARE, &esplorazione, palette_testo);
+        di_sistema(accesa(g_game_state, Bandiera::CRONACA_FINITA) ? testi::TestoId::INVITO_FINALE :
+                   (accesa(g_game_state, Bandiera::VALERIO_SCONFITTO) ? testi::TestoId::INVITO_AL_TERZO : testi::TestoId::INVITO_A_SALVARE),
+                   &esplorazione, palette_testo);
         return true;
     }
 
@@ -1803,7 +1811,7 @@ void prova_folla(Esplorazione& esplorazione, [[maybe_unused]] const bn::sprite_p
         mondo::AreaId::VIA_XX_SETTEMBRE, mondo::AreaId::SANT_AGOSTINO, mondo::AreaId::SANT_ANDREA,
         mondo::AreaId::DUOMO_DUCALE,
     };
-    constexpr const char* NOMI_FASI[] = { "ultimatum", "digiuno", "notte", "mattino", "assedio" };
+    constexpr const char* NOMI_FASI[] = { "ultimatum", "digiuno", "notte", "mattino", "assedio", "fame", "festa" };
     static_assert(sizeof(NOMI_FASI) / sizeof(NOMI_FASI[0]) == FASI);
 
 #ifdef GUBBIO_PRESTAZIONI
@@ -1832,6 +1840,16 @@ void prova_folla(Esplorazione& esplorazione, [[maybe_unused]] const bn::sprite_p
         if(fase == 4)
         {
             accendi_una(g_game_state, int(Bandiera::ATTO_II_INIZIATO));
+        }
+
+        if(fase == 5)
+        {
+            accendi_una(g_game_state, int(Bandiera::ATTO_III_INIZIATO));
+        }
+
+        if(fase == 6)
+        {
+            accendi_una(g_game_state, int(Bandiera::GUBBIO_SALVA));
         }
 
         for(mondo::AreaId area : AREE)

@@ -295,6 +295,14 @@ private:
                 }
             }
 
+            // sulle mura di Porta Romana e nel campo (atto III) porta solo la storia (storia::TRASPORTO): ci si mette
+            // sullo spawn 0, e da li' si cammina
+            if(da[int(meta)] < 0 && (meta == AreaId::MURA_ROMANA || (meta >= AreaId::CAMPO_NEBBIA && _e.area < AreaId::CAMPO_NEBBIA)))
+            {
+                colloca(_e, meta == AreaId::MURA_ROMANA ? meta : AreaId::CAMPO_NEBBIA, 0);
+                continue;
+            }
+
             if(da[int(meta)] < 0)
             {
                 return _fallisci(ErroreMondo::AREA_IRRAGGIUNGIBILE, int(meta), -1);

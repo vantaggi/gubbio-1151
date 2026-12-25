@@ -35,11 +35,17 @@ FACOLTATIVI = [5, 5, 5, 6]
 LIVELLO_FACOLTATIVI = {5: 1, 6: 3}
 # Gli scontri della storia dopo il rito di A1-08 (CERI_RISVEGLIATI accesa a fine scena): si combattono coi Ceri,
 # il Fervore iniziale piu' alto (FERVORE_CERI del mirror). Gli Spettri, dentro A1-08, ancora senza.
-DOPO_I_CERI = (4, 2, 7, 8, 9, 10)
+DOPO_I_CERI = (4, 2, *range(7, 19))
 # L'atto II: le due vedette di Cagli (7) si possono schivare, Valerio (8) no.
 VEDETTE, VALERIO = [7, 7], 8
 # Il secondo scontro con Corrado, al passo (A2-10): due ondate (9), o la seconda sola se i tre sono stati avvisati (10).
 PASSO, PASSO_CORRADO = 9, 10
+# L'atto III: la torre e la porta in due misure (le decidono le scelte e le quest), i Gemelli, le sentinelle e i carri del
+# campo (si schivano), il Grifo. I percorsi: tutto corto, tutto lungo, tutto fatto.
+TORRE, TORRE_BREVE, GEMELLI, PORTA, PORTA_BREVE, CAMPO, CARRI, GRIFO = range(11, 19)
+PERCORSI_ATTO_III = {"corto": (False, [TORRE_BREVE, GEMELLI, PORTA_BREVE, GRIFO]),
+                     "lungo": (False, [TORRE, GEMELLI, PORTA, GRIFO]),
+                     "tutto": (True, [TORRE, GEMELLI, PORTA, CAMPO, CAMPO, CARRI, GRIFO])}
 
 
 def leggi_tabella(nome, testo=None):
@@ -88,6 +94,22 @@ def livello_al_passo(con_quest=False, vedette=True):
     nemici = [n for i in incontri for ondata in [M.INCONTRO[i]] + list(M.ONDATE.get(i, [])) for n in ondata]
     xp = sum(xp_nemico[n] for n in nemici) + (ESPERIENZA_QUEST * QUEST if con_quest else 0)
     return livello(xp, leggi_tabella("ESPERIENZA_PER_LIVELLO"))
+
+
+def livelli_atto_terzo(percorso):
+    """[(incontro, livello con cui ci si arriva)] lungo l'atto III, e il livello alla fine."""
+    tutto, scontri = PERCORSI_ATTO_III[percorso]
+    xp_nemico, soglie = leggi_tabella("ESPERIENZA_NEMICO"), leggi_tabella("ESPERIENZA_PER_LIVELLO")
+
+    def vale(i):
+        return sum(xp_nemico[n] for ondata in [M.INCONTRO[i]] + list(M.ONDATE.get(i, [])) for n in ondata)
+    prima = ORDINE_STORIA + (FACOLTATIVI + VEDETTE if tutto else []) + [VALERIO, PASSO_CORRADO if percorso == "corto" else PASSO]
+    xp = sum(vale(i) for i in prima) + (ESPERIENZA_QUEST * QUEST if tutto else 0)
+    livelli = []
+    for i in scontri:
+        livelli.append((i, livello(xp, soglie)))
+        xp += vale(i)
+    return livelli, livello(xp, soglie)
 
 
 # La bisaccia piena del Venditore (MNEG, include/negozio.h): con tutte le scorte comprate si arriva a Corrado col
@@ -188,7 +210,30 @@ class AccortoSenza(Accorto):
     finale = False
 
 
-PILOTI = {"medio": Medio, "curioso": Curioso, "accorto": Accorto, "accorto_senza": AccortoSenza}
+class Insieme(Accorto):
+    """Il consiglio di Giorgio davanti al Grifo (atto III): si tiene il Fervore finche' tutti e tre possono caricare, poi si
+    carica e si scatena nello stesso round. Contro lo stendardo solo il fuoco, intanto il Muro sul piu' ferito."""
+
+    def pilota(self):
+        super().pilota()
+        vivi = [n for n, u in enumerate(self.nemici) if u.vivo()]
+        in_piedi = [e for e, u in enumerate(self.eroi) if u.vivo()]
+        stoffa = self.nemici[vivi[0]].tratti & M.TRATTO_SOLO_FUOCO
+        pronti = not stoffa and all(self.eroi[e].fervore >= costo_finale(e) for e in in_piedi)
+        for e in in_piedi:
+            if self.eroi[e].carica:
+                continue
+            c = (M.T_ABILITA, M.ATTACCO, vivi[0], 0)
+            if pronti:
+                c = (M.T_CARICA, M.ABILITA_FIRMA[e], -1, 0)
+            elif stoffa and e == M.ANTONIO and self.eroi[e].fervore >= M.ABILITA[M.FUOCO][3]:
+                c = (M.T_ABILITA, M.FUOCO, vivi[0], 0)
+            elif not stoffa and e == M.UBALDO:
+                c = (M.T_ABILITA, M.MURO_DELLA_FEDE, -1, 0)         # il Muro rende piu' Fervore di quanto costa
+            self.comandi[e] = c
+
+
+PILOTI = {"insieme": Insieme, "medio": Medio, "curioso": Curioso, "accorto": Accorto, "accorto_senza": AccortoSenza}
 
 
 def gioca(incontro, liv, pilota, seme, scudo_meno=0, ceri=False, scorte=None):
@@ -275,6 +320,16 @@ def main():
                 v, r = misura(i, liv, p, ceri=True)
                 riga.append(f"{p} {v}% ({r} round)")
             print("  ".join(riga))
+    print("atto III")
+    for percorso in PERCORSI_ATTO_III:
+        livelli, fine = livelli_atto_terzo(percorso)
+        print(f"  percorso {percorso}, livello alla fine {fine}")
+        for i, liv in dict(livelli).items():
+            riga = [f"{M.NOMI_INCONTRI[i]:26} liv {liv}"]
+            for p in ("forte", "medio", "curioso", "insieme", "debole"):
+                v, r = misura(i, liv, p, ceri=True)
+                riga.append(f"{p} {v}% ({r} round)")
+            print("    " + "  ".join(riga))
     print("facoltative, al livello piu' basso")
     for i, liv in LIVELLO_FACOLTATIVI.items():
         riga = [f"{M.NOMI_INCONTRI[i]:26} liv {liv}"]

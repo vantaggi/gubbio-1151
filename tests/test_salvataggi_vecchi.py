@@ -21,6 +21,10 @@ from _stile import RADICE  # noqa: E402
 
 CARTELLA = os.path.join(RADICE, "tests", "dati", "salvataggi_1_0")
 ATTESO = os.path.join(CARTELLA, "atteso.json")
+# Tre partite salvate alla fine dell'assaggio dell'atto II (la ROM del 25 dicembre 2026, data solo a Cioti): anche quelle
+# continuano. Li' la storia finiva dopo A2-05, e le scene, le bandiere e le aree venute dopo sono in coda.
+ASSAGGIO = os.path.join(RADICE, "tests", "dati", "salvataggi_assaggio")
+ATTESO_ASSAGGIO = os.path.join(ASSAGGIO, "atteso.json")
 ROM_1_0 = "49e8e742767b54cc1e03c4ab77af5b73ca41b75c046b53c15732d0fff3b130aa"
 
 
@@ -44,14 +48,14 @@ def racconta(stato):
     cutscene = re.findall(r'^    \{ "(\w+)", \d+, \d+, \d+ \}', leggi("regia.h").split("CUTSCENE_DATI[CUTSCENE]")[1], re.M)
     return {"area": aree[stato[18]], "bandiere": accesi(stato[34:42], GS.TUTTE),
             "scene": accesi(stato[42:46] + stato[T.OFF_SCENE_CODA:T.OFF_AREE_CODA], scene),
-            "cutscene": accesi(stato[46:48] + stato[T.OFF_CUTSCENE_CODA:T.OFF_RISERVATO], cutscene),
+            "cutscene": accesi(stato[46:48] + stato[T.OFF_CUTSCENE_CODA:T.OFF_AIUTI_VISTI], cutscene),
             "quest": accesi(stato[48:56], GS.TUTTE, 64),
             "aree_viste": accesi(stato[60:63] + stato[T.OFF_AREE_CODA:T.OFF_CUTSCENE_CODA], aree), "livelli": list(stato[19:22])}
 
 
-def tutti():
+def tutti(cartella=CARTELLA):
     fuori = {}
-    for p in sorted(glob.glob(os.path.join(CARTELLA, "*.sav"))):
+    for p in sorted(glob.glob(os.path.join(cartella, "*.sav"))):
         with open(p, "rb") as f:
             dati = f.read()
         for slot in range(T.SLOT):
@@ -70,6 +74,10 @@ class TestSalvataggiVecchi(unittest.TestCase):
         self.assertEqual(len(atteso["partite"]), 19)
         self.assertEqual(tutti(), atteso["partite"])
 
+    def test_anche_l_assaggio_dell_atto_ii(self):
+        with open(ATTESO_ASSAGGIO, encoding="utf-8") as f:
+            self.assertEqual(tutti(ASSAGGIO), json.load(f)["partite"])
+
     def test_negativa(self):
         """Una bandiera infilata in mezzo si vede."""
         vere = GS.TUTTE
@@ -85,6 +93,9 @@ if __name__ == "__main__":
     if "--scrivi" in sys.argv:
         with open(ATTESO, "w", encoding="utf-8") as f:
             json.dump({"rom": ROM_1_0, "partite": tutti()}, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        with open(ATTESO_ASSAGGIO, "w", encoding="utf-8") as f:
+            json.dump({"partite": tutti(ASSAGGIO)}, f, indent=1, ensure_ascii=False)
             f.write("\n")
     else:
         unittest.main()

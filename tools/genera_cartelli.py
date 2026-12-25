@@ -32,7 +32,9 @@ BREVI = {"PIAZZA_GRANDE": "Piazza Grande", "VIA_DEI_CONSOLI": "via dei Consoli",
          "TAVERNA_INTERNO": "la taverna", "SPEZIERIA_INTERNO": "la spezieria", "BOTTEGA_CONTI_INTERNO": "la bottega dei conti",
          "CARRADORE_INTERNO": "il carradore", "CASA_MEDICO_INTERNO": "il medico", "SALA_CONSOLI": "la Sala dei Consoli",
          # le grotte dell'Atto II
-         "GROTTE_EREMITI": "le grotte", "GROTTA_PECE": "la grotta grande", "PASSO_SCHEGGIA": "il passo"}
+         "GROTTE_EREMITI": "le grotte", "GROTTA_PECE": "la grotta grande", "PASSO_SCHEGGIA": "il passo",
+         # le mura e il campo dell'Atto III
+         "MURA_ROMANA": "le mura", "CAMPO_NEBBIA": "il campo", "CAMPO_GRIFO": "le tende rosse"}
 OLTRE_MAX = 3           # quante aree al massimo sulla seconda riga
 LARGHEZZA_AREA = 192    # il contesto AREA di tools/genera_testi.py: una riga da 192 px
 

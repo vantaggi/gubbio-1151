@@ -39,6 +39,10 @@ area CONDOTTO                   bottaccione  bottaccione  bottaccione  bottaccio
 area GROTTE_EREMITI             bottaccione  bottaccione  bottaccione  bottaccione           bottaccione
 area GROTTA_PECE                bottaccione  bottaccione  bottaccione  bottaccione           bottaccione
 area PASSO_SCHEGGIA             bottaccione  bottaccione  bottaccione  bottaccione           bottaccione
+# l'Atto III: le mura sono citta', il campo nella nebbia suona come la gola
+area MURA_ROMANA                citta        citta        notte        canzone_di_flaviano   citta
+area CAMPO_NEBBIA               bottaccione  bottaccione  bottaccione  bottaccione           bottaccione
+area CAMPO_GRIFO                bottaccione  bottaccione  bottaccione  bottaccione           bottaccione
 # gli interni esplorabili: la musica del quartiere di fuori (la taverna ha la sua, sotto fra i luoghi)
 area TAVERNA_INTERNO            citta        citta        notte        canzone_di_flaviano   citta
 area SPEZIERIA_INTERNO          citta        citta        notte        canzone_di_flaviano   citta
@@ -80,6 +84,13 @@ cutscene C3R  presentazione
 cutscene C11  undici_bandiere
 cutscene C12  terza_alba
 cutscene C12S terza_alba
+cutscene C3B  presentazione
+cutscene C13  basilica                      # le fiamme sul monte: il tema del fuoco buono
+cutscene C14  corrado                       # il Grifo: il tema che poi va avanti nella battaglia
+cutscene C15  terza_alba     campanone
+cutscene C15S terza_alba     campanone
+cutscene C15G terza_alba     campanone
+cutscene C15GS terza_alba    campanone
 
 # --- Schermate e battaglia -------------------------------------------------------------------------
 titolo     titolo
@@ -88,6 +99,8 @@ duello     2  corrado          # INCONTRO_DI_CORRADO: il duello sul Condotto
 duello     8  corrado          # INCONTRO_VALERIO: il capo dell'atto II alla grotta
 duello     9  corrado          # INCONTRO_PASSO: la scorta dei mangani, poi Corrado
 duello    10  corrado          # INCONTRO_PASSO_CORRADO: Corrado da solo
+duello    13  corrado          # INCONTRO_GEMELLI
+duello    18  corrado          # INCONTRO_GRIFO: lo stendardo, poi Monaldo
 vittoria   vittoria
 sconfitta  sconfitta
 
@@ -110,6 +123,9 @@ evento DEF_UP          scudo
 evento CURA            cura
 evento PURIFICA        cura
 evento NUOVA_ONDATA    scudo
+evento FERVOR_LOSS     svanisce
+evento INFURIATO       scudo
+evento INSIEME         colpo
 fuoco_di   ANTONIO  fuoco
 
 # --- Effetti dell'interfaccia ----------------------------------------------------------------------

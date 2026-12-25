@@ -66,12 +66,14 @@ class BattaglieAlLoroPosto(unittest.TestCase):
 
     PRIMA_DI_DOPO = {"A1-04": "Dopo la vittoria:", "A1-07": "Al termine:", "A1-08": "Dopo la vittoria, ognuno",
                      "B-03": "### Il ragazzo eugubino", "B-04": "### Dopo la vittoria",
-                     "A2-05": "### Dopo la vittoria", "A2-10": "### Dopo la vittoria"}
+                     "A2-05": "### Dopo la vittoria", "A2-10": "### Dopo la vittoria",
+                     "A3-02": "### Dopo la vittoria", "A3-04": "### Dopo la vittoria", "A3-05": "### Dopo la vittoria",
+                     "A3-10": "### Dopo la vittoria"}
 
     def sbagliate(self, numeri):
         """Le scene con una battaglia in cui il numero non e' la prima battuta dopo la riga di regia dello scontro."""
         pagine = "".join(open(os.path.join(RADICE, "copione", f), encoding="utf-8").read()
-                         for f in ("01_atto_I.md", "02_bottaccione_epilogo.md", "07_atto_II.md"))
+                         for f in ("01_atto_I.md", "02_bottaccione_epilogo.md", "07_atto_II.md", "08_atto_III.md"))
         errori = []
         for codice in GS.BATTAGLIE:
             scena = pagine.split(f"\n## {codice} ·")[1].split("\n## ")[0]

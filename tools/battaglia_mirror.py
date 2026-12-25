@@ -40,10 +40,11 @@ VARIANZA_MINIMA, VARIANZA_PASSI = 90, 21
 ROUND_MAX = 40
 
 NEMICO_B, ALLEATO_B, SE_STESSO_B = 0, 1, 2
-NESSUN_EFFETTO, USTIONE, MURO, BASTIONE, DIFESA_SU, RIPARO = range(6)
+NESSUN_EFFETTO, USTIONE, MURO, BASTIONE, DIFESA_SU, RIPARO, TOGLIE_FERVORE = range(7)
+FERVORE_TOLTO, INFURIATO_DIFESA, INSIEME_PERCENTO = 15, -50, 30      # l'atto III
 DIFESA_SU_PERCENTO = 50
 ATTACCO, MURO_DELLA_FEDE, GIUDIZIO, FENDENTE, BASTIONE_AZZURRO, FUOCO, COLPO_NEMICO, SCUDO_DI_FORGIA, MARTELLO, \
-    PECE_BOLLENTE, SCUDO_ALTO = range(11)
+    PECE_BOLLENTE, SCUDO_ALTO, OMBRA_DEL_GRIFO = range(12)
 # (elemento, bersaglio, effetto, costo, potenza, danno_mistico, perforazione, priorita)
 ABILITA = [
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 0, 100, 0, 0, 0),
@@ -57,6 +58,7 @@ ABILITA = [
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 0, 220, 0, 25, -4),
     (FIAMMA, NEMICO_B, USTIONE, 0, 0, 30, 0, 0),
     (NESSUNO, SE_STESSO_B, RIPARO, 0, 0, 0, 0, 20),
+    (OMBRA, NEMICO_B, TOGLIE_FERVORE, 0, 0, 0, 0, -20),
 ]
 EROI, UBALDO, GIORGIO, ANTONIO = 3, 0, 1, 2
 # (pv, fervore, attacco, difesa, mistico, resistenza, velocita, scudo, debolezza, resiste)
@@ -74,7 +76,7 @@ ABILITA_FIRMA = [GIUDIZIO, FENDENTE, FUOCO]
 # IA a regole: (condizione, param, limite, abilita, mira, param_mira)
 SEMPRE, ROUND_UGUALE, ROUND_PARI, ROUND_DISPARI = range(4)
 RIPETIBILE, UNA_PER_ROUND, UNA_PER_BATTAGLIA = range(3)
-MENO_DIFESA, MENO_PV, EROE, SE_STESSO = range(4)
+MENO_DIFESA, MENO_PV, EROE, SE_STESSO, PIU_FERVORE = range(5)
 REGOLE = [
     (SEMPRE, 0, RIPETIBILE, COLPO_NEMICO, MENO_DIFESA, 0),
     (SEMPRE, 0, RIPETIBILE, COLPO_NEMICO, MENO_PV, 0),
@@ -86,10 +88,16 @@ REGOLE = [
     (ROUND_DISPARI, 0, UNA_PER_ROUND, SCUDO_ALTO, SE_STESSO, 0),
     (ROUND_PARI, 0, UNA_PER_ROUND, MARTELLO, EROE, GIORGIO),
     (SEMPRE, 0, RIPETIBILE, COLPO_NEMICO, MENO_DIFESA, 0),
+    (SEMPRE, 0, RIPETIBILE, OMBRA_DEL_GRIFO, PIU_FERVORE, 0),
+    (ROUND_PARI, 0, UNA_PER_ROUND, MARTELLO, EROE, GIORGIO),
+    (ROUND_DISPARI, 0, UNA_PER_ROUND, PECE_BOLLENTE, MENO_PV, 0),
+    (SEMPRE, 0, RIPETIBILE, COLPO_NEMICO, MENO_DIFESA, 0),
 ]
-SCRIPT_MOB, SCRIPT_SPIA, SCRIPT_CORRADO, SCRIPT_VALERIO, SCRIPT_CORRADO_RIFATTO = range(5)
-SCRIPT = [(0, 1), (1, 1), (2, 3), (5, 2), (7, 3)]
-# (statistiche, azioni per turno, immune al taglio, script)
+(SCRIPT_MOB, SCRIPT_SPIA, SCRIPT_CORRADO, SCRIPT_VALERIO, SCRIPT_CORRADO_RIFATTO, SCRIPT_STENDARDO,
+ SCRIPT_MONALDO) = range(7)
+SCRIPT = [(0, 1), (1, 1), (2, 3), (5, 2), (7, 3), (10, 1), (11, 3)]
+TRATTO_INFURIA, TRATTO_SOLO_FUOCO, TRATTO_INSIEME = 1, 2, 4
+# (statistiche, azioni per turno, immune al taglio, script[, tratti])
 NEMICI = [
     ((228, 0, 45, 40, 8, 20, 26, 2, FIAMMA, NESSUNO), 1, False, SCRIPT_MOB),
     ((456, 0, 62, 55, 12, 26, 34, 3, FEDE, FISICO), 1, False, SCRIPT_MOB),
@@ -100,16 +108,27 @@ NEMICI = [
     ((300, 0, 56, 36, 16, 28, 46, 3, FEDE, NESSUNO), 1, False, SCRIPT_SPIA),
     ((2000, 0, 145, 48, 75, 60, 34, 4, FEDE, NESSUNO), 2, False, SCRIPT_VALERIO),
     ((2000, 0, 120, 66, 20, 40, 24, 4, FIAMMA, FISICO), 2, True, SCRIPT_CORRADO_RIFATTO),
+    ((460, 0, 104, 60, 10, 34, 28, 2, FIAMMA, NESSUNO), 1, False, SCRIPT_MOB),
+    ((640, 0, 118, 72, 14, 40, 35, 3, FEDE, FISICO), 1, False, SCRIPT_MOB),
+    ((1300, 0, 122, 66, 20, 48, 40, 3, FEDE, NESSUNO), 1, False, SCRIPT_SPIA, TRATTO_INFURIA),
+    ((1450, 0, 130, 84, 20, 44, 27, 3, FIAMMA, NESSUNO), 1, False, SCRIPT_MOB, TRATTO_INFURIA),
+    ((760, 0, 10, 40, 40, 30, 1, 3, FIAMMA, FISICO), 2, False, SCRIPT_STENDARDO, TRATTO_SOLO_FUOCO),
+    ((3300, 0, 122, 88, 90, 64, 33, 5, FEDE, NESSUNO), 2, False, SCRIPT_MONALDO, TRATTO_INSIEME),
 ]
 NEMICI_MAX = 6
-INCONTRO = [[0, 0, 1], [3, 3, 3], [2], [4, 4], [5, 5], [5], [6, 3, 3], [1, 1], [1, 1], [5, 5], [8]]
+INCONTRO = [[0, 0, 1], [3, 3, 3], [2], [4, 4], [5, 5], [5], [6, 3, 3], [1, 1], [1, 1], [5, 5], [8],
+            [9, 9, 9], [9, 9, 9], [11, 12], [9, 10, 9], [9, 10, 9], [9, 10], [10, 10, 9], [13]]
 # Gli incontri a ondate: la prima e' quella di INCONTRO, le altre in fila (Incontro::seguono). Nell'Atto I nessuno.
-ONDATE = {8: [[7]], 9: [[8]]}
+ONDATE = {8: [[7]], 9: [[8]], 11: [[10, 9], [10, 9]], 12: [[10, 9]], 14: [[10, 10]], 18: [[14]]}
+# Ondata::fervore_percento: (incontro, ondata) che rimette il Fervore a una parte del massimo e fa cadere le cariche.
+FERVORE_DELL_ONDATA = {(18, 1): 50}
 # Lo scontro finto a tre ondate di battaglia_dati.h (INCONTRO_DI_PROVA): fuori da INCONTRO, nel gioco non c'e'.
 INCONTRO_DI_PROVA = [[0], [0, 3, 0], [1, 3]]
 NOMI_INCONTRI = ["Pattuglia perugina", "Imboscata agli Stradoni", "Duello con Corrado", "Il rito della Basilica",
                  "Guerrieri della Roccia", "Guardia della fornace", "L'infiltrato delle Logge",
-                 "Balestrieri di Cagli", "Valerio di Cagli", "I mangani al passo", "Corrado al passo"]
+                 "Balestrieri di Cagli", "Valerio di Cagli", "I mangani al passo", "Corrado al passo",
+                 "La torre di legno", "La torre di legno (breve)", "I Gemelli", "La porta", "La porta (breve)",
+                 "Sentinelle del campo", "La guardia dei carri", "Il Grifo di Sangue"]
 
 (HIT, SHIELD_BREAK, BARRIER_ABSORB, GUARD_REDIRECT, FERVOR_GAIN, BURN_TICK, DEFEAT, BARRIER_UP, GUARD_UP,
  CHARGE, BREAK_SKIP, IMMUNE, FERVOR_SPEND, DEF_UP) = range(14)
@@ -118,8 +137,11 @@ EVENT_KINDS = ["HIT", "SHIELD_BREAK", "BARRIER_ABSORB", "GUARD_REDIRECT", "FERVO
                # i consumabili: li usa solo il giocatore, il pilota mai (il mirror non li gioca)
                "CURA", "PURIFICA",
                # caduti tutti i nemici ne arrivano altri: solo negli incontri a ondate
-               "NUOVA_ONDATA"]
+               "NUOVA_ONDATA",
+               # l'atto III: lo stendardo che toglie Fervore, chi resta solo, le tre Supreme nello stesso round
+               "FERVOR_LOSS", "INFURIATO", "INSIEME"]
 NUOVA_ONDATA = EVENT_KINDS.index("NUOVA_ONDATA")
+FERVOR_LOSS, INFURIATO, INSIEME = range(NUOVA_ONDATA + 1, NUOVA_ONDATA + 4)
 TIPI_DEL_PILOTA = EVENT_KINDS.index("CURA")
 IN_CORSO, VITTORIA, SCONFITTA, PARITA = range(4)
 T_ABILITA, T_CARICA, T_SUPREMA, T_OGGETTO = range(4)
@@ -167,6 +189,7 @@ class Unita:
         self.nemico = nemico
         self.azioni = 1
         self.immune_al_taglio = False
+        self.tratti = 0
         self.difesa_bonus = 0
         self.script = 0
         self.ia_round = 0
@@ -236,7 +259,9 @@ class Battaglia:
             self.eroi.append(u)
         # un incontro per indice, o la lista delle sue ondate
         self.ondate = [INCONTRO[incontro]] + ONDATE.get(incontro, []) if isinstance(incontro, int) else incontro
+        self.incontro = incontro if isinstance(incontro, int) else None
         self.scudi_in_meno = scudi_in_meno
+        self.supreme_round = 0
         self.firma = Firma()
         self.comandi = [None] * EROI
         self.azioni = []
@@ -247,11 +272,12 @@ class Battaglia:
         self.round_ondata = 0
         self.nemici = []
         for n in self.ondate[k]:
-            s, azioni, immune, script = NEMICI[n]
+            s, azioni, immune, script, *tratti = NEMICI[n]
             u = Unita(s, True)
             u.azioni = azioni
             u.immune_al_taglio = immune
             u.script = script
+            u.tratti = tratti[0] if tratti else 0
             u.scudo = u.scudo_max = max(0, u.scudo - self.scudi_in_meno)
             self.nemici.append(u)
 
@@ -341,9 +367,10 @@ class Battaglia:
             return param
         scelto = -1
         for e, eroe in enumerate(self.eroi):
-            if not eroe.vivo():
+            if not eroe.vivo() or (m == PIU_FERVORE and eroe.carica):
                 continue
-            if scelto < 0 or (eroe.pv < self.eroi[scelto].pv if m == MENO_PV
+            if scelto < 0 or (eroe.fervore > self.eroi[scelto].fervore if m == PIU_FERVORE
+                              else eroe.pv < self.eroi[scelto].pv if m == MENO_PV
                               else eroe.difesa_effettiva() < self.eroi[scelto].difesa_effettiva()):
                 scelto = e
         return scelto
@@ -448,11 +475,22 @@ class Battaglia:
             attore.guardia = DURATA_GUARDIA + boost
             self.emetti(GUARD_UP, False, slot, False, slot, attore.guardia, attore.pv)
             return
+        if ab[2] == TOGLIE_FERVORE:
+            eroe = self.eroi[b]
+            if eroe.vivo() and not eroe.carica:
+                tolto = min(FERVORE_TOLTO, eroe.fervore)
+                eroe.fervore -= tolto
+                self.emetti(FERVOR_LOSS, True, slot, False, b, tolto, eroe.fervore)
+            return
         lato_nemico = not an
         if boost == BOOST_SUPREMA:
             for i in range(len(self.lato(lato_nemico))):
                 if self.unita(lato_nemico, i).vivo():
                     self.colpo(azione, ab, boost, i)
+            if lato_nemico:
+                self.supreme_round += 1
+                if self.supreme_round == EROI:
+                    self.insieme(slot)
             return
         if b < 0 or not self.unita(lato_nemico, b).vivo():
             b = self.primo_vivo(lato_nemico)
@@ -462,6 +500,37 @@ class Battaglia:
             if not self.unita(lato_nemico, b).vivo():
                 break
             self.colpo(azione, ab, boost, b)
+
+    def insieme(self, eroe):
+        """Le tre Supreme nello stesso round: chi ha TRATTO_INSIEME perde una parte dei PV massimi."""
+        for n, u in enumerate(self.nemici):
+            if u.vivo() and u.tratti & TRATTO_INSIEME:
+                danno = idiv(u.pv_max * INSIEME_PERCENTO, 100)
+                u.pv = u.pv - danno if u.pv > danno else 0
+                self.emetti(INSIEME, False, eroe, True, n, danno, u.pv)
+                if not u.vivo():
+                    self.emetti(DEFEAT, False, eroe, True, n, 0, 0)
+
+    def chi_resta_solo(self):
+        vivi = [n for n, u in enumerate(self.nemici) if u.vivo()]
+        if len(vivi) == 1 and self.nemici[vivi[0]].tratti & TRATTO_INFURIA:
+            u = self.nemici[vivi[0]]
+            u.tratti &= ~TRATTO_INFURIA
+            u.azioni += 1
+            u.difesa_bonus = INFURIATO_DIFESA
+            self.emetti(INFURIATO, True, vivi[0], True, vivi[0], INFURIATO_DIFESA, u.pv)
+
+    def fervore_dell_ondata(self):
+        percento = FERVORE_DELL_ONDATA.get((self.incontro, self.ondata))
+        if percento is None:
+            return
+        for e, u in enumerate(self.eroi):
+            if u.vivo():
+                prima, u.carica = u.fervore, False
+                u.fervore = idiv(u.fervore_max * percento, 100)
+                if u.fervore != prima:
+                    self.emetti(FERVOR_GAIN if u.fervore > prima else FERVOR_SPEND, False, e, False, e,
+                                abs(u.fervore - prima), u.fervore)
 
     def usa_oggetto(self, slot, oggetto, b):
         """Battaglia::usa_oggetto: sul bersaglio vivo, o sul piu' ferito (il mirror non ha il digiuno)."""
@@ -492,6 +561,9 @@ class Battaglia:
             return
         elemento, _, effetto = ab[0], ab[1], ab[2]
         if b.immune_al_taglio and elemento == FISICO and b.ustione_cariche == 0 and boost != BOOST_SUPREMA:
+            self.emetti(IMMUNE, an, a_slot, lato_nemico, slot, 0, b.pv)
+            return
+        if b.tratti & TRATTO_SOLO_FUOCO and elemento != FIAMMA:
             self.emetti(IMMUNE, an, a_slot, lato_nemico, slot, 0, b.pv)
             return
         if elemento == b.debolezza and b.scudo > 0:
@@ -552,6 +624,7 @@ class Battaglia:
         while True:
             self.firma.round += 1
             self.round_ondata += 1
+            self.supreme_round = 0
             self.pilota()
             self.prepara_coda()
             for azione in self.azioni:
@@ -562,10 +635,12 @@ class Battaglia:
                 self.fine_round(u, True, n)
             for e, u in enumerate(self.eroi):
                 self.fine_round(u, False, e)
+            self.chi_resta_solo()
             ultima = len(self.ondate) - 1
             if self.ondata < ultima and self.tutti_morti(True) and not self.tutti_morti(False):
                 self.schiera(self.ondata + 1)
                 self.emetti(NUOVA_ONDATA, True, 0, True, 0, self.ondata, len(self.nemici))
+                self.fervore_dell_ondata()
             if self.tutti_morti(True) and self.ondata == ultima:
                 self.firma.esito = VITTORIA
             elif self.tutti_morti(False):

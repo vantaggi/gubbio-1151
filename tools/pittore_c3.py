@@ -26,7 +26,8 @@ SUOLO = 100
 
 # il nome nel cartiglio: quello del copione (PARLANTI di tools/genera_storia.py)
 NOMI = {"ubaldo": "Ubaldo", "giorgio": "Giorgio", "antonio": "Antonio", "corrado": "Corrado di Spoleto",
-        "valerio": "Valerio di Cagli", "rinaldo": "Rinaldo di Valmarcola"}
+        "valerio": "Valerio di Cagli", "rinaldo": "Rinaldo di Valmarcola",
+        "gemelli": "Berardo e Berardino"}
 
 
 def bagliore(t):
@@ -186,7 +187,7 @@ def sfondo_luce(chi):
 
 
 # Giorgio con la spada levata, Antonio con la fiamma in mano e il maialino ai piedi, Ubaldo col pastorale
-GESTO = {"ubaldo": {}, "giorgio": {"spada_levata": True}, "antonio": {"fiamma": True}, "valerio": {}, "rinaldo": {}}
+GESTO = {"ubaldo": {}, "giorgio": {"spada_levata": True}, "antonio": {"fiamma": True}, "valerio": {}, "rinaldo": {}, "gemelli": {}}
 
 
 def maialino(t, x0, y0, indici):
@@ -257,8 +258,9 @@ def luce(chi):
 
 PITTORI = {"ritratto_ubaldo": ritratto_ubaldo, "ritratto_giorgio": ritratto_giorgio,
            "ritratto_antonio": ritratto_antonio, "ritratto_corrado": ritratto_corrado,
-           "ritratto_valerio": ritratto_valerio, "ritratto_rinaldo": ritratto_rinaldo}
-for _chi in ("ubaldo", "giorgio", "antonio", "valerio", "rinaldo"):
+           "ritratto_valerio": ritratto_valerio, "ritratto_rinaldo": ritratto_rinaldo,
+           "ritratto_gemelli": lambda momento: (ritratto("gemelli"), PALETTE_RITRATTO, False)}
+for _chi in ("ubaldo", "giorgio", "antonio", "valerio", "rinaldo", "gemelli"):
     PITTORI.update(luce(_chi))
 
 

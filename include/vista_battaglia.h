@@ -125,6 +125,18 @@ public:
             m = { Gesto::CADUTA, -1, bersaglio, 0 };
             break;
 
+        // il Fervore portato via (atto III): il gesto e' un colpo, ma scende la barra gialla e non i PV
+        case EventKind::FERVOR_LOSS:
+            _fervore[e.bersaglio] = e.pv_dopo;
+            m = { Gesto::COLPO, attore, bersaglio, e.quantita };
+            break;
+
+        // le tre Supreme insieme: un colpo solo in piu', di chi ha scatenato l'ultima
+        case EventKind::INSIEME:
+            _pv[bersaglio] = e.pv_dopo;
+            m = { Gesto::COLPO, attore, bersaglio, e.quantita };
+            break;
+
         case EventKind::IMMUNE:
             m = { Gesto::IMMUNE, attore, bersaglio, 0 };
             break;
@@ -143,6 +155,7 @@ public:
         case EventKind::CHARGE:
         case EventKind::DEF_UP:
         case EventKind::BREAK_SKIP:
+        case EventKind::INFURIATO:
             m = { Gesto::POTERE, attore, bersaglio, 0 };
             break;
 
