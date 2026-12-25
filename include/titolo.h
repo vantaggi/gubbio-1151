@@ -42,7 +42,8 @@ void prova_salvataggio();
 // Piazza Grande, il secondo all'ingresso del Condotto prima del duello con Corrado. Poi si va al titolo.
 void prepara_slot_di_prova();
 
-// GUBBIO_INIZIO_ATTO_II: con i due slot vuoti mette nel primo una partita con l'Atto I finito, da «Continua». Nelle
+// GUBBIO_INIZIO_ATTO_II: con i due slot vuoti mette nel primo una partita con l'Atto I finito, da «Continua», e con
+// GUBBIO_ATTO_III nel secondo una con l'Atto II finito. Nelle
 // ROM di assaggio: l'emulatore cerca il salvataggio col nome della ROM, e quello della versione 1 ha un altro nome.
 void prepara_l_atto_II();
 
