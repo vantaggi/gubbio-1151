@@ -177,7 +177,16 @@ Regia: Berardo zoppica. Berardino gli passa un braccio sotto la spalla senza gua
 - BERARDINO: Di un Pater Noster. Vieni, appoggiati.
 - BERARDO: E il cavallo di papà?
 - BERARDINO: È morto da vent'anni, Berardo. Andiamo a casa.
+
+Se `GIUSTIZIA_OFFERTA`:
+
+- FEBO: Scappano! Batto la carica, cavaliere? Se usciamo adesso li prendiamo tutti e due!
+
+Altrimenti:
+
 - CIACCIO: Scappano! Cavaliere, i cancelli! Se usciamo adesso li prendiamo tutti e due!
+
+Poi, per tutti:
 
 Regia: Giorgio ha già la mano sull'argano. Guarda i due che si allontanano. Toglie la mano.
 
@@ -618,13 +627,21 @@ Se `GIUDIZIO_PROMESSO`:
 - RINALDO: Perché tu?
 - CIACCIO: Perché voglio vedere che faccia hai quando mangi.
 
-Se `ESULE_PRIGIONIERO`:
+Se `ESULE_PRIGIONIERO` e `PORTE_APERTE`:
 
 - MEO: Cecco! Cecco! Mi ridai la cella? Voglio farla vedere a mia madre!
 
-Altrimenti:
+Se `ESULE_PRIGIONIERO` e `GIUDIZIO_PROMESSO`:
+
+- MEO: Cecco! Cecco! La cella tienimela così! Dopodomani entro e la mostro a mia madre!
+
+Se `ESULE_LIBERATO` e `PORTE_APERTE`:
 
 - MEO: Monsignore! Sono io, quello della gola! Ho portato mia madre a vedere la città.
+
+Se `ESULE_LIBERATO` e `GIUDIZIO_PROMESSO`:
+
+- MEO: Monsignore! Sono io, quello della gola! Dopodomani mia madre rivede la città. Non dorme più.
 
 Se `ILARIO_AL_VESCOVO`:
 
