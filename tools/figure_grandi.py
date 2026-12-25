@@ -271,4 +271,37 @@ def valerio(k):
     return f
 
 
-FIGURE = {"ubaldo": ubaldo, "giorgio": giorgio, "antonio": antonio, "valerio": valerio}
+def testa_rinaldo(f, t):
+    t.viso(("capelli", 0))
+    t.parte("barba", "capelli", [(-1.6, 1.2), (0.4, 2.4), (3.2, 2), (3.6, 3), (3.4, 4.6), (1, 4.6), (-1.2, 3)])
+    t.orecchio()
+    # i capelli lunghi fino al collo, grigi, tirati indietro: a capo scoperto
+    t.parte("capelli", "capelli", [(-3.4, 4.6), (-4.8, 1), (-4.6, -3), (-2.4, -5.6), (1.6, -5.8), (4, -3.8), (3.4, -2.6),
+                                   (-0.6, -2.8), (-1.8, 0), (-2, 3.8)])
+
+
+def rinaldo(k):
+    """Rinaldo di Valmarcola, il capo degli esuli: il mantello buono ma vecchio, con la torre ricamata, le mani aperte
+    e vuote davanti a se'. Nessun'arma."""
+    MANTO = M("manto", ("cotto e coppi", 0), ("cotto e coppi", 1), ("cotto e coppi", 2))
+    VESTE = M("veste", ("legno e cuoio", 0), ("legno e cuoio", 1), ("legno e cuoio", 2))
+    CAPELLI = M("capelli", ("neutri", 1), ("neutri", 2), ("neutri", 3))
+    pal, ind, sing = palette_di([PELLE, MANTO, VESTE, CAPELLI], [OCCHIO, ("torre", ("oro e bronzo", 2))])
+    f = Figura(LATO, pal, ind, sing, k)
+    f.parte_nuova("manto_dietro", "manto").poligono([(8.6, 14.6), (17, 14.6), (18, 22), (18.4, PIEDI), (5.2, PIEDI), (6.6, 22)])
+    f.parte_nuova("veste", "veste").poligono([(12.8, 15), (17, 15), (17.6, 22), (18, PIEDI - 0.6), (12.4, PIEDI - 0.6), (12.4, 22)])
+    f.parte_nuova("manto", "manto").poligono([(8.4, 14.8), (14, 14.6), (13.6, 22), (13.8, PIEDI), (4.8, PIEDI), (6.2, 22)])
+    testa_rinaldo(f, Testa(f, 14, 10.6))
+    # le due braccia avanti, i palmi aperti in alto
+    braccio(f, "veste", (15.4, 17), (18.6, 19.6), (23.4, 17.2))
+    braccio(f, "manto", (13.4, 17.6), (16.4, 21.6), (21.6, 21))
+    # la torre sul mantello: il fusto, i tre merli, la porta
+    for y in range(int(18 * k), int(22 * k)):
+        tratto(f, 8.4, y / k, 10.8, y / k, 1, "torre", "manto")
+    for x in (8.2, 9.4, 10.6):
+        tratto(f, x, 17.2, x, 18, max(1, k - 1), "torre", "manto")
+    tratto(f, 9.6, 20.6, 9.6, 22, 1, ("manto", 0), "manto")
+    return f
+
+
+FIGURE = {"ubaldo": ubaldo, "giorgio": giorgio, "antonio": antonio, "valerio": valerio, "rinaldo": rinaldo}

@@ -1,0 +1,9 @@
+# C12S Il secondo vetro (atto II, A2-13), come C4 per l'atto I: il canonico e' solo (ILARIO_AI_CONSOLI). Quale delle
+# due si recita lo decide storia::regia_della_scena().
+cutscene C12S | Il secondo vetro
+inquadratura 7 | cielo:alba monte:alba gubbio:alba | 8
+narratore R_A2_13_00
+inquadratura 8 | vetrata_due_solo | 0
+narratore R_A2_13_01
+inquadratura 5 | vetrata_due_solo | 0
+narratore R_A2_13_02

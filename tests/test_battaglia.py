@@ -54,7 +54,7 @@ def errori_tabelle(testo):
     """Le differenze fra le tabelle di battaglia_dati.h e quelle del mirror."""
     err = []
     effetti = {"NESSUNO": B.NESSUN_EFFETTO, "USTIONE": B.USTIONE, "MURO_DELLA_FEDE": B.MURO, "BASTIONE": B.BASTIONE,
-                "DIFESA_SU": B.DIFESA_SU}
+                "DIFESA_SU": B.DIFESA_SU, "RIPARO": B.RIPARO}
     abilita = [[effetti[t.split("::")[1]] if t.startswith("Effetto::") else valore(t) for t in r]
                for r in righe_tabella(testo, "ABILITA")]
     for i, (c, m) in enumerate(zip(abilita, B.ABILITA)):
@@ -65,7 +65,7 @@ def errori_tabelle(testo):
         err.append(f"STATISTICHE_EROI: C++ {eroi}, mirror {B.STATISTICHE_EROI}")
     nemici = []
     script = {"SCRIPT_MOB": B.SCRIPT_MOB, "SCRIPT_SPIA": B.SCRIPT_SPIA, "SCRIPT_CORRADO": B.SCRIPT_CORRADO,
-              "SCRIPT_VALERIO": B.SCRIPT_VALERIO}
+              "SCRIPT_VALERIO": B.SCRIPT_VALERIO, "SCRIPT_CORRADO_RIFATTO": B.SCRIPT_CORRADO_RIFATTO}
     for r in righe_tabella(testo, "NEMICI"):
         v = [script[t] if t in script else valore(t) for t in r]
         nemici.append((tuple(v[:10]), v[10], v[11], v[12]))
@@ -130,15 +130,18 @@ class FirmeEMirror(unittest.TestCase):
         with open(B.USCITA, encoding="utf-8") as f:
             self.assertEqual(f.read(), B.header(FIRME), "eseguire python tools/battaglia_mirror.py")
 
-    def test_novecento_battaglie_confrontate(self):
-        """9 incontri (Pattuglia Perugina, Imboscata agli Stradoni, Duello con Corrado, il rito della
+    def test_millecento_battaglie_confrontate(self):
+        """11 incontri (Pattuglia Perugina, Imboscata agli Stradoni, Duello con Corrado, il rito della
         Basilica con gli Spettri del Dubbio; da F10 i Guerrieri della Roccia di B-03, la guardia della fornace e
-        l'infiltrato delle Logge; dell'atto II i balestrieri di Cagli e Valerio) x 50 semi x 2 piloti."""
-        self.assertEqual(len(B.INCONTRO), 9)
-        self.assertEqual(len(FIRME), 9 * 50 * 2)
-        self.assertEqual(len({f.hash for f in FIRME.values()}), 900 - 50, "ogni seme da' una battaglia diversa")
+        l'infiltrato delle Logge; dell'atto II i balestrieri di Cagli,
+        Valerio e i due modi di trovare Corrado al passo) x 50 semi x 2 piloti."""
+        self.assertEqual(len(B.INCONTRO), 11)
+        self.assertEqual(len(FIRME), 11 * 50 * 2)
+        self.assertEqual(len({f.hash for f in FIRME.values()}), 1100 - 50 - 50, "ogni seme da' una battaglia diversa")
         # le 50 uguali: il pilota debole cade alla prima ondata di Valerio, che e' lo scontro coi balestrieri di Cagli
         self.assertTrue(all(FIRME[(7, s, True)].hash == FIRME[(8, s, True)].hash for s in B.SEMI))
+        # e le altre 50: al passo cade alla prima ondata, che e' lo scontro coi Guerrieri della Roccia
+        self.assertTrue(all(FIRME[(4, s, True)].hash == FIRME[(9, s, True)].hash for s in B.SEMI))
 
     def test_le_quattrocento_di_prima_non_cambiano(self):
         """Le firme dei quattro incontri di prima di F10 sono le stesse: le prime 400 righe di ATTESE, come
@@ -288,7 +291,7 @@ class LogDelGba(unittest.TestCase):
 class DecisioniDelPiano(unittest.TestCase):
 
     def test_boss_due_azioni_comuni_una(self):
-        self.assertEqual([n[1] for n in B.NEMICI], [1, 1, 2, 1, 1, 1, 1, 2])
+        self.assertEqual([n[1] for n in B.NEMICI], [1, 1, 2, 1, 1, 1, 1, 2, 2])
         self.assertIn("{ 1680, 0, 101, 60, 20, 30, 22, 4, Elemento::FIAMMA, Elemento::FISICO }, 2, true", DATI)
 
     def test_shield_break_annulla_entrambe(self):

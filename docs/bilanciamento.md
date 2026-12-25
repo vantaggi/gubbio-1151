@@ -83,6 +83,18 @@ Il primo capo dell'atto II arriva dopo una prima ondata di due balestrieri (`INC
 
 E' piu' lungo di Corrado (le ondate) ma un po' piu' facile per chi usa le mosse finali. Le firme: 200 battaglie in piu' (900 in tutto), le 700 di prima non cambiano. Obiettivi in `tests/test_bilanciamento.py`, classe `AttoSecondo`.
 
+## Il secondo scontro con Corrado (25 dic 2026, atto II)
+Due ondate (`INCONTRO_PASSO`), o la seconda sola (`INCONTRO_PASSO_CORRADO`) per una scelta fatta nell'atto I. La mossa nuova è lo **Scudo Alto**: un round sì e uno no il nemico si ripara per primo e, finché è al riparo, il fuoco non lo accende; i danni passano lo stesso. Così l'ustione, che nell'atto I si teneva accesa sempre, va messa nel round giusto. Il nome della mossa e la nota compaiono nel pannello prima che agisca.
+
+| Scontro | livello | forte | medio | curioso | solo Attacco |
+| :-- | --: | :-- | :-- | :-- | :-- |
+| due ondate | 7 | 100%, 10 round | 80%, 13 | 79%, 11 | 0% |
+| due ondate | 8 | 100%, 10 | 90%, 13 | 92%, 11 | 0% |
+| seconda sola | 7 | 100%, 5 | 88%, 9 | 91%, 6 | 0% |
+| seconda sola | 8 | 100%, 4 | 90%, 9 | 90%, 6 | 0% |
+
+Chi perde sceglie «Riprova lo scontro», come nel duello dell'atto I. Le firme sono 1100 (200 in più); le prime 900 non cambiano. Lo scudo in meno di Corrado (il consiglio di Rufino o la quest del ferro) vale solo nell'atto I: la corazza qui è rifatta.
+
 ## Risultati (200 semi)
 
 | Scontro | forte | medio | debole |

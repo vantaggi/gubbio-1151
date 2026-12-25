@@ -1,0 +1,6 @@
+# C11 Il primo sasso (atto II, A2-12): la piana di giorno, un mangano solo davanti alle mura; poi il sasso arriva.
+# Muta dopo la prima riga: quello che e' successo lo grida Nello subito dopo.
+cutscene C11 | Il primo sasso
+inquadratura 5 | cielo:giorno gubbio:giorno campo:giorno c11_mangano | 0
+narratore R_C11_00
+inquadratura 3 | cielo:giorno gubbio:giorno c11_sasso c11_polvere | 0 | colpo cade

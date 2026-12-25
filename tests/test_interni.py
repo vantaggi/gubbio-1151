@@ -31,7 +31,7 @@ def area_preparata(aid, mondo, src=None):
 class AreeScritteDalPittore(unittest.TestCase):
 
     def test_sei_interni_e_due_grotte(self):
-        self.assertEqual(len(PI.INTERNI), 6 + 2)
+        self.assertEqual(len(PI.INTERNI), 6 + 2 + 1)          # le stanze, le grotte, il passo
         self.assertEqual(sorted(PI.STANZA_DELL_AREA), sorted(v[0] for v in PI.INTERNI.values()))
 
     def test_ogni_area_coincide_col_pittore(self):
@@ -51,8 +51,8 @@ class AreeScritteDalPittore(unittest.TestCase):
                     for dy in (0, 1):
                         for dx in (0, 1):
                             c = g[ty + dy][tx + dx]
-                            if nome == "grotte_eremiti" and c == "E":
-                                continue            # la bocca della grotta grande, nel muro di fondo
+                            if nome in ("grotte_eremiti", "grotta_pece") and c == "E":
+                                continue            # la bocca della grotta grande o del passo, nel muro di fondo
                             self.assertEqual(c, atteso, (nome, cx, cy))
 
     def test_negativa_un_arredo_in_piu_cambia_la_griglia(self):
@@ -192,7 +192,7 @@ class FondaleNeiBanchi(unittest.TestCase):
     def test_budget_dei_tile(self):
         for aid, a in self.aree.items():
             # le grotte non hanno la variante di notte da tenere accanto: il tetto e' piu' alto (un BG ne tiene 1024)
-            self.assertLessEqual(len(a["tile"]), 600 if aid == "grotta_pece" else 400, aid)
+            self.assertLessEqual(len(a["tile"]), 600 if aid in ("grotta_pece", "passo_scheggia") else 400, aid)
 
     def test_compromessi_pochi_e_vicini(self):
         """Nota alla regola C1: dove nessun banco ha tutti i colori di un tile, il pittore mette un tono della

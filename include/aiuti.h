@@ -509,11 +509,12 @@ inline constexpr int ALTEZZA_CARTELLO = 0;
 // --- La sconfitta --------------------------------------------------------------------------------------------
 
 // La scena k chiede «Riprova lo scontro / Carica / Titolo» quando la sua battaglia si perde: il duello con
-// Corrado (B-04), da cui non si fugge (l'incontro chiude l'uscita del Condotto). Le altre sconfitte riportano
+// Corrado (B-04), da cui non si fugge (l'incontro chiude l'uscita del Condotto), e quello al passo (A2-10), dove si
+// arriva col carro. Le altre sconfitte riportano
 // indietro come prima.
 [[nodiscard]] constexpr bool riprova_dopo_la_sconfitta(int k)
 {
-    return k >= 0 && k < SCENE && incontro_della_scena(k) != 0;
+    return k >= 0 && k < SCENE && (incontro_della_scena(k) != 0 || SCENA[k].battaglia == battaglia::INCONTRO_PASSO);
 }
 
 // Cosa dire dopo una sconfitta che riporta indietro.

@@ -48,6 +48,10 @@ def giro(scene):
             ordine.append(c)
             avanti = True
             break
+        # storia::risposta_di_un_npc: ferma la storia, si risponde a Ilario (A2-07: chi e' stato lo chiede lui)
+        if not avanti and "A2-07" in fatte and "ILARIO_ACCUSATO" not in accese:
+            accese.add("ILARIO_ACCUSATO")
+            avanti = True
     return ordine, accese
 
 
@@ -212,9 +216,9 @@ class Tabelle(unittest.TestCase):
 
     def test_le_scene_del_copione(self):
         self.assertEqual(len(ATTO_I), 20)
-        self.assertEqual(len(SCENE), 20 + 7)              # l'assaggio dell'Atto II, da A2-01 a A2-05
+        self.assertEqual(len(SCENE), 20 + 17)             # l'Atto II, da A2-01 a A2-13
         self.assertEqual(sum(len(s["battute"]) for s in ATTO_I), 239)       # 21 dic 2026: revisione della storia, +5
-        self.assertEqual(len(NPC), 14 + 26 + 25 + 1)            # NPC d'ambiente (con Fra' Matteo), amici (con Milia e Michelino), mestieri (VIVA, INTC), il Vecchio eremita (atto II)
+        self.assertEqual(len(NPC), 14 + 26 + 25 + 1 + 2)        # NPC d'ambiente (con Fra' Matteo), amici (con Milia e Michelino), mestieri (VIVA, INTC), il Vecchio eremita e altri due canonici (atto II)
 
     def test_ogni_bandiera_scritta_e_letta(self):
         """Letta da una scena, dal gioco (LETTE_DAL_GIOCO, ognuna col suo punto nel codice) o in elenco
@@ -261,7 +265,7 @@ class Tabelle(unittest.TestCase):
         ordine, accese = giro(SCENE)
         self.assertEqual(sorted(ordine), sorted(s["codice"] for s in SCENE))
         self.assertEqual(ordine[0], "P-00")
-        self.assertEqual(ordine[-1], "A2-05")
+        self.assertEqual(ordine[-1], "A2-13")
         self.assertEqual(ordine[len(ATTO_I) - 1], "E-02")
         self.assertIn("CRONACA_V1_FINITA", accese)
 

@@ -15,6 +15,7 @@ Bozza del 1 novembre 2026, per la fase F6 del [piano di ripartenza](https://clau
 | [04_quest.md](04_quest.md) | Le 3 quest scelte: il Ferro (San Martino), le Erbe (Sant'Andrea), la Rosa (San Pietro) | 74 |
 | [05_npc_amici.md](05_npc_amici.md) | Gli amici di Cioti e le loro famiglie, e i fratelli Milia e Michelino, come NPC del 1151, per area e fase | 90 |
 | [06_npc_mestieri.md](06_npc_mestieri.md) | I mestieri di contorno della città (pezzo VIVA), senza nome proprio e senza bandiere | 74 |
+| [07_atto_II.md](07_atto_II.md) | L'Atto II intero, da A2-01 a A2-13 (nella versione definitiva, non nella v1) | 317 |
 | [verifica_copione.py](verifica_copione.py) | Controllo di caratteri e righe | |
 | [v1/](v1/) | Copia del copione v1 (297 battute), prima della storia v2 | |
 

@@ -15,11 +15,14 @@ PARLANTE_CAMPANARO        | HUD     | Campanaro
 PARLANTE_CANONICO         | HUD     | Canonico
 PARLANTE_CARBONAIO        | HUD     | Carbonaio
 PARLANTE_CARPENTIERE      | HUD     | Carpentiere
+PARLANTE_CARRETTIERE      | HUD     | Carrettiere
 PARLANTE_CECCO            | HUD     | Cecco il Balestriere
 PARLANTE_CIACCIO          | HUD     | Ciaccio
 PARLANTE_CIOTTO           | HUD     | Ciotto
 PARLANTE_CONCIATORE       | HUD     | Conciatore
 PARLANTE_CORRADO          | HUD     | Corrado di Spoleto
+PARLANTE_DON_MARINO       | HUD     | Don Marino
+PARLANTE_DON_UBERTINO     | HUD     | Don Ubertino
 PARLANTE_EREMITA          | HUD     | Eremita
 PARLANTE_FABBRO           | HUD     | Fabbro
 PARLANTE_FANTE            | HUD     | Fante di Perugia
@@ -43,6 +46,7 @@ PARLANTE_GIULIANA         | HUD     | Giuliana
 PARLANTE_GUARDIA          | HUD     | Guardia della sala
 PARLANTE_GUERRIERO        | HUD     | Guerriero di Spoleto
 PARLANTE_GUIDO            | HUD     | Console Guido
+PARLANTE_ILARIO           | HUD     | Ilario
 PARLANTE_INFILTRATO       | HUD     | Infiltrato
 PARLANTE_LANAIOLO         | HUD     | Lanaiolo
 PARLANTE_LAURETTA         | HUD     | Lauretta
@@ -71,6 +75,7 @@ PARLANTE_RANIERO          | HUD     | Mastro Raniero
 PARLANTE_RENZO            | HUD     | Renzo
 PARLANTE_RICCIARDO        | HUD     | Ricciardo
 PARLANTE_RICOVERATO       | HUD     | Ricoverato
+PARLANTE_RINALDO          | HUD     | Rinaldo di Valmarcola
 PARLANTE_RUFINO           | HUD     | Mastro Rufino
 PARLANTE_SENTINELLA       | HUD     | Sentinella
 PARLANTE_SPETTRO          | HUD     | Spettro del Dubbio
@@ -113,6 +118,16 @@ SCENA_A2_03               | DIALOGO | Ciaccio sulle mura
 SCENA_A2_04               | DIALOGO | L'argilla nera
 SCENA_A2_04B              | DIALOGO | La reggia di Antonio
 SCENA_A2_05               | DIALOGO | I conti dello speziale
+SCENA_A2_06               | DIALOGO | L'uomo sul sasso
+SCENA_A2_07               | DIALOGO | Il registro raschiato
+SCENA_A2_07B              | DIALOGO | Il disegno torna a casa
+SCENA_A2_08               | DIALOGO | Sette case
+SCENA_A2_09               | DIALOGO | Il carro di Rufino
+SCENA_A2_10               | DIALOGO | I mangani
+SCENA_A2_10B              | DIALOGO | Dieci archi
+SCENA_A2_11               | DIALOGO | La lettera di Guido
+SCENA_A2_12               | DIALOGO | Il primo sasso
+SCENA_A2_13               | DIALOGO | Il secondo vetro
 C_P_01_00                 | DIALOGO | Sul Monte Ingino c'è una vetrata che racconta una guerra.
 R_P_01_00                 | NARRATORE | Sul Monte Ingino c'è una vetrata che racconta una guerra.
 C_P_01_01                 | DIALOGO | Chi la guarda oggi vede soldati in rotta, stendardi spezzati e un vescovo con le braccia aperte.
@@ -512,17 +527,206 @@ C_A2_05_18                | DIALOGO | Che la pece è finita. Cagli torna a casa.
 C_A2_05_19                | DIALOGO | Lo lasci andare così, vescovo?
 C_A2_05_20                | DIALOGO | Undici città, Antonio. Se vanno via una per volta, a me sta bene.
 C_A2_05_21                | DIALOGO | La pece è bruciata: il fosso tornerà chiaro.
-C_A2_05_22                | DIALOGO | Torna in città prima dell'alba.
-NPC_00_00                 | DIALOGO | Cagli ha levato le tende, monsignore. Le ho contate due volte: restano dieci stendardi.
-NPC_00_01                 | DIALOGO | Ho messo due guardie al granaio. Non per i ladri, monsignore: per i topi.
-NPC_00_02                 | DIALOGO | Gubbio ha risposto, monsignore. Adesso torno ai conti del grano: ci serviranno tutti.
-NPC_00_03                 | DIALOGO | Non ho dormito, monsignore. Ho contato i fuochi nella piana. Sono di più.
-NPC_00_04                 | DIALOGO | Con quelli del borgo sono settanta bocche in più. Ho rifatto i conti del grano tre volte.
-NPC_00_05                 | DIALOGO | L'alba sta per sorgere, monsignore. Andiamo incontro all'araldo?
-NPC_00_06_A               | SCELTA  | Sì, è ora
-NPC_00_06_B               | SCELTA  | Non ancora
-NPC_00_07                 | DIALOGO | Allora andiamo. Il popolo vi aspetta già in piazza.
-NPC_00_08                 | DIALOGO | La città tace, come avete chiesto. Non l'avevo mai sentita così silenziosa.
+C_A2_05_22                | DIALOGO | Scendi per la gola e torna in città prima di giorno.
+C_A2_06_00                | DIALOGO | Fermo là! Chi sei?
+C_A2_06_01                | DIALOGO | Uno che aspetta. La spada l'ho lasciata dietro quel sasso, cavaliere. Va' pure a contarla.
+C_A2_06_02                | DIALOGO | Vescovo... guarda la torre che ha sul mantello.
+C_A2_06_03                | DIALOGO | Rinaldo di Valmarcola. Sei invecchiato.
+C_A2_06_04                | DIALOGO | Undici anni fuori di casa contano doppio, vescovo.
+C_A2_06_05                | DIALOGO | Hai offerto giustizia ai miei, davanti a Perugia. Ti ho creduto per metà.
+C_A2_06_06                | DIALOGO | E l'altra metà?
+C_A2_06_07                | DIALOGO | L'altra metà sono venuto a guardarla in faccia.
+C_A2_06_08                | DIALOGO | Il ragazzo mi ha portato le tue parole. Volevi parlarmi. Eccomi.
+C_A2_06_09                | DIALOGO | Avete preso un ragazzo dei miei. Lo rivoglio, e ho con che pagarlo.
+C_A2_06_10                | DIALOGO | Messer Rinaldo! Mi hanno chiesto come mi chiamo.
+C_A2_06_11                | DIALOGO | Era ora che a Gubbio qualcuno lo chiedesse.
+C_A2_06_12                | DIALOGO | Il disegno del condotto è uscito dalle nostre mura. Dico «nostre», sì: non ho ancora smesso.
+C_A2_06_13                | DIALOGO | Chi te l'ha dato?
+C_A2_06_14                | DIALOGO | Mio fratello.
+C_A2_06_15                | DIALOGO | Un Valmarcola, in città? Ma vi cacciarono tutti!
+C_A2_06_16                | DIALOGO | Tutti tranne uno. Porta la tonsura, e quando entrò in capitolo cambiò nome.
+C_A2_06_17                | DIALOGO | Un canonico. Uno dei miei.
+C_A2_06_18                | DIALOGO | Voleva farci tornare senza battaglia. Corrado e Monaldo vogliono la porta, e dietro la porta il sacco.
+C_A2_06_19                | DIALOGO | Io una città dopo il sacco l'ho vista. Non era più di nessuno, nemmeno di chi l'aveva presa.
+C_A2_06_20                | DIALOGO | E il nome di tuo fratello?
+C_A2_06_21                | DIALOGO | Quello cercatelo voi. È già tanto che ve lo mandi a cercare io.
+C_A2_06_22                | DIALOGO | Non chiedo perdono per me. Chiedo che mio fratello non lo appendano i consoli.
+C_A2_06_23                | DIALOGO | E questa è per la metà che ti credo: stanotte Corrado porta i mangani su per il passo.
+C_A2_06_24                | DIALOGO | Corrado? L'abbiamo visto cadere nel fosso!
+C_A2_06_25                | DIALOGO | L'ha visto anche lui. Non gli è piaciuto.
+C_A2_06_26                | DIALOGO | Meo, va' con lui. Non è uno scambio: è casa tua, per adesso.
+C_A2_06_27                | DIALOGO | La gola la conosco, monsignore. Se vi serve una guida, fischiate.
+C_A2_06_28                | DIALOGO | Padre, è il capo degli esuli, ed è senza spada. Prendiamolo!
+C_A2_06_29                | DIALOGO | È senza spada, ragazzo. È proprio per questo che non si prende.
+C_A2_06_30                | DIALOGO | È venuto a mani vuote, e a mani vuote torna. Va', Rinaldo.
+C_A2_06_31                | DIALOGO | Come finirà non te lo prometto. Ti prometto che prima qualcuno lo ascolterà.
+C_A2_06_32                | DIALOGO | A me, undici anni fa, non lo promise nessuno.
+C_A2_06_33                | DIALOGO | Il registro dei canonici lo tiene Milia. Si comincia da lì.
+C_A2_06_34                | DIALOGO | Cerca Milia davanti al Duomo: tiene il registro dei canonici.
+C_A2_07_00                | DIALOGO | Il registro del capitolo? Eccolo. È la pagina più brutta che ho, monsignore.
+C_A2_07_01                | DIALOGO | Qui il cognome è raschiato col coltello, e qui pure. Due canonici hanno cambiato nome.
+C_A2_07_02                | DIALOGO | Era permesso. Qualcuno ricomincia anche così.
+C_A2_07_03                | DIALOGO | Due? E come si capisce qual è il nostro?
+C_A2_07_04                | DIALOGO | Dai piedi, ragazzo. Chi scende nella gola torna con l'argilla nera. Guarda i miei.
+C_A2_07_05                | DIALOGO | Gabrione l'altra notte ne ha ritratto uno di passaggio. I sandali li ha fatti neri.
+C_A2_07_06                | DIALOGO | L'ho visto anch'io, monsignore, dalla finestra. Lucerna coperta e passo svelto: vecchio non era.
+C_A2_07_07                | DIALOGO | L'infiltrato delle Logge ha parlato, in cella. Il suo contatto portava la tonsura e sapeva di cera.
+C_A2_07_08                | DIALOGO | Quello laggiù ha la faccia da traditore.
+C_A2_07_09                | DIALOGO | Quello è un candelabro, ragazzo.
+C_A2_07_10                | DIALOGO | Niente grida e niente accuse in piazza. Si chiede piano, a uno per volta.
+C_A2_07_11                | DIALOGO | Un nome cambiato e l'argilla nera sui sandali. Parla con i tre canonici, poi decidi.
+C_A2_07_12                | DIALOGO | Parla con i tre canonici davanti al Duomo e scopri chi è stato.
+C_A2_07B_00               | DIALOGO | Ilario è il nome che mi sono scelto. Prima ero Ugolino di Valmarcola.
+C_A2_07B_01               | DIALOGO | Avete dato il disegno a Corrado!
+C_A2_07B_02               | DIALOGO | A mio fratello. Volevo che entrassero senza sangue. L'ho dato a chi il sangue lo voleva.
+C_A2_07B_03               | DIALOGO | Per questo laggiù ci aspettavano. La strada della gola la sapevi tu.
+C_A2_07B_04               | DIALOGO | Il disegno lo tenevo io. Vi ho acceso tre candele, quella mattina. E ho pregato di sbagliarmi.
+C_A2_07B_05               | DIALOGO | Undici anni nel mio capitolo. Perché non me l'hai mai detto?
+C_A2_07B_06               | DIALOGO | Perché c'eravate voi, monsignore, quando buttarono giù le torri di mio padre. Le avete benedette.
+C_A2_07B_07               | DIALOGO | Ho benedetto la pace. Le pietre non le ho guardate.
+C_A2_07B_08               | DIALOGO | Io il disegno l'ho guardato bene. E l'ho dato lo stesso.
+C_A2_07B_09               | DIALOGO | Perché non scappa, padre?
+C_A2_07B_10               | DIALOGO | E dove vado? Sono già a casa.
+C_A2_07B_11               | DIALOGO | Stanotte, nella Sala dei Consoli. Prima parlerai tu. Poi si deciderà.
+C_A2_07B_12               | DIALOGO | Vescovo. Stanotte devo dire una cosa anch'io.
+C_A2_07B_13               | DIALOGO | Dimmela adesso.
+C_A2_07B_14               | DIALOGO | No. Davanti a tutti. Se no, non la dico più.
+C_A2_07B_15               | DIALOGO | È scesa la seconda notte d'assedio.
+C_A2_07B_16               | DIALOGO | Raggiungi la Sala dei Consoli, in Piazza Grande.
+C_A2_08_00                | DIALOGO | Ci siamo tutti, monsignore. Consoli di qua, canonici di là. E in mezzo lui.
+C_A2_08_01                | DIALOGO | Prima di lui, io. Faccio presto.
+C_A2_08_02                | DIALOGO | Vent'anni fa ci fu il morbo. Una notte qualcuno bruciò le case dei malati, per fermarlo.
+C_A2_08_03                | DIALOGO | Fui io. Sette case. La prima era la mia.
+C_A2_08_04                | DIALOGO | Io stavo nella terza. Ci tirò fuori lui, uno per uno, poi accese. Me lo ricordo bene.
+C_A2_08_05                | DIALOGO | Io c'ero. Li tirò fuori tutti, uno per uno, e poi accese. Nessuno di noi l'ha mai scritto.
+C_A2_08_06                | DIALOGO | Per questo la città ti ha chiuso fuori.
+C_A2_08_07                | DIALOGO | Nessuno mi ha chiesto perché. E io, per superbia, non l'ho detto.
+C_A2_08_08                | DIALOGO | Dovevamo chiedertelo noi.
+C_A2_08_09                | DIALOGO | Chiedetelo a lui. Per me basta così.
+C_A2_08_10                | DIALOGO | Ilario. Perché?
+C_A2_08_11                | DIALOGO | Per rivedere mio fratello dentro le mura. Non c'è altro. Lo so che non basta.
+C_A2_08_12                | DIALOGO | Ha dato al nemico la strada dell'acqua. La legge è dei consoli, e vale anche per lui.
+C_A2_08_13                | DIALOGO | La legge è una per tutti, padre. Me l'avete insegnato voi.
+C_A2_08_14                | DIALOGO | Anche quella che chiuse la porta a me era una legge.
+C_A2_08_15                | DIALOGO | Un canonico lo giudica il vescovo. A meno che il vescovo non ci rinunci.
+C_A2_08_16_A              | SCELTA  | Davanti ai consoli
+C_A2_08_16_B              | SCELTA  | Davanti al vescovo
+C_A2_08_17                | DIALOGO | Ci rinuncio. Risponderà ai consoli, come chiunque. E io starò seduto accanto a lui.
+C_A2_08_18                | DIALOGO | Nessuno lo appende, monsignore. Resta nelle celle finché dura l'assedio.
+C_A2_08_19                | DIALOGO | È giusto. Dite a mio fratello che l'ho detto io, che è giusto.
+C_A2_08_20                | DIALOGO | Antonio? Dove vai?
+C_A2_08_21                | DIALOGO | A prendere aria. Qui dentro è finita.
+C_A2_08_22                | DIALOGO | Lo giudico io. Una volta un capomastro mi buttò nella calce. Oggi mangia alla mia tavola.
+C_A2_08_23                | DIALOGO | Ilario spazzerà il Duomo. E ogni alba dirà i nomi di chi è sulle mura. Tutti, a voce alta.
+C_A2_08_24                | DIALOGO | E io che cosa dico alla piazza?
+C_A2_08_25                | DIALOGO | Che ha deciso il vescovo. Se sbaglio, sbaglio io.
+C_A2_08_26                | DIALOGO | Tutti i nomi, ogni alba. È una penitenza lunga. È anche una bella preghiera.
+C_A2_08_27                | DIALOGO | Monsignore, scusate! Su per il passo salgono ruote pesanti, tante. Le riconosco: sono di Nocera.
+C_A2_08_28                | DIALOGO | I mangani. Rinaldo ha detto la verità, e siamo in tempo per aspettarli.
+C_A2_08_29                | DIALOGO | Ruote così portano una cosa sola: mangani. Se arrivano sopra la città, è finita.
+C_A2_08_30                | DIALOGO | Ho il carro da corsa a San Martino, già attaccato. Per la strada alta fate prima di loro.
+C_A2_08_31                | DIALOGO | Prima di salire sul carro puoi ancora comprare e salvare: dal passo si torna solo alla fine.
+C_A2_08_32                | DIALOGO | Raggiungi il carro di Rufino a San Martino.
+C_A2_09_00                | DIALOGO | Salite dietro. E tenetevi forte.
+C_A2_09_01                | DIALOGO | Tenetevi a che cosa?
+C_A2_09_02                | DIALOGO | L'uno all'altro. Di solito funziona.
+C_A2_09_03                | DIALOGO | È il carro della corsa? Quello che l'anno scorso ha perso una ruota?
+C_A2_09_04                | DIALOGO | L'ha persa dopo il traguardo, cavaliere. Non conta.
+C_A2_09_05                | DIALOGO | Cavaliere. Io resto qui sopra, coi miei dieci archi. Se tornate di corsa, vi copro.
+C_A2_09_06                | DIALOGO | Allora non ce l'hai più con me.
+C_A2_09_07                | DIALOGO | Ce l'ho, ce l'ho. Ma ci vedo benissimo lo stesso.
+C_A2_09_08                | DIALOGO | Andiamo, Rufino. Piano nelle curve.
+C_A2_09_09                | DIALOGO | Piano? Monsignore, io piano non sono capace.
+C_A2_10_00                | DIALOGO | Tre carri. Su ognuno c'è un braccio lungo come un campanile.
+C_A2_10_01                | DIALOGO | Dodici muli.
+C_A2_10_02                | DIALOGO | Io conto le macchine, e tu conti i muli?
+C_A2_10_03                | DIALOGO | I mangani, senza muli, sono legna. E di legna me ne intendo.
+C_A2_10_04                | DIALOGO | E gli uomini che li tirano?
+C_A2_10_05                | DIALOGO | I carri sono di Nocera. I carrettieri no: sono di nessuno, come noi.
+C_A2_10_06                | DIALOGO | Ancora tu, vescovo. Il tuo fosso è freddo: me lo ricordo tutte le notti.
+C_A2_10_07                | DIALOGO | Corrado! La corazza è nuova.
+C_A2_10_08                | DIALOGO | È rifatta. Adesso so dove cedeva, e so come coprirla dal fuoco dell'eremita.
+C_A2_10_09                | DIALOGO | Corrado si ripara un round sì e uno no: quando è al riparo, il fuoco non lo accende.
+C_A2_10_10                | DIALOGO | Basta. Sono stanco di cadere, vescovo.
+C_A2_10_11                | DIALOGO | Il ferro si rifà. La vergogna no: quella resta battuta a freddo.
+C_A2_10_12                | DIALOGO | Allora siediti, e per stanotte non battere più niente.
+C_A2_10_13                | DIALOGO | Voi, dei muli! Staccateli e andate a casa. Fra poco qui fa caldo.
+C_A2_10_14                | DIALOGO | A casa? Nocera ci deve ancora tre mesi di paga!
+C_A2_10_15                | DIALOGO | I mangani non pagano. Però scaldano. Via, tutti, uno per uno!
+C_A2_10_16                | DIALOGO | Prima fuori tutti, e poi il fuoco. Come vent'anni fa.
+C_A2_10_17                | DIALOGO | Come vent'anni fa. Stavolta, però, qualcuno guarda.
+C_A2_10_18                | DIALOGO | Corni! Ci hanno visti. Corrado viene con noi: svelti, sul carro!
+C_A2_10_19                | DIALOGO | Rientra da Porta Metauro, a San Martino.
+C_A2_10B_00               | DIALOGO | Archi! Adesso! Sopra le teste dei nostri, mi raccomando!
+C_A2_10B_01               | DIALOGO | Dentro, dentro! Chiudo, chiudo!
+C_A2_10B_02               | DIALOGO | Visto? Quattro ruote alla partenza, quattro all'arrivo.
+C_A2_10B_03               | DIALOGO | Io ho contato anche i sassi.
+C_A2_10B_04               | DIALOGO | Dieci archi, Ciaccio.
+C_A2_10B_05               | DIALOGO | Dieci. Se l'altra sera uscivano con me, stanotte qui sopra non c'era nessuno.
+C_A2_10B_06               | DIALOGO | La vigna, però, la riprendiamo insieme. L'hai detto tu.
+C_A2_10B_07               | DIALOGO | L'ho detto io.
+C_A2_10B_08               | DIALOGO | Corrado di Spoleto, nella cella accanto alla spia. Mi tocca rifare i conti del pane.
+C_A2_10B_09               | DIALOGO | Monaldo ha fretta, vescovo. Qualcuno arriva dal Nord, e lui vuole farsi trovare padrone.
+C_A2_10B_10               | DIALOGO | Chi arriva?
+C_A2_10B_11               | DIALOGO | Uno con la corona. Adesso lasciatemi dormire.
+C_A2_10B_12               | DIALOGO | Monsignore, scusate l'ora. È per la lettera del console. È meglio se la sentite da lui.
+C_A2_10B_13               | DIALOGO | Vai nella Sala dei Consoli: Guido deve parlarti.
+C_A2_11_00                | DIALOGO | Il sigillo dei consoli l'avevo visto io, su una lettera in uscita. Non era per il papa.
+C_A2_11_01                | DIALOGO | Era per Monaldo. L'ho scritta prima che arrivasse l'araldo.
+C_A2_11_02                | DIALOGO | Che ho scritto a Monaldo lo sa tutta la piazza. Che cosa, lo sappiamo in due.
+C_A2_11_03                | DIALOGO | L'ho messa in latino io, monsignore. Io traduco, non giudico. Però ricordo ogni parola.
+C_A2_11_04                | DIALOGO | Offrivo grano e pedaggi, per tre anni. Le chiavi no. Non mi hanno nemmeno risposto.
+C_A2_11_05                | DIALOGO | Trattavate di nascosto!
+C_A2_11_06                | DIALOGO | Trattavo perché nessuno morisse, cavaliere. Di nascosto, perché mi vergognavo.
+C_A2_11_07                | DIALOGO | È la settimana delle confessioni. A chi tocca, domani?
+C_A2_11_08                | DIALOGO | Spero non a me: ci vorrebbe tutto il giorno.
+C_A2_11_09                | DIALOGO | Ditemi voi che cosa ne faccio, monsignore.
+C_A2_11_10_A              | SCELTA  | Dillo a tutti
+C_A2_11_10_B              | SCELTA  | Resti fra noi
+C_A2_11_11                | DIALOGO | Leggila in piazza, Guido. Tutta, anche dove hai avuto paura.
+C_A2_11_12                | DIALOGO | Ci perderò la faccia.
+C_A2_11_13                | DIALOGO | Sotto ne hai un'altra, e mi piace di più.
+C_A2_11_14                | DIALOGO | Allora la rimetto in volgare. In volgare le paure sembrano più piccole.
+C_A2_11_15                | DIALOGO | I giorni peggiori devono ancora venire, e tu mi servi intero. Resta fra noi.
+C_A2_11_16                | DIALOGO | Vi ringrazio, monsignore. Non ve ne farò pentire.
+C_A2_11_17                | DIALOGO | E se Ciaccio lo scopre?
+C_A2_11_18                | DIALOGO | Allora risponderò io, anche di questo.
+C_A2_11_19                | DIALOGO | Tuona?
+C_A2_11_20                | DIALOGO | Col sole?
+C_A2_11_21                | DIALOGO | Esci in Piazza Grande e guarda che cosa è successo.
+C_A2_12_00                | DIALOGO | Un sasso, monsignore! Grosso come un vitello! Sulle mura di San Pietro!
+C_A2_12_01                | DIALOGO | Nessun ferito! Giambono dice che il muro ha fatto «toc», e che è un buon segno.
+C_A2_12_02                | DIALOGO | Un mangano dalla piana. Noi guardavamo i monti, e questo è passato dalla porta.
+C_A2_12_03                | DIALOGO | Ne abbiamo bruciati tre.
+C_A2_12_04                | DIALOGO | E sarebbero quattro.
+C_A2_12_05                | DIALOGO | La mia lettera la conoscete. Ora sapete anche del grano: mezza fetta, da domani.
+C_A2_12_06                | DIALOGO | La conosciamo, console. Il pane lo prendo. Agli ordini, invece, ci penso.
+C_A2_12_07                | DIALOGO | Gente di Gubbio! Il grano cala: mezza fetta a testa, da domani. La mia per ultima.
+C_A2_12_08                | DIALOGO | Da stasera, console, non da domani. Con settanta bocche in più, il conto è questo.
+C_A2_12_09                | DIALOGO | Fazio, apri Porta Romana! Quelli del borgo vengono dentro, tutti e subito.
+C_A2_12_10                | DIALOGO | Io entro per ultimo, console. È il mio mestiere.
+C_A2_12_11                | DIALOGO | Ascoltate. Oggi è caduto un sasso, e siamo tutti in piedi. È già una risposta.
+C_A2_12_12                | DIALOGO | Stanotte mando due uomini sui monti, a contare i loro fuochi da dietro.
+C_A2_12_13                | DIALOGO | Due soli, padre?
+C_A2_12_14                | DIALOGO | Due che tornano. Per stringere qualcuno bisogna sapere quanto è largo.
+C_A2_12_15                | DIALOGO | Chi è chiuso fuori torna sempre. A volte con un esercito, a volte con una candela.
+C_A2_13_00                | DIALOGO | Tre notti d'assedio. Il fosso tornò chiaro, e sui monti restò l'odore del legno bruciato.
+R_A2_13_00                | NARRATORE | Tre notti d'assedio. Il fosso tornò chiaro, e sui monti restò l'odore del legno bruciato.
+C_A2_13_01                | DIALOGO | Un altro vetro ha preso il suo colore. Chi tradisce per amore è ancora uno dei nostri?
+R_A2_13_01                | NARRATORE | Un altro vetro ha preso il suo colore. Chi tradisce per amore è ancora uno dei nostri?
+C_A2_13_02                | DIALOGO | Fine del secondo atto. La cronaca continua.
+R_A2_13_02                | NARRATORE | Fine del secondo atto. La cronaca continua.
+NPC_00_00                 | DIALOGO | Corrado nelle celle, Monaldo fuori dalle mura. Una delle due cose la so tenere, monsignore.
+NPC_00_01                 | DIALOGO | Cagli ha levato le tende, monsignore. Le ho contate due volte: restano dieci stendardi.
+NPC_00_02                 | DIALOGO | Ho messo due guardie al granaio. Non per i ladri, monsignore: per i topi.
+NPC_00_03                 | DIALOGO | Gubbio ha risposto, monsignore. Adesso torno ai conti del grano: ci serviranno tutti.
+NPC_00_04                 | DIALOGO | Non ho dormito, monsignore. Ho contato i fuochi nella piana. Sono di più.
+NPC_00_05                 | DIALOGO | Con quelli del borgo sono settanta bocche in più. Ho rifatto i conti del grano tre volte.
+NPC_00_06                 | DIALOGO | L'alba sta per sorgere, monsignore. Andiamo incontro all'araldo?
+NPC_00_07_A               | SCELTA  | Sì, è ora
+NPC_00_07_B               | SCELTA  | Non ancora
+NPC_00_08                 | DIALOGO | Allora andiamo. Il popolo vi aspetta già in piazza.
+NPC_00_09                 | DIALOGO | La città tace, come avete chiesto. Non l'avevo mai sentita così silenziosa.
 NPC_01_00                 | DIALOGO | Le tende sono a un tiro d'arco. In mezzo ci sono le mie pietre: ne rispondo io.
 NPC_01_01                 | DIALOGO | Il Campanone ha scosso anche le mie pietre. Le mura però non si sono mosse di un dito.
 NPC_01_02                 | DIALOGO | Siete tornati dal Bottaccione! L'avete vista, laggiù, la roccia nera?
@@ -551,13 +755,14 @@ NPC_04_01                 | DIALOGO | Avete detto di no a undici città. E poi i
 NPC_04_02                 | DIALOGO | Ancora in giro a quest'ora? Qui si dice che di notte girano solo i matti.
 NPC_04_03                 | DIALOGO | Questa è la Fontana dei Matti. A città libera, tre giri intorno e vi faccio matti anche voi.
 NPC_04_04                 | DIALOGO | Questa fontana ha visto più assedi di me. E io, alla mia età, ne ho visti parecchi.
-NPC_05_00                 | DIALOGO | Siete tornati con la puzza di pece addosso, ma siete tornati. Adesso dormo mezz'ora.
-NPC_05_01                 | DIALOGO | La spia nelle celle chiede un'altra fetta. Le ho detto che la chiede anche Gubbio.
-NPC_05_02                 | DIALOGO | L'araldo è passato al galoppo. Da qui lo prendevo, ma a un araldo non si tira.
-NPC_05_03                 | DIALOGO | Avete lasciato andare quel ragazzo? Speriamo che trovi la strada di casa.
-NPC_05_04                 | DIALOGO | Siete rientrati da Porta Metauro? Allora la gola è di nuovo nostra. Stanotte dormo un'ora.
-NPC_05_05                 | DIALOGO | Quello di San Pietro dice che con la balestra tira meglio di me? È una bugia.
-NPC_05_06                 | DIALOGO | La postierla è chiusa, monsignore. Da qui non passa nemmeno il vento senza il mio permesso.
+NPC_05_00                 | DIALOGO | Corrado russa, monsignore. Con tutto quel ferro addosso rimbomba la torre.
+NPC_05_01                 | DIALOGO | Siete tornati con la puzza di pece addosso, ma siete tornati. Adesso dormo mezz'ora.
+NPC_05_02                 | DIALOGO | La spia nelle celle chiede un'altra fetta. Le ho detto che la chiede anche Gubbio.
+NPC_05_03                 | DIALOGO | L'araldo è passato al galoppo. Da qui lo prendevo, ma a un araldo non si tira.
+NPC_05_04                 | DIALOGO | Avete lasciato andare quel ragazzo? Speriamo che trovi la strada di casa.
+NPC_05_05                 | DIALOGO | Siete rientrati da Porta Metauro? Allora la gola è di nuovo nostra. Stanotte dormo un'ora.
+NPC_05_06                 | DIALOGO | Quello di San Pietro dice che con la balestra tira meglio di me? È una bugia.
+NPC_05_07                 | DIALOGO | La postierla è chiusa, monsignore. Da qui non passa nemmeno il vento senza il mio permesso.
 NPC_06_00                 | DIALOGO | Guardate, monsignore: si rivede il fondo. Domani riprovo col lenzuolo.
 NPC_06_01                 | DIALOGO | I panni li lavo alla vasca, adesso. Il fosso lascia tutto nero, anche le mani.
 NPC_06_02                 | DIALOGO | L'acqua è limpida e ho tre giorni di panni arretrati. Questa è la mia battaglia.
@@ -587,300 +792,340 @@ NPC_10_03                 | DIALOGO | Anni fa abbiamo cacciato i Valmarcola dall
 NPC_10_04                 | DIALOGO | Questa salita la faccio da settant'anni. Ai perugini sembrerà ancora più ripida.
 NPC_10_05                 | DIALOGO | Ubaldo! Ti ricordi quando eri chierico e ti addormentavi ai vespri?
 NPC_10_06                 | DIALOGO | Me lo ricordo. Mi svegliavi tu, con un calcio.
-NPC_11_00                 | DIALOGO | Suoniamo le ore anche di notte. Così chi sta sulle mura sa che siamo svegli.
-NPC_11_01                 | DIALOGO | Stanotte abbiamo pregato, stamattina abbiamo cantato. Adesso, se permettete, si dorme.
-NPC_11_02                 | DIALOGO | Hanno bruciato tre case del borgo, fuori dalle mura. Il convento si è salvato.
-NPC_11_03                 | DIALOGO | Preghiamo a turno, tutta la notte. Il mio turno è finito, ma non riesco a dormire.
-NPC_11_04                 | DIALOGO | La chiesa è aperta a chi vuole pregare in silenzio. Di cibo non ne abbiamo, di silenzio sì.
-NPC_11_05                 | DIALOGO | Vent'anni fa, nel borgo, uno bruciò le case dei malati. Fermò il morbo, e lo cacciarono.
-NPC_11_06                 | DIALOGO | Le mura da questa parte sono le più basse della città. Temo che lo sappiano anche loro.
+NPC_11_00                 | DIALOGO | Ho scritto nel libro: sette case, e tutti vivi. Ci ho messo vent'anni, a scriverlo.
+NPC_11_01                 | DIALOGO | Suoniamo le ore anche di notte. Così chi sta sulle mura sa che siamo svegli.
+NPC_11_02                 | DIALOGO | Stanotte abbiamo pregato, stamattina abbiamo cantato. Adesso, se permettete, si dorme.
+NPC_11_03                 | DIALOGO | Hanno bruciato tre case del borgo, fuori dalle mura. Il convento si è salvato.
+NPC_11_04                 | DIALOGO | Preghiamo a turno, tutta la notte. Il mio turno è finito, ma non riesco a dormire.
+NPC_11_05                 | DIALOGO | La chiesa è aperta a chi vuole pregare in silenzio. Di cibo non ne abbiamo, di silenzio sì.
+NPC_11_06                 | DIALOGO | Vent'anni fa, nel borgo, uno bruciò le case dei malati. Fermò il morbo, e lo cacciarono.
+NPC_11_07                 | DIALOGO | Le mura da questa parte sono le più basse della città. Temo che lo sappiano anche loro.
 NPC_12_00                 | DIALOGO | Adesso sono così vicini che la sera li sento parlare. Hanno fame anche loro.
 NPC_12_01                 | DIALOGO | L'araldo è tornato al campo senza le chiavi. Da qui si vedeva che aveva fretta.
 NPC_12_02                 | DIALOGO | I fuochi dei perugini sono fermi. Anche loro aspettano l'alba, come noi.
 NPC_12_03                 | DIALOGO | Da qui si vedono gli stendardi di Spoleto e Foligno. Sono tanti, monsignore.
 NPC_12_04                 | DIALOGO | Da qui si vedono gli stendardi di Gualdo e Fossato. Da ieri non si sono mossi.
 NPC_12_05                 | DIALOGO | Porta Romana regge. Per ora regge.
-NPC_13_00                 | DIALOGO | Il capitolo divide il pane come tutti. Qualcuno di noi prega più a lungo del solito.
-NPC_13_01                 | DIALOGO | Le campane hanno suonato così forte che è caduta la polvere dalle travi del Duomo.
-NPC_13_02                 | DIALOGO | Noi canonici abbiamo pregato per voi tutte le notti. Vedo che è servito.
-NPC_13_03                 | DIALOGO | Il vescovo sale al monte? Allora vi preparo tre candele, una per ciascuno.
-NPC_14_00                 | DIALOGO | L'aria è tornata buona. Lo dico io, che di aria cattiva me ne intendo.
-NPC_14_01                 | DIALOGO | Antonio brontolava anche vent'anni fa. Però la legna la portava sempre lui.
-NPC_15_00                 | DIALOGO | Da quassù vedo la mia vigna, cavaliere. Ogni giorno ne vedo un po' meno.
-NPC_15_01                 | DIALOGO | Un giudizio per i Valmarcola non mi va giù. Ma l'arco resta dalla vostra parte.
-NPC_15_02                 | DIALOGO | Le chiavi non le abbiamo date. Per la vigna si vedrà: adesso dormo, con l'arco vicino.
-NPC_15_03                 | DIALOGO | Ho tirato tutta la notte. Domani si esce, vero, cavaliere?
-NPC_15_04                 | DIALOGO | Mio nonno quelle terre le ha prese con la spada. Ora le perdo pregando.
-NPC_15_05                 | DIALOGO | Vedi quel fumo? È la mia vigna. Dammi dieci archi e ci vado.
-NPC_16_00                 | DIALOGO | I bambini cantano sottovoce, per non tossire. Non è così che gliel'ho insegnato.
-NPC_16_01                 | DIALOGO | I bambini adesso cantano forte. Nessuno ha il coraggio di dirgli di smettere.
-NPC_16_02                 | DIALOGO | Flaviano ha la canzone nuova. Io le ho trovato le note. Domani la sentirete.
-NPC_16_03                 | DIALOGO | I bambini cantano piano, come ha chiesto il vescovo. Piano, ma cantano.
-NPC_16_04                 | DIALOGO | Ciaccio vuole uscire con dieci archi. Io gli ho nascosto le frecce.
-NPC_17_00                 | DIALOGO | Dal ponte il fosso sembra inchiostro. Ci scriverei una canzone, se non puzzasse.
-NPC_17_01                 | DIALOGO | Il primo canto è finito. L'ultimo verso l'ha suonato il Campanone.
-NPC_17_02                 | DIALOGO | Tre luci sul monte. Ecco la canzone nuova. Manca solo l'alba.
-NPC_17_03                 | DIALOGO | C'è una canzone di undici anni fa, sui Valmarcola. Non la canto più.
-NPC_17_04                 | DIALOGO | Undici stendardi e un monte solo: la rima è facile, il finale no.
-NPC_18_00                 | DIALOGO | Undici città qua fuori, e nessuna che paga er pedaggio. A Roma li mettevano in riga.
-NPC_18_01                 | DIALOGO | Er Campanone s'è sentito fino a qua. A Roma 'na campana così ce la sognamo.
-NPC_18_02                 | DIALOGO | Gualdo e Nocera vogliono solo er pedaggio. Gli fate lo sconto e tornano a casa.
-NPC_18_03                 | DIALOGO | Da fuori, Gubbio è quella che s'allarga. Da dentro, ve lo giuro, è più carina.
-NPC_18_04                 | DIALOGO | A Roma 'sto grifo lo famo arrosto. Co' le patate no, che non ci stanno.
-NPC_19_00                 | DIALOGO | Con una fetta di pane al giorno i denti quasi non servono. Mi rovinate, monsignore.
-NPC_19_01                 | DIALOGO | Stamattina in piazza gridavano tutti a bocca aperta. Quanti denti da cavare, monsignore!
-NPC_19_02                 | DIALOGO | Stanotte ho ritratto le ragazze di guardia. Tutte più belle del Grifo, s'intende.
-NPC_19_03                 | DIALOGO | A Bergamo cavo denti da dieci anni. Qui li cavo gratis, finché dura l'assedio.
-NPC_19_04                 | DIALOGO | Torno da Bergamo per comprare pinze nuove e trovo undici eserciti. Gubbio sa accogliere.
-NPC_20_00                 | DIALOGO | La vasca è pulita, la assaggio io ogni ora. Nel fosso non ci metto neanche il bastone.
-NPC_20_01                 | DIALOGO | La vasca è piena fino all'orlo. Vengono tutti a bere, e io conto i secchi.
-NPC_20_02                 | DIALOGO | L'acqua è tornata su, due spanne giuste. Non so chi è stato, ma gli offro da bere.
-NPC_20_03                 | DIALOGO | Stanotte la vasca è calata di due spanne. Da qualche parte il condotto perde.
-NPC_20_04                 | DIALOGO | Quest'acqua viene dal Bottaccione, tre miglia di pietra. Dolce come il latte.
-NPC_21_00                 | DIALOGO | Di notte batto piano sul tamburo. Un colpo: tutto bene. Due non li ho ancora dati.
-NPC_21_01                 | DIALOGO | Il Campanone ha chiamato e San Pietro ha risposto. Avevo dato la mia parola.
-NPC_21_02                 | DIALOGO | All'alba, se il Campanone chiama, San Pietro risponde. Parola.
-NPC_21_03                 | DIALOGO | Campane mute per tre giorni. Le dita mi tremano da sole.
-NPC_21_04                 | DIALOGO | Senti i tamburi? Tre colpi e una pausa: sono di Foligno.
-NPC_22_00                 | DIALOGO | Il fumo giallo non c'è più, e la grotta è ancora in piedi. È roccia buona, l'ho sempre detto.
-NPC_22_01                 | DIALOGO | Dalle grotte sopra la gola esce un fumo giallo. La roccia non fuma: lassù c'è qualcuno.
-NPC_22_02                 | DIALOGO | Cecco dice che l'araldo lo prendeva da lontano. Io lo prendevo da più lontano.
-NPC_22_03                 | DIALOGO | Il frate dice che con la balestra non si tira ai cristiani. Ai perugini, però, sì.
-NPC_22_04                 | DIALOGO | La pietra nera della gola si sbriciola come pane secco. Lì scava chiunque.
-NPC_22_05                 | DIALOGO | Cecco della postierla dice che tira meglio lui. Cecco dice tante cose.
-NPC_23_00                 | DIALOGO | Di notte ascolto il campo. Sento Perugia, sento Spoleto. E due che parlano come voi.
-NPC_23_01                 | DIALOGO | L'araldo ha detto una parola sola, andando via. Quella, monsignore, non ve la traduco.
-NPC_23_02                 | DIALOGO | La Rosa d'Argento ce la donò Perugia, in un anno di pace. L'abate se lo ricorda.
-NPC_23_03                 | DIALOGO | I soldati di Gualdo cantano che il soldo non arriva. In tre dialetti.
-NPC_23_04                 | DIALOGO | Ho tradotto molte lettere, oggi. Di chi, monsignore, non chiedetemelo.
-NPC_24_00                 | DIALOGO | I bambini hanno scritto «sete». L'abbiamo cancellata, e abbiamo scritto «pozzo».
-NPC_24_01                 | DIALOGO | Stamattina i bambini hanno scritto «campana». Con quel rumore era facile.
-NPC_24_02                 | DIALOGO | Ho insegnato una parola nuova: «alba». La scrivono tutti, storta ma la scrivono.
-NPC_24_03                 | DIALOGO | I bambini sono nel chiostro. Imparano le lettere, così non sentono i tamburi.
-NPC_24_04                 | DIALOGO | Giambono dice che tira meglio di Cecco della postierla. Io dico che parlano meglio di come tirano.
-NPC_25_00                 | DIALOGO | Due ore sulle mura e quattro di sonno. Nessuno dorme, ma il turno è scritto bene.
-NPC_25_01                 | DIALOGO | Ho mandato a dormire chi ha vegliato. Poi toccherebbe a me, ma chi li conta?
-NPC_25_02                 | DIALOGO | Tutti al loro posto, stanotte. Anche quelli che avevano la febbre. Contati.
-NPC_25_03                 | DIALOGO | Un pellegrino si era messo nei turni di guardia. Mai visto alla torre. Strano.
-NPC_25_04                 | DIALOGO | Febo al tamburo, Giambono sulle mura, gli altri a turno. Il ruolo è fatto.
-NPC_26_00                 | DIALOGO | Cerco chi ha preso il disegno del condotto. Manca la firma, e la firma si mette sempre.
-NPC_26_01                 | DIALOGO | Ho scritto l'ora in cui ha suonato il Campanone. Fra cent'anni qualcuno vorrà saperla.
-NPC_26_02                 | DIALOGO | Le carte le ho salvate tutte. Ne manca una sola: il disegno del condotto.
-NPC_26_03                 | DIALOGO | Manca il disegno del condotto. L'avevano chiesto i canonici del Duomo, e non è più tornato.
-NPC_26_04                 | DIALOGO | Ho visto il sigillo dei consoli su una lettera in uscita. Non era per il papa.
-NPC_26_05                 | DIALOGO | Guardate: un gioco inciso nella pietra dai romani. Mille anni, e ancora si gioca.
-NPC_27_00                 | DIALOGO | Faccio la ronda con la lanterna coperta. Così vedo prima io chi gira al buio.
-NPC_27_01                 | DIALOGO | Giro finito, lanterna spenta. Renzo scrive ancora: qualcuno gli dica che è giorno.
-NPC_27_02                 | DIALOGO | Stanotte ho visto un canonico andare verso il monte, da solo. A quest'ora, che ci fa?
-NPC_27_03                 | DIALOGO | Botteghe chiuse anche nel borgo. Renzo, quel rotolo lo leggi domani.
-NPC_27_04                 | DIALOGO | Bando dei consoli: chi ha un carro lo porti a Porta Romana. Subito.
-NPC_28_00                 | DIALOGO | Chi bolle la pece si brucia le mani anche lui. Lo so io, che lavoro con la calce.
-NPC_28_01                 | DIALOGO | Questa trave la porto dove serve. Dopo una notte così, le braccia non le sento più.
-NPC_28_02                 | DIALOGO | Il fuoco ha preso la calcara. La calce no: quella non brucia, è già bruciata.
-NPC_28_03                 | DIALOGO | Un muratore una volta vi buttò nella calce, e voi l'avete perdonato. Io non ci riuscirei.
-NPC_28_04                 | DIALOGO | Mia nonna diceva che il fuoco nel borgo, vent'anni fa, ci salvò tutti. Non ne parlava volentieri.
-NPC_28_05                 | DIALOGO | Datemi un'ora e questa trave sta sulle mura. Due, se ci metto la calce.
-NPC_29_00                 | DIALOGO | Dentro dormono uno sull'altro. Io resto qui fuori: c'è aria, e si vede bene.
-NPC_29_01                 | DIALOGO | Dieci case e una chiesa, tutte ancora in piedi. Le conto prima di dormire.
-NPC_29_02                 | DIALOGO | Il Campanone ha suonato anche per noi del borgo. Da qui si sentiva benissimo.
-NPC_29_03                 | DIALOGO | Dormono tutti dentro. Io resto fuori: la mia porta è questa.
-NPC_29_04                 | DIALOGO | Hanno bruciato tre case. Ne abbiamo salvate dieci. Ho contato.
-NPC_29_05                 | DIALOGO | Porta Romana è mia finché c'è luce. Poi è di Dio, e un po' anche mia.
-NPC_29_06                 | DIALOGO | Le mura qui sono basse. Il borgo è ancora più basso, monsignore.
-NPC_30_00                 | DIALOGO | Il nero lo compro sempre a caro prezzo. Oggi bastava intingere il pennello nel fosso.
-NPC_30_01                 | DIALOGO | Il drappo l'ho già disegnato. Per quel rosso finirò tutto il vermiglio.
-NPC_30_02                 | DIALOGO | Nell'angolo del foglio ho dipinto il monte con tre lumi. Piccoli, ma chi guarda li vede.
-NPC_30_03                 | DIALOGO | Queste lenti le ha molate Michelino da due berilli. Ci vedo fino al pelo del pennello.
-NPC_30_04                 | DIALOGO | Disegno ogni chiesa, pietra per pietra. Se bruciano, qualcuno saprà com'erano.
-NPC_31_00                 | DIALOGO | Faccio una carrucola che cala un secchio senza rumore. Per ora fa «gnic», ma piano.
-NPC_31_01                 | DIALOGO | Il drappo è sceso giù in un fiato. Chi ha fatto quella carrucola lo voglio conoscere.
-NPC_31_02                 | DIALOGO | Un giorno farò un uomo di legno che cammina da solo. Stanotte mi basta che giri la ruota.
-NPC_31_03                 | DIALOGO | Sulla mia ruota ho inciso tre triangoli d'oro. Saggezza, forza e coraggio, diceva la nonna.
-NPC_31_04                 | DIALOGO | Ogni dente di questa ruota l'ho disegnato io. Ciotto dice che conto male: lui conta i denari.
-NPC_32_00                 | DIALOGO | Il bicchiere offerto vale ancora. E adesso lo posso anche annacquare senza paura.
-NPC_32_01                 | DIALOGO | Cercate chi sporca il fosso? Sentite Rufino e Giambono: guardano sempre verso la gola.
-NPC_32_02                 | DIALOGO | Taverna aperta, monsignore! Il primo bicchiere lo offro io, come avevo promesso.
-NPC_32_03                 | DIALOGO | All'alba riapro. Il primo bicchiere lo offro io, a chi torna dalle mura.
-NPC_32_04                 | DIALOGO | Renzo cercava una carta e non la trovava. Renzo non perde mai niente.
-NPC_32_05                 | DIALOGO | Giordano stamattina guardava la vasca come si guarda un malato.
-NPC_32_06                 | DIALOGO | Giambono dice che certe pietre non reggono. Chiedetegli quali.
-NPC_32_07                 | DIALOGO | Taverna chiusa, voci aperte. Dicono che al Bottaccione l'acqua ha cambiato colore.
-NPC_32_08                 | DIALOGO | Monsignore! Il solito? Ah no, oggi niente vino. Allora il solito di domani.
-NPC_33_00                 | DIALOGO | Aceto, miele e malva, tiepido. La scrivo col nome di chi l'ha data: è giusto così.
-NPC_33_01                 | DIALOGO | Ho ritratto il fosso. Un foglio tutto nero: mai finito un disegno così in fretta.
-NPC_33_02                 | DIALOGO | Stamattina ho finito il carboncino. Avevano tutti una faccia da ritratto.
-NPC_33_03                 | DIALOGO | Ho ritratto chi passava stanotte. Uno aveva l'abito da canonico.
-NPC_33_04                 | DIALOGO | Quest'acqua sa di veratro, l'elleboro bianco. Agnese lo sa curare.
-NPC_33_05                 | DIALOGO | Fermi un momento. Così. Vi ritraggo, che domani chissà.
-NPC_34_00                 | DIALOGO | Stanotte hanno dormito tutti e cinque. Il più piccolo ha contato fino a venti.
-NPC_34_01                 | DIALOGO | Di notte sento tossire i bambini, uno per uno. Ormai li riconosco anche al buio.
-NPC_34_02                 | DIALOGO | Oggi c'è il pane per tutti. Qualcuno ha cantato, e non era nemmeno uno dei miei matti.
-NPC_34_03                 | DIALOGO | Una popolana mi ha portato mezza crescia per gli altri. Gliel'avete data voi?
-NPC_34_04                 | DIALOGO | Gabrione ha ritratto anche me, stanotte. Dice che ho la faccia dell'alba.
-NPC_34_05                 | DIALOGO | Il pane dei poveri basta per oggi. Domani lo dividiamo per due.
-NPC_34_06                 | DIALOGO | Tano dice che i matti veri stanno fuori le mura. Qui ci sono solo i miei.
-NPC_35_00                 | DIALOGO | A filetto chi ha poche pedine gioca più attento. Noi ne abbiamo poche, monsignore.
-NPC_35_01                 | DIALOGO | La vostra mossa l'avete fatta, monsignore. Adesso tocca a loro. A filetto funziona così.
-NPC_35_02                 | DIALOGO | Ho salvato il tavoliere e le pedine. Tutte tranne una: l'ha mangiata un mulo.
-NPC_35_03                 | DIALOGO | La bottega l'hanno rovesciata. Il tavoliere l'avevo sotto il mantello.
-NPC_35_04                 | DIALOGO | Niente pane, niente vino. Una partita a filetto, almeno?
-NPC_35_05                 | DIALOGO | Undici contro uno? In tre mosse la vinco, se le pedine stanno ferme.
-NPC_36_00                 | DIALOGO | Ho messo un chiavistello in più all'argano. Per aprire Porta Romana ora servono due uomini.
-NPC_36_01                 | DIALOGO | L'avete sentita la chiarina, in mezzo alle campane? Ero io, con tutto il fiato che ho.
-NPC_36_02                 | DIALOGO | Serrature e chiavi le ho salvate tutte. Domani rimetto in piedi la bottega.
-NPC_36_03                 | DIALOGO | Ho unto i cardini e pulito la chiarina. All'alba, se serve, suono io il segnale.
-NPC_36_04                 | DIALOGO | La porta si apre e si richiude in un fiato. L'argano l'ho fatto io.
-NPC_36_05                 | DIALOGO | Se tirate questa leva, la porta scende. Se non la tirate, no. Facile.
-NPC_37_00                 | DIALOGO | Settanta fette in più al giorno. Le taglio sottili, ma le taglio tutte uguali.
-NPC_37_01                 | DIALOGO | Il grano del borgo ormai lo conto a chicchi. Per Nicoluccio è un buon esercizio.
-NPC_37_02                 | DIALOGO | Ho rifatto i conti stamattina. Il grano è quello di ieri, la gente ha un'altra faccia.
-NPC_37_03                 | DIALOGO | Stanotte eravamo nella pieve, con Renzo e le carte. Nicoluccio ha dormito tutta la notte.
-NPC_37_04                 | DIALOGO | Nicoluccio dorme sulle pedine di Ciotto. Prima le ha contate: ne manca una.
-NPC_37_05                 | DIALOGO | Sei giorni di grano, per tutti. Li ho contati tre volte: bastano, se nessuno ruba.
-NPC_37_06                 | DIALOGO | Sette giorni di grano, dentro. Per noi del borgo, quello che c'è nella madia.
-NPC_37_07                 | DIALOGO | Ho rifatto il conto tre volte. Col borgo dentro, sei giorni di grano. Senza, sette.
-NPC_37_08                 | DIALOGO | Nel borgo siamo settanta bocche. Se entriamo tutti, il grano dura un giorno in meno.
-NPC_38_00                 | DIALOGO | So contare fino a cento. Le tende sono di più, allora ricomincio da capo.
-NPC_38_01                 | DIALOGO | Ho contato i colpi del Campanone. Poi sono finiti i numeri.
-NPC_38_02                 | DIALOGO | Ho visto tre luci sul monte. Le ho contate: sono tre.
-NPC_38_03                 | DIALOGO | Ciotto mi ha insegnato il filetto. Gli ho vinto tre volte. Quasi.
-NPC_38_04                 | DIALOGO | Mamma dice che undici è più di dieci. Io lo sapevo già.
-NPC_39_00                 | DIALOGO | I carri di Cagli sono ripassati, verso casa. Botti vuote: si sente dalle ruote.
-NPC_39_01                 | DIALOGO | Di notte passano carri su per la gola, carichi di botti. Vanno piano: sono piene.
-NPC_39_02                 | DIALOGO | L'araldo è scappato a cavallo. Con un carro dei miei sarebbe già a Perugia.
-NPC_39_03                 | DIALOGO | Finito l'assedio, si rifà la corsa dei carri giù per la piana. Il mio è già unto.
-NPC_39_04                 | DIALOGO | Dicono che Corrado di Spoleto ha il ferro stregato. Storie: col calore ogni ferro si apre.
-NPC_39_05                 | DIALOGO | Undici eserciti e nemmeno un carro decente. Il mio arriva a Perugia prima di loro.
-NPC_40_00                 | DIALOGO | Nei miei libri è scritto: chi non riesce a entrare, sporca l'acqua. Speravo si sbagliassero.
-NPC_40_01                 | DIALOGO | Nei miei libri chi assedia conta sulla paura. Stamattina ha sbagliato i conti.
-NPC_40_02                 | DIALOGO | Undici eserciti mangiano la piana in due settimane. Monaldo ha fretta.
-NPC_40_03                 | DIALOGO | Nel 1140 cacciammo i Valmarcola. Chi è cacciato prima o poi torna.
-NPC_40_04                 | DIALOGO | Cento assedi ho studiato. Novanta finiscono con la fame, gli altri peggio.
-NPC_41_00                 | DIALOGO | Una fetta a testa! Una! Lo grido piano, monsignore, così sembra meno poco.
-NPC_41_01                 | DIALOGO | Stavolta l'annuncio l'ha fatto il Campanone. E dicono che io ho la voce forte!
-NPC_41_02                 | DIALOGO | Stanotte non ho niente da annunciare. È la prima volta in vent'anni.
-NPC_41_03                 | DIALOGO | Il vescovo ha chiesto silenzio, così gli annunci li faccio sottovoce. Un banditore che bisbiglia!
-NPC_41_04                 | DIALOGO | Udite! Per ordine dei consoli, chi ha un'arma la porti in piazza entro il vespro!
-NPC_42_00                 | DIALOGO | Mezzo staio a famiglia. Lo livello col righello, che nessuno dica che ho la mano pesante.
-NPC_42_01                 | DIALOGO | Il digiuno è finito: uno staio di grano a famiglia, monsignore. E senza spingere.
-NPC_42_02                 | DIALOGO | Ho dormito sopra i sacchi del grano del Comune. Qualcuno doveva fargli la guardia.
-NPC_42_03                 | DIALOGO | Col digiuno il grano dura di più. Per una volta i miei conti tornano.
-NPC_42_04                 | DIALOGO | Uno staio di grano a famiglia, non di più. Deve durare per tutto l'assedio.
-NPC_43_00                 | DIALOGO | Ogni chiodo che trovo diventa una punta di freccia. La porta di casa mia sta su per abitudine.
-NPC_43_01                 | DIALOGO | Ho dormito un'ora accanto alla forgia. Adesso la riaccendo: il ferro non aspetta.
-NPC_43_02                 | DIALOGO | Ho battuto l'ultima punta di freccia a mezzanotte. Non mi sento più le braccia.
-NPC_43_03                 | DIALOGO | Tengo basso il fuoco della forgia. Il carbone va risparmiato.
-NPC_43_04                 | DIALOGO | Punte di freccia, cento al giorno. Il martello non si ferma nemmeno a pranzo.
-NPC_44_00                 | DIALOGO | Vogliono tutti una brocca, per tenere da parte l'acqua buona. Lavoro anche di notte.
-NPC_44_01                 | DIALOGO | Il Campanone mi ha fatto cadere due brocche. Per una volta non mi dispiace.
-NPC_44_02                 | DIALOGO | Ho cotto brocche tutta la notte. Domani serviranno a portare acqua sulle mura.
-NPC_44_03                 | DIALOGO | Ho rotto tre vasi stamattina. A stomaco vuoto mi tremano le mani.
-NPC_44_04                 | DIALOGO | Faccio pignatte per la pece, monsignore. Dalle mura la si versa bollente su chi sale.
-NPC_45_00                 | DIALOGO | Porto l'acqua della vasca fin quassù. Prima la annusano, poi mi ringraziano.
-NPC_45_01                 | DIALOGO | L'acqua corre e la gente fa la fila coi secchi. Oggi fischietto anch'io.
-NPC_45_02                 | DIALOGO | Sentite come scorre forte la fontana? Stanotte l'acqua è tornata.
-NPC_45_03                 | DIALOGO | La fontana dà meno acqua del solito. Ci metto il doppio a riempire il secchio.
-NPC_45_04                 | DIALOGO | Riempio tutte le botti della città. In un assedio l'acqua vale più del vino.
-NPC_46_00                 | DIALOGO | La corda nuova va tutta ai secchi dei pozzi. Alcuni non si usavano più da anni.
-NPC_46_01                 | DIALOGO | Il drappo del palazzo era legato con una corda mia. Ha retto, avete visto?
-NPC_46_02                 | DIALOGO | Tutte le mie corde sono sulle mura. Mi è rimasto solo un po' di spago.
-NPC_46_03                 | DIALOGO | La canapa è finita. Le donne mi hanno portato i loro capelli, e intreccio quelli.
-NPC_46_04                 | DIALOGO | Faccio corde per le scale e per i secchi delle mura. Me ne chiedono a non finire.
-NPC_47_00                 | DIALOGO | Un nero così non mi è mai venuto. E non lo voglio, nemmeno gratis.
-NPC_47_01                 | DIALOGO | Quel drappo rosso l'ho tinto io. Guardatemi le braccia: sono dello stesso colore.
-NPC_47_02                 | DIALOGO | Stanotte il fosso è tornato chiaro. Domani ricomincio a tingere.
-NPC_47_03                 | DIALOGO | L'acqua del fosso è torbida e i colori non prendono. Ho smesso di tingere.
-NPC_47_04                 | DIALOGO | Cento pezze rosse per gli stendardi. Ho le braccia rosse fino al gomito.
-NPC_48_00                 | DIALOGO | Trent'anni che il fosso puzza e danno la colpa a me. Stavolta, almeno, no.
-NPC_48_01                 | DIALOGO | Gli scudi sono sulle mura e io torno alle mie pelli. La puzza la sento di nuovo, purtroppo.
-NPC_48_02                 | DIALOGO | Ho finito l'ultimo scudo. All'alba lo porto io stesso sulle mura.
-NPC_48_03                 | DIALOGO | Col digiuno non sento più nemmeno la puzza delle pelli. Qualcosa di buono ce l'ha.
-NPC_48_04                 | DIALOGO | Pelli per gli scudi, monsignore. Puzzano, ma fermano le frecce.
-NPC_49_00                 | DIALOGO | La ruota gira di nuovo leggera. Adesso mi manca solo il grano, monsignore.
-NPC_49_01                 | DIALOGO | Con la pece nel fosso la ruota si impasta. La pulisco a mano, una pala alla volta.
-NPC_49_02                 | DIALOGO | Le macine girano di nuovo. Fanno un gran rumore, e non mi è mai piaciuto tanto.
-NPC_49_03                 | DIALOGO | Ho sentito l'acqua tornare nel canale del mulino. Domani le macine ripartono.
-NPC_49_04                 | DIALOGO | Le macine sono ferme. Il vescovo ha chiesto silenzio, e il mulino fa troppo rumore.
-NPC_49_05                 | DIALOGO | Macino tutto il grano prima che chiudano le porte. Giorno e notte.
-NPC_50_00                 | DIALOGO | Ai ragazzi di guardia do la lana più grezza. Punge: così non si addormentano.
-NPC_50_01                 | DIALOGO | Il ragazzo di guardia mi ha riportato la coperta. Dentro ci aveva messo una mela.
-NPC_50_02                 | DIALOGO | Ho dato l'ultima coperta a un ragazzo di guardia. Stanotte il freddo lo sento io.
-NPC_50_03                 | DIALOGO | Ho steso la lana ad asciugare e nessuno la tocca. Col digiuno anche i ladri stanno a casa.
-NPC_50_04                 | DIALOGO | Faccio coperte di lana per le sentinelle. Sulle mura, di notte, fa un freddo che morde.
-NPC_51_00                 | DIALOGO | Le pecore al fosso non bevono più. Se ne sono accorte prima di noi.
-NPC_51_01                 | DIALOGO | Col Campanone le pecore sono scappate per tutto il giardino. Le sto ancora contando.
-NPC_51_02                 | DIALOGO | Ho contato le pecore tre volte. Ci sono tutte. Ora posso pregare anch'io.
-NPC_51_03                 | DIALOGO | Le pecore mangiano l'erba dei giardini. Il digiuno vale per i cristiani, non per loro.
-NPC_51_04                 | DIALOGO | Ho portato il gregge dentro le mura. Le mie pecore non avevano mai visto una piazza.
-NPC_52_00                 | DIALOGO | Carne non ce n'è. Affilo i coltelli degli altri, almeno tengo la mano.
-NPC_52_01                 | DIALOGO | Il digiuno è finito e la bottega riapre. Il coltello si era quasi arrugginito.
-NPC_52_02                 | DIALOGO | Bottega chiusa per il digiuno. È la prima volta che il mio coltello riposa.
-NPC_52_03                 | DIALOGO | Sale, sale e ancora sale. La carne salata si conserva per tutto l'assedio.
-NPC_53_00                 | DIALOGO | Stessa farina, metà sale, pane più piccolo. Ma caldo: su quello non si risparmia.
-NPC_53_01                 | DIALOGO | Pane caldo, monsignore! Dopo tre giorni di digiuno me lo strappano dalle mani.
-NPC_53_02                 | DIALOGO | Ho riacceso il forno prima dell'alba. Chi torna troverà il pane caldo.
-NPC_53_03                 | DIALOGO | Il forno è spento. Tengo la brace sotto la cenere, così lo riaccendo in fretta.
-NPC_53_04                 | DIALOGO | Faccio pane biscotto: duro come la pietra, ma si conserva un mese. Volete assaggiare?
-NPC_54_00                 | DIALOGO | Chi sta sulle mura cammina avanti e indietro tutta la notte. Le suole le rifaccio gratis.
-NPC_54_01                 | DIALOGO | Stamattina ho battuto forte col martelletto. Nessuno si è lamentato, anzi.
-NPC_54_02                 | DIALOGO | Ho cucito scarpe piccole tutta la notte. I bambini del borgo sono entrati scalzi.
-NPC_54_03                 | DIALOGO | Ho risuolato scarpe tutta la notte. Sulle mura si consumano in fretta.
-NPC_54_04                 | DIALOGO | Batto piano col martelletto, per non disturbare. La città vuole silenzio.
-NPC_54_05                 | DIALOGO | Faccio suole doppie per chi sta sulle mura. Le pietre di Gubbio consumano tutto.
-NPC_55_00                 | DIALOGO | Di cavoli ne ho ancora dodici. Li conto tutte le mattine, e loro lo sanno.
-NPC_55_01                 | DIALOGO | L'orto può aspettare. Oggi al convento si cucinano i miei cavoli, per tutti.
-NPC_55_02                 | DIALOGO | Domani torno al mio orto, fuori dalle mura. Se c'è ancora un orto.
-NPC_55_03                 | DIALOGO | Il digiuno non mi pesa. I miei cavoli li ho portati tutti al convento.
-NPC_55_04                 | DIALOGO | Raccolgo tutto, anche quello ancora verde. Meglio acerbo che in bocca ai perugini.
-NPC_56_00                 | DIALOGO | Conosco l'odore della pece. Ci vuole un fuoco grande, e un posto dove nasconderlo.
-NPC_56_01                 | DIALOGO | Il pane me l'hanno dato lo stesso, con le mani nere. Adesso è nero anche il pane.
-NPC_56_02                 | DIALOGO | Sono nero di carbone da capo a piedi. Per fortuna col digiuno non devo toccare il pane.
-NPC_56_03                 | DIALOGO | Porto carbone per le forge e per scaldare la pece. Tutta la città brucia la legna del mio bosco.
-NPC_57_00                 | DIALOGO | Preparo travi per puntellare le case. Spero che restino qui in mucchio.
-NPC_57_01                 | DIALOGO | La palizzata è sempre in piedi. Il mio nome l'ha già trovato un bambino.
-NPC_57_02                 | DIALOGO | La palizzata è finita. Ci ho inciso il mio nome in basso, dove non si vede.
-NPC_57_03                 | DIALOGO | Pianto i chiodi piano, per rispetto del silenzio. Ma la palizzata deve crescere lo stesso.
-NPC_57_04                 | DIALOGO | Costruisco palizzate dietro le porte. Il legno fresco scricchiola, ma regge.
-NPC_58_00                 | DIALOGO | Adesso le frecce partono davvero. Ne faccio cento al giorno, le oche non mi sopportano più.
-NPC_58_01                 | DIALOGO | Diecimila frecce, e stamattina non ne è servita nemmeno una. Meglio così.
-NPC_58_02                 | DIALOGO | Diecimila frecce pronte per le mura. Le ho contate una per una.
-NPC_58_03                 | DIALOGO | Le oche del quartiere mi guardano storto. Sanno che sono stato io a spennarle.
-NPC_58_04                 | DIALOGO | Faccio frecce. Per le penne ho dovuto spennare tutte le oche del quartiere.
-NPC_59_00                 | DIALOGO | Ci sento di nuovo, un poco. Dal campanile si sente tossire tutta la città.
-NPC_59_01                 | DIALOGO | Ho suonato a lungo, più forte che potevo. Non sento niente, monsignore, ma sono contento.
-NPC_59_02                 | DIALOGO | All'alba suonerò a festa o a martello. Speriamo a festa, monsignore.
-NPC_59_03                 | DIALOGO | Le campane tacciono per il digiuno. Non avevo mai sentito la città così silenziosa.
-NPC_59_04                 | DIALOGO | Se attaccano, suono a martello: tre colpi, poi tre, poi tre. Ricordatevelo.
-NPC_60_00                 | DIALOGO | Dovevo fermarmi una notte. Ormai ho un posto a tavola e un turno sulle mura.
-NPC_60_01                 | DIALOGO | Volevo partire all'alba e sono rimasto in piazza a guardare. Non me ne pento.
-NPC_60_02                 | DIALOGO | Quando riapriranno le porte riprenderò la strada. Ma racconterò a tutti di questa città.
-NPC_60_03                 | DIALOGO | Digiuno anch'io. Per chi è in viaggio, saltare i pasti è normale.
-NPC_60_04                 | DIALOGO | Andavo a Roma in pellegrinaggio e mi hanno chiuso dentro Gubbio. Il Signore ha i suoi piani.
-NPC_61_00                 | DIALOGO | Scrivo il grano che entra e quello che esce. La colonna di quello che entra è bianca.
-NPC_61_01                 | DIALOGO | La pagina bianca adesso è piena. In fondo ho scritto: le chiavi sono rimaste qui.
-NPC_61_02                 | DIALOGO | Ho lasciato una pagina bianca nel registro. Domani ci scriverò com'è andata.
-NPC_61_03                 | DIALOGO | Ho scritto il voto del digiuno nel registro del Comune. Così nessuno potrà dimenticarlo.
-NPC_61_04                 | DIALOGO | Scrivo i nomi di chi va a difendere le mura. Ho già riempito tre fogli.
-NPC_62_00                 | DIALOGO | I consoli discutono fino a tardi. Io da qui sento tutto, e non dico niente.
-NPC_62_01                 | DIALOGO | I consoli sono tornati, stanchi ma dritti. La sala era come l'avevano lasciata.
-NPC_62_02                 | DIALOGO | I consoli sono sulle mura. Io resto qui a fare la guardia alla sala.
-NPC_62_03                 | DIALOGO | Niente pane neanche per le guardie. Ma resto in piedi lo stesso.
-NPC_62_04                 | DIALOGO | Qui si entra con rispetto, monsignore. Per voi la porta è sempre aperta.
-NPC_63_00                 | DIALOGO | Il vino è sicuro, monsignore: è dell'anno scorso. Lo bevo solo per prudenza.
-NPC_63_01                 | DIALOGO | Il bicchiere per farmi coraggio adesso lo bevo per festeggiare. Uno solo, lo giuro.
-NPC_63_02                 | DIALOGO | Non bevo, sto qui per la compagnia. Al buio da solo non ci so stare.
-NPC_63_03                 | DIALOGO | La taverna è chiusa per il digiuno, ma la panca è libera. Mi siedo e guardo il camino spento.
-NPC_63_04                 | DIALOGO | Un bicchiere per farmi coraggio, monsignore. Uno solo, lo giuro.
-NPC_64_00                 | DIALOGO | Qui dentro tossiscono in tanti, ma la sera cantano lo stesso. Io faccio la voce bassa.
-NPC_64_01                 | DIALOGO | Dalla finestra ho visto passare un cavallo al galoppo. Una volta correvo anch'io così.
-NPC_64_02                 | DIALOGO | Valenza mi ha rimboccato la coperta. Alla mia età, pensate un po'.
-NPC_64_03                 | DIALOGO | Digiuno anch'io, monsignore. Alla mia età si mangia poco comunque.
-NPC_64_04                 | DIALOGO | Dalla finestra vedo le tende dei nemici nella valle. Sono tante, ma le stelle sono di più.
-NPC_65_00                 | DIALOGO | Mastro Rufino mi insegna a sentire se una botte è piena. Basta ascoltare le ruote.
-NPC_65_01                 | DIALOGO | Stamattina le ruote cantavano davvero. O forse era il Campanone, non lo so.
-NPC_65_02                 | DIALOGO | Mastro Rufino dorme accanto al carro. Dice che così nessuno glielo ruba.
-NPC_65_03                 | DIALOGO | Ungo le ruote a stomaco vuoto. Il grasso lo guardo e basta.
-NPC_65_04                 | DIALOGO | Il mastro dice che le ruote fatte bene cantano. Io le sento solo cigolare.
+NPC_13_00                 | DIALOGO | Stamattina i nomi erano duecentododici. Li ho detti tutti. Anche quelli che non mi salutano.
+NPC_13_01                 | DIALOGO | Verrò nella Sala dei Consoli, monsignore. Non c'è bisogno che mi mandiate a prendere.
+NPC_13_02                 | DIALOGO | Il capitolo divide il pane come tutti. Qualcuno di noi prega più a lungo del solito.
+NPC_13_03                 | DIALOGO | Le vostre tre candele, monsignore. Di notte le riaccendo io: quassù c'è vento.
+NPC_13_04                 | DIALOGO | Hai i sandali come i miei, fratello. Neri fino alla caviglia.
+NPC_13_05                 | DIALOGO | Il nome che avevo prima? È nel registro, sotto il coltello. L'ho raschiato io.
+NPC_13_06_A               | SCELTA  | È lui
+NPC_13_06_B               | SCELTA  | Non ancora
+NPC_13_07                 | DIALOGO | ...Sì. Lasciatemi accendere la terza, monsignore. Poi vi dico tutto.
+NPC_13_08                 | DIALOGO | Andate pure. Io resto qui: le candele vogliono qualcuno vicino.
+NPC_13_09                 | DIALOGO | Le campane hanno suonato così forte che è caduta la polvere dalle travi del Duomo.
+NPC_13_10                 | DIALOGO | Noi canonici abbiamo pregato per voi tutte le notti. Vedo che è servito.
+NPC_13_11                 | DIALOGO | Il vescovo sale al monte? Allora vi preparo tre candele, una per ciascuno.
+NPC_14_00                 | DIALOGO | Due nomi raschiati, e io ho risposto solo del mio. Dovevo dirvi anche dell'altro.
+NPC_14_01                 | DIALOGO | A ottant'anni una fetta è anche troppa. Mezza la do a don Marino, che cresce ancora.
+NPC_14_02                 | DIALOGO | Il nome l'ho cambiato, sì. Mio padre prestava a usura: non volevo firmare come lui.
+NPC_14_03                 | DIALOGO | I sandali? Puliti. Nella gola non scendo da vent'anni: le ginocchia votano contro.
+NPC_14_04_A               | SCELTA  | È lui
+NPC_14_04_B               | SCELTA  | Non ancora
+NPC_14_05                 | DIALOGO | Io, monsignore? Magari avessi ancora le ginocchia per tradire qualcuno.
+NPC_14_06                 | DIALOGO | Non è lui. Peccato, mi stava simpatico.
+NPC_14_07                 | DIALOGO | E adesso non ti sta più simpatico?
+NPC_14_08                 | DIALOGO | Siediti, Ubertino. Per chi sta in piedi ci siamo noi.
+NPC_15_00                 | DIALOGO | Gli portavo le candele, ogni sera. Non mi ha mai lasciato salire con lui. Ora so perché.
+NPC_15_01                 | DIALOGO | Suono io il mezzogiorno. Mangiare si mangia poco, ma almeno si sa a che ora.
+NPC_15_02                 | DIALOGO | L'argilla? Sì, è della gola. Prima di giorno ci raccolgo le erbe per monna Agnese.
+NPC_15_03                 | DIALOGO | Il nome è quello del battesimo: Marino, come mio nonno. Guardate il registro, è intero.
+NPC_15_04_A               | SCELTA  | È lui
+NPC_15_04_B               | SCELTA  | Non ancora
+NPC_15_05                 | DIALOGO | Io? Monsignore, io arrossisco anche quando dico la verità!
+NPC_15_06                 | DIALOGO | È più rosso del drappo. Non è lui, padre.
+NPC_15_07                 | DIALOGO | Se vi servono erbe, monsignore, io so dove sono. Cioè... sapete, ora, dove vado.
+NPC_16_00                 | DIALOGO | L'aria è tornata buona. Lo dico io, che di aria cattiva me ne intendo.
+NPC_16_01                 | DIALOGO | Antonio brontolava anche vent'anni fa. Però la legna la portava sempre lui.
+NPC_17_00                 | DIALOGO | Nove frecce, stanotte. La decima l'ho tenuta: è per il giorno della vigna.
+NPC_17_01                 | DIALOGO | Da quassù vedo la mia vigna, cavaliere. Ogni giorno ne vedo un po' meno.
+NPC_17_02                 | DIALOGO | Un giudizio per i Valmarcola non mi va giù. Ma l'arco resta dalla vostra parte.
+NPC_17_03                 | DIALOGO | Le chiavi non le abbiamo date. Per la vigna si vedrà: adesso dormo, con l'arco vicino.
+NPC_17_04                 | DIALOGO | Ho tirato tutta la notte. Domani si esce, vero, cavaliere?
+NPC_17_05                 | DIALOGO | Mio nonno quelle terre le ha prese con la spada. Ora le perdo pregando.
+NPC_17_06                 | DIALOGO | Vedi quel fumo? È la mia vigna. Dammi dieci archi e ci vado.
+NPC_18_00                 | DIALOGO | I bambini cantano sottovoce, per non tossire. Non è così che gliel'ho insegnato.
+NPC_18_01                 | DIALOGO | I bambini adesso cantano forte. Nessuno ha il coraggio di dirgli di smettere.
+NPC_18_02                 | DIALOGO | Flaviano ha la canzone nuova. Io le ho trovato le note. Domani la sentirete.
+NPC_18_03                 | DIALOGO | I bambini cantano piano, come ha chiesto il vescovo. Piano, ma cantano.
+NPC_18_04                 | DIALOGO | Ciaccio vuole uscire con dieci archi. Io gli ho nascosto le frecce.
+NPC_19_00                 | DIALOGO | Dal ponte il fosso sembra inchiostro. Ci scriverei una canzone, se non puzzasse.
+NPC_19_01                 | DIALOGO | Il primo canto è finito. L'ultimo verso l'ha suonato il Campanone.
+NPC_19_02                 | DIALOGO | Tre luci sul monte. Ecco la canzone nuova. Manca solo l'alba.
+NPC_19_03                 | DIALOGO | C'è una canzone di undici anni fa, sui Valmarcola. Non la canto più.
+NPC_19_04                 | DIALOGO | Undici stendardi e un monte solo: la rima è facile, il finale no.
+NPC_20_00                 | DIALOGO | Undici città qua fuori, e nessuna che paga er pedaggio. A Roma li mettevano in riga.
+NPC_20_01                 | DIALOGO | Er Campanone s'è sentito fino a qua. A Roma 'na campana così ce la sognamo.
+NPC_20_02                 | DIALOGO | Gualdo e Nocera vogliono solo er pedaggio. Gli fate lo sconto e tornano a casa.
+NPC_20_03                 | DIALOGO | Da fuori, Gubbio è quella che s'allarga. Da dentro, ve lo giuro, è più carina.
+NPC_20_04                 | DIALOGO | A Roma 'sto grifo lo famo arrosto. Co' le patate no, che non ci stanno.
+NPC_21_00                 | DIALOGO | Con una fetta di pane al giorno i denti quasi non servono. Mi rovinate, monsignore.
+NPC_21_01                 | DIALOGO | Stamattina in piazza gridavano tutti a bocca aperta. Quanti denti da cavare, monsignore!
+NPC_21_02                 | DIALOGO | Stanotte ho ritratto le ragazze di guardia. Tutte più belle del Grifo, s'intende.
+NPC_21_03                 | DIALOGO | A Bergamo cavo denti da dieci anni. Qui li cavo gratis, finché dura l'assedio.
+NPC_21_04                 | DIALOGO | Torno da Bergamo per comprare pinze nuove e trovo undici eserciti. Gubbio sa accogliere.
+NPC_22_00                 | DIALOGO | La vasca è pulita, la assaggio io ogni ora. Nel fosso non ci metto neanche il bastone.
+NPC_22_01                 | DIALOGO | La vasca è piena fino all'orlo. Vengono tutti a bere, e io conto i secchi.
+NPC_22_02                 | DIALOGO | L'acqua è tornata su, due spanne giuste. Non so chi è stato, ma gli offro da bere.
+NPC_22_03                 | DIALOGO | Stanotte la vasca è calata di due spanne. Da qualche parte il condotto perde.
+NPC_22_04                 | DIALOGO | Quest'acqua viene dal Bottaccione, tre miglia di pietra. Dolce come il latte.
+NPC_23_00                 | DIALOGO | Un colpo vuol dire tutto bene, due vuol dire sasso. Adesso li so fare tutti e due.
+NPC_23_01                 | DIALOGO | Di notte batto piano sul tamburo. Un colpo: tutto bene. Due non li ho ancora dati.
+NPC_23_02                 | DIALOGO | Il Campanone ha chiamato e San Pietro ha risposto. Avevo dato la mia parola.
+NPC_23_03                 | DIALOGO | All'alba, se il Campanone chiama, San Pietro risponde. Parola.
+NPC_23_04                 | DIALOGO | Campane mute per tre giorni. Le dita mi tremano da sole.
+NPC_23_05                 | DIALOGO | Senti i tamburi? Tre colpi e una pausa: sono di Foligno.
+NPC_24_00                 | DIALOGO | Ha fatto «toc». Se faceva «crac» era un altro discorso. È calcare buono, monsignore.
+NPC_24_01                 | DIALOGO | Il fumo giallo non c'è più, e la grotta è ancora in piedi. È roccia buona, l'ho sempre detto.
+NPC_24_02                 | DIALOGO | Dalle grotte sopra la gola esce un fumo giallo. La roccia non fuma: lassù c'è qualcuno.
+NPC_24_03                 | DIALOGO | Cecco dice che l'araldo lo prendeva da lontano. Io lo prendevo da più lontano.
+NPC_24_04                 | DIALOGO | Il frate dice che con la balestra non si tira ai cristiani. Ai perugini, però, sì.
+NPC_24_05                 | DIALOGO | La pietra nera della gola si sbriciola come pane secco. Lì scava chiunque.
+NPC_24_06                 | DIALOGO | Cecco della postierla dice che tira meglio lui. Cecco dice tante cose.
+NPC_25_00                 | DIALOGO | Nel campo adesso parlano piano. Quando i soldati parlano piano, i conti non tornano.
+NPC_25_01                 | DIALOGO | Di notte ascolto il campo. Sento Perugia, sento Spoleto. E due che parlano come voi.
+NPC_25_02                 | DIALOGO | L'araldo ha detto una parola sola, andando via. Quella, monsignore, non ve la traduco.
+NPC_25_03                 | DIALOGO | La Rosa d'Argento ce la donò Perugia, in un anno di pace. L'abate se lo ricorda.
+NPC_25_04                 | DIALOGO | I soldati di Gualdo cantano che il soldo non arriva. In tre dialetti.
+NPC_25_05                 | DIALOGO | Ho tradotto molte lettere, oggi. Di chi, monsignore, non chiedetemelo.
+NPC_26_00                 | DIALOGO | I bambini hanno scritto «sete». L'abbiamo cancellata, e abbiamo scritto «pozzo».
+NPC_26_01                 | DIALOGO | Stamattina i bambini hanno scritto «campana». Con quel rumore era facile.
+NPC_26_02                 | DIALOGO | Ho insegnato una parola nuova: «alba». La scrivono tutti, storta ma la scrivono.
+NPC_26_03                 | DIALOGO | I bambini sono nel chiostro. Imparano le lettere, così non sentono i tamburi.
+NPC_26_04                 | DIALOGO | Giambono dice che tira meglio di Cecco della postierla. Io dico che parlano meglio di come tirano.
+NPC_27_00                 | DIALOGO | Due ore sulle mura e quattro di sonno. Nessuno dorme, ma il turno è scritto bene.
+NPC_27_01                 | DIALOGO | Ho mandato a dormire chi ha vegliato. Poi toccherebbe a me, ma chi li conta?
+NPC_27_02                 | DIALOGO | Tutti al loro posto, stanotte. Anche quelli che avevano la febbre. Contati.
+NPC_27_03                 | DIALOGO | Un pellegrino si era messo nei turni di guardia. Mai visto alla torre. Strano.
+NPC_27_04                 | DIALOGO | Febo al tamburo, Giambono sulle mura, gli altri a turno. Il ruolo è fatto.
+NPC_28_00                 | DIALOGO | Cerco chi ha preso il disegno del condotto. Manca la firma, e la firma si mette sempre.
+NPC_28_01                 | DIALOGO | Ho scritto l'ora in cui ha suonato il Campanone. Fra cent'anni qualcuno vorrà saperla.
+NPC_28_02                 | DIALOGO | Le carte le ho salvate tutte. Ne manca una sola: il disegno del condotto.
+NPC_28_03                 | DIALOGO | Manca il disegno del condotto. L'avevano chiesto i canonici del Duomo, e non è più tornato.
+NPC_28_04                 | DIALOGO | Ho visto il sigillo dei consoli su una lettera in uscita. Non era per il papa.
+NPC_28_05                 | DIALOGO | Guardate: un gioco inciso nella pietra dai romani. Mille anni, e ancora si gioca.
+NPC_29_00                 | DIALOGO | Di notte lo salutavo, e lui salutava me. La lanterna, adesso, la tengo scoperta.
+NPC_29_01                 | DIALOGO | Il canonico di quella notte? Lucerna bassa e passo svelto. Un vecchio, per me, non era.
+NPC_29_02                 | DIALOGO | Faccio la ronda con la lanterna coperta. Così vedo prima io chi gira al buio.
+NPC_29_03                 | DIALOGO | Giro finito, lanterna spenta. Renzo scrive ancora: qualcuno gli dica che è giorno.
+NPC_29_04                 | DIALOGO | Stanotte ho visto un canonico andare verso il monte, da solo. A quest'ora, che ci fa?
+NPC_29_05                 | DIALOGO | Botteghe chiuse anche nel borgo. Renzo, quel rotolo lo leggi domani.
+NPC_29_06                 | DIALOGO | Bando dei consoli: chi ha un carro lo porti a Porta Romana. Subito.
+NPC_30_00                 | DIALOGO | Stamattina hanno lasciato un ciocco di legna davanti alla porta di Antonio. Senza dire chi.
+NPC_30_01                 | DIALOGO | Chi bolle la pece si brucia le mani anche lui. Lo so io, che lavoro con la calce.
+NPC_30_02                 | DIALOGO | Questa trave la porto dove serve. Dopo una notte così, le braccia non le sento più.
+NPC_30_03                 | DIALOGO | Il fuoco ha preso la calcara. La calce no: quella non brucia, è già bruciata.
+NPC_30_04                 | DIALOGO | Un muratore una volta vi buttò nella calce, e voi l'avete perdonato. Io non ci riuscirei.
+NPC_30_05                 | DIALOGO | Mia nonna diceva che il fuoco nel borgo, vent'anni fa, ci salvò tutti. Non ne parlava volentieri.
+NPC_30_06                 | DIALOGO | Datemi un'ora e questa trave sta sulle mura. Due, se ci metto la calce.
+NPC_31_00                 | DIALOGO | Dentro dormono uno sull'altro. Io resto qui fuori: c'è aria, e si vede bene.
+NPC_31_01                 | DIALOGO | Dieci case e una chiesa, tutte ancora in piedi. Le conto prima di dormire.
+NPC_31_02                 | DIALOGO | Il Campanone ha suonato anche per noi del borgo. Da qui si sentiva benissimo.
+NPC_31_03                 | DIALOGO | Dormono tutti dentro. Io resto fuori: la mia porta è questa.
+NPC_31_04                 | DIALOGO | Hanno bruciato tre case. Ne abbiamo salvate dieci. Ho contato.
+NPC_31_05                 | DIALOGO | Porta Romana è mia finché c'è luce. Poi è di Dio, e un po' anche mia.
+NPC_31_06                 | DIALOGO | Le mura qui sono basse. Il borgo è ancora più basso, monsignore.
+NPC_32_00                 | DIALOGO | Nel registro non si raschia più. Se un nome cambia, scrivo quello nuovo accanto al vecchio.
+NPC_32_01                 | DIALOGO | Il nero lo compro sempre a caro prezzo. Oggi bastava intingere il pennello nel fosso.
+NPC_32_02                 | DIALOGO | Il drappo l'ho già disegnato. Per quel rosso finirò tutto il vermiglio.
+NPC_32_03                 | DIALOGO | Nell'angolo del foglio ho dipinto il monte con tre lumi. Piccoli, ma chi guarda li vede.
+NPC_32_04                 | DIALOGO | Queste lenti le ha molate Michelino da due berilli. Ci vedo fino al pelo del pennello.
+NPC_32_05                 | DIALOGO | Disegno ogni chiesa, pietra per pietra. Se bruciano, qualcuno saprà com'erano.
+NPC_33_00                 | DIALOGO | Faccio una carrucola che cala un secchio senza rumore. Per ora fa «gnic», ma piano.
+NPC_33_01                 | DIALOGO | Il drappo è sceso giù in un fiato. Chi ha fatto quella carrucola lo voglio conoscere.
+NPC_33_02                 | DIALOGO | Un giorno farò un uomo di legno che cammina da solo. Stanotte mi basta che giri la ruota.
+NPC_33_03                 | DIALOGO | Sulla mia ruota ho inciso tre triangoli d'oro. Saggezza, forza e coraggio, diceva la nonna.
+NPC_33_04                 | DIALOGO | Ogni dente di questa ruota l'ho disegnato io. Ciotto dice che conto male: lui conta i denari.
+NPC_34_00                 | DIALOGO | Il bicchiere offerto vale ancora. E adesso lo posso anche annacquare senza paura.
+NPC_34_01                 | DIALOGO | Cercate chi sporca il fosso? Sentite Rufino e Giambono: guardano sempre verso la gola.
+NPC_34_02                 | DIALOGO | Taverna aperta, monsignore! Il primo bicchiere lo offro io, come avevo promesso.
+NPC_34_03                 | DIALOGO | All'alba riapro. Il primo bicchiere lo offro io, a chi torna dalle mura.
+NPC_34_04                 | DIALOGO | Renzo cercava una carta e non la trovava. Renzo non perde mai niente.
+NPC_34_05                 | DIALOGO | Giordano stamattina guardava la vasca come si guarda un malato.
+NPC_34_06                 | DIALOGO | Giambono dice che certe pietre non reggono. Chiedetegli quali.
+NPC_34_07                 | DIALOGO | Taverna chiusa, voci aperte. Dicono che al Bottaccione l'acqua ha cambiato colore.
+NPC_34_08                 | DIALOGO | Monsignore! Il solito? Ah no, oggi niente vino. Allora il solito di domani.
+NPC_35_00                 | DIALOGO | Aceto, miele e malva, tiepido. La scrivo col nome di chi l'ha data: è giusto così.
+NPC_35_01                 | DIALOGO | Il canonico del ritratto era lui. Gli ho rifatto i sandali: adesso sono solo sandali.
+NPC_35_02                 | DIALOGO | Quel canonico? Ho finito il carboncino sui sandali. Neri così ne ho visti solo ai vostri.
+NPC_35_03                 | DIALOGO | Ho ritratto il fosso. Un foglio tutto nero: mai finito un disegno così in fretta.
+NPC_35_04                 | DIALOGO | Stamattina ho finito il carboncino. Avevano tutti una faccia da ritratto.
+NPC_35_05                 | DIALOGO | Ho ritratto chi passava stanotte. Uno aveva l'abito da canonico.
+NPC_35_06                 | DIALOGO | Quest'acqua sa di veratro, l'elleboro bianco. Agnese lo sa curare.
+NPC_35_07                 | DIALOGO | Fermi un momento. Così. Vi ritraggo, che domani chissà.
+NPC_36_00                 | DIALOGO | Stanotte hanno dormito tutti e cinque. Il più piccolo ha contato fino a venti.
+NPC_36_01                 | DIALOGO | Di notte sento tossire i bambini, uno per uno. Ormai li riconosco anche al buio.
+NPC_36_02                 | DIALOGO | Oggi c'è il pane per tutti. Qualcuno ha cantato, e non era nemmeno uno dei miei matti.
+NPC_36_03                 | DIALOGO | Una popolana mi ha portato mezza crescia per gli altri. Gliel'avete data voi?
+NPC_36_04                 | DIALOGO | Gabrione ha ritratto anche me, stanotte. Dice che ho la faccia dell'alba.
+NPC_36_05                 | DIALOGO | Il pane dei poveri basta per oggi. Domani lo dividiamo per due.
+NPC_36_06                 | DIALOGO | Tano dice che i matti veri stanno fuori le mura. Qui ci sono solo i miei.
+NPC_37_00                 | DIALOGO | A filetto chi ha poche pedine gioca più attento. Noi ne abbiamo poche, monsignore.
+NPC_37_01                 | DIALOGO | La vostra mossa l'avete fatta, monsignore. Adesso tocca a loro. A filetto funziona così.
+NPC_37_02                 | DIALOGO | Ho salvato il tavoliere e le pedine. Tutte tranne una: l'ha mangiata un mulo.
+NPC_37_03                 | DIALOGO | La bottega l'hanno rovesciata. Il tavoliere l'avevo sotto il mantello.
+NPC_37_04                 | DIALOGO | Niente pane, niente vino. Una partita a filetto, almeno?
+NPC_37_05                 | DIALOGO | Undici contro uno? In tre mosse la vinco, se le pedine stanno ferme.
+NPC_38_00                 | DIALOGO | Ho messo un chiavistello in più all'argano. Per aprire Porta Romana ora servono due uomini.
+NPC_38_01                 | DIALOGO | L'avete sentita la chiarina, in mezzo alle campane? Ero io, con tutto il fiato che ho.
+NPC_38_02                 | DIALOGO | Serrature e chiavi le ho salvate tutte. Domani rimetto in piedi la bottega.
+NPC_38_03                 | DIALOGO | Ho unto i cardini e pulito la chiarina. All'alba, se serve, suono io il segnale.
+NPC_38_04                 | DIALOGO | La porta si apre e si richiude in un fiato. L'argano l'ho fatto io.
+NPC_38_05                 | DIALOGO | Se tirate questa leva, la porta scende. Se non la tirate, no. Facile.
+NPC_39_00                 | DIALOGO | Settanta fette in più al giorno. Le taglio sottili, ma le taglio tutte uguali.
+NPC_39_01                 | DIALOGO | Il grano del borgo ormai lo conto a chicchi. Per Nicoluccio è un buon esercizio.
+NPC_39_02                 | DIALOGO | Ho rifatto i conti stamattina. Il grano è quello di ieri, la gente ha un'altra faccia.
+NPC_39_03                 | DIALOGO | Stanotte eravamo nella pieve, con Renzo e le carte. Nicoluccio ha dormito tutta la notte.
+NPC_39_04                 | DIALOGO | Nicoluccio dorme sulle pedine di Ciotto. Prima le ha contate: ne manca una.
+NPC_39_05                 | DIALOGO | Sei giorni di grano, per tutti. Li ho contati tre volte: bastano, se nessuno ruba.
+NPC_39_06                 | DIALOGO | Sette giorni di grano, dentro. Per noi del borgo, quello che c'è nella madia.
+NPC_39_07                 | DIALOGO | Ho rifatto il conto tre volte. Col borgo dentro, sei giorni di grano. Senza, sette.
+NPC_39_08                 | DIALOGO | Nel borgo siamo settanta bocche. Se entriamo tutti, il grano dura un giorno in meno.
+NPC_40_00                 | DIALOGO | So contare fino a cento. Le tende sono di più, allora ricomincio da capo.
+NPC_40_01                 | DIALOGO | Ho contato i colpi del Campanone. Poi sono finiti i numeri.
+NPC_40_02                 | DIALOGO | Ho visto tre luci sul monte. Le ho contate: sono tre.
+NPC_40_03                 | DIALOGO | Ciotto mi ha insegnato il filetto. Gli ho vinto tre volte. Quasi.
+NPC_40_04                 | DIALOGO | Mamma dice che undici è più di dieci. Io lo sapevo già.
+NPC_41_00                 | DIALOGO | Dal passo a Porta Metauro senza toccare il freno. Non ce l'ho mai messo, il freno.
+NPC_41_01                 | DIALOGO | I carri di Cagli sono ripassati, verso casa. Botti vuote: si sente dalle ruote.
+NPC_41_02                 | DIALOGO | Di notte passano carri su per la gola, carichi di botti. Vanno piano: sono piene.
+NPC_41_03                 | DIALOGO | L'araldo è scappato a cavallo. Con un carro dei miei sarebbe già a Perugia.
+NPC_41_04                 | DIALOGO | Finito l'assedio, si rifà la corsa dei carri giù per la piana. Il mio è già unto.
+NPC_41_05                 | DIALOGO | Dicono che Corrado di Spoleto ha il ferro stregato. Storie: col calore ogni ferro si apre.
+NPC_41_06                 | DIALOGO | Undici eserciti e nemmeno un carro decente. Il mio arriva a Perugia prima di loro.
+NPC_42_00                 | DIALOGO | Nei miei libri è scritto: chi non riesce a entrare, sporca l'acqua. Speravo si sbagliassero.
+NPC_42_01                 | DIALOGO | Nei miei libri chi assedia conta sulla paura. Stamattina ha sbagliato i conti.
+NPC_42_02                 | DIALOGO | Undici eserciti mangiano la piana in due settimane. Monaldo ha fretta.
+NPC_42_03                 | DIALOGO | Nel 1140 cacciammo i Valmarcola. Chi è cacciato prima o poi torna.
+NPC_42_04                 | DIALOGO | Cento assedi ho studiato. Novanta finiscono con la fame, gli altri peggio.
+NPC_43_00                 | DIALOGO | Una fetta a testa! Una! Lo grido piano, monsignore, così sembra meno poco.
+NPC_43_01                 | DIALOGO | Stavolta l'annuncio l'ha fatto il Campanone. E dicono che io ho la voce forte!
+NPC_43_02                 | DIALOGO | Stanotte non ho niente da annunciare. È la prima volta in vent'anni.
+NPC_43_03                 | DIALOGO | Il vescovo ha chiesto silenzio, così gli annunci li faccio sottovoce. Un banditore che bisbiglia!
+NPC_43_04                 | DIALOGO | Udite! Per ordine dei consoli, chi ha un'arma la porti in piazza entro il vespro!
+NPC_44_00                 | DIALOGO | Mezzo staio a famiglia. Lo livello col righello, che nessuno dica che ho la mano pesante.
+NPC_44_01                 | DIALOGO | Il digiuno è finito: uno staio di grano a famiglia, monsignore. E senza spingere.
+NPC_44_02                 | DIALOGO | Ho dormito sopra i sacchi del grano del Comune. Qualcuno doveva fargli la guardia.
+NPC_44_03                 | DIALOGO | Col digiuno il grano dura di più. Per una volta i miei conti tornano.
+NPC_44_04                 | DIALOGO | Uno staio di grano a famiglia, non di più. Deve durare per tutto l'assedio.
+NPC_45_00                 | DIALOGO | Ogni chiodo che trovo diventa una punta di freccia. La porta di casa mia sta su per abitudine.
+NPC_45_01                 | DIALOGO | Ho dormito un'ora accanto alla forgia. Adesso la riaccendo: il ferro non aspetta.
+NPC_45_02                 | DIALOGO | Ho battuto l'ultima punta di freccia a mezzanotte. Non mi sento più le braccia.
+NPC_45_03                 | DIALOGO | Tengo basso il fuoco della forgia. Il carbone va risparmiato.
+NPC_45_04                 | DIALOGO | Punte di freccia, cento al giorno. Il martello non si ferma nemmeno a pranzo.
+NPC_46_00                 | DIALOGO | Vogliono tutti una brocca, per tenere da parte l'acqua buona. Lavoro anche di notte.
+NPC_46_01                 | DIALOGO | Il Campanone mi ha fatto cadere due brocche. Per una volta non mi dispiace.
+NPC_46_02                 | DIALOGO | Ho cotto brocche tutta la notte. Domani serviranno a portare acqua sulle mura.
+NPC_46_03                 | DIALOGO | Ho rotto tre vasi stamattina. A stomaco vuoto mi tremano le mani.
+NPC_46_04                 | DIALOGO | Faccio pignatte per la pece, monsignore. Dalle mura la si versa bollente su chi sale.
+NPC_47_00                 | DIALOGO | Porto l'acqua della vasca fin quassù. Prima la annusano, poi mi ringraziano.
+NPC_47_01                 | DIALOGO | L'acqua corre e la gente fa la fila coi secchi. Oggi fischietto anch'io.
+NPC_47_02                 | DIALOGO | Sentite come scorre forte la fontana? Stanotte l'acqua è tornata.
+NPC_47_03                 | DIALOGO | La fontana dà meno acqua del solito. Ci metto il doppio a riempire il secchio.
+NPC_47_04                 | DIALOGO | Riempio tutte le botti della città. In un assedio l'acqua vale più del vino.
+NPC_48_00                 | DIALOGO | La corda nuova va tutta ai secchi dei pozzi. Alcuni non si usavano più da anni.
+NPC_48_01                 | DIALOGO | Il drappo del palazzo era legato con una corda mia. Ha retto, avete visto?
+NPC_48_02                 | DIALOGO | Tutte le mie corde sono sulle mura. Mi è rimasto solo un po' di spago.
+NPC_48_03                 | DIALOGO | La canapa è finita. Le donne mi hanno portato i loro capelli, e intreccio quelli.
+NPC_48_04                 | DIALOGO | Faccio corde per le scale e per i secchi delle mura. Me ne chiedono a non finire.
+NPC_49_00                 | DIALOGO | Un nero così non mi è mai venuto. E non lo voglio, nemmeno gratis.
+NPC_49_01                 | DIALOGO | Quel drappo rosso l'ho tinto io. Guardatemi le braccia: sono dello stesso colore.
+NPC_49_02                 | DIALOGO | Stanotte il fosso è tornato chiaro. Domani ricomincio a tingere.
+NPC_49_03                 | DIALOGO | L'acqua del fosso è torbida e i colori non prendono. Ho smesso di tingere.
+NPC_49_04                 | DIALOGO | Cento pezze rosse per gli stendardi. Ho le braccia rosse fino al gomito.
+NPC_50_00                 | DIALOGO | Trent'anni che il fosso puzza e danno la colpa a me. Stavolta, almeno, no.
+NPC_50_01                 | DIALOGO | Gli scudi sono sulle mura e io torno alle mie pelli. La puzza la sento di nuovo, purtroppo.
+NPC_50_02                 | DIALOGO | Ho finito l'ultimo scudo. All'alba lo porto io stesso sulle mura.
+NPC_50_03                 | DIALOGO | Col digiuno non sento più nemmeno la puzza delle pelli. Qualcosa di buono ce l'ha.
+NPC_50_04                 | DIALOGO | Pelli per gli scudi, monsignore. Puzzano, ma fermano le frecce.
+NPC_51_00                 | DIALOGO | La ruota gira di nuovo leggera. Adesso mi manca solo il grano, monsignore.
+NPC_51_01                 | DIALOGO | Con la pece nel fosso la ruota si impasta. La pulisco a mano, una pala alla volta.
+NPC_51_02                 | DIALOGO | Le macine girano di nuovo. Fanno un gran rumore, e non mi è mai piaciuto tanto.
+NPC_51_03                 | DIALOGO | Ho sentito l'acqua tornare nel canale del mulino. Domani le macine ripartono.
+NPC_51_04                 | DIALOGO | Le macine sono ferme. Il vescovo ha chiesto silenzio, e il mulino fa troppo rumore.
+NPC_51_05                 | DIALOGO | Macino tutto il grano prima che chiudano le porte. Giorno e notte.
+NPC_52_00                 | DIALOGO | Ai ragazzi di guardia do la lana più grezza. Punge: così non si addormentano.
+NPC_52_01                 | DIALOGO | Il ragazzo di guardia mi ha riportato la coperta. Dentro ci aveva messo una mela.
+NPC_52_02                 | DIALOGO | Ho dato l'ultima coperta a un ragazzo di guardia. Stanotte il freddo lo sento io.
+NPC_52_03                 | DIALOGO | Ho steso la lana ad asciugare e nessuno la tocca. Col digiuno anche i ladri stanno a casa.
+NPC_52_04                 | DIALOGO | Faccio coperte di lana per le sentinelle. Sulle mura, di notte, fa un freddo che morde.
+NPC_53_00                 | DIALOGO | Le pecore al fosso non bevono più. Se ne sono accorte prima di noi.
+NPC_53_01                 | DIALOGO | Col Campanone le pecore sono scappate per tutto il giardino. Le sto ancora contando.
+NPC_53_02                 | DIALOGO | Ho contato le pecore tre volte. Ci sono tutte. Ora posso pregare anch'io.
+NPC_53_03                 | DIALOGO | Le pecore mangiano l'erba dei giardini. Il digiuno vale per i cristiani, non per loro.
+NPC_53_04                 | DIALOGO | Ho portato il gregge dentro le mura. Le mie pecore non avevano mai visto una piazza.
+NPC_54_00                 | DIALOGO | Carne non ce n'è. Affilo i coltelli degli altri, almeno tengo la mano.
+NPC_54_01                 | DIALOGO | Il digiuno è finito e la bottega riapre. Il coltello si era quasi arrugginito.
+NPC_54_02                 | DIALOGO | Bottega chiusa per il digiuno. È la prima volta che il mio coltello riposa.
+NPC_54_03                 | DIALOGO | Sale, sale e ancora sale. La carne salata si conserva per tutto l'assedio.
+NPC_55_00                 | DIALOGO | Stessa farina, metà sale, pane più piccolo. Ma caldo: su quello non si risparmia.
+NPC_55_01                 | DIALOGO | Pane caldo, monsignore! Dopo tre giorni di digiuno me lo strappano dalle mani.
+NPC_55_02                 | DIALOGO | Ho riacceso il forno prima dell'alba. Chi torna troverà il pane caldo.
+NPC_55_03                 | DIALOGO | Il forno è spento. Tengo la brace sotto la cenere, così lo riaccendo in fretta.
+NPC_55_04                 | DIALOGO | Faccio pane biscotto: duro come la pietra, ma si conserva un mese. Volete assaggiare?
+NPC_56_00                 | DIALOGO | Chi sta sulle mura cammina avanti e indietro tutta la notte. Le suole le rifaccio gratis.
+NPC_56_01                 | DIALOGO | Stamattina ho battuto forte col martelletto. Nessuno si è lamentato, anzi.
+NPC_56_02                 | DIALOGO | Ho cucito scarpe piccole tutta la notte. I bambini del borgo sono entrati scalzi.
+NPC_56_03                 | DIALOGO | Ho risuolato scarpe tutta la notte. Sulle mura si consumano in fretta.
+NPC_56_04                 | DIALOGO | Batto piano col martelletto, per non disturbare. La città vuole silenzio.
+NPC_56_05                 | DIALOGO | Faccio suole doppie per chi sta sulle mura. Le pietre di Gubbio consumano tutto.
+NPC_57_00                 | DIALOGO | Di cavoli ne ho ancora dodici. Li conto tutte le mattine, e loro lo sanno.
+NPC_57_01                 | DIALOGO | L'orto può aspettare. Oggi al convento si cucinano i miei cavoli, per tutti.
+NPC_57_02                 | DIALOGO | Domani torno al mio orto, fuori dalle mura. Se c'è ancora un orto.
+NPC_57_03                 | DIALOGO | Il digiuno non mi pesa. I miei cavoli li ho portati tutti al convento.
+NPC_57_04                 | DIALOGO | Raccolgo tutto, anche quello ancora verde. Meglio acerbo che in bocca ai perugini.
+NPC_58_00                 | DIALOGO | Conosco l'odore della pece. Ci vuole un fuoco grande, e un posto dove nasconderlo.
+NPC_58_01                 | DIALOGO | Il pane me l'hanno dato lo stesso, con le mani nere. Adesso è nero anche il pane.
+NPC_58_02                 | DIALOGO | Sono nero di carbone da capo a piedi. Per fortuna col digiuno non devo toccare il pane.
+NPC_58_03                 | DIALOGO | Porto carbone per le forge e per scaldare la pece. Tutta la città brucia la legna del mio bosco.
+NPC_59_00                 | DIALOGO | Preparo travi per puntellare le case. Spero che restino qui in mucchio.
+NPC_59_01                 | DIALOGO | La palizzata è sempre in piedi. Il mio nome l'ha già trovato un bambino.
+NPC_59_02                 | DIALOGO | La palizzata è finita. Ci ho inciso il mio nome in basso, dove non si vede.
+NPC_59_03                 | DIALOGO | Pianto i chiodi piano, per rispetto del silenzio. Ma la palizzata deve crescere lo stesso.
+NPC_59_04                 | DIALOGO | Costruisco palizzate dietro le porte. Il legno fresco scricchiola, ma regge.
+NPC_60_00                 | DIALOGO | Adesso le frecce partono davvero. Ne faccio cento al giorno, le oche non mi sopportano più.
+NPC_60_01                 | DIALOGO | Diecimila frecce, e stamattina non ne è servita nemmeno una. Meglio così.
+NPC_60_02                 | DIALOGO | Diecimila frecce pronte per le mura. Le ho contate una per una.
+NPC_60_03                 | DIALOGO | Le oche del quartiere mi guardano storto. Sanno che sono stato io a spennarle.
+NPC_60_04                 | DIALOGO | Faccio frecce. Per le penne ho dovuto spennare tutte le oche del quartiere.
+NPC_61_00                 | DIALOGO | Ci sento di nuovo, un poco. Dal campanile si sente tossire tutta la città.
+NPC_61_01                 | DIALOGO | Ho suonato a lungo, più forte che potevo. Non sento niente, monsignore, ma sono contento.
+NPC_61_02                 | DIALOGO | All'alba suonerò a festa o a martello. Speriamo a festa, monsignore.
+NPC_61_03                 | DIALOGO | Le campane tacciono per il digiuno. Non avevo mai sentito la città così silenziosa.
+NPC_61_04                 | DIALOGO | Se attaccano, suono a martello: tre colpi, poi tre, poi tre. Ricordatevelo.
+NPC_62_00                 | DIALOGO | Dovevo fermarmi una notte. Ormai ho un posto a tavola e un turno sulle mura.
+NPC_62_01                 | DIALOGO | Volevo partire all'alba e sono rimasto in piazza a guardare. Non me ne pento.
+NPC_62_02                 | DIALOGO | Quando riapriranno le porte riprenderò la strada. Ma racconterò a tutti di questa città.
+NPC_62_03                 | DIALOGO | Digiuno anch'io. Per chi è in viaggio, saltare i pasti è normale.
+NPC_62_04                 | DIALOGO | Andavo a Roma in pellegrinaggio e mi hanno chiuso dentro Gubbio. Il Signore ha i suoi piani.
+NPC_63_00                 | DIALOGO | Scrivo il grano che entra e quello che esce. La colonna di quello che entra è bianca.
+NPC_63_01                 | DIALOGO | La pagina bianca adesso è piena. In fondo ho scritto: le chiavi sono rimaste qui.
+NPC_63_02                 | DIALOGO | Ho lasciato una pagina bianca nel registro. Domani ci scriverò com'è andata.
+NPC_63_03                 | DIALOGO | Ho scritto il voto del digiuno nel registro del Comune. Così nessuno potrà dimenticarlo.
+NPC_63_04                 | DIALOGO | Scrivo i nomi di chi va a difendere le mura. Ho già riempito tre fogli.
+NPC_64_00                 | DIALOGO | I consoli discutono fino a tardi. Io da qui sento tutto, e non dico niente.
+NPC_64_01                 | DIALOGO | I consoli sono tornati, stanchi ma dritti. La sala era come l'avevano lasciata.
+NPC_64_02                 | DIALOGO | I consoli sono sulle mura. Io resto qui a fare la guardia alla sala.
+NPC_64_03                 | DIALOGO | Niente pane neanche per le guardie. Ma resto in piedi lo stesso.
+NPC_64_04                 | DIALOGO | Qui si entra con rispetto, monsignore. Per voi la porta è sempre aperta.
+NPC_65_00                 | DIALOGO | Il vino è sicuro, monsignore: è dell'anno scorso. Lo bevo solo per prudenza.
+NPC_65_01                 | DIALOGO | Il bicchiere per farmi coraggio adesso lo bevo per festeggiare. Uno solo, lo giuro.
+NPC_65_02                 | DIALOGO | Non bevo, sto qui per la compagnia. Al buio da solo non ci so stare.
+NPC_65_03                 | DIALOGO | La taverna è chiusa per il digiuno, ma la panca è libera. Mi siedo e guardo il camino spento.
+NPC_65_04                 | DIALOGO | Un bicchiere per farmi coraggio, monsignore. Uno solo, lo giuro.
+NPC_66_00                 | DIALOGO | Qui dentro tossiscono in tanti, ma la sera cantano lo stesso. Io faccio la voce bassa.
+NPC_66_01                 | DIALOGO | Dalla finestra ho visto passare un cavallo al galoppo. Una volta correvo anch'io così.
+NPC_66_02                 | DIALOGO | Valenza mi ha rimboccato la coperta. Alla mia età, pensate un po'.
+NPC_66_03                 | DIALOGO | Digiuno anch'io, monsignore. Alla mia età si mangia poco comunque.
+NPC_66_04                 | DIALOGO | Dalla finestra vedo le tende dei nemici nella valle. Sono tante, ma le stelle sono di più.
+NPC_67_00                 | DIALOGO | Mastro Rufino mi insegna a sentire se una botte è piena. Basta ascoltare le ruote.
+NPC_67_01                 | DIALOGO | Stamattina le ruote cantavano davvero. O forse era il Campanone, non lo so.
+NPC_67_02                 | DIALOGO | Mastro Rufino dorme accanto al carro. Dice che così nessuno glielo ruba.
+NPC_67_03                 | DIALOGO | Ungo le ruote a stomaco vuoto. Il grasso lo guardo e basta.
+NPC_67_04                 | DIALOGO | Il mastro dice che le ruote fatte bene cantano. Io le sento solo cigolare.
 QST_SM01_00               | DIALOGO | Fornaci spente, ragazzo. Spoleto ha bloccato al passo il ferro del Monte Calvo.
 QST_SM01_01               | DIALOGO | E il ferro già colato l'hanno ammucchiato nelle fornaci basse del Teatro Romano.
 QST_SM01_02               | DIALOGO | Riportami tre blocchi, e ti dico come si fa a bucare una corazza di Spoleto.

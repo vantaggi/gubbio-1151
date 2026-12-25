@@ -67,3 +67,5 @@ CARTELLO_CONDOTTO_GROTTE_EREMITI                | AREA | La porta è aperta.
 CARTELLO_GROTTE_EREMITI_CONDOTTO                | AREA | l'arco
 CARTELLO_GROTTE_EREMITI_GROTTA_PECE             | AREA | La porta è aperta.
 CARTELLO_GROTTA_PECE_GROTTE_EREMITI             | AREA | La porta è aperta.
+CARTELLO_GROTTA_PECE_PASSO_SCHEGGIA             | AREA | La porta è aperta.
+CARTELLO_PASSO_SCHEGGIA_GROTTA_PECE             | AREA | La porta è aperta.

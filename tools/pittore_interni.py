@@ -1234,8 +1234,9 @@ def grotte_eremiti(variante="giorno"):
 
 def grotta_pece(variante="giorno"):
     """La grotta grande, dove Valerio di Cagli cuoce la pece (A2-05): tre calderoni, le botti, il tavolo coi conti e la
-    canaletta di assi che la porta al fosso."""
+    canaletta di assi che la porta al fosso. In fondo la bocca del sentiero che sale al passo della Scheggia."""
     st = Stanza("grotta_pece", 18, 12, "terra", seme=31, muro="roccia")
+    st.bocca(10, "E")
     for cx in (3, 8, 13):
         calderone(st, cx, 3)
     for cx, cy in ((0, 3), (1, 3), (0, 4), (0, 5), (16, 3), (17, 3), (17, 4)):
@@ -1245,6 +1246,144 @@ def grotta_pece(variante="giorno"):
     esamina(st, 14, 5)
     masso(st, 0, 8, 28); masso(st, 5, 9, 16); masso(st, 0, 11, 14); masso(st, 12, 10, 22)
     figura(st, 9, 5, "notaio", None, fumetto=True, nome="Valerio di Cagli")
+    figura(st, 9, 10, giocatore=True)
+    return st
+
+
+def mangano(st, cx, cy, bruciato=False):
+    """Un mangano a trazione sul suo carro (A2-10): cassone, due cavalletti, il braccio lungo con la fionda e le corde
+    dei tiratori. Bruciato: il cassone nero, i cavalletti monchi, le braci."""
+    x, y = st.px(cx, cy)
+    L, suolo = 60, y + 30
+
+    def f():
+        t = st.t
+        m = PIETRA_SCURA if bruciato else LEGNO
+        top = suolo - 24
+        t.ombra(x + 2, top + 4, L, 20, alto=14 if bruciato else 30)
+        t.solido(x, top + 4, L, 10, m, ombra=False)                # il cassone, la faccia davanti intera (M6)
+        t.r(x, top, L, 4, NERO() if bruciato else m.base)
+        t.r(x, top, L, 1, m.base if bruciato else m.luce)
+        for k in range(x + 10, x + L - 4, 10):
+            t.r(k, top + 5, 1, 8, NERO() if bruciato else m.ombra)
+        alto = 9 if bruciato else 26
+        for px in (x + 24, x + 38):                                # i due cavalletti
+            t.r(px, top + 2 - alto, 4, alto, m.base)
+            t.r(px, top + 2 - alto, 1, alto, m.luce)
+            t.r(px + 3, top + 2 - alto, 1, alto, m.bordo)
+        if bruciato:
+            for bx, by in ((6, 2), (15, 0), (29, 1), (44, 2), (52, 0), (20, 9), (48, 10)):
+                t.r(x + bx, top + by, 2, 1, C("vermiglio comunale", 3))
+                t.p(x + bx, top + by - 1, C("oro e bronzo", 3))
+        else:
+            t.r(x + 22, top + 1 - alto, 22, 3, m.ombra)            # l'asse fra i cavalletti
+            t.r(x + 22, top + 1 - alto, 22, 1, m.luce)
+            for i in range(54):                                    # il braccio: sale verso sinistra, la fionda in cima
+                bx, by = x + 54 - i, top - alto + 9 - i // 3
+                t.r(bx, by, 1, 3, m.base)
+                t.p(bx, by, m.luce)
+                t.p(bx, by + 3, m.bordo)
+            for i in range(12):                                    # la fionda e il suo sasso
+                t.p(x + 1 - (i // 5), top - alto - 7 + i, PAGLIA.base)
+            t.ellisse(x, top - alto + 7, 3, 3, PIETRA.base)
+            t.p(x - 1, top - alto + 5, PIETRA.luce)
+            for k in (46, 50, 54):                                 # le corde dei tiratori
+                t.r(x + k, top - alto + 10, 1, alto - 8, PAGLIA.ombra)
+        for rx in (x + 13, x + L - 13):
+            ruota_in_piedi(t, rx, suolo - 10, 8, 10)
+    st.metti(suolo, f)
+    for i in range(4):
+        for j in range(2):
+            st.segna(cx + i, cy + j, "k")
+
+
+def mulo(st, cx, cy, dx=0):
+    """Un mulo attaccato, di fianco: guarda a sinistra, le orecchie lunghe, il basto."""
+    x, y = st.px(cx, cy)
+    x += dx
+
+    def f():
+        t = st.t
+        m, scuro = LEGNO, C("legno e cuoio", 0)
+        t.ombra(x + 6, y - 2, 20, 16)
+        for gx in (8, 11, 21, 24):                                 # le zampe
+            t.r(x + gx, y + 7, 2, 8, m.ombra)
+            t.r(x + gx, y + 14, 2, 1, scuro)
+        t.r(x + 7, y - 1, 20, 9, m.base)                           # il corpo
+        t.r(x + 8, y - 2, 18, 1, m.luce)
+        t.r(x + 7, y + 7, 20, 1, m.ombra)
+        t.r(x + 27, y, 1, 7, scuro)                                # la coda
+        t.r(x + 5, y - 6, 5, 8, m.base)                            # il collo
+        t.r(x, y - 8, 8, 5, m.base)                                # la testa
+        t.r(x, y - 8, 8, 1, m.luce)
+        t.r(x, y - 5, 3, 2, PAGLIA.base)                           # il muso chiaro
+        t.p(x + 4, y - 7, scuro)
+        t.r(x + 6, y - 12, 1, 4, m.base)                           # le orecchie
+        t.r(x + 8, y - 12, 1, 4, m.ombra)
+        t.r(x + 13, y - 4, 9, 6, ROSSO.base)                       # il basto
+        t.r(x + 13, y - 4, 9, 1, ROSSO.luce)
+        t.r(x + 13, y + 2, 9, 1, ROSSO.ombra)
+    st.metti(y + 15, f)
+    st.segna(cx, cy, "m")
+    st.segna(cx + 1, cy, "m")
+
+
+def finimenti(st, cx, cy, dx=0):
+    """Quello che resta dove stavano i muli: il giogo per terra, le briglie, il basto lasciato li'. Occupa le stesse
+    celle del mulo: la griglia della variante e' quella della stanza (mondo::VARIANTE)."""
+    x, y = st.px(cx, cy)
+    x += dx
+
+    def f():
+        t = st.t
+        t.ombra(x + 4, y + 6, 24, 8, alto=4)
+        t.solido(x + 3, y + 7, 25, 4, LEGNO, ombra=False)          # il giogo
+        for gx in (7, 20):
+            t.r(x + gx, y + 9, 4, 5, NERO())
+            t.r(x + gx + 1, y + 9, 2, 4, LEGNO.ombra)
+        t.r(x + 11, y + 1, 10, 7, ROSSO.base)                      # il basto rovesciato
+        t.r(x + 11, y + 1, 10, 1, ROSSO.luce)
+        t.r(x + 11, y + 7, 10, 1, ROSSO.ombra)
+        for i in range(10):                                        # le briglie sciolte
+            t.p(x + 22 + i // 2, y + 3 + (i * 3) % 5, PAGLIA.ombra)
+    st.metti(y + 15, f)
+    st.segna(cx, cy, "m")
+    st.segna(cx + 1, cy, "m")
+
+
+def fiaccola(st, cx, cy, spenta=False):
+    """Una fiaccola piantata in terra; spenta, il palo col capo nero."""
+    x, y = st.px(cx, cy)
+
+    def f():
+        t = st.t
+        t.ombra(x + 7, y - 4, 2, 18, alto=8)
+        t.r(x + 7, y - 6, 2, 21, LEGNO.base)
+        t.r(x + 7, y - 6, 1, 21, LEGNO.luce)
+        if spenta:
+            t.r(x + 6, y - 9, 4, 4, NERO())
+            return
+        t.r(x + 5, y - 13, 6, 8, C("vermiglio comunale", 2))
+        t.r(x + 6, y - 16, 3, 8, C("vermiglio comunale", 3))
+        t.r(x + 7, y - 12, 2, 6, C("oro e bronzo", 3))
+    st.metti(y + 15, f)
+    st.segna(cx, cy, "f")
+
+
+def passo_scheggia(variante="giorno"):
+    """Il passo della Scheggia, sopra la gola (A2-10): la strada fra due pareti di roccia, i tre carri di Nocera coi
+    mangani, i muli, le fiaccole. Variante «bruciato», dopo lo scontro: i carri neri, i muli andati."""
+    st = Stanza("passo_scheggia", 18, 12, "terra", seme=47, muro="roccia")
+    bruciato = variante == "bruciato"
+    for cx, cy in ((1, 4), (7, 4), (13, 4)):
+        mangano(st, cx, cy, bruciato)
+    for cx, dx in ((0, 0), (11, 0), (15, 4)):
+        (finimenti if bruciato else mulo)(st, cx, 7, dx=dx)
+    for cx, cy in ((5, 4), (12, 4), (4, 9), (13, 9)):
+        fiaccola(st, cx, cy, spenta=bruciato)
+    masso(st, 0, 10, 30); masso(st, 17, 9, 28); masso(st, 2, 11, 16); masso(st, 15, 11, 20); masso(st, 17, 11, 14)
+    esamina(st, 8, 6)
+    figura(st, 9, 7, "soldato", None, fumetto=True, nome="Corrado di Spoleto")
     figura(st, 9, 10, giocatore=True)
     return st
 
@@ -1339,8 +1478,9 @@ def sala_consoli(variante="giorno"):
 
 STANZE = {"taverna": taverna, "bottega_conti": bottega_conti, "bottega_carradore": bottega_carradore,
           "spezieria": spezieria, "casa_medico": casa_medico, "sala_consoli": sala_consoli,
-          "grotte_eremiti": grotte_eremiti, "grotta_pece": grotta_pece}
-VARIANTI = {"taverna": ("giorno", "digiuno"), "bottega_conti": ("giorno", "rovesciata")}
+          "grotte_eremiti": grotte_eremiti, "grotta_pece": grotta_pece,
+          "passo_scheggia": passo_scheggia}
+VARIANTI = {"passo_scheggia": ("giorno", "bruciato"), "taverna": ("giorno", "digiuno"), "bottega_conti": ("giorno", "rovesciata")}
 
 
 # --- nel gioco ---------------------------------------------------------------------------------------
@@ -1355,6 +1495,7 @@ INTERNI = {
     # le grotte dell'Atto II: si entra da una bocca nella roccia ("ingresso X roccia"), non da un portone
     "grotte_eremiti": ("grotte_eremiti", "condotto", "roccia", "I", 2),
     "grotta_pece": ("grotta_pece", "grotte_eremiti", "roccia", "E", 2),
+    "passo_scheggia": ("passo_scheggia", "grotta_pece", "roccia", "E", 2),
 }
 STANZA_DELL_AREA = {v[0]: k for k, v in INTERNI.items()}
 
@@ -1362,7 +1503,8 @@ STANZA_DELL_AREA = {v[0]: k for k, v in INTERNI.items()}
 # Le varianti di fase nel gioco (INTp): l'area, il nome della variante (VARIANTI) e l'id per mondo.h. Quando
 # valgono lo decide la storia (storia::variante_dell_area: la taverna nel DIGIUNO, la bottega dei conti nella NOTTE
 # con BORGO_FUORI). La griglia resta quella della stanza di giorno: le varianti spostano solo cose piccole.
-VARIANTI_DI_GIOCO = [("taverna_interno", "digiuno"), ("bottega_conti_interno", "rovesciata")]
+VARIANTI_DI_GIOCO = [("taverna_interno", "digiuno"), ("bottega_conti_interno", "rovesciata"),
+                     ("passo_scheggia", "bruciato")]
 
 
 def stanza_di_gioco(nome, variante="giorno"):
@@ -1553,6 +1695,8 @@ COSE = [
     ("grotte_eremiti", "letto", 1, 6, "ESAMINA_EREMITI_LETTO"),
     ("grotta_pece", "calderone", 3, 3, "ESAMINA_PECE_CALDERONE"),
     ("grotta_pece", "conti", 14, 6, "ESAMINA_PECE_CONTI"),
+    ("passo_scheggia", "carro", 2, 5, "ESAMINA_PASSO_CARRO"),
+    ("passo_scheggia", "ruota", 14, 5, "ESAMINA_PASSO_RUOTA"),
 ]
 
 

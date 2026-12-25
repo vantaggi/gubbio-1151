@@ -66,7 +66,7 @@ class BattaglieAlLoroPosto(unittest.TestCase):
 
     PRIMA_DI_DOPO = {"A1-04": "Dopo la vittoria:", "A1-07": "Al termine:", "A1-08": "Dopo la vittoria, ognuno",
                      "B-03": "### Il ragazzo eugubino", "B-04": "### Dopo la vittoria",
-                     "A2-05": "### Dopo la vittoria"}
+                     "A2-05": "### Dopo la vittoria", "A2-10": "### Dopo la vittoria"}
 
     def sbagliate(self, numeri):
         """Le scene con una battaglia in cui il numero non e' la prima battuta dopo la riga di regia dello scontro."""
@@ -261,7 +261,7 @@ class Npc(unittest.TestCase):
     def test_se_non(self):
         cecco = next(p for p in NPC if p["nome"].startswith("Cecco"))
         varianti = [b for b in cecco["frasi"] if b["guardia"][0].startswith("VARIANTE")]
-        self.assertEqual([GS.TUTTE[b["guardia"][1]] for b in varianti], ["VALERIO_SCONFITTO", "ESULE_LIBERATO", "INDIZIO_ROCCIA"])  # NOTTE: il ragazzo di B-03 lasciato andare
+        self.assertEqual([GS.TUTTE[b["guardia"][1]] for b in varianti], ["CORRADO_PRESO", "VALERIO_SCONFITTO", "ESULE_LIBERATO", "INDIZIO_ROCCIA"])  # NOTTE: il ragazzo di B-03 lasciato andare
 
 
 class Bandiere(unittest.TestCase):

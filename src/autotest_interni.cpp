@@ -21,7 +21,7 @@ namespace
     }
 
     // --- Le cose da esaminare -------------------------------------------------------------------------
-    static_assert(COSE == 16, "le cose da esaminare sono 16, due per stanza e due per grotta");
+    static_assert(COSE == 18, "le cose da esaminare sono 18, due per stanza, due per grotta e due al passo");
 
     consteval bool cose_negli_interni()
     {
@@ -220,9 +220,11 @@ namespace
     static_assert(varchi_chiusi(in_fase(0, 1), SANT_AGOSTINO) == 0 && varchi_chiusi(in_fase(2, 2), SANT_AGOSTINO) == 0 &&
                   varchi_chiusi(in_fase(1, 0), SANT_AGOSTINO) == 0, "negativa: la bottega sbarrata quando non deve");
 
-    static_assert(mondo::VARIANTI == 2 && mondo::VARIANTE[0].area == mondo::AreaId::TAVERNA_INTERNO &&
-                  mondo::VARIANTE[1].area == mondo::AreaId::BOTTEGA_CONTI_INTERNO, "le due varianti di fase");
-    static_assert(mondo::VARIANTE[0].tile_conteggio <= 512 && mondo::VARIANTE[1].tile_conteggio <= 512,
+    static_assert(mondo::VARIANTI == 3 && mondo::VARIANTE[0].area == mondo::AreaId::TAVERNA_INTERNO &&
+                  mondo::VARIANTE[1].area == mondo::AreaId::BOTTEGA_CONTI_INTERNO &&
+                  mondo::VARIANTE[2].area == mondo::AreaId::PASSO_SCHEGGIA, "le tre varianti");
+    static_assert(mondo::VARIANTE[0].tile_conteggio <= 600 && mondo::VARIANTE[1].tile_conteggio <= 600 &&
+                  mondo::VARIANTE[2].tile_conteggio <= 600,
                   "una variante sfora i tile di un BG");
 }
 

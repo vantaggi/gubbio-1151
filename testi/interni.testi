@@ -16,6 +16,8 @@ ESAMINA_EREMITI_CROCE        | DIALOGO | Due rami legati con lo spago. Sotto, un
 ESAMINA_EREMITI_LETTO        | DIALOGO | Un pagliericcio di foglie. Antonio lo chiama ancora «il letto buono».
 ESAMINA_PECE_CALDERONE       | DIALOGO | Pece e zolfo, densi come fango. L'odore prende alla gola.
 ESAMINA_PECE_CONTI           | DIALOGO | Un conto scritto fitto: tanta pece, tante botti, tanti giorni di sete.
+ESAMINA_PASSO_CARRO          | DIALOGO | Il braccio del mangano è un tizzone lungo sei passi. Sa ancora di pece.
+ESAMINA_PASSO_RUOTA          | DIALOGO | Una ruota di Nocera, cerchiata bene. Mastro Rufino la vorrebbe intera.
 DONO_PADELLINO               | DIALOGO | Padellino: «Questa è per dopo.» Ricevi 1 fetta di Crescia di Pasqua.
 DONO_VALENZA                 | DIALOGO | Valenza: «Per la salita, che sul monte si sviene.» Ricevi 2 Biscotti all'anice.
 DONO_EREMITA                 | DIALOGO | L'eremita: «Anice. Contro il fuoco e contro i pensieri.» Ricevi 3 Biscotti all'anice.

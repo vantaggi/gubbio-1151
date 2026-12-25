@@ -166,12 +166,15 @@ namespace
         { G::SPRITE_INFILTRATO, G::TILE_PER_POSA_INFILTRATO, G::LATO_INFILTRATO, colori(G::PALETTE_INFILTRATO),
           A::Effetto::AFFONDO, true },
         { G::SPRITE_VALERIO, G::TILE_PER_POSA_VALERIO, G::LATO_VALERIO, colori(G::PALETTE_VALERIO), A::Effetto::FIAMMA, true },
+        { G::SPRITE_CORRADO_RIFATTO, G::TILE_PER_POSA_CORRADO_RIFATTO, G::LATO_CORRADO_RIFATTO, colori(G::PALETTE_CORRADO_RIFATTO),
+          A::Effetto::URTO, true },
     };
 
     constexpr TestoId NOMI_SANTI[EROI] = { TestoId::BATT_UBALDO, TestoId::BATT_GIORGIO, TestoId::BATT_ANTONIO };
     constexpr TestoId NOMI_INCONTRI[INCONTRI] = {
         TestoId::BATT_PATTUGLIA, TestoId::BATT_IMBOSCATA, TestoId::BATT_DUELLO, TestoId::BATT_RITO,
-        TestoId::BATT_GUERRIERI, TestoId::BATT_FORNACE, TestoId::BATT_INFILTRATO, TestoId::BATT_CAGLI, TestoId::BATT_VALERIO };
+        TestoId::BATT_GUERRIERI, TestoId::BATT_FORNACE, TestoId::BATT_INFILTRATO, TestoId::BATT_CAGLI, TestoId::BATT_VALERIO,
+        TestoId::BATT_PASSO, TestoId::BATT_PASSO_CORRADO };
 
     int fondale(int incontro)
     {
@@ -337,14 +340,6 @@ namespace
         ombra.set_blending_enabled(true);
         ombra.set_z_order(2);                   // dietro alle figure
         return ombra;
-    }
-
-    bn::sprite_palette_ptr crea_palette_ombra()
-    {
-        bn::color colori[16];
-        colori[1] = bn::color(0, 0, 0);
-        return bn::sprite_palette_ptr::create(bn::sprite_palette_item(bn::span<const bn::color>(colori),
-                                                                      bn::bpp_mode::BPP_4));
     }
 
     // La schermata delle mosse (include/scheda_mosse.h): nel riquadro del pannello, a sinistra l'elenco delle
@@ -919,7 +914,6 @@ namespace
         VistaBattaglia _vista;
         bn::optional<bn::sprite_tiles_item> _figure[SLOT_VISTA];
         bn::optional<bn::sprite_ptr> _sprite[SLOT_VISTA];
-        bn::sprite_palette_ptr _palette_ombra = crea_palette_ombra();
         bn::optional<bn::sprite_ptr> _ombra[SLOT_VISTA];
         bn::optional<bn::sprite_palette_ptr> _palette[SLOT_VISTA];
         A::Effetto _colpo[SLOT_VISTA] = {};
@@ -989,7 +983,7 @@ namespace
             {
                 if(_sprite[s])
                 {
-                    _ombra[s] = crea_ombra(_sprite[s]->shape_size().width() > 32 ? 32 : 20, _palette_ombra);
+                    _ombra[s] = crea_ombra(_sprite[s]->shape_size().width() > 32 ? 32 : 20, _palette_effetti);     // il suo colore 1 e' il quasi nero
                 }
             }
         }
@@ -1391,7 +1385,8 @@ namespace
             Scheda s = scheda_del_comando(g_scena, e, comando, scelto);
             TestoId frase = s.nota == Nota::DEBOLE ? TestoId::BATT_N_DEBOLE :
                             (s.nota == Nota::RESISTE ? TestoId::BATT_N_RESISTE :
-                             (s.nota == Nota::IMMUNE ? TestoId::BATT_N_IMMUNE : frase_della_voce(comando)));
+                             (s.nota == Nota::IMMUNE ? TestoId::BATT_N_IMMUNE :
+                              (s.nota == Nota::RIPARO ? TestoId::BATT_N_RIPARO : frase_della_voce(comando))));
             bool oggetto = comando.tipo == TipoComando::OGGETTO;
             pannello.scheda(frase, s, oggetto ? disponibili(comando.oggetto) : -1, true);
         }

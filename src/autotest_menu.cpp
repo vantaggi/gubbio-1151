@@ -940,7 +940,7 @@ namespace
 
     static_assert(fasi_e_incarichi(), "la fase della cronaca o il conto degli incarichi aperti sbaglia");
 
-    // --- La sconfitta: il Riprova solo nel duello con Corrado ------------------------------------------------
+    // --- La sconfitta: il Riprova solo nei due scontri con Corrado ------------------------------------------------
     static_assert(riprova_dopo_la_sconfitta(scena_di("B-04")) && ! riprova_dopo_la_sconfitta(scena_di("A1-04")) &&
                   ! riprova_dopo_la_sconfitta(scena_di("B-03")) && ! riprova_dopo_la_sconfitta(-1),
                   "il Riprova vale per una scena che non e' il duello con Corrado, o non vale per il duello");
@@ -957,7 +957,7 @@ namespace
         return n;
     }
 
-    static_assert(riprove() == 1, "il Riprova vale per piu' di una scena");
+    static_assert(riprove() == 2 && riprova_dopo_la_sconfitta(scena_di("A2-10")), "il Riprova vale per i due scontri con Corrado");
     static_assert(ritirata_della_scena(scena_di("B-03")) == Ritirata::ARCO &&
                   ritirata_della_scena(scena_di("A1-08")) == Ritirata::SUBITO &&
                   ritirata_della_scena(scena_di("A1-04")) == Ritirata::INGRESSO &&

@@ -121,6 +121,11 @@ int main()
         gubbio::prepara_slot_di_prova();
     }
 
+#ifdef GUBBIO_INIZIO_ATTO_II
+    static_assert(gubbio::storia::ATTO_II, "GUBBIO_INIZIO_ATTO_II vuole anche GUBBIO_ATTO_II");
+    gubbio::prepara_l_atto_II();
+#endif
+
     // la firma, poi il titolo
     if(COL_TITOLO && ! (SVILUPPO && (bn::keypad::select_held() || bn::keypad::r_held())))
     {

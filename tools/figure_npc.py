@@ -346,7 +346,7 @@ def figura_composta(base, accessorio):
     return ["".join(r) for r in g]
 
 # il mestiere dal nome dell'NPC nel copione
-MESTIERI = [(r"Popolana|Lavandaia|Tessitrice|Monna", "popolana"), (r"Fra'|Frate|Canonico", "frate"),
+MESTIERI = [(r"Popolana|Lavandaia|Tessitrice|Monna", "popolana"), (r"Fra'|Frate|Canonico|Don ", "frate"),
             (r"Balestriere|Sentinella", "soldato"), (r"console|Merciaio|Venditore", "mercante"),
             (r"Vecchio|Mastro|Tagliapietre", "anziano")]
 

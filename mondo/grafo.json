@@ -27,7 +27,8 @@
     {"id": "GOLA_ARCO", "nome": "Gola del Bottaccione, l'arco di contrafforte", "quota_m": [340, 340], "ancora": null, "ancora_stimata": [43.3677, 12.5844], "monumenti": [], "stanza_del_dungeon": "Gola del Bottaccione, risalendo il Camignano verso nord-nord-est (asse della gola 26 gradi, censimento)", "coricata": "stanza disegnata di fianco, come un corridoio: si risale la gola da sinistra a destra (il nord a destra), anche col nord in alto nel resto del mondo (4 nov 2026)", "fuori_le_mura": true},
     {"id": "CONDOTTO", "nome": "Il Condotto dell'acquedotto", "quota_m": [355, 355], "ancora": null, "ancora_stimata": [43.3697, 12.5857], "monumenti": [], "stanza_del_dungeon": "Gola del Bottaccione, risalendo il Camignano verso nord-nord-est (asse della gola 26 gradi, censimento)", "coricata": "stanza disegnata di fianco, come un corridoio: si risale la gola da sinistra a destra (il nord a destra), anche col nord in alto nel resto del mondo (4 nov 2026)", "fuori_le_mura": true},
     {"id": "GROTTE_EREMITI", "nome": "Le grotte degli eremiti, sopra il Condotto", "quota_m": [360, 360], "ancora": null, "ancora_stimata": [43.3701, 12.5857], "monumenti": [], "fuori_le_mura": true},
-    {"id": "GROTTA_PECE", "nome": "La grotta della pece", "quota_m": [360, 360], "ancora": null, "ancora_stimata": [43.3705, 12.5857], "monumenti": [], "fuori_le_mura": true}
+    {"id": "GROTTA_PECE", "nome": "La grotta della pece", "quota_m": [360, 360], "ancora": null, "ancora_stimata": [43.3705, 12.5857], "monumenti": [], "fuori_le_mura": true},
+    {"id": "PASSO_SCHEGGIA", "nome": "Il passo della Scheggia, sopra la gola", "quota_m": [370, 370], "ancora": null, "ancora_stimata": [43.3712, 12.5857], "monumenti": [], "fuori_le_mura": true}
   ],
   "archi": [
     {"da": "PIAZZA_GRANDE",           "a": "VIA_DEI_CONSOLI",         "verso": "NO", "come": "via dei Consoli, in discesa"},
@@ -62,7 +63,8 @@
     {"da": "SAN_MARTINO", "a": "CASA_MEDICO_INTERNO", "verso": "N", "come": "dalla porta del medico: libri, rotoli, il letto", "dentro": true},
     {"da": "PIAZZA_GRANDE", "a": "SALA_CONSOLI", "verso": "N", "come": "dal portale dei Consoli: la sala con lo stemma e la tavola dei consoli", "dentro": true},
     {"da": "CONDOTTO", "a": "GROTTE_EREMITI", "verso": "N", "come": "dalla bocca nella rupe, sopra lo slargo della diga", "dentro": true},
-    {"da": "GROTTE_EREMITI", "a": "GROTTA_PECE", "verso": "N", "come": "dalla bocca in fondo alla grotta degli eremiti", "dentro": true}
+    {"da": "GROTTE_EREMITI", "a": "GROTTA_PECE", "verso": "N", "come": "dalla bocca in fondo alla grotta degli eremiti", "dentro": true},
+    {"da": "GROTTA_PECE", "a": "PASSO_SCHEGGIA", "verso": "N", "come": "dal sentiero dietro i calderoni, su fino al passo", "dentro": true}
   ],
   "anello": ["PIAZZA_GRANDE", "VIA_XX_SETTEMBRE", "DUOMO_DUCALE", "MONTE_INGINO", "BASILICA", "BOTTACCIONE", "SAN_MARTINO", "LARGO_BARGELLO", "VIA_DEI_CONSOLI", "PIAZZA_GRANDE"],
   "direzioni_da_confermare": {},

@@ -85,6 +85,12 @@ namespace segnavia
         for(int i = 0; i < NPC; ++i)
         {
             const Npc& n = NPC_AMBIENTE[i];
+
+            if(i == NPC_ILARIO)
+            {
+                continue;       // l'inchiesta di A2-07: la freccia non dice quale canonico e'
+            }
+
             bool borgo = n.del_borgo && accesa(p, Bandiera::BORGO_DENTRO) && fase_npc(p) != Fase::ULTIMATUM;
 
             if((borgo ? int(mondo::AreaId::SANT_ANDREA) : int(n.area)) != area)

@@ -963,8 +963,9 @@ def spettro(nome_posa):
     return f
 
 
-def corrado(nome_posa):
-    """Corrado di Spoleto, 64x64: il colosso in armatura scura, l'elmo chiuso col cimiero rosso, lo scudo
+def corrado(nome_posa, rifatto=False):
+    """Corrado di Spoleto, 'rifatto' al passo della Scheggia (senza cimiero, la corazza rappezzata di bronzo coi
+    ribattini, lo scudo di ferro alto quanto lui). Corrado di Spoleto, 64x64: il colosso in armatura scura, l'elmo chiuso col cimiero rosso, lo scudo
     rosso con la fascia d'oro, il martello d'assedio. E' lo scheletro di 32 disegnato al doppio."""
     FERRO = M("ferro", ("neutri", 1), ("neutri", 2), ("neutri", 3))
     ROSSO = M("rosso", ("vermiglio comunale", 1), ("vermiglio comunale", 2), ("vermiglio comunale", 3))
@@ -1005,6 +1006,11 @@ def corrado(nome_posa):
                                             (b[0] - 10, b[1] + 4)])
     for v in (6, 10):
         f.dettaglio_rett(c[0] - 9, c[1] + v, 18, 1, "giunto")
+    if rifatto:
+        # la piastra nuova dove la corazza aveva ceduto, coi ribattini
+        f.dettaglio_rett(c[0] - 4, c[1] + 3, 12, 9, ("oro", 1))
+        for vx, vy in ((-3, 4), (6, 4), (-3, 10), (6, 10)):
+            f.dettaglio_rett(c[0] + vx, c[1] + vy, 1, 1, ("oro", 2))
     f.parte_nuova("gonnella", "rosso").poligono([(b[0] - 10, b[1] + 1), (b[0] + 10, b[1] + 1), (b[0] + 12, b[1] + 10),
                                                (b[0] - 12, b[1] + 10)])
     for v in (-5, 0, 5):
@@ -1025,13 +1031,23 @@ def corrado(nome_posa):
         f.dettaglio_rett(tx + 6, ty - 1, 2, 1, "occhio")
     for yy in range(int(ty + 3), int(ty + 7), 2):
         f.dettaglio_rett(tx + 3, yy, 4, 1, "buio")
-    f.parte_nuova("cimiero", "rosso").poligono([(tx - 1, ty - 8), (tx + 3, ty - 8), (tx + 2, ty - 14), (tx - 4, ty - 16),
-                                              (tx - 10, ty - 13), (tx - 12, ty - 6), (tx - 8, ty - 8), (tx - 5, ty - 10)])
+    if rifatto:
+        f.parte_nuova("cresta", "oro").rett(tx - 2, ty - 11, 3, 6)
+    else:
+        f.parte_nuova("cimiero", "rosso").poligono([(tx - 1, ty - 8), (tx + 3, ty - 8), (tx + 2, ty - 14), (tx - 4, ty - 16),
+                                                  (tx - 10, ty - 13), (tx - 12, ty - 6), (tx - 8, ty - 8), (tx - 5, ty - 10)])
     # lo scudo a mandorla
-    f.parte_nuova("scudo", "rosso").poligono([(mb[0] - 9, mb[1] - 12), (mb[0] + 5, mb[1] - 12), (mb[0] + 5, mb[1] + 4),
-                                            (mb[0] - 2, mb[1] + 14), (mb[0] - 9, mb[1] + 4)])
-    f.dettaglio_rett(mb[0] - 3, mb[1] - 11, 3, 22, ("oro", 2))
-    f.dettaglio_rett(mb[0] - 8, mb[1] - 4, 13, 3, ("oro", 2))
+    if rifatto:
+        su, giu = mb[1] - 18, min(mb[1] + 14, 62)
+        f.parte_nuova("scudo", "acciaio").rett(mb[0] - 10, su, 16, giu - su)
+        for yy in (su + 3, giu - 6):
+            f.dettaglio_rett(mb[0] - 9, yy, 14, 2, ("oro", 1))
+        f.dettaglio_rett(mb[0] - 3, su + 1, 2, giu - su - 2, ("acciaio", 0))
+    else:
+        f.parte_nuova("scudo", "rosso").poligono([(mb[0] - 9, mb[1] - 12), (mb[0] + 5, mb[1] - 12), (mb[0] + 5, mb[1] + 4),
+                                                (mb[0] - 2, mb[1] + 14), (mb[0] - 9, mb[1] + 4)])
+        f.dettaglio_rett(mb[0] - 3, mb[1] - 11, 3, 22, ("oro", 2))
+        f.dettaglio_rett(mb[0] - 8, mb[1] - 4, 13, 3, ("oro", 2))
     # il martello nella mano davanti
     ma = (X(s.mano_a[0]), Y(s.mano_a[1]))
     if p.braccio == "basso":
@@ -1057,9 +1073,14 @@ def corrado(nome_posa):
     return f
 
 
+def corrado_rifatto(nome_posa):
+    return corrado(nome_posa, rifatto=True)
+
+
 SANTI = (("UBALDO", ubaldo), ("GIORGIO", giorgio), ("ANTONIO", antonio))
 NEMICI = (("FANTE", fante), ("BALESTRIERE", balestriere), ("CORRADO", corrado), ("SPIA", spia),
-          ("SPETTRO", spettro), ("GUERRIERO", guerriero), ("INFILTRATO", infiltrato), ("VALERIO", valerio))
+          ("SPETTRO", spettro), ("GUERRIERO", guerriero), ("INFILTRATO", infiltrato), ("VALERIO", valerio),
+          ("CORRADO_RIFATTO", corrado_rifatto))
 
 
 def pose_di(pittore, nemico):

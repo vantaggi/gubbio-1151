@@ -3044,7 +3044,7 @@ def celle_fondale(a, mappa):
 # Gli interni esplorabili (pezzo INT2) vanno in coda, dopo le 19 aree di prima e in quest'ordine: i salvataggi
 # tengono l'indice dell'area (AreaId) e la nebbia della mappa ha un bit per area all'aperto (indici sotto 24).
 AREE_IN_CODA = ["taverna_interno", "spezieria_interno", "bottega_conti_interno", "carradore_interno",
-                "casa_medico_interno", "sala_consoli", "grotte_eremiti", "grotta_pece"]
+                "casa_medico_interno", "sala_consoli", "grotte_eremiti", "grotta_pece", "passo_scheggia"]
 
 
 def ordina(aree, giro):

@@ -32,8 +32,8 @@ inline constexpr int CRESCITA_PERCENTO[LIVELLO_MAX] = { 100, 108, 116, 125, 134,
 // fornaci (60) e l'infiltrato con le sue due spie (84) sono facoltativi e, con le tre quest, non devono
 // portare al 7 (316 + 165 + 40 + 60 + 84 = 665, il 7 e' a 680). Lo provano src/autotest_progressione.cpp
 // e tests/test_bilanciamento.py.
-// Atto II: a Valerio (150) si arriva fra il 6 e l'8.
-inline constexpr int ESPERIENZA_NEMICO[int(battaglia::NemicoId::CONTEGGIO)] = { 35, 45, 200, 27, 60, 20, 30, 150 };
+// Atto II: a Valerio (150) si arriva fra il 6 e l'8, a Corrado al passo (160) fra il 7 e il 9.
+inline constexpr int ESPERIENZA_NEMICO[int(battaglia::NemicoId::CONTEGGIO)] = { 35, 45, 200, 27, 60, 20, 30, 150, 160 };
 
 [[nodiscard]] constexpr int livello_da_esperienza(int esperienza)
 {
@@ -190,7 +190,7 @@ inline constexpr ScontroSullaMappa SCONTRI_SULLA_MAPPA[SCONTRI] = {
     { mondo::AreaId::TEATRO_ROMANO, 40, 15, 0, Bandiera::PATTUGLIA_SCONFITTA },
     { mondo::AreaId::MONTE_INGINO, 44, 78, 1, Bandiera::IMBOSCATA_SCONFITTA },
     { mondo::AreaId::CONDOTTO, 50, 14, 2, Bandiera::CORRADO_SCONFITTO },
-    { mondo::AreaId::GROTTA_PECE, 19, 12, 8, Bandiera::VALERIO_SCONFITTO },
+    { mondo::AreaId::GROTTA_PECE, 17, 12, 8, Bandiera::VALERIO_SCONFITTO },
 };
 
 // Lo scontro sulla mappa di un incontro (indice in SCONTRI_SULLA_MAPPA), -1 se quell'incontro non sta sulla mappa:

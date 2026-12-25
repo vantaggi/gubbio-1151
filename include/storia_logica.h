@@ -279,7 +279,7 @@ constexpr bool segna_obiettivo(GameState& p, const Battuta& b)
 
 // La bandiera che chiude il gioco intero: da li' in poi niente obiettivi ne' freccia. Nella versione 1 e' anche la fine
 // dell'Atto I (titoli di coda, mattino in citta'), che resta su CRONACA_V1_FINITA anche quando arrivano gli atti dopo.
-inline constexpr Bandiera FINE_DEL_GIOCO = ATTO_II ? Bandiera::VALERIO_SCONFITTO : Bandiera::CRONACA_V1_FINITA;
+inline constexpr Bandiera FINE_DEL_GIOCO = ATTO_II ? Bandiera::ATTO_II_COMPLETATO : Bandiera::CRONACA_V1_FINITA;
 
 // L'area dove porta l'obiettivo della cronaca (mondo::AreaId), -1 se non c'e' obiettivo. Dopo i titoli di coda non ce
 // n'e' piu': l'ultimo, gia' fatto, continuava a dire «raggiungi Piazza Grande».
@@ -595,6 +595,21 @@ static_assert(int(sizeof(BANDIERA_DELLO_SCONTRO) / sizeof(BANDIERA_DELLO_SCONTRO
     return k >= 0 && s >= 0 && pronta(p, k, SCENA[k].area) && ! accesa(p, BANDIERA_DELLO_SCONTRO[s]);
 }
 
+// La battaglia della scena k adesso (battaglia::INCONTRO): al passo (A2-10), con GIUSTIZIA_OFFERTA, i tre sono avvisati
+// e arrivano prima degli uomini di Corrado, e resta la seconda ondata sola.
+[[nodiscard]] constexpr int incontro_della_scena_ora(const GameState& p, int k)
+{
+    int b = SCENA[k].battaglia;
+    return b == battaglia::INCONTRO_PASSO && accesa(p, Bandiera::GIUSTIZIA_OFFERTA) ? battaglia::INCONTRO_PASSO_CORRADO : b;
+}
+
+// La cutscene della scena k adesso: il secondo vetro (A2-13) cambia secondo chi ha giudicato Ilario (D6).
+[[nodiscard]] constexpr int regia_della_scena(const GameState& p, int k)
+{
+    int r = SCENA[k].regia;
+    return r == int(regia::CutsceneId::C12) && accesa(p, Bandiera::ILARIO_AI_CONSOLI) ? int(regia::CutsceneId::C12S) : r;
+}
+
 inline constexpr int INCONTRO_DEL_TEATRO = 0;     // la Pattuglia Perugina che circonda Antonio (A1-04)
 
 // Chi c'e' nel gruppo in battaglia: Ubaldo sempre, Giorgio dall'ultimatum, Antonio da quando e' salvato
@@ -629,6 +644,12 @@ inline constexpr int INCONTRO_DEL_TEATRO = 0;     // la Pattuglia Perugina che c
     return accesa(p, Bandiera::CITTA_IN_DIGIUNO) ? Fase::DIGIUNO : Fase::ULTIMATUM;
 }
 
+// Un NPC d'ambiente che la storia ha portato via: Ilario, giudicato dai consoli, sta nelle celle.
+[[nodiscard]] constexpr bool npc_assente(const GameState& p, int npc)
+{
+    return npc == NPC_ILARIO && accesa(p, Bandiera::ILARIO_AI_CONSOLI);
+}
+
 // Quando in citta' e' notte: da una tappa della storia a un'altra. La tappa e' una bandiera accesa o una scena
 // fatta. Non e' la fase degli NPC: negli atti II e III la notte cade dentro una fase, e una fase ha giorno e notte.
 struct Tappa
@@ -648,9 +669,12 @@ struct Intervallo
 inline constexpr Intervallo NOTTE[] = {
     { { Tappa::Tipo::ACCESA, uint8_t(Bandiera::RIENTRO_PORTA_METAURO) },
       { Tappa::Tipo::ACCESA, uint8_t(Bandiera::CRONACA_V1_FINITA) } },
-    // la prima notte d'assedio: dalle mura (A2-03) all'alba dopo Valerio (A2-05)
+    // la prima notte d'assedio: dalle mura (A2-03) alle prime luci, dopo l'incontro sulla strada (A2-06)
     { { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A2-03")) },
-      { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A2-05")) } },
+      { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A2-06")) } },
+    // la seconda: dal Duomo (A2-07b) al ritorno dal passo (A2-10b)
+    { { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A2-07b")) },
+      { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A2-10b")) } },
 };
 
 [[nodiscard]] constexpr bool passato(const GameState& p, const Tappa& m)
@@ -1201,6 +1225,14 @@ constexpr int gioca_tutta(GameState& p, const Scena* tabella = SCENA, int quante
         return bottega_sbarrata(p) ? BOTTEGA : 0u;
     }
 
+    // la strada del passo (A2-10): ci si arriva sul carro, si combatte e si riparte; a piedi, dopo
+    if(area == int(mondo::AreaId::GROTTA_PECE) || area == int(mondo::AreaId::PASSO_SCHEGGIA))
+    {
+        constexpr unsigned SALITA = bit_del_varco(mondo::AreaId::GROTTA_PECE, mondo::AreaId::PASSO_SCHEGGIA);
+        constexpr unsigned DISCESA = bit_del_varco(mondo::AreaId::PASSO_SCHEGGIA, mondo::AreaId::GROTTA_PECE);
+        return accesa(p, Bandiera::CORRADO_PRESO) ? 0u : (area == int(mondo::AreaId::GROTTA_PECE) ? SALITA : DISCESA);
+    }
+
     if(area != int(mondo::AreaId::CONDOTTO))
     {
         return 0u;
@@ -1391,7 +1423,7 @@ constexpr bool dai_dono(GameState& p, int k)
 
 
 // La variante di fase della stanza (mondo::VARIANTE), -1 se nessuna: la taverna nel digiuno (vuota, gli sgabelli
-// sui tavoli), la bottega dei conti dalla notte in poi con BORGO_FUORI («l'hanno rovesciata»).
+// sui tavoli), la bottega dei conti dalla notte in poi con BORGO_FUORI («l'hanno rovesciata»), il passo coi carri bruciati.
 [[nodiscard]] constexpr int variante_dell_area(const GameState& p, int area)
 {
     if(area == int(mondo::AreaId::TAVERNA_INTERNO) && fase_npc(p) == Fase::DIGIUNO)
@@ -1403,6 +1435,11 @@ constexpr bool dai_dono(GameState& p, int k)
        accesa(p, Bandiera::BORGO_FUORI))
     {
         return int(mondo::VarianteId::BOTTEGA_CONTI_INTERNO_ROVESCIATA);
+    }
+
+    if(area == int(mondo::AreaId::PASSO_SCHEGGIA) && accesa(p, Bandiera::CORRADO_PRESO))
+    {
+        return int(mondo::VarianteId::PASSO_SCHEGGIA_BRUCIATO);
     }
 
     return -1;

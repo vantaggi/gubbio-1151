@@ -6,6 +6,7 @@ R_C3_GIORGIO              | NARRATORE | Giorgio, giovane cavaliere. Prima sguain
 R_C3_ANTONIO              | NARRATORE | Antonio, l'eremita del fuoco. Da vent'anni Gubbio gli tiene chiuse le porte.
 R_C3_CORRADO              | NARRATORE | Corrado di Spoleto, il Colosso delle Forge. Monaldo lo manda a togliere l'acqua a Gubbio.
 R_C3_VALERIO              | NARRATORE | Valerio di Cagli, speziale. Per lui una città assediata è un conto da far tornare.
+R_C3_RINALDO              | NARRATORE | Undici anni fuori dalle mura, e la torre di casa ancora sul mantello.
 
 # Le didascalie delle presentazioni dei luoghi (C7S, C7B, cutscene/v2/SCHEDE.md): una riga ciascuna.
 R_C7S_00                  | NARRATORE | Gli Stradoni: nove tornanti di ghiaia fino alla Basilica.
@@ -17,3 +18,6 @@ R_C7B_02                  | NARRATORE | Nella pietra, una riga scura più antica
 # L'apertura dell'atto II (C10).
 R_C10_00                  | NARRATORE | Atto secondo. La guerra nell'ombra.
 R_C10_01                  | NARRATORE | Le undici città si sono strette attorno alle mura. Adesso è un assedio.
+
+# Il primo sasso (C11).
+R_C11_00                  | NARRATORE | Terzo giorno, cielo pulito. Nella piana, un mangano solo.

@@ -35,7 +35,7 @@ import genera_storia as GS  # noqa: E402
 
 RADICE = GS.RADICE
 ERRORE, AVVISO, NOTA = "ERRORE", "AVVISO", "NOTA"
-FINE = "VALERIO_SCONFITTO"              # l'ultima scena scritta dell'Atto II; la fine del gioco intero: storia::FINE_DEL_GIOCO
+FINE = "ATTO_II_COMPLETATO"             # l'ultima scena scritta dell'Atto II; la fine del gioco intero: storia::FINE_DEL_GIOCO
 FINE_ATTO_I = "CRONACA_V1_FINITA"       # da qui e' MATTINO in citta'
 INIZIO_ATTO_II = "ATTO_II_INIZIATO"     # da qui e' ASSEDIO (07_atto_II.md)
 TUTTE_NOTE = set(GS.BANDIERE) | set(GS.BANDIERE_QUEST)
