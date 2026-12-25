@@ -303,16 +303,17 @@ class Tabelle(unittest.TestCase):
     def test_la_storia_sul_gba(self):
         """La ROM GUBBIO_AVVIO=8 ha recitato ogni scena, dalla prima ai titoli di coda (log in tests/dati)."""
         log = open(os.path.join(RADICE, "tests", "dati", "storia_mgba.txt"), encoding="utf-8").read()
-        self.assertEqual(scene_del_log(log), sorted(s["codice"] for s in ATTO_I))
-        self.assertIn("Storia: 20 scene visitate su 20, 0 mancanti, titoli di coda raggiunti", log)
-        # due giri: ogni menu prende la prima voce, poi la seconda; ogni scena in tutti e due
+        self.assertEqual(scene_del_log(log), sorted(s["codice"] for s in SCENE))
+        self.assertIn("Storia: 54 scene visitate su 54, 0 mancanti, titoli di coda raggiunti", log)
+        # due giri: ogni menu prende la prima voce, poi la seconda; ogni scena in tutti e due, quella
+        # facoltativa solo nel secondo, che ha lasciato fuori il borgo
         primo, secondo = log.split("Giro 1\n")
-        self.assertEqual(sorted(re.findall(r"^Scena (\S+)$", secondo, re.M)), sorted(s["codice"] for s in ATTO_I))
-        self.assertIn("Giro 0: 20 scene, borgo dentro, esule prigioniero, giustizia offerta", primo)
-        self.assertIn("Giro 1: 20 scene, borgo fuori, esule liberato, giustizia no", secondo)
-        # quattro menu per giro: D1, D2, D3 e la conferma dell'alba di B-05 (ALBA_CONFERMATA, REVa)
-        self.assertEqual(primo.count("Scelta 0"), 4)
-        self.assertEqual(secondo.count("Scelta 1"), 4)
+        self.assertEqual(sorted(re.findall(r"^Scena (\S+)$", secondo, re.M)), sorted(s["codice"] for s in SCENE))
+        self.assertIn("Giro 0: 53 scene, borgo dentro, esule prigioniero, giustizia offerta", primo)
+        self.assertIn("Giro 1: 54 scene, borgo fuori, esule liberato, giustizia no", secondo)
+        # i menu: dieci in tutta la storia, e nel secondo giro anche quello della scena facoltativa
+        self.assertEqual(primo.count("Scelta 0"), 10)
+        self.assertEqual(secondo.count("Scelta 1"), 11)
         self.assertIn("Cutscene C1 finita", log)
         self.assertIn("Cutscene P-02 dentro la precedente", log)
         self.assertIn("Cutscene C4 finita", log)

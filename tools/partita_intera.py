@@ -5,8 +5,6 @@
     python3 tools/partita_intera.py                # tutte le partite di PARTITE, in parallelo
     python3 tools/partita_intera.py prime tutto    # quelle nominate
     opzioni: -j N, --foto CARTELLA (una schermata a ogni scena: attenzione, sono spoiler),
-             --atto2 (la ROM e il giocatore con GUBBIO_ATTO_II: la storia continua dopo i titoli)
-             --atto3 (con GUBBIO_ATTO_III: il gioco intero, fino all'ultima vetrata)
 
 La ROM e' quella dei giocatori (GUBBIO_AVVIO 0, nessun flag), compilata da tools/prove_mgba.py. Il giocatore legge
 lo stato dalla memoria agli indirizzi del file .map e non scrive mai. Fallisce se una partita non arriva in fondo,
@@ -49,11 +47,11 @@ VECCHIE = os.path.join(P.RADICE, "tests", "dati", "salvataggi_1_0")
 PARTITE |= {f"vecchia_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=9"]
             for n in sorted(os.listdir(VECCHIE)) if n.endswith(".sav")}
 
-# le partite salvate con le ROM di prova del 25 dicembre (l'assaggio dell'atto II e i tre atti, gia' nel formato 5): solo
-# con --atto2 e --atto3, che continuano la storia da li'; quelle dei tre atti solo con --atto3
+# le partite salvate con le ROM di prova del 25 dicembre (l'assaggio dell'atto II e i tre atti, gia' nel formato 5):
+# la storia continua da li'
 ASSAGGIO = os.path.join(P.RADICE, "tests", "dati", "salvataggi_assaggio")
-DALL_ASSAGGIO = {f"assaggio_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=10"]
-                 for n in sorted(os.listdir(ASSAGGIO)) if n.endswith(".sav")}
+PARTITE |= {f"assaggio_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=10"]
+            for n in sorted(os.listdir(ASSAGGIO)) if n.endswith(".sav")}
 
 
 def aggiornato(prima, dopo):
@@ -95,7 +93,7 @@ def compila(flag=()):
     return uscita
 
 
-def gioca(nome, argomenti, giocatore, rom, dove, foto=None, flag=()):
+def gioca(nome, argomenti, giocatore, rom, dove, foto=None):
     t0 = time.perf_counter()
     log = os.path.join(P.LOG, f"partita_{nome}.txt")
     with tempfile.TemporaryDirectory() as tmp:
@@ -122,8 +120,7 @@ def gioca(nome, argomenti, giocatore, rom, dove, foto=None, flag=()):
              re.search(rf"finita 1 titoli {titoli} errori 0 guida 0 ", esito.group(1)) is not None)
     quest = next((a[6:] for a in argomenti if a.startswith("quest=")), "0")
     if esito and quest != "0":      # gli incarichi: presi tutti, e consegnati tutti (o nessuno con quest=2)
-        n = 5 if "-DGUBBIO_ATTO_III" in flag else 4 if "-DGUBBIO_ATTO_II" in flag else 3
-        voluto = f"prese {n} consegnate {0 if quest == '2' else n}"
+        voluto = f"prese 5 consegnate {0 if quest == '2' else 5}"
         if not esito.group(1).endswith(voluto):
             buona = False
             testo += f"ERRORE gli incarichi: aspettavo {voluto}\n"
@@ -136,11 +133,7 @@ def main():
     a.add_argument("-j", type=int, default=os.cpu_count() or 4)
     a.add_argument("--foto")
     a.add_argument("--altro", nargs="*", default=[], help="argomenti in piu' per il giocatore, per esempio ogni=60 da=80000")
-    a.add_argument("--atto2", action="store_true")
-    a.add_argument("--atto3", action="store_true")
     o = a.parse_args()
-    if o.atto2 or o.atto3:
-        PARTITE.update({n: a for n, a in DALL_ASSAGGIO.items() if o.atto3 or "tre_atti" not in n})
     ignote = [n for n in o.nomi if n not in PARTITE]
     if ignote:
         a.error("partite sconosciute: " + ", ".join(ignote))
@@ -149,13 +142,12 @@ def main():
         print("[partita] saltate:", manca)
         return 0
     os.makedirs(P.LOG, exist_ok=True)
-    flag = ("-DGUBBIO_ATTO_III",) if o.atto3 else ("-DGUBBIO_ATTO_II",) if o.atto2 else ()
-    rom = P.rom(0, flag)[0]
+    rom = P.rom(0)[0]
     dove = indirizzi(rom)
-    giocatore = compila(flag)
+    giocatore = compila()
     fallite = 0
     with concurrent.futures.ThreadPoolExecutor(o.j) as gruppo:
-        lavori = [gruppo.submit(gioca, n, PARTITE[n] + o.altro, giocatore, rom, dove, o.foto, flag) for n in o.nomi or PARTITE]
+        lavori = [gruppo.submit(gioca, n, PARTITE[n] + o.altro, giocatore, rom, dove, o.foto) for n in o.nomi or PARTITE]
         for lavoro in concurrent.futures.as_completed(lavori):
             nome, buona, esito, testo, secondi = lavoro.result()
             fallite += not buona

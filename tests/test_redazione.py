@@ -113,7 +113,7 @@ class Redazione(unittest.TestCase):
     def test_fine_della_cronaca_coerente(self):
         """La scritta di fine della ROM e la didascalia dell'epilogo usano le stesse parole."""
         tutte = {i: t for _, i, _, t in voci()}
-        self.assertTrue(tutte["STORIA_FINE"].startswith("Fine del primo atto."), tutte["STORIA_FINE"])
+        self.assertTrue(tutte["STORIA_FINE"].startswith("Fine della cronaca."), tutte["STORIA_FINE"])
 
     # --- prove negative ---------------------------------------------------------------------
 

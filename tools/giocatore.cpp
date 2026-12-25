@@ -123,8 +123,8 @@ void logga(mLogger*, int cat, mLogLevel lv, const char* f, va_list a)
         slot_usato[s[12] - '0'] = true;
     }
 
-    // con GUBBIO_ATTO_II la storia riprende appena si esce dalla pagina Salva: da qui B non serve piu'
-    if(ATTO_II && invito == 2 && ! strncmp(r, "Scena ", 6))
+    // la storia riprende appena si esce dalla pagina Salva: da qui B non serve piu'
+    if(invito == 2 && ! strncmp(r, "Scena ", 6))
     {
         invito = 0;
     }
@@ -1582,7 +1582,7 @@ int main(int argc, char** argv)
         fino_a_camminare();
 
         // la versione 1 invita una volta (i titoli), l'Atto II due (anche alla sua fine), il gioco intero tre
-        if(invito != 2 || inviti_serviti != (ATTO_III ? 3 : ATTO_II ? 2 : 1))
+        if(invito != 2 || inviti_serviti != 3)
         {
             errore("dopo i titoli di coda il gioco non ha fatto salvare (inviti serviti: %d)", inviti_serviti);
         }

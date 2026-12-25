@@ -122,7 +122,6 @@ int main()
     }
 
 #ifdef GUBBIO_INIZIO_ATTO_II
-    static_assert(gubbio::storia::ATTO_II, "GUBBIO_INIZIO_ATTO_II vuole anche GUBBIO_ATTO_II");
     gubbio::prepara_l_atto_II();
 #endif
 

@@ -136,8 +136,11 @@ int titolo(const bn::sprite_palette_ptr&, bool istantanea)
     Scritta sottotitolo(TestoId::TITOLO_SOTTOTITOLO, (240 - larghezza_testo(TestoId::TITOLO_SOTTOTITOLO)) / 2,
                         SOTTOTITOLO_Y, menu::ORO, palette);
     // in alto a destra, piccola: serve a sapere che ROM ha chi segnala un problema
-    constexpr TestoId VERSIONE = storia::ATTO_III ? TestoId::TITOLO_TRE_ATTI :
-                                 (storia::ATTO_II ? TestoId::TITOLO_ASSAGGIO : TestoId::TITOLO_VERSIONE);
+#ifdef GUBBIO_INIZIO_ATTO_II
+    constexpr TestoId VERSIONE = TestoId::TITOLO_TRE_ATTI;
+#else
+    constexpr TestoId VERSIONE = TestoId::TITOLO_VERSIONE;
+#endif
     Scritta versione(VERSIONE, 236 - larghezza_testo(VERSIONE), 3, menu::GRIGIO, palette);
     StatoSlot stati[salvataggio::SLOT] = { salvataggio::stato(0), salvataggio::stato(1) };
     int validi = 0;
@@ -533,22 +536,19 @@ void prepara_l_atto_II()
     bool ok = salvataggio::salva(0, p);
     BN_LOG("Inizio dall'Atto II: ", ok ? "OK" : "FALLITO");
 
-    if constexpr(storia::ATTO_III)
+    // nel secondo slot anche l'Atto II finito, per chi vuole provare subito il terzo. Il tempo e' un minuto in meno del
+    // primo: «Continua» si apre sulla partita piu' lunga, e qui deve essere il secondo atto
+    p = fine_di_un_atto("A2-13", 8940, 8, regia::CutsceneId::C12);
+
+    for(Bandiera b : { Bandiera::BORGO_DENTRO, Bandiera::ESULE_PRIGIONIERO, Bandiera::GIUSTIZIA_OFFERTA,
+                       Bandiera::ALBA_CONFERMATA, Bandiera::ILARIO_AI_CONSOLI, Bandiera::LETTERA_SVELATA })
     {
-        // nel secondo slot anche l'Atto II finito, per chi vuole provare subito il terzo. Il tempo e' un minuto in meno del
-        // primo: «Continua» si apre sulla partita piu' lunga, e qui deve essere il secondo atto
-        p = fine_di_un_atto("A2-13", 8940, 8, regia::CutsceneId::C12);
-
-        for(Bandiera b : { Bandiera::BORGO_DENTRO, Bandiera::ESULE_PRIGIONIERO, Bandiera::GIUSTIZIA_OFFERTA,
-                           Bandiera::ALBA_CONFERMATA, Bandiera::ILARIO_AI_CONSOLI, Bandiera::LETTERA_SVELATA })
-        {
-            storia::accendi_una(p, int(b));
-        }
-
-        storia::dopo_il_caricamento(p);
-        ok = salvataggio::salva(1, p);
-        BN_LOG("Inizio dall'Atto III: ", ok ? "OK" : "FALLITO");
+        storia::accendi_una(p, int(b));
     }
+
+    storia::dopo_il_caricamento(p);
+    ok = salvataggio::salva(1, p);
+    BN_LOG("Inizio dall'Atto III: ", ok ? "OK" : "FALLITO");
 }
 
 void prova_salvataggio()

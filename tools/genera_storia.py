@@ -170,9 +170,9 @@ AREE = {"P-00": None, "P-01": None, "P-02": None, "A1-01": "PIAZZA_GRANDE", "A1-
         "A2-03b": "SANT_AGOSTINO"}
 # Le scene facoltative (09_facoltative.md): in coda a tutte, la storia arriva in fondo senza (storia::PRIMA_FACOLTATIVA).
 FACOLTATIVE = ("A2-03b",)
-# L'ultima scena dell'Atto I: la versione 1 finisce qui (storia::SCENE_APERTE senza GUBBIO_ATTO_II).
+# L'ultima scena dell'Atto I: le versioni 1.x finivano qui.
 ULTIMA_ATTO_I = "E-02"
-ULTIMA_ATTO_II = "A2-13"         # senza GUBBIO_ATTO_III si finisce qui
+ULTIMA_ATTO_II = "A2-13"
 # Le parole della riga Luogo che confermano l'area scelta (il test controlla che ci siano).
 PAROLE_LUOGO = {"PIAZZA_GRANDE": "Piazza Grande", "VIA_DEI_CONSOLI": "via dei Consoli", "SAN_MARTINO": "San Martino",
                 "TEATRO_ROMANO": "Teatro Romano", "DUOMO_DUCALE": "Duomo", "MONTE_INGINO": "Stradoni", "SANT_ANDREA": "Sant'Andrea",

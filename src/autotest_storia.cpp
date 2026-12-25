@@ -496,7 +496,7 @@ namespace
             }
             else if(! risposta_di_un_npc(p))
             {
-                return ! ATTO_III;      // gli atti nuovi non ci sono: neanche la scena
+                return false;
             }
         }
 

@@ -15,21 +15,8 @@
 namespace gubbio::storia
 {
 
-// Fin dove arriva la cronaca di questa ROM. Senza flag e' la versione 1: le scene dopo E-02 ci sono nelle tabelle ma
-// non partono mai. Con GUBBIO_ATTO_II la storia arriva alla fine del secondo atto, con GUBBIO_ATTO_III alla fine.
-#ifdef GUBBIO_ATTO_III
-inline constexpr bool ATTO_III = true;
-#else
-inline constexpr bool ATTO_III = false;
-#endif
-#ifdef GUBBIO_ATTO_II
-inline constexpr bool ATTO_II = true;
-#else
-inline constexpr bool ATTO_II = ATTO_III;
-#endif
-inline constexpr int SCENE_APERTE = ATTO_III ? SCENE : (ATTO_II ? SCENE_ATTO_II : SCENE_ATTO_I);
 // Quante scene conta la storia da un capo all'altro: quelle facoltative sono in coda a tutte e non si aspettano.
-inline constexpr int SCENE_DELLA_STORIA = ATTO_III ? PRIMA_FACOLTATIVA : SCENE_APERTE;
+inline constexpr int SCENE_DELLA_STORIA = PRIMA_FACOLTATIVA;
 
 // L'indice della scena col codice dato, a tempo di compilazione; un codice che non c'e' non compila.
 void codice_di_scena_sconosciuto();     // mai definita: chiamarla ferma la compilazione
@@ -284,10 +271,9 @@ constexpr bool segna_obiettivo(GameState& p, const Battuta& b)
     return true;
 }
 
-// La bandiera che chiude il gioco intero: da li' in poi niente obiettivi ne' freccia. Nella versione 1 e' anche la fine
-// dell'Atto I (titoli di coda, mattino in citta'), che resta su CRONACA_V1_FINITA anche quando arrivano gli atti dopo.
-inline constexpr Bandiera FINE_DEL_GIOCO = ATTO_III ? Bandiera::CRONACA_FINITA :
-                                             (ATTO_II ? Bandiera::ATTO_II_COMPLETATO : Bandiera::CRONACA_V1_FINITA);
+// La bandiera che chiude il gioco intero: da li' in poi niente obiettivi ne' freccia. La fine dell'Atto I (dove finivano
+// le versioni 1.x) e' CRONACA_V1_FINITA.
+inline constexpr Bandiera FINE_DEL_GIOCO = Bandiera::CRONACA_FINITA;
 
 // L'area dove porta l'obiettivo della cronaca (mondo::AreaId), -1 se non c'e' obiettivo. Dopo i titoli di coda non ce
 // n'e' piu': l'ultimo, gia' fatto, continuava a dire «raggiungi Piazza Grande».
@@ -445,13 +431,12 @@ constexpr void dopo_il_caricamento(GameState& p)
 static_assert(SCENE <= 64, "le scene fatte stanno in 8 byte di GameState");
 static_assert(int(Bandiera::CONTEGGIO) <= 64, "le bandiere della storia stanno in 8 byte di GameState");
 
-// La scena k parte nell'area 'area' (NESSUNA_AREA per quelle a schermo intero)? Le scene degli atti che questa ROM non
-// racconta (SCENE_APERTE) non sono mai pronte.
+// La scena k parte nell'area 'area' (NESSUNA_AREA per quelle a schermo intero)?
 [[nodiscard]] constexpr bool pronta(const GameState& p, int k, int area, const Scena* tabella = SCENA)
 {
     const Scena& s = tabella[k];
     uint64_t v = bandiere(p);
-    return (tabella != SCENA || k < SCENE_APERTE) && ! fatta(p, k) && s.area == area && (v & s.richieste) == s.richieste && (v & s.vietate) == 0 &&
+    return ! fatta(p, k) && s.area == area && (v & s.richieste) == s.richieste && (v & s.vietate) == 0 &&
            (s.segue < 0 || fatta(p, s.segue));
 }
 

@@ -952,9 +952,7 @@ namespace
         nessuna = nessuna && incarichi_aperti(p) == 0;
         GameState fine = partita();
         gioca_tutta(fine);
-        constexpr FaseCronaca ULTIMA = ATTO_III ? FaseCronaca::FESTA :
-                                       (ATTO_II ? FaseCronaca::ASSEDIO : FaseCronaca::DOPO_L_ALBA);
-        return inizio && una && nessuna && fase_della_cronaca(fine) == ULTIMA;
+        return inizio && una && nessuna && fase_della_cronaca(fine) == FaseCronaca::FESTA;
     }
 
     static_assert(fasi_e_incarichi(), "la fase della cronaca o il conto degli incarichi aperti sbaglia");
