@@ -46,6 +46,12 @@ VECCHIE = os.path.join(P.RADICE, "tests", "dati", "salvataggi_1_0")
 PARTITE |= {f"vecchia_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=9"]
             for n in sorted(os.listdir(VECCHIE)) if n.endswith(".sav")}
 
+# le partite salvate alla fine dell'assaggio dell'atto II (la ROM del 25 dicembre, gia' nel formato 5): solo con --atto2
+# e --atto3, che continuano la storia da li'
+ASSAGGIO = os.path.join(P.RADICE, "tests", "dati", "salvataggi_assaggio")
+DALL_ASSAGGIO = {f"assaggio_{n[:-4]}": ["vecchia=1", "borgo=1", "pilota=medio", "seme=10"]
+                 for n in sorted(os.listdir(ASSAGGIO)) if n.endswith(".sav")}
+
 
 def aggiornato(prima, dopo):
     """Perche' il .sav di una partita vecchia, risalvato nei due slot, non e' quello che deve essere; None se lo e'."""
@@ -99,6 +105,8 @@ def gioca(nome, argomenti, giocatore, rom, dove, foto=None):
         if vecchia:
             shutil.copy(os.path.join(VECCHIE, nome.removeprefix("vecchia_") + ".sav"), sav)
             prima = open(sav, "rb").read()
+        elif nome.startswith("assaggio_"):
+            shutil.copy(os.path.join(ASSAGGIO, nome.removeprefix("assaggio_") + ".sav"), sav)
         with open(log, "w", encoding="utf-8") as f:
             r = subprocess.run([giocatore, rom, sav, *dove, *argomenti], stdout=f, stderr=subprocess.STDOUT)
             guasto = aggiornato(prima, open(sav, "rb").read()) if vecchia else None
@@ -121,6 +129,8 @@ def main():
     a.add_argument("--atto2", action="store_true")
     a.add_argument("--atto3", action="store_true")
     o = a.parse_args()
+    if o.atto2 or o.atto3:
+        PARTITE.update(DALL_ASSAGGIO)
     ignote = [n for n in o.nomi if n not in PARTITE]
     if ignote:
         a.error("partite sconosciute: " + ", ".join(ignote))

@@ -944,20 +944,21 @@ constexpr bool prendi_quest(GameState& p, int q)
 inline constexpr int DISTANZA_RACCOLTA = 10;
 
 // Un oggetto c'e' finche' non e' raccolto, anche se la quest non e' presa (regola «nessuna quest si perde»):
-// non legge la fase ne' la storia, quindi le radici della gola ci sono anche dopo B-05.
+// non legge la fase, quindi le radici della gola ci sono anche dopo B-05. Con l'atto II se ne va: le quest scadono prima.
 [[nodiscard]] constexpr bool raccolta_presente(const GameState& p, int k)
 {
-    return ! accesa(p, int(RACCOLTA[k].bandiera));
+    return ! accesa(p, int(RACCOLTA[k].bandiera)) && ! accesa(p, Bandiera::ATTO_II_INIZIATO);
 }
 
 // --- Le guardie delle fornaci (F10, Q-SM01) -------------------------------------------------------------
 // Un Guerriero della Roccia davanti a ogni blocco di ferro: c'e' finche' non e' battuto (la sua bandiera), anche
-// se la quest non e' presa, come il blocco. Toccarlo avvia la battaglia (INCONTRO_FORNACE); vinta, non torna.
+// se la quest non e' presa, come il blocco. Con l'atto II se ne vanno tutti e due: la quest e' gia' scaduta, e «Ancora 2»
+// prometterebbe una consegna che non c'e' piu'. Toccarlo avvia la battaglia (INCONTRO_FORNACE); vinta, non torna.
 static_assert(INCONTRO_FORNACE == battaglia::INCONTRO_FORNACE, "la guardia della fornace e' l'incontro della fornace");
 
 [[nodiscard]] constexpr bool guardia_presente(const GameState& p, int k)
 {
-    return ! accesa(p, int(GUARDIA_FORNACE[k].bandiera));
+    return ! accesa(p, int(GUARDIA_FORNACE[k].bandiera)) && ! accesa(p, Bandiera::ATTO_II_INIZIATO);
 }
 
 // La guardia che il giocatore tocca nell'area (la distanza degli scontri sulla mappa), -1 se nessuna.
