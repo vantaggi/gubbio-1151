@@ -23638,7 +23638,7 @@ inline constexpr Area AREE[AREE_CONTEGGIO] = {
         FONDALE_SAN_MARTINO, 96, 128, true, TILE_SAN_MARTINO, 775, 21, 21,
         testi::TestoId::AREA_SAN_MARTINO, 5,
         { { 7, 2, testi::TestoId::AREA_SAN_MARTINO }, { 14, 1, testi::TestoId::AREA_SAN_MARTINO }, { 5, 2, testi::TestoId::AREA_SAN_MARTINO }, { 18, 1, testi::TestoId::AREA_SAN_MARTINO }, { 23, 1, testi::TestoId::AREA_SAN_MARTINO }, { DUNGEON, 0, testi::TestoId::AREA_SAN_MARTINO } },
-        { { 32, 84 }, { 77, 85 }, { 4, 115 }, { 32, 9 }, { 61, 115 }, { 32, 69 }, { 32, 84 }, { 32, 84 } },
+        { { 32, 84 }, { 77, 85 }, { 4, 115 }, { 32, 9 }, { 61, 115 }, { 32, 69 }, { 32, 14 }, { 32, 84 } },
         false,
         false,
     },

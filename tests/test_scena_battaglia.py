@@ -89,19 +89,32 @@ class Grafica(unittest.TestCase):
             fuori_guida([("magenta", 0)])
 
     def test_sfondi_entro_i_tile(self):
-        """Sei fondali (tools/fondali_battaglia.py), ognuno coi suoi tile e la sua palette di 16 colori della
+        """Otto fondali (tools/fondali_battaglia.py), ognuno coi suoi tile e la sua palette di 16 colori della
         Guida; la guardia della fornace e l'infiltrato riusano quelli della Pattuglia e del Duello (SFONDO_DI)."""
         fondali = GB.tile_e_mappe()
-        self.assertEqual(len(fondali), 6)
+        self.assertEqual(len(fondali), 8)
         for tile, mappa in fondali:
             self.assertLessEqual(len(tile), GB.TILE_SFONDO_MAX)
             self.assertEqual(len(mappa), 1024)
-        self.assertEqual(GB.FONDALE_DI, (0, 1, 2, 3, 4, 0, 2, 4, 4, 4, 4, 0, 0, 0, 0, 0, 5, 5, 5))
-        for k in range(6):
+        self.assertEqual(GB.FONDALE_DI, (0, 1, 2, 3, 4, 0, 2, 4, 7, 4, 4, 6, 6, 6, 0, 0, 5, 5, 5))
+        for k in range(8):
             palette = FB.fondale(k)[1]
             self.assertEqual(len(palette), 16)
             self.assertEqual(fuori_guida(palette), [])
             self.assertEqual(palette[:3], FB.PANNELLO, "le voci del pannello sono le stesse in ogni fondale")
+
+    def test_la_luce_dell_ora(self):
+        """Di notte si combatte di notte: la palette dell'incontro e' piu' scura di quella di giorno dello stesso
+        fondale, e le voci del pannello restano uguali."""
+        righe = re.search(r"PALETTE_SFONDO\[PALETTE_FONDALI\]\[16\] = \{(.*?)\n\};", GB.genera(PALETTE), re.S).group(1)
+        valori = [int(v, 16) for v in re.findall(r"0x[0-9A-F]{4}", righe)]
+        palette = [valori[k:k + 16] for k in range(0, len(valori), 16)]
+        self.assertEqual(len(palette), len(GB.LUCI))
+        for i, k in enumerate(GB.FONDALE_DI):
+            sua, giorno = palette[GB.PALETTE_DI[i]], palette[k]
+            self.assertEqual(sua[:3], giorno[:3], i)
+            scura = sum(S.luminanza(c) for c in sua) < 0.8 * sum(S.luminanza(c) for c in giorno)
+            self.assertEqual(scura, i in GB.LUCE_DI, i)
 
     def test_la_scossa_non_scopre_il_bordo(self):
         """La riga di tile sotto il campo e quella sopra sono il bordo capovolto, non celle vuote."""

@@ -12,8 +12,8 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Numeri
 
-- 106 file: 90 scritti a mano (28138 righe), 16 generati (105555 righe).
-- 294 include fra file del progetto.
+- 108 file: 92 scritti a mano (28605 righe), 16 generati (106573 righe).
+- 301 include fra file del progetto.
 - 39 asset, 39 usati.
 - 31 aree, 9 interni con una sola porta; 72 varchi.
 
@@ -22,7 +22,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | Header | Generato da | Righe |
 | :-- | :-- | --: |
 | `include/battaglia_attese.h` | `tools/battaglia_mirror.py` | 2345 |
-| `include/battaglia_grafica.h` | `tools/genera_battaglia.py` | 7534 |
+| `include/battaglia_grafica.h` | `tools/genera_battaglia.py` | 8362 |
 | `include/cartelli.h` | `tools/genera_cartelli.py` | 102 |
 | `include/colonna_sonora.h` | `tools/genera_colonna_sonora.py` | 330 |
 | `include/compagni.h` | `tools/sagome_compagni.py` | 428 |
@@ -35,7 +35,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | `include/stile/mappa_menu.h` | `tools/genera_mappa_menu.py` | 534 |
 | `include/stile/palette.h` | `stile/esporta_cpp.py` | 45 |
 | `include/stile/pose.h` | `stile/esporta_cpp.py` | 80 |
-| `include/storia.h` | `tools/genera_storia.py` | 4856 |
+| `include/storia.h` | `tools/genera_storia.py` | 5046 |
 | `include/testi.h` | `tools/genera_testi.py` | 32867 |
 
 ## Gli header piu' inclusi
@@ -44,14 +44,14 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | :-- | --: |
 | `include/game_state.h` | 21 |
 | `include/storia_logica.h` | 20 |
-| `include/tabella.h` | 18 |
+| `include/tabella.h` | 19 |
 | `include/audio.h` | 14 |
 | `include/vista_testo.h` | 14 |
 | `include/menu_pagine.h` | 12 |
 | `include/progressione.h` | 12 |
 | `include/battaglia.h` | 10 |
+| `include/mondo_logica.h` | 10 |
 | `include/stile/cornice.h` | 10 |
-| `include/esplorazione.h` | 9 |
 
 ## Controlli
 
@@ -61,10 +61,10 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 - include/battaglia.h: 1297 righe scritte a mano
 - include/storia_logica.h: 1531 righe scritte a mano
-- src/esplorazione.cpp: 1588 righe scritte a mano
+- src/esplorazione.cpp: 1649 righe scritte a mano
 - src/main.cpp: include 17 moduli del progetto
-- src/scena_battaglia.cpp: 1914 righe scritte a mano
+- src/scena_battaglia.cpp: 1920 righe scritte a mano
 - src/scena_battaglia.cpp: include 14 moduli del progetto
-- src/storia_scena.cpp: 1955 righe scritte a mano
-- src/storia_scena.cpp: include 21 moduli del progetto
+- src/storia_scena.cpp: 2148 righe scritte a mano
+- src/storia_scena.cpp: include 22 moduli del progetto
 - src/titolo.cpp: include 14 moduli del progetto

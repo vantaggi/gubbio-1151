@@ -196,7 +196,11 @@ class Figure(unittest.TestCase):
         h = open(os.path.join(RADICE, "include", "storia.h"), encoding="utf-8").read()
         self.assertIn("FIGURA_NPC[FIGURE_NPC][POSE_NPC * 8 * 8]", h)
         n = int(re.search(r"inline constexpr int FIGURE_NPC = (\d+);", h).group(1))
-        self.assertEqual(n, len({GS.figura_dell_npc(p) for p in TUTTI}) + 2 + GS.QUEST.__len__())   # + infiltrato, soldato di B-03, datori
+        genti = {GS.figura_dell_npc(p) for p in TUTTI}
+        attori = {f for _, npc, f, _ in GS.attori(*GS.leggi_copione()[:2]) if npc < 0 and f} - genti
+        attori -= {GS.figura_popolo("soldato")}      # Nello di guardia: lo stesso soldato di B-03
+        # + infiltrato, soldato di B-03, datori (Agnese recita anche nelle scene: una figura sola)
+        self.assertEqual(n, len(genti) + 2 + len(GS.QUEST) + len(attori) - len(GS.ATTORI_DATORI))
 
 
 if __name__ == "__main__":

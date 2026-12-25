@@ -33,6 +33,7 @@ battaglia::Esito scena_battaglia(int incontro, uint32_t seme, Guida guida,
 
 // Il nemico di uno scontro come si vede sulla mappa: il primo dello schieramento, fermo.
 [[nodiscard]] bn::sprite_ptr sprite_sulla_mappa(int incontro);
+[[nodiscard]] bn::sprite_ptr sprite_del_nemico(battaglia::NemicoId nemico);
 
 // GUBBIO_AVVIO=4: il menu dei tre scontri, giocabili a mano. Non ritorna.
 [[noreturn]] void menu_battaglie(const bn::sprite_palette_ptr& palette_testo);

@@ -29,9 +29,12 @@ INCONTRI = ("pattuglia", "imboscata", "duello", "rito", "guerrieri", "fornace", 
 # appena fuori dalle mura, ha le mura della Pattuglia; l'infiltrato sotto le Logge, in citta', la piazza del
 # Palazzo dei Consoli del Duello. I Guerrieri della Roccia (B-03) hanno la gola del Bottaccione, e cosi'
 # i balestrieri di Cagli e Valerio, che ci stanno, e il passo della Scheggia, che ci sta sopra.
-SFONDO_DI = {5: 0, 6: 2, 7: 4, 8: 4, 9: 4, 10: 4,
-             # l'atto III: sotto le mura (la torre, i Gemelli, la porta) le mura della Pattuglia; il campo ha il suo
-             11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 5, 17: 5, 18: 5}
+SFONDO_DI = {5: 0, 6: 2, 7: 4, 8: 7, 9: 4, 10: 4,
+             # l'atto III: sul cammino di ronda (la torre, i Gemelli), alla porta le mura della Pattuglia, poi il campo
+             11: 6, 12: 6, 13: 6, 14: 0, 15: 0, 16: 5, 17: 5, 18: 5}
+# la luce dell'ora in cui si combatte (FB.colore_di): di notte nella gola, al passo, alla porta e nel campo; la nebbia
+# rossa del Grifo. Gli altri incontri sono di giorno
+LUCE_DI = {7: FB.NOTTE, 9: FB.NOTTE, 10: FB.NOTTE, 14: FB.NOTTE, 15: FB.NOTTE, 16: FB.NOTTE, 17: FB.NOTTE, 18: FB.ROSSO}
 PANNELLO_Y = 104      # da qui in giu' il pannello dei comandi
 TILE_SFONDO_MAX = 480  # i tile di un fondale nella VRAM degli sfondi, con quelli del testo
 
@@ -141,7 +144,11 @@ ALTRI = (("FRECCIA", freccia),)
 
 # --- gli sfondi ------------------------------------------------------------------------------------
 # --- i fondali: in tools/fondali_battaglia.py (standard grafico, giro 2 del loop grafico) -------------
-FONDALE_DI = tuple(SFONDO_DI.get(i, i) for i in range(len(INCONTRI)))     # incontro -> fondale (0-4)
+FONDALE_DI = tuple(SFONDO_DI.get(i, i) for i in range(len(INCONTRI)))     # incontro -> fondale
+# le palette dei fondali: prima quelle di giorno, una per fondale nel suo ordine, poi le altre luci che servono
+LUCI = [(k, FB.GIORNO) for k in range(len(FB.PITTORI))]
+LUCI += sorted({(FONDALE_DI[i], luce) for i, luce in LUCE_DI.items()} - set(LUCI))
+PALETTE_DI = tuple(LUCI.index((k, LUCE_DI.get(i, FB.GIORNO))) for i, k in enumerate(FONDALE_DI))
 
 
 def sfondo(incontro):
@@ -218,9 +225,12 @@ def genera(palette_stile):
     # i fondali (tools/fondali_battaglia.py): per ognuno la palette, i tile e la mappa; l'incontro sceglie il suo
     out += [f"inline constexpr int FONDALI = {len(fondali)};",
             f"inline constexpr int FONDALE_DI[{len(INCONTRI)}] = {{ " + ", ".join(map(str, FONDALE_DI)) + " };",
-            "inline constexpr uint16_t PALETTE_SFONDO[FONDALI][16] = {"]
-    for k in range(len(fondali)):
-        out += ["    {", blocchi([colore(r) for r in FB.fondale(k)[1]], 8, lambda v: f"0x{v:04X}").replace("    ", "        ", 1)
+            f"inline constexpr int PALETTE_FONDALI = {len(LUCI)};         // la stessa pittura di giorno, di notte, nella nebbia rossa",
+            f"inline constexpr int PALETTE_DI[{len(INCONTRI)}] = {{ " + ", ".join(map(str, PALETTE_DI)) + " };",
+            "inline constexpr uint16_t PALETTE_SFONDO[PALETTE_FONDALI][16] = {"]
+    for k, luce in LUCI:
+        out += ["    {", blocchi([colore(r) if v < len(FB.PANNELLO) else FB.colore_di(palette_stile, r, luce)
+                                  for v, r in enumerate(FB.fondale(k)[1])], 8, lambda v: f"0x{v:04X}").replace("    ", "        ", 1)
                 .replace("\n    ", "\n        "), "    },"]
     out += ["};", ""]
     for k, (tile, _) in enumerate(fondali):

@@ -18,6 +18,7 @@
 #include "bn_sprite_items_ritratto_ubaldo.h"
 
 #include "aiuti.h"
+#include "attori.h"
 #include "audio.h"
 #include "battaglia_grafica.h"
 #include "crediti.h"
@@ -680,6 +681,11 @@ void Storia::recita_tratto(int da, int a, Esplorazione* esplorazione, const bn::
 
         if(n.battuta >= da && n.battuta < a)
         {
+            if(esplorazione && n.battuta > da)
+            {
+                _chiama_attori(da, n.battuta, *esplorazione);
+            }
+
             recita_battute(BATTUTA, da, n.battuta - da, palette_testo, automatica);
             da = n.battuta;
 
@@ -698,7 +704,192 @@ void Storia::recita_tratto(int da, int a, Esplorazione* esplorazione, const bn::
         }
     }
 
+    if(esplorazione)
+    {
+        _chiama_attori(da, a, *esplorazione);
+    }
+
     recita_battute(BATTUTA, da, a - da, palette_testo, automatica);
+}
+
+// Gli attori delle battute [da, a): i primi ATTORI_MAX che hanno da dire qualcosa con le scelte fatte. Chi e' gia'
+// li' vicino resta al suo posto; chi sta altrove nell'area viene; gli altri entrano con la loro figura.
+void Storia::_chiama_attori(int da, int a, Esplorazione& esplorazione)
+{
+    _attori.clear();
+    const mondo::Esploratore& e = esplorazione.esploratore();
+
+    if(da >= a || da < GUBBIO_VOCE(SCENA, PRIMA_SCENA_CON_ATTORI).prima_battuta || esplorazione.area_caricata() != e.area)
+    {
+        return;
+    }
+
+    // dopo una cutscene o una battaglia la gente del posto non c'e' piu': si rimette subito
+    if(_area != int(e.area) || _caricata != int(esplorazione.area_caricata()))
+    {
+        _prepara_npc(esplorazione);
+    }
+
+    esplorazione.schiera_i_compagni();
+    const mondo::Area& area = mondo::area(e.area);
+    const attori::Punto ubaldo{ e.x, e.y };
+    bn::vector<attori::Punto, attori::PRESENTI_MAX> presenti;
+    presenti.push_back(ubaldo);
+
+    for(int i = 0; i < esplorazione.compagni_a_schermo(); ++i)
+    {
+        mondo::Esploratore c = esplorazione.posto_del_compagno(i);
+        presenti.push_back({ c.x, c.y });
+    }
+
+    for(int j = 0; j < _indici.size(); ++j)
+    {
+        Posto p = posto_di(_indici[j]);
+        presenti.push_back({ mondo::piedi_x(p.tx), mondo::piedi_y(p.ty) });
+    }
+
+    // chi entra: prima i capi nemici, larghi, poi gli altri intorno
+    struct Chiamato
+    {
+        int16_t chiave;         // la figura, o 1000 + il nemico: due nomi con la stessa figura sono una persona sola
+        int8_t attore;
+        int8_t suo;             // l'NPC del posto, o -1
+    };
+
+    bn::vector<Chiamato, attori::ATTORI_MAX> chiamati;
+    int preferenza = 0;         // del riquadro in alto (positiva) o in basso: chi parla non si copre
+
+    for(int i = da; i < a && ! chiamati.full(); ++i)
+    {
+        const Battuta& b = BATTUTA[i];
+
+        if(b.tipo != TipoBattuta::PERSONAGGIO || ! vale(g_game_state, b.guardia, -1))
+        {
+            continue;
+        }
+
+        int k = 0;
+
+        while(k < ATTORI && GUBBIO_VOCE(ATTORE, k).parlante != b.parlante)
+        {
+            ++k;
+        }
+
+        if(k == ATTORI)
+        {
+            continue;       // uno dei tre
+        }
+
+        const Attore& chi = GUBBIO_VOCE(ATTORE, k);
+        Chiamato c{ int16_t(chi.nemico >= 0 ? 1000 + chi.nemico : int(chi.figura)), int8_t(k), -1 };
+        bool presente = false;
+
+        for(const Chiamato& altro : chiamati)
+        {
+            presente = presente || altro.chiave == c.chiave;
+        }
+
+        for(int j = 0; j < _indici.size() && chi.npc >= 0; ++j)
+        {
+            c.suo = _indici[j] == int(chi.npc) ? int8_t(j) : c.suo;
+        }
+
+        if(! presente)
+        {
+            chiamati.push_back(c);
+        }
+    }
+
+    for(int giro = 0; giro < 2; ++giro)
+    {
+        for(const Chiamato& c : chiamati)
+        {
+            const Attore& chi = GUBBIO_VOCE(ATTORE, c.attore);
+            bool grande = chi.nemico >= 0;
+
+            if(grande != (giro == 0))
+            {
+                continue;
+            }
+
+            // un NPC del posto: vicino resta dov'e', lontano viene lui
+            if(c.suo >= 0)
+            {
+                Posto p = posto_di(_indici[c.suo]);
+                int y = mondo::piedi_y(p.ty);
+
+                if(attori::assoluto(mondo::piedi_x(p.tx) - e.x) < attori::LONTANO_X && attori::assoluto(y - e.y) < attori::LONTANO_Y)
+                {
+                    preferenza += attori::meglio_in_alto(esplorazione.riga_a_schermo(y));
+                    continue;
+                }
+            }
+
+            attori::Punto p;
+
+            if(! attori::trova_posto(area, ubaldo, presenti.data(), presenti.size(), grande, p))
+            {
+                BN_LOG("Attore ", int(c.attore), ": nessun posto");
+                continue;
+            }
+
+            BN_LOG("Attore ", int(c.attore), " a ", p.x, ",", p.y);
+            preferenza += attori::meglio_in_alto(esplorazione.riga_a_schermo(p.y));
+
+            // un capo occupa anche lo spazio dietro di se': nessuno ci si mette, sparirebbe
+            for(int lato = -1; lato <= 1; lato += 2)
+            {
+                for(int dietro = 0; dietro < 2; ++dietro)
+                {
+                    if(grande && ! presenti.full())
+                    {
+                        presenti.push_back({ p.x + lato * 14, p.y - 4 - dietro * 22 });
+                    }
+                }
+            }
+
+            if(! grande && ! presenti.full())
+            {
+                presenti.push_back(p);
+            }
+
+            if(c.suo >= 0)
+            {
+                esplorazione.colloca_sulla_mappa(_npc[c.suo], p.x, p.y, ALTEZZA_NPC);
+                _gira_verso(c.suo, e.x - p.x, e.y - p.y);
+                _parla = -1;
+                continue;
+            }
+
+            bn::sprite_ptr sprite = grande ? sprite_del_nemico(battaglia::NemicoId(chi.nemico)) :
+                                             crea_npc(palette_popolo(), chi.figura);
+
+            if(grande)
+            {
+                sprite.set_horizontal_flip(p.x < e.x);
+            }
+            else
+            {
+                int dx = e.x - p.x;
+                int dy = e.y - p.y;
+                int posa = attori::assoluto(dx) > attori::assoluto(dy) ? POSA_LATO : (dy < 0 ? POSA_SCHIENA : POSA_RIPOSO);
+                sprite.set_horizontal_flip(posa == POSA_LATO && dx < 0);
+                carica_posa(sprite, chi.figura, posa);
+            }
+
+            esplorazione.colloca_sulla_mappa(sprite, p.x, p.y, grande ? sprite.shape_size().height() : ALTEZZA_NPC);
+            _attori.push_back(bn::move(sprite));
+        }
+    }
+
+    // il riquadro dove copre meno gente, purche' non copra Ubaldo
+    int di_ubaldo = attori::meglio_in_alto(esplorazione.riga_a_schermo(e.y));
+    scegli_il_lato(&esplorazione);
+
+    if(di_ubaldo != 0 || preferenza != 0)
+    {
+        s_dialogo_in_alto = di_ubaldo != 0 ? di_ubaldo > 0 : preferenza > 0;
+    }
 }
 
 bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_ptr& palette_testo, bool automatica,
@@ -858,6 +1049,7 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
             esplorazione->nascondi_etichetta();
         }
 
+        scegli_il_lato(esplorazione);       // la battaglia l'ha riportato in basso
         recita_tratto(dopo, s.prima_battuta + s.battute, esplorazione, palette_testo, automatica);
 
         if(esplorazione)
@@ -964,6 +1156,7 @@ void Storia::svuota()
     _folla.svuota();
     _raccolte.clear();
     _gola.clear();
+    _attori.clear();
     _area = -1;
     _ingresso = -1;     // dopo una pausa o una battaglia l'ingresso si rifa' (come prima: all_ingresso non cambia nulla due volte)
 }
