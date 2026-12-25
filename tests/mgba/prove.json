@@ -214,14 +214,14 @@
     },
     {
       "nome": "palette_battaglie",
-      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 19 incontri col pilota, lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
+      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 20 incontri col pilota (un impuntamento all'apertura di ognuno, sotto il nero, e uno per lo scontro finto), lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
       "modo": 5,
       "flag": [
         "-DGUBBIO_PALETTE",
         "-DGUBBIO_LIMITI",
         "-DGUBBIO_FRAME"
       ],
-      "impuntamenti": 20,
+      "impuntamenti": 21,
       "copione": [
         "finche Istantanee 200000"
       ],
@@ -333,12 +333,12 @@
     },
     {
       "nome": "frame_folla",
-      "cosa": "Gli impuntamenti (-DGUBBIO_FRAME, docs/prestazioni.md) con la gente, gli animali e la fila in 10 aree per 7 fasi e nel passaggio fra due aree: al massimo tre frame arrivati tardi, tutti il primo dopo il caricamento (la Piazza all'avvio, San Martino all'alba e in festa, con tutta la gente da creare; nel gioco quel frame sta sotto il nero del passaggio: lo dice frame_varchi, che resta a zero). Senza le righe PREST della prova folla, che da sole costano qualche frame.",
+      "cosa": "Gli impuntamenti (-DGUBBIO_FRAME, docs/prestazioni.md) con la gente, gli animali e la fila in 10 aree per 7 fasi e nel passaggio fra due aree: al massimo quattro frame arrivati tardi, tutti il primo dopo il caricamento (la Piazza all'avvio, San Martino all'ultimatum, all'alba e in festa, con tutta la gente da creare; nel gioco quel frame sta sotto il nero del passaggio: lo dice frame_varchi, che resta a zero). Senza le righe PREST della prova folla, che da sole costano qualche frame.",
       "modo": 12,
       "flag": [
         "-DGUBBIO_FRAME"
       ],
-      "impuntamenti": 3,
+      "impuntamenti": 4,
       "copione": [
         "finche Istantanee 200000"
       ],
