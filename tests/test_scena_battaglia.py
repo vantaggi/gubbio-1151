@@ -89,15 +89,15 @@ class Grafica(unittest.TestCase):
             fuori_guida([("magenta", 0)])
 
     def test_sfondi_entro_i_tile(self):
-        """Cinque fondali (tools/fondali_battaglia.py), ognuno coi suoi tile e la sua palette di 16 colori della
+        """Sei fondali (tools/fondali_battaglia.py), ognuno coi suoi tile e la sua palette di 16 colori della
         Guida; la guardia della fornace e l'infiltrato riusano quelli della Pattuglia e del Duello (SFONDO_DI)."""
         fondali = GB.tile_e_mappe()
-        self.assertEqual(len(fondali), 5)
+        self.assertEqual(len(fondali), 6)
         for tile, mappa in fondali:
             self.assertLessEqual(len(tile), GB.TILE_SFONDO_MAX)
             self.assertEqual(len(mappa), 1024)
-        self.assertEqual(GB.FONDALE_DI, (0, 1, 2, 3, 4, 0, 2, 4, 4, 4, 4))
-        for k in range(5):
+        self.assertEqual(GB.FONDALE_DI, (0, 1, 2, 3, 4, 0, 2, 4, 4, 4, 4, 0, 0, 0, 0, 0, 5, 5, 5))
+        for k in range(6):
             palette = FB.fondale(k)[1]
             self.assertEqual(len(palette), 16)
             self.assertEqual(fuori_guida(palette), [])

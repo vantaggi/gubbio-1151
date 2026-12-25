@@ -717,7 +717,7 @@ def balestriere(nome_posa, k=1, gemello=False):
     f.parte_nuova("cervelliera", "ferro").poligono([(tx - 5, ty - 1), (tx - 3.5, ty - 4), (tx - 1, ty - 5.5),
                                                   (tx + 1.5, ty - 5.5), (tx + 4, ty - 3.5), (tx + 5.4, ty - 1)])
     if gemello:
-        pennacchio(f, tx, ty)
+        pennacchio(f, tx, max(ty, 11) if nome_posa == "slancio" else ty)
     occhio(f, s, dx=1)
     # la balestra: il fusto, l'arco di traverso in punta, la corda tesa in carica
     angolo = {"basso": 0, "avanti": 0, "alto": 90, "giu": 0, "dietro": 0}[p.braccio]
@@ -818,7 +818,7 @@ def guerriero(nome_posa, k=1, gemello=False):
                                             (tx + 4.4, ty - 2.5), (tx + 4.4, ty - 0.8), (tx - 0.5, ty - 0.8), (tx - 0.5, ty + 2)])
     f.parte_nuova("nasale", "ferro").rett(_i(tx) + 4, _i(ty) - 1, 1, 3)
     if gemello:
-        pennacchio(f, tx, ty)
+        pennacchio(f, tx, max(ty, 11) if nome_posa == "slancio" else ty)
     occhio(f, s, dx=0.6)
     mb = (s.mano_b[0], min(s.mano_b[1], s.piedi - 5))
     f.parte_nuova("scudo", "rosso").rett(mb[0] - 4, mb[1] - 7, 6, 12)
@@ -1200,18 +1200,18 @@ def stendardo(nome_posa):
     i = POSA[nome_posa]
     caduto = nome_posa == "caduto"
     # quanto pende in cima (positivo verso il nemico) e la fase dell'onda, posa per posa
-    pende = {"anticipa": -6, "colpo": 9, "colpito": -5, "potere": 0, "passo": 2, "slancio": 3}.get(nome_posa, 0)
-    su = 3 if nome_posa == "potere" else 0
+    pende = {"anticipa": -4, "colpo": 4, "colpito": -3, "potere": 0, "passo": 1, "slancio": 2}.get(nome_posa, 0)
+    su = 1 if nome_posa == "potere" else 0
     x0, x1, cima, fondo = 7, 57, 6 - su, 47
 
     def piega(y):
         return pende * (fondo - y) / (fondo - cima)
 
-    for bx in (3, 60):                                               # i bracieri, dietro
+    for bx in (4, 59):                                               # i bracieri, dietro
         f.parte_nuova("palo", "ferro").rett(bx - 1, 34, 2, 24)
         if not caduto:
-            f.parte_nuova("fiamma", "fuoco").poligono([(bx - 3, 34), (bx + 3, 34), (bx + 3, 30), (bx + (i % 2) * 2 - 1, 24 + i % 3),
-                                                      (bx - 3, 30)])
+            f.parte_nuova("fiamma", "fuoco").poligono([(bx - 2, 34), (bx + 2, 34), (bx + 2, 30), (bx + (i % 2) * 2 - 1, 24 + i % 3),
+                                                      (bx - 2, 30)])
     legno = "nero" if caduto else "legno"
     for px in (x0, x1):
         alto = cima - 3 if not caduto else 28 + (px > 30) * 8

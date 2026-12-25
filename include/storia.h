@@ -1403,18 +1403,18 @@ inline constexpr Battuta FRASE_NPC[FRASI_NPC] = {
     { testi::TestoId::NPC_23_06, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_23_05, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_23_04, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_23_02, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 57, { 255, 255 }, -1 },
     { testi::TestoId::NPC_23_03, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_23_01, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_23_01, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 57, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_23_02, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_23_00, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_24_08, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_24_07, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_24_06, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_24_05, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_24_02, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 57, { 255, 255 }, -1 },
     { testi::TestoId::NPC_24_03, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
     { testi::TestoId::NPC_24_04, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_24_01, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_24_01, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 57, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_24_02, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_24_00, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_25_07, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_25_06, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
@@ -1770,8 +1770,8 @@ inline constexpr Npc NPC_AMBIENTE[NPC] = {
     { int8_t(mondo::AreaId::SAN_MARTINO), 61, 21, { 181, 182, 183, 184, 185, 186, 187 }, { 1, 1, 1, 1, 1, 1, 1 }, 20, 255, 0, 0, 0, false },  // Masio il Romano
     { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 50, 10, { 188, 189, 190, 191, 192, 193, 194 }, { 1, 1, 1, 1, 1, 1, 1 }, 21, 255, 0, 0, 0, false },  // Montano
     { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 79, 48, { 195, 196, 197, 198, 199, 200, 201 }, { 1, 1, 1, 1, 1, 1, 1 }, 22, 65, 2, 0, 0, false },  // Giordano
-    { int8_t(mondo::AreaId::SAN_PIETRO), 22, 23, { 202, 203, 204, 205, 206, 208, 209 }, { 1, 1, 1, 1, 2, 1, 1 }, 23, 255, 0, 0, 0, false },  // Febo
-    { int8_t(mondo::AreaId::SAN_PIETRO), 25, 25, { 210, 211, 212, 213, 214, 217, 218 }, { 1, 1, 1, 1, 3, 1, 1 }, 24, 66, 2, 0, 0, false },  // Giambono
+    { int8_t(mondo::AreaId::SAN_PIETRO), 22, 23, { 202, 203, 204, 205, 206, 207, 209 }, { 1, 1, 1, 1, 1, 2, 1 }, 23, 255, 0, 0, 0, false },  // Febo
+    { int8_t(mondo::AreaId::SAN_PIETRO), 25, 25, { 210, 211, 212, 213, 214, 216, 218 }, { 1, 1, 1, 1, 2, 2, 1 }, 24, 66, 2, 0, 0, false },  // Giambono
     { int8_t(mondo::AreaId::SAN_PIETRO), 18, 28, { 219, 220, 221, 222, 223, 225, 226 }, { 1, 1, 1, 1, 2, 1, 1 }, 25, 67, 127, 0, 0, false },  // Ricciardo
     { int8_t(mondo::AreaId::SAN_PIETRO), 25, 28, { 227, 228, 229, 230, 231, 232, 233 }, { 1, 1, 1, 1, 1, 1, 1 }, 26, 255, 0, 0, 0, false },  // Aurelia
     { int8_t(mondo::AreaId::SAN_PIETRO), 19, 31, { 234, 235, 236, 237, 238, 239, 240 }, { 1, 1, 1, 1, 1, 1, 1 }, 27, 255, 0, 0, 0, false },  // Leonora
@@ -1876,7 +1876,7 @@ inline constexpr Guardia GUARDIA[GUARDIE] = {
     { TipoGuardia::VARIANTE_BANDIERA, 33, 0, 0 },
     { TipoGuardia::VARIANTE_NON_BANDIERA, 31, 0, 0 },
     { TipoGuardia::VARIANTE_BANDIERA, 26, 0, 0 },
-    { TipoGuardia::VARIANTE_BANDIERA, 40, 0, 0 },
+    { TipoGuardia::VARIANTE_BANDIERA, 46, 0, 0 },
     { TipoGuardia::VARIANTE_BANDIERA, 31, 0, 0 },
     { TipoGuardia::VARIANTE_NON_BANDIERA, 64, 0, 0 },
     { TipoGuardia::VARIANTE_NON_BANDIERA, 65, 0, 0 },

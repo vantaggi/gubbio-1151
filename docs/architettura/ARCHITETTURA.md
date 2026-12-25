@@ -12,7 +12,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Numeri
 
-- 106 file: 90 scritti a mano (28110 righe), 16 generati (105495 righe).
+- 106 file: 90 scritti a mano (28110 righe), 16 generati (105482 righe).
 - 294 include fra file del progetto.
 - 39 asset, 39 usati.
 - 31 aree, 9 interni con una sola porta; 72 varchi.
@@ -28,7 +28,7 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | `include/compagni.h` | `tools/sagome_compagni.py` | 428 |
 | `include/folla.h` | `tools/genera_folla.py` | 1365 |
 | `include/mondo.h` | `tools/genera_mondo.py` | 24345 |
-| `include/regia.h` | `tools/genera_regia.py` | 30390 |
+| `include/regia.h` | `tools/genera_regia.py` | 30377 |
 | `include/stile/cornice.h` | `stile/esporta_cpp.py` | 77 |
 | `include/stile/font.h` | `stile/esporta_cpp.py` | 169 |
 | `include/stile/icone_menu.h` | `tools/genera_icone_menu.py` | 101 |

@@ -91,8 +91,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 **Febo**, costruttore di congegni e tamburino. Luogo: ai piedi del campanile di San Pietro. Figura: soldato col tamburo.
 
 - FESTA: FEBO: Ho sfondato il tamburo, monsignore. Al quarto rintocco del Campanone. Ne è valsa la pena.
-- FAME: FEBO: Tolgo la pelle dal tamburo, la sera. Se resta lì, qualcuno prima o poi se la mangia.
-- ASSEDIO (se ATTO_II_COMPLETATO): FEBO: Un colpo vuol dire tutto bene, due vuol dire sasso. Adesso li so fare tutti e due.
+- FAME (se PORTA_TENUTA): FEBO: Tolgo la pelle dal tamburo, la sera. Se resta lì, qualcuno prima o poi se la mangia.
+- FAME: FEBO: Un colpo vuol dire tutto bene, due vuol dire sasso. Adesso li so fare tutti e due.
 - ASSEDIO: FEBO: Di notte batto piano sul tamburo. Un colpo: tutto bene. Due non li ho ancora dati.
 - MATTINO: FEBO: Il Campanone ha chiamato e San Pietro ha risposto. Avevo dato la mia parola.
 - NOTTE: FEBO: All'alba, se il Campanone chiama, San Pietro risponde. Parola.
@@ -102,8 +102,8 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 **Giambono**, cavatore e balestriere. Luogo: sulle mura di San Pietro. Figura: soldato con la balestra. Nota: la battuta del DIGIUNO imposta `INDIZIO_ROCCIA`.
 
 - FESTA: GIAMBONO: Ho ricontato le pietre del monte, monsignore: ci sono tutte. Oggi porto Aurelia a vedere il panorama.
-- FAME: GIAMBONO: Dalla mia cava parte un sentiero che gira dietro la piana. Ci passa un uomo alla volta, ma ci passa.
-- ASSEDIO (se ATTO_II_COMPLETATO): GIAMBONO: Ha fatto «toc». Se faceva «crac» era un altro discorso. È calcare buono, monsignore.
+- FAME (se PORTA_TENUTA): GIAMBONO: Dalla mia cava parte un sentiero che gira dietro la piana. Ci passa un uomo alla volta, ma ci passa.
+- FAME: GIAMBONO: Ha fatto «toc». Se faceva «crac» era un altro discorso. È calcare buono, monsignore.
 - ASSEDIO (se VALERIO_SCONFITTO): GIAMBONO: Il fumo giallo non c'è più, e la grotta è ancora in piedi. È roccia buona, l'ho sempre detto.
 - ASSEDIO: GIAMBONO: Dalle grotte sopra la gola esce un fumo giallo. La roccia non fuma: lassù c'è qualcuno.
 - MATTINO: GIAMBONO: Cecco dice che l'araldo lo prendeva da lontano. Io lo prendevo da più lontano.

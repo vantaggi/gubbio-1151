@@ -35,10 +35,11 @@ import genera_storia as GS  # noqa: E402
 
 RADICE = GS.RADICE
 ERRORE, AVVISO, NOTA = "ERRORE", "AVVISO", "NOTA"
+RIENTRO = "RIENTRO_PORTA_METAURO"        # la notte: gli indizi e gli ascolti non servono piu'
 FINE = "CRONACA_FINITA"                 # la fine del gioco intero: storia::FINE_DEL_GIOCO
 FINE_ATTO_I = "CRONACA_V1_FINITA"       # da qui e' MATTINO in citta'
 INIZIO_ATTO_II = "ATTO_II_INIZIATO"     # da qui e' ASSEDIO (07_atto_II.md)
-INIZIO_ATTO_III = "ATTO_III_INIZIATO"   # da qui e\' FAME, da GUBBIO_SALVA e\' FESTA (08_atto_III.md)
+INIZIO_ATTO_III = "ATTO_III_INIZIATO"   # da qui e' FAME, da GUBBIO_SALVA e' FESTA (08_atto_III.md)
 TUTTE_NOTE = set(GS.BANDIERE) | set(GS.BANDIERE_QUEST)
 FILE_COPIONE = GS.FILE_SCENE + (GS.FILE_NPC, "04_quest.md", GS.FILE_AMICI)
 # Le bandiere che accende il gioco da solo (storia_logica.h, all_ingresso).
@@ -155,21 +156,25 @@ def nella_trama(accese):
 
 
 def potatura(m):
-    """Dall'inizio dell'Atto II le bandiere degli indizi e degli ascolti che nessuna scena e nessuna battuta di quella
-    fase legge piu' non distinguono piu' gli stati: si tolgono. Senza, ogni combinazione dell'Atto I si porterebbe
-    dietro tutto l'atto dopo (il giro sulla mappa passa da un minuto a piu' di dieci). Le bandiere della storia restano."""
+    """Da una tappa in poi (il rientro da Porta Metauro, l'inizio degli atti II e III) le bandiere degli indizi e degli
+    ascolti che nessuna scena e nessuna battuta dopo la tappa legge piu' non distinguono piu' gli stati: si tolgono.
+    Senza, ogni combinazione dell'Atto I si porterebbe dietro tutti gli atti dopo (il giro sulla mappa passa da un
+    minuto a piu' di dieci, e a 9 GB di memoria). Le bandiere della storia restano."""
     def da_togliere(scene, fasi):
         lette = {f for s in m["scene"] if s["codice"].startswith(scene) for b in s["battute"]
                  for f in bandiere_della_guardia(b["guardia"])}
+        lette |= {f for s in m["scene"] if s["codice"].startswith(scene) for f in list(s["richieste"]) + list(s["vietate"])}
         lette |= {f for p in m["npc"] for b in p["frasi"] if b["fase"] in fasi for f in bandiere_della_guardia(b["guardia"])}
         return frozenset(GS.BANDIERE_QUEST) - lette
-    nel_secondo = da_togliere(("A2-", "A3-", "E-03"), ("ASSEDIO", "FAME", "FESTA"))
-    nel_terzo = da_togliere(("A3-", "E-03"), ("FAME", "FESTA"))
+    tappe = (
+        (INIZIO_ATTO_III, da_togliere(("A3-", "E-03"), ("FAME", "FESTA"))),
+        (INIZIO_ATTO_II, da_togliere(("A2-", "A3-", "E-03"), ("ASSEDIO", "FAME", "FESTA"))),
+        (RIENTRO, da_togliere(("E-", "A2-", "A3-"), ("NOTTE", "MATTINO", "ASSEDIO", "FAME", "FESTA"))),
+    )
 
     def pota(accese):
-        if INIZIO_ATTO_III in accese:
-            return frozenset(accese) - nel_terzo
-        return frozenset(accese) - nel_secondo if INIZIO_ATTO_II in accese else frozenset(accese)
+        via = next((v for tappa, v in tappe if tappa in accese), frozenset())
+        return frozenset(accese) - via
     return pota
 
 
@@ -178,11 +183,19 @@ def consegne(m):
     gli stati senza cambiare niente)."""
     lette = {f for x in [b for s in m["scene"] for b in s["battute"]] + [b for p in m["npc"] for b in p["frasi"]]
              for f in bandiere_della_guardia(x["guardia"])}
-    return [q for q in GS.QUEST if q["consegnata"] in lette]
+    # Una consegna che si legge solo dopo il rientro da Porta Metauro, e che si puo' fare ancora li', nel giro si fa
+    # solo li': prima darebbe le stesse battute, e raddoppierebbe tutti gli stati del digiuno.
+    prima = {f for s in m["scene"] if s["codice"].startswith(("P-", "A1-", "B-")) for b in s["battute"]
+             for f in bandiere_della_guardia(b["guardia"])}
+    prima |= {f for p in m["npc"] for b in p["frasi"] if b["fase"] in ("ULTIMATUM", "DIGIUNO")
+              for f in bandiere_della_guardia(b["guardia"])}
+    return [dict(q, tardi=q["entro"] == "ATTO_I_COMPLETATO" and q["consegnata"] not in prima)
+            for q in GS.QUEST if q["consegnata"] in lette]
 
 
 def consegnabile(q, accese):
-    return q["da"] in accese and q["entro"] not in accese and q["consegnata"] not in accese
+    return (q["da"] in accese and q["entro"] not in accese and q["consegnata"] not in accese
+            and (RIENTRO in accese or not q["tardi"]))
 
 
 def carica_v1(cartella):
@@ -429,7 +442,8 @@ def esplora_mappa(m, grafo):
 
     def scene_in(accese, fatte, area, etichetta, dette, voci):
         """Ogni modo di finire dopo essere in 'area' con questo stato: le scene pronte partono una dopo
-        l'altra (anche quelle a schermo intero), finche' non ne resta nessuna."""
+        l'altra (anche quelle a schermo intero), finche' non ne resta nessuna. Dopo certe scene e' la storia
+        che porta il gruppo in un'altra area (GS.TRASPORTI)."""
         s = next((s for s in scene_di.get(area, ()) if pronta(s, accese, fatte)), None)
         if s is None:
             s = next((s for s in scene_di.get(SCHERMO_INTERO, ()) if pronta(s, accese, fatte)), None)
@@ -439,7 +453,8 @@ def esplora_mappa(m, grafo):
         for fin, d, v in recita_scena(s, set(accese)):
             fin = set(fin) | set(s["imposta"])
             et = etichetta + f" → scena {s['codice']}" + "".join(f" «{x}»" for _, x in v)
-            for e in scene_in(fin, fatte | {s["codice"]}, area, et, dette + d, voci + v):
+            arrivo = next((t["area"] for t in GS.TRASPORTI if t["scena"] == s["codice"] and t["bandiera"] in fin), area)
+            for e in scene_in(fin, fatte | {s["codice"]}, arrivo, et, dette + d, voci + v):
                 esiti.append(e[:4] + ([s["codice"]] + e[4],))
         return esiti
 

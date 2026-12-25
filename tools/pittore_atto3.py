@@ -269,7 +269,7 @@ def corteo(momento):
             t.punto(x, y, V1 if (x + 3 * y) % 11 < 2 else V2)
     for x in range(W):
         for y in range(QUADRO - 9, QUADRO - 3):
-            t.punto(x, y, P4 if (x * 3 + y * 7) % 13 else P2)
+            t.punto(x, y, P4 if (x // 2 * 3 + y * 7) % 13 else P2)
     vessilli = (ORO, None, ROSSO, None, None, ORO, None, ROSSO, None)
     for k, v in enumerate(vessilli):
         cavaliere(t, 96 + 44 * k, QUADRO - 5, (ROSSO, P1, LE0)[k % 3] if k != 3 else ORO, v)
