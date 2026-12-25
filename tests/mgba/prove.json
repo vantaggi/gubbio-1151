@@ -71,7 +71,7 @@
         "finche Storia: 200000"
       ],
       "attese": [
-        "^Storia: 27 scene visitate su 27, 0 mancanti, titoli di coda raggiunti"
+        "^Storia: 37 scene visitate su 37, 0 mancanti, titoli di coda raggiunti"
       ],
       "registrazione": {
         "file": "tests/dati/storia_atto2_mgba.txt",
@@ -110,13 +110,13 @@
     },
     {
       "nome": "battaglie",
-      "cosa": "I 900 scontri col seme e il pilota: uguali al mirror Python (tests/dati/battaglia_mgba.txt).",
+      "cosa": "I 1100 scontri col seme e il pilota: uguali al mirror Python (tests/dati/battaglia_mgba.txt).",
       "modo": 3,
       "copione": [
         "finche Battaglie: 50000"
       ],
       "attese": [
-        "^Battaglie: 900 uguali al mirror, 0 diverse"
+        "^Battaglie: 1100 uguali al mirror, 0 diverse"
       ],
       "registrazione": {
         "file": "tests/dati/battaglia_mgba.txt",
@@ -238,14 +238,14 @@
     },
     {
       "nome": "palette_battaglie",
-      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 9 incontri col pilota, lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
+      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). Gli 11 incontri col pilota, lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
       "modo": 5,
       "flag": [
         "-DGUBBIO_PALETTE",
         "-DGUBBIO_LIMITI",
         "-DGUBBIO_FRAME"
       ],
-      "impuntamenti": 10,
+      "impuntamenti": 12,
       "copione": [
         "finche Istantanee 200000"
       ],
@@ -357,12 +357,12 @@
     },
     {
       "nome": "frame_folla",
-      "cosa": "Gli impuntamenti (-DGUBBIO_FRAME, docs/prestazioni.md) con la gente, gli animali e la fila in 10 aree per 3 fasi e nel passaggio fra due aree: nessun frame arrivato tardi. Senza le righe PREST della prova folla, che da sole costano qualche frame.",
+      "cosa": "Gli impuntamenti (-DGUBBIO_FRAME, docs/prestazioni.md) con la gente, gli animali e la fila in 10 aree per 3 fasi e nel passaggio fra due aree: al massimo un frame arrivato tardi, il primo di San Martino all'alba con tutta la gente da creare (nel gioco quel frame sta sotto il nero del passaggio: lo dice frame_varchi, che resta a zero). Senza le righe PREST della prova folla, che da sole costano qualche frame.",
       "modo": 12,
       "flag": [
         "-DGUBBIO_FRAME"
       ],
-      "impuntamenti": 0,
+      "impuntamenti": 1,
       "copione": [
         "finche Istantanee 200000"
       ],

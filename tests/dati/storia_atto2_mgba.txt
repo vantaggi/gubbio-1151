@@ -74,8 +74,30 @@ Scena A2-05
 Cutscene C3V
 Cutscene C3V finita
 Battaglia 8 data per vinta
-Fine dell'assaggio
-Giro 0: 27 scene, borgo dentro, esule prigioniero, giustizia offerta
+Scena A2-06
+Cutscene C3R
+Cutscene C3R finita
+Scena A2-07
+Risposta a un NPC
+Scena A2-07b
+Scena A2-08
+Istantanea scelta_5
+Scelta 0
+Scena A2-09
+Scena A2-10
+Battaglia 10 data per vinta
+Scena A2-10b
+Scena A2-11
+Istantanea scelta_6
+Scelta 0
+Scena A2-12
+Cutscene C11
+Cutscene C11 finita
+Scena A2-13
+Cutscene C12S
+Cutscene C12S finita
+Fine dell'atto II
+Giro 0: 37 scene, borgo dentro, esule prigioniero, giustizia offerta
 Giro 1
 Scena P-00
 Scena P-01
@@ -100,7 +122,7 @@ Cutscene C3A finita
 Battaglia 0 data per vinta
 Scena A1-05
 Scena A1-05b
-Istantanea scelta_5
+Istantanea scelta_7
 Scelta 1
 Scena A1-06
 Scena A1-07
@@ -120,18 +142,18 @@ Cutscene C7B finita
 Scena B-02
 Scena B-03
 Battaglia 4 data per vinta
-Istantanea scelta_6
+Istantanea scelta_8
 Scelta 1
 Scena B-04
 Cutscene C3C
 Cutscene C3C finita
 Battaglia 2 data per vinta
 Scena B-05
-Istantanea scelta_7
+Istantanea scelta_9
 Scelta 1
 Risposta a un NPC
 Scena E-01
-Istantanea scelta_8
+Istantanea scelta_10
 Scelta 1
 Scena E-02
 Cutscene C4
@@ -139,7 +161,7 @@ Cutscene C4 finita
 Titoli di coda
 Crediti finiti
 Scena A2-01
-Istantanea scelta_9
+Istantanea scelta_11
 Scelta 1
 Cutscene C10
 Cutscene C10 finita
@@ -152,7 +174,29 @@ Scena A2-05
 Cutscene C3V
 Cutscene C3V finita
 Battaglia 8 data per vinta
-Fine dell'assaggio
-Giro 1: 27 scene, borgo fuori, esule liberato, giustizia no
+Scena A2-06
+Cutscene C3R
+Cutscene C3R finita
+Scena A2-07
+Risposta a un NPC
+Scena A2-07b
+Scena A2-08
+Istantanea scelta_12
+Scelta 1
+Scena A2-09
+Scena A2-10
+Battaglia 9 data per vinta
+Scena A2-10b
+Scena A2-11
+Istantanea scelta_13
+Scelta 1
+Scena A2-12
+Cutscene C11
+Cutscene C11 finita
+Scena A2-13
+Cutscene C12
+Cutscene C12 finita
+Fine dell'atto II
+Giro 1: 37 scene, borgo fuori, esule liberato, giustizia no
 Istantanee finite
-Storia: 27 scene visitate su 27, 0 mancanti, titoli di coda raggiunti
+Storia: 37 scene visitate su 37, 0 mancanti, titoli di coda raggiunti

@@ -342,14 +342,6 @@ namespace
         return ombra;
     }
 
-    bn::sprite_palette_ptr crea_palette_ombra()
-    {
-        bn::color colori[16];
-        colori[1] = bn::color(0, 0, 0);
-        return bn::sprite_palette_ptr::create(bn::sprite_palette_item(bn::span<const bn::color>(colori),
-                                                                      bn::bpp_mode::BPP_4));
-    }
-
     // La schermata delle mosse (include/scheda_mosse.h): nel riquadro del pannello, a sinistra l'elenco delle
     // voci (quattro righe, il cursore della Guida, le frecce se ce ne sono altre), un filo, a destra la scheda
     // della voce scelta: il Santo e il suo Fervore, cosa fa la mossa, il numero (danno, barriera, cura) e il
@@ -922,7 +914,6 @@ namespace
         VistaBattaglia _vista;
         bn::optional<bn::sprite_tiles_item> _figure[SLOT_VISTA];
         bn::optional<bn::sprite_ptr> _sprite[SLOT_VISTA];
-        bn::sprite_palette_ptr _palette_ombra = crea_palette_ombra();
         bn::optional<bn::sprite_ptr> _ombra[SLOT_VISTA];
         bn::optional<bn::sprite_palette_ptr> _palette[SLOT_VISTA];
         A::Effetto _colpo[SLOT_VISTA] = {};
@@ -992,7 +983,7 @@ namespace
             {
                 if(_sprite[s])
                 {
-                    _ombra[s] = crea_ombra(_sprite[s]->shape_size().width() > 32 ? 32 : 20, _palette_ombra);
+                    _ombra[s] = crea_ombra(_sprite[s]->shape_size().width() > 32 ? 32 : 20, _palette_effetti);     // il suo colore 1 e' il quasi nero
                 }
             }
         }
