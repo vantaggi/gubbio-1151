@@ -217,7 +217,7 @@ Altrimenti:
 
 Se `BORGO_FUORI`:
 
-- NELLO: Andreuccio vi cerca, monsignore. È a Sant'Agostino, fuori Porta Romana. Stanotte, se potete.
+- NELLO: Andreuccio vi cerca, monsignore. È a Sant'Agostino, fuori Porta Romana.
 - SISTEMA: Da Andreuccio si va se si vuole, ma solo prima di arrivare in fondo alle grotte.
 
 Poi, per tutti:

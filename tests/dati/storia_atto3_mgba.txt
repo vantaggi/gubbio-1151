@@ -202,6 +202,10 @@ Cutscene C10 finita
 Scena A2-02
 Scena A2-02b
 Scena A2-03
+Scena A2-03b
+Battaglia 19 data per vinta
+Istantanea scelta_15
+Scelta 1
 Scena A2-04
 Scena A2-04b
 Scena A2-05
@@ -215,14 +219,14 @@ Scena A2-07
 Risposta a un NPC
 Scena A2-07b
 Scena A2-08
-Istantanea scelta_15
+Istantanea scelta_16
 Scelta 1
 Scena A2-09
 Scena A2-10
 Battaglia 9 data per vinta
 Scena A2-10b
 Scena A2-11
-Istantanea scelta_16
+Istantanea scelta_17
 Scelta 1
 Scena A2-12
 Cutscene C11
@@ -240,7 +244,7 @@ Cutscene C3B
 Cutscene C3B finita
 Battaglia 13 data per vinta
 Scena A3-06
-Istantanea scelta_17
+Istantanea scelta_18
 Scelta 1
 Scena A3-05
 Battaglia 15 data per vinta
@@ -255,10 +259,10 @@ Scena A3-10
 Cutscene C14
 Cutscene C14 finita
 Battaglia 18 data per vinta
-Istantanea scelta_18
+Istantanea scelta_19
 Scelta 1
 Scena A3-11
-Istantanea scelta_19
+Istantanea scelta_20
 Scelta 1
 Scena A3-12
 Scena A3-12b
@@ -267,6 +271,6 @@ Cutscene C15G
 Cutscene C15G finita
 Titoli di coda
 Crediti finiti
-Giro 1: 53 scene, borgo fuori, esule liberato, giustizia no
+Giro 1: 54 scene, borgo fuori, esule liberato, giustizia no
 Istantanee finite
-Storia: 53 scene visitate su 53, 0 mancanti, titoli di coda raggiunti
+Storia: 54 scene visitate su 54, 0 mancanti, titoli di coda raggiunti

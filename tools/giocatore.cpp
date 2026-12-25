@@ -519,6 +519,14 @@ void un_round()
 // --- Le scene, i dialoghi, i menu ---------------------------------------------------------------------------
 
 int voce_voluta = 0;
+bool borgo_dimenticato = false;     // borgo=2: la porta resta chiusa nell'Atto I (A1-05b), per le scene facoltative dopo
+
+bool a_porta_romana_nel_digiuno()
+{
+    GameState p = stato();
+    return piedi().area == mondo::AreaId::SANT_ANDREA && ! accesa(p, Bandiera::BORGO_DENTRO) && ! accesa(p, Bandiera::BORGO_FUORI) &&
+           accesa(p, Bandiera::CITTA_IN_DIGIUNO);
+}
 
 // Un giro di quello che non e' esplorazione: la battaglia, o A per andare avanti; prima di A, giu' se si vuole la
 // seconda voce di una scelta (nei dialoghi giu' non fa niente). Dopo il duello perso si riprova sempre (prima voce).
@@ -550,6 +558,11 @@ void avanti_col_dialogo()
     }
 
     int voce = voce_voluta > 1 ? int(caso(2)) : voce_voluta;
+
+    if(borgo_dimenticato && a_porta_romana_nel_digiuno())
+    {
+        voce = 1;
+    }
 
     // chi dice sempre di no a una domanda che il gioco ripete, prima o poi dice di si'
     if(voce && ! duello_perso && scelte_di_fila < 6)
@@ -938,7 +951,7 @@ Persona persona(const GameState& p, int i)
 // --- La partita ---------------------------------------------------------------------------------------------
 
 int con_quest = 0;
-bool con_il_borgo = false, borgo_dimenticato = false, con_la_gente = false, con_salva = false, con_vecchia = false;
+bool con_il_borgo = false, con_la_gente = false, con_salva = false, con_vecchia = false;
 std::set<std::pair<int, int>> parlato;      // (persona, fase)
 std::set<std::pair<int, int>> visitata;     // (area, fase)
 std::set<std::string> rinunce;
@@ -1116,10 +1129,13 @@ int area_facoltativa(const GameState& p, int qui)
 
     std::vector<int> mete;
 
-    // le scene che non accendono niente alla fine sono facoltative: la storia va avanti anche senza
-    for(int k = 0; k < SCENE; ++k)
+    // le scene che non accendono niente alla fine sono facoltative: la storia va avanti anche senza. Prima quelle che lo
+    // sono davvero (in coda a tutte): la storia, andando avanti, le chiude
+    for(int i = 0; i < SCENE; ++i)
     {
-        if(con_il_borgo && facoltativa(k) && ! (borgo_dimenticato && k < SCENE_ATTO_I) && SCENA[k].area >= 0 && pronta(p, k, SCENA[k].area))
+        int k = (PRIMA_FACOLTATIVA + i) % SCENE;
+
+        if(con_il_borgo && facoltativa(k) && SCENA[k].area >= 0 && pronta(p, k, SCENA[k].area))
         {
             return SCENA[k].area == qui ? -1 : SCENA[k].area;
         }
@@ -1486,7 +1502,7 @@ int main(int argc, char** argv)
         if(k == "voce") voce_voluta = atoi(v.c_str());
         else if(k == "pilota") pilota = v;
         else if(k == "quest") con_quest = atoi(v.c_str());
-        else if(k == "borgo") { con_il_borgo = v != "0"; borgo_dimenticato = v == "2"; }      // 2: chiuso fuori nell'Atto I, poi le scene facoltative
+        else if(k == "borgo") { con_il_borgo = v != "0"; borgo_dimenticato = v == "2"; }
         else if(k == "gente") con_la_gente = v == "1";
         else if(k == "vecchia") con_vecchia = v == "1";
         else if(k == "salva") con_salva = v == "1";
