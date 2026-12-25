@@ -38,6 +38,8 @@ uscita E bottaccione 3 largo 3
 uscita G teatro_romano 4
 # La porta di casa_medico porta dentro (pezzo INT2, tools/pittore_interni.py).
 spawn 5 32 69
+# Dentro Porta Metauro, un po' piu' in la' dell'arco: chi rientra col gruppo intero ha la porta alle spalle.
+spawn 6 32 14
 ingresso H casa_medico
 uscita H casa_medico_interno 5
 griglia

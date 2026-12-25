@@ -5,6 +5,7 @@
 #include "bn_sprite_ptr.h"
 #include "bn_vector.h"
 
+#include "attori.h"
 #include "folla_vista.h"
 
 #include "storia.h"
@@ -79,6 +80,10 @@ private:
     int _respiro = 0;           // i frame di fila di corsa nella nebbia (storia::respira_i_miasmi)
     uint32_t _ultimo_urto = 0;  // il frame dell'ultimo avviso dell'uscita chiusa (uno ogni due secondi)
 
+    // chi parla nelle battute [da, a) di una scena degli atti II e III, accanto a Ubaldo (attori.h)
+    bn::vector<bn::sprite_ptr, attori::ATTORI_MAX> _attori;
+
+    void _chiama_attori(int da, int a, Esplorazione& esplorazione);
     void _prepara_npc(const Esplorazione& esplorazione);
     void _anima_npc();
     void _gira_verso(int j, int dx, int dy);

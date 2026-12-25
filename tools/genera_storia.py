@@ -209,6 +209,15 @@ BATTAGLIA_A_META = {"A1-04": 7, "A1-07": 6, "A1-08": 20, "B-03": 8, "B-04": 7, "
 # legge il gioco; le altre battaglie hanno gia' la loro bandiera della storia, accesa alla fine della scena.
 VINTA_A_META = {"B-03": "GUERRIERI_VINTI"}
 
+# Gli attori delle scene (atti II e III): chi parla si vede sulla mappa accanto a Ubaldo. Quasi tutti sono gia' NPC della
+# citta' (li si riconosce dal parlante); questi no, e hanno una figura loro o quella della battaglia (NemicoId).
+PRIMA_SCENA_CON_ATTORI = "A2-01"
+ATTORI_FIGURA = {"RINALDO": "rinaldo", "MEO": "ragazzo", "RAGAZZO": "ragazzo", "AMBASCIATORE": "ambasciatore",
+                 "CARRETTIERE": "carrettiere", "NELLO": "soldato", "AGNESE": "popolana"}
+ATTORI_NEMICO = {"VALERIO": "VALERIO_DI_CAGLI", "CORRADO": "CORRADO_RIFATTO", "MONALDO": "MONALDO", "BERARDO": "BERARDO",
+                 "BERARDINO": "BERARDINO"}
+TRIO = ("UBALDO", "GIORGIO", "ANTONIO")
+
 PARLANTI = {"UBALDO": "Ubaldo", "GIORGIO": "Giorgio", "ANTONIO": "Antonio", "GUIDO": "Console Guido",
             "ARALDO": "Araldo di Perugia", "CORRADO": "Corrado di Spoleto", "CECCO": "Cecco il Balestriere",
             "GUERRIERO": "Guerriero di Spoleto", "SPIA": "Spia umbra", "SPETTRO": "Spettro del Dubbio",
@@ -313,12 +322,12 @@ VEDETTE = [
 TRASPORTI = [{"scena": "A2-04", "bandiera": "ESULE_PRIGIONIERO", "area": "CONDOTTO", "spawn": 0},
               # l'andata e il ritorno sul carro di Rufino: nessuna scelta, la bandiera e' quella che la scena ha gia' acceso
               {"scena": "A2-09", "bandiera": "SEGRETO_ANTONIO", "area": "PASSO_SCHEGGIA", "spawn": 0},
-              {"scena": "A2-10", "bandiera": "CORRADO_PRESO", "area": "SAN_MARTINO", "spawn": 3},
+              {"scena": "A2-10", "bandiera": "CORRADO_PRESO", "area": "SAN_MARTINO", "spawn": 6},
               # l'Atto III: su e giu' dalle mura, dentro e fuori dal campo
               {"scena": "A3-01b", "bandiera": "ATTO_III_INIZIATO", "area": "MURA_ROMANA", "spawn": 0},
               {"scena": "A3-04", "bandiera": "GEMELLI_VINTI", "area": "SANT_ANDREA", "spawn": 2},
               {"scena": "A3-08b", "bandiera": "FUOCHI_ACCESI", "area": "CAMPO_NEBBIA", "spawn": 0},
-              {"scena": "A3-11", "bandiera": "MONALDO_VINTO", "area": "SAN_MARTINO", "spawn": 3}]
+              {"scena": "A3-11", "bandiera": "MONALDO_VINTO", "area": "SAN_MARTINO", "spawn": 6}]
 
 # --- T2, la gola del Bottaccione ------------------------------------------------------------------------------
 # Le scene che partono su una cella dell'area invece che entrando: B-02 sulla prima nebbia dei miasmi («primo
@@ -1220,7 +1229,7 @@ def header(scene, npc, posti, quest=None, posti_quest=None, posti_raccolte=None,
     codici = [s["codice"] for s in scene]
     out = ["// GENERATO da tools/genera_storia.py dal copione v1 (copione/*.md): non modificare a mano.",
            "#ifndef GUBBIO_STORIA_H", "#define GUBBIO_STORIA_H", "", "#include <cstdint>", "",
-           "#include \"mondo.h\"", "#include \"testi.h\"", "", "namespace gubbio::storia", "{", "",
+           "#include \"battaglia_dati.h\"", "#include \"mondo.h\"", "#include \"testi.h\"", "", "namespace gubbio::storia", "{", "",
            "enum class Bandiera : uint8_t", "{"]
     out += [f"    {b}," for b in BANDIERE] + ["    CONTEGGIO,", "};", ""]
     out += [f"inline constexpr int SCENE = {len(scene)};",
@@ -1397,6 +1406,7 @@ def header(scene, npc, posti, quest=None, posti_quest=None, posti_raccolte=None,
     out += parte_fornaci(posti_guardie) if posti_guardie else []
     out += parte_atto_ii(codici)
     out += parte_interni(npc, posti)
+    out += parte_attori(scene, npc, figure)
     out += ["// Le figure della gente (pezzo VIVA, tools/figure_popolo.py): 16x32, 8 tile in mappatura 1D, con la",
             "// palette della gente (PALETTE_POPOLO). Per ognuna quattro pose: riposo e respiro di fronte (STANDARD A5),",
             "// riposo di schiena e di lato (A7, chi parla si gira; la sinistra e' il lato specchiato).",
@@ -1419,6 +1429,49 @@ def header(scene, npc, posti, quest=None, posti_quest=None, posti_raccolte=None,
     out += ["};", ""]
     out += ["}", "", "#endif", ""]
     return "\n".join(out)
+
+
+def attori(scene, npc):
+    """[(parlante, indice dell'NPC o -1, figura o None, nemico o None)] di chi parla dall'atto II in poi, trio escluso."""
+    prima = [s["codice"] for s in scene].index(PRIMA_SCENA_CON_ATTORI)
+    parla = {}
+    for i, p in enumerate(npc):
+        for b in p["frasi"]:
+            if b["chi"] not in SENZA_NOME and b["chi"] not in TRIO:
+                parla.setdefault(b["chi"], i)
+    out, mancano = [], set()
+    for s in scene[prima:]:
+        for b in s["battute"]:
+            chi = b["chi"]
+            if b["voci"] or chi in SENZA_NOME or chi in TRIO or chi in [a[0] for a in out]:
+                continue
+            if chi in ATTORI_NEMICO:
+                out.append((chi, -1, None, ATTORI_NEMICO[chi]))
+            elif chi in ATTORI_FIGURA:
+                out.append((chi, -1, figura_popolo(ATTORI_FIGURA[chi]), None))
+            elif chi in parla:
+                out.append((chi, parla[chi], figura_dell_npc(npc[parla[chi]]), None))
+            else:
+                mancano.add(chi)
+    if mancano:
+        raise ErroreStoria(f"{', '.join(sorted(mancano))}: parla nelle scene ma non ha una figura (ATTORI_FIGURA)")
+    return out
+
+
+def parte_attori(scene, npc, figure):
+    righe = []
+    for chi, i, figura, nemico in attori(scene, npc):
+        if figura is not None and figura not in figure:
+            figure.append(figura)
+        righe.append(f"    {{ testi::TestoId::{id_parlante(chi)}, {i}, {figure.index(figura) if figura else 0}, "
+                     f"{f'int8_t(battaglia::NemicoId::{nemico})' if nemico else -1} }},")
+    codici = [s["codice"] for s in scene]
+    return ["// Gli attori delle scene (atti II e III): chi parla si vede accanto a Ubaldo (Storia::_chiama_attori).",
+            "struct Attore", "{", "    testi::TestoId parlante;", "    int8_t npc;                   // NPC_AMBIENTE, o -1",
+            "    uint8_t figura;               // FIGURA_NPC",
+            "    int8_t nemico;                // battaglia::NemicoId: la sua figura e' quella della battaglia; -1 no", "};", "",
+            f"inline constexpr int PRIMA_SCENA_CON_ATTORI = {codici.index(PRIMA_SCENA_CON_ATTORI)};       // {PRIMA_SCENA_CON_ATTORI}",
+            f"inline constexpr int ATTORI = {len(righe)};", "inline constexpr Attore ATTORE[ATTORI] = {"] + righe + ["};", ""]
 
 
 def npc_dell_indizio(indizio, npc):

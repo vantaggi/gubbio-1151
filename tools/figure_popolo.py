@@ -1078,6 +1078,11 @@ COSTUMI = {
     "milia": POPOLANA.con(veste="verde", grembiule=None, capelli=("scuro", "lunghi"), giu=3,
                           accessorio=con_occhiali_e_tavola),
     "michelino": POPOLANO.con(veste="lana", capelli=("verde", "berretto"), cintura=("cuoio", 0), accessorio=ingranaggio),
+    # chi si vede solo nelle scene degli atti II e III (ATTORI in tools/genera_storia.py): l'esule col mantello buono e
+    # vecchio, l'ambasciatore ben vestito, il carrettiere
+    "rinaldo": POPOLANO.con(veste="scuro", lunga=True, mantello="rosso", capelli=("grigio", "corti"), barba="grigio"),
+    "ambasciatore": MERCANTE.con(veste="blu", mantello="lino", capelli=("rosso", "berretto")),
+    "carrettiere": POPOLANO.con(veste="cuoio", maniche="lana", capelli=("cuoio", "berretto"), barba="cuoio"),
     # i passanti (src/folla.cpp): camminano in tre direzioni
     "portatore": POPOLANO.con(accessorio=sacco_in_spalla),
     "portatrice": POPOLANA.con(veste="blu", grembiule=None, accessorio=cesta_in_testa),

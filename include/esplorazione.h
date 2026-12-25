@@ -48,6 +48,23 @@ public:
     // I compagni si tolgono (i loro sprite servono alla pausa); tornano da se' al prossimo aggiorna().
     void togli_compagni();
 
+    // All'inizio di una scena: se i compagni stanno ancora dietro a Ubaldo (appena arrivati nell'area) si mettono ai suoi
+    // lati, Giorgio a destra e Antonio a sinistra. Quando Ubaldo si muove riprendono la fila.
+    void schiera_i_compagni();
+
+    [[nodiscard]] int compagni_a_schermo() const
+    {
+        return _fila.size();
+    }
+
+    [[nodiscard]] mondo::Esploratore posto_del_compagno(int i) const
+    {
+        mondo::Esploratore e = _e;
+        e.x = _fila[i].x;
+        e.y = _fila[i].y;
+        return e;
+    }
+
     // La citta' di notte (storia::fase_npc NOTTE): i fondali con le rampe di notte, fiaccole e drappi caldi (L5).
     void imposta_notte(bool notte);
     void ricompari();
@@ -102,6 +119,13 @@ public:
     {
         return _e.y - 16 - (_cam_y - ALTEZZA_SCHERMO_ESPLORAZIONE / 2) >= ALTEZZA_SCHERMO_ESPLORAZIONE / 2;
     }
+
+    // La riga dello schermo di un punto dell'area.
+    [[nodiscard]] int riga_a_schermo(int y) const
+    {
+        return y - (_cam_y - ALTEZZA_SCHERMO_ESPLORAZIONE / 2);
+    }
+
     void spegni_segnale();
     // Gli aiuti al giocatore (MAI): il cartello ai varchi e il promemoria di Select. Spenti nei modi di prova
     // (le istantanee e la camminata automatica fotografano il mondo, non gli aiuti).
@@ -242,6 +266,7 @@ private:
     Orma _orme[ORME];               // le orme di Ubaldo, un pixel l'una: _orme[_orma] e' la piu' recente
     int _orma = 0;
     int _orme_n = 0;
+    bool _schierati = false;        // i compagni ai lati di Ubaldo, finche' non si muove (schiera_i_compagni)
     // il centro di ogni varco dell'area caricata (aiuti::centro_del_varco scorre tutta la griglia: si fa una
     // volta al caricamento, a schermo nero, e non a ogni frame vicino al varco)
     aiuti::Punto _centri[mondo::VARCHI_MAX];

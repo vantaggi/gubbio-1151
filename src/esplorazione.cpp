@@ -909,6 +909,48 @@ void Esplorazione::_segna_orme()
     }
 }
 
+void Esplorazione::schiera_i_compagni()
+{
+    _anima_compagni();
+
+    // gia' in fila: restano dove sono
+    for(const Compagno& c : _fila)
+    {
+        int dx = c.x - _e.x;
+        int dy = c.y - _e.y;
+
+        if((dx < 0 ? -dx : dx) > 10 || (dy < 0 ? -dy : dy) > 10)
+        {
+            return;
+        }
+    }
+
+    const mondo::Area& a = mondo::area(_e.area);
+    // da ogni parte: il suo lato, poi sopra o sotto
+    constexpr int8_t LATI[COMPAGNI_MAX][3][2] = { { { 18, 2 }, { 0, -22 }, { 0, 22 } }, { { -18, 2 }, { 0, 22 }, { 0, -22 } } };
+    _azzera_orme();
+    _schierati = true;
+
+    for(int i = 0; i < _fila.size(); ++i)
+    {
+        for(const auto& lato : GUBBIO_VOCE(LATI, i))
+        {
+            int x = _e.x + lato[0];
+            int y = _e.y + lato[1];
+
+            if(mondo::libero(a, x, y) && mondo::libero(a, _e.x + lato[0] / 2, _e.y + lato[1] / 2))
+            {
+                _fila[i].x = x;
+                _fila[i].y = y;
+                _fila[i].direzione = GIU;
+                break;
+            }
+        }
+    }
+
+    _anima_compagni();
+}
+
 void Esplorazione::_anima_compagni()
 {
     int voluti = _fondale && _giocatore.visible() ? _compagni : 0;
@@ -948,8 +990,27 @@ void Esplorazione::_anima_compagni()
         }
 
         Orma o = _orme[giro(_orma - indietro, ORME)];
+        _schierati = _schierati && _orme_n == 1;
+
+        if(_schierati)
+        {
+            o = { int16_t(c.x), int16_t(c.y) };
+        }
+
         int dx = o.x - c.x;
         int dy = o.y - c.y;
+
+        // dallo schieramento alla fila si torna camminando: sulle orme lo scarto non passa mai SCARTO_MAX
+        constexpr int SCARTO_MAX = 8;
+        constexpr int RIENTRO = 3;
+
+        if((dx < 0 ? -dx : dx) > SCARTO_MAX || (dy < 0 ? -dy : dy) > SCARTO_MAX)
+        {
+            dx = dx > RIENTRO ? RIENTRO : (dx < -RIENTRO ? -RIENTRO : dx);
+            dy = dy > RIENTRO ? RIENTRO : (dy < -RIENTRO ? -RIENTRO : dy);
+            o = { int16_t(c.x + dx), int16_t(c.y + dy) };
+        }
+
         bool mosso = dx || dy;
 
         if(mosso)

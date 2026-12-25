@@ -1875,7 +1875,12 @@ bn::sprite_ptr sprite_sulla_mappa(int incontro)
     // il capo dello scontro: il primo dell'ultima ondata
     const Incontro& scontro = GUBBIO_VOCE(INCONTRO, incontro);
     const Ondata& ultima = ondata_dell_incontro(scontro, scontro.altre_ondate);
-    const Figura& f = GUBBIO_VOCE(FIGURE_NEMICI, int(ultima.schieramento[0]));
+    return sprite_del_nemico(ultima.schieramento[0]);
+}
+
+bn::sprite_ptr sprite_del_nemico(NemicoId nemico)
+{
+    const Figura& f = GUBBIO_VOCE(FIGURE_NEMICI, int(nemico));
     bn::sprite_tiles_item tiles = tiles_di(f);
     return bn::sprite_ptr::create(0, 0, bn::sprite_shape_size(f.lato, f.lato), tiles.create_tiles(0),
                                   crea_palette(f.colori));
