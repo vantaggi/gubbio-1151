@@ -116,7 +116,7 @@ def gioca(nome, argomenti, giocatore, rom, dove, foto=None, flag=()):
                 f.write(f"ERRORE {guasto}\n")
     testo = open(log, encoding="utf-8", errors="replace").read()
     esito = re.search(r"ESITO (.*)", testo)
-    titoli = "[01]" if "_finita_" in nome else "1"      # una partita gia' finita non li rivede
+    titoli = "[01]" if "_finita" in nome else "1"      # una partita gia' finita non li rivede
     buona = (r.returncode == 0 and esito is not None and not guasto and
              re.search(rf"finita 1 titoli {titoli} errori 0 guida 0 ", esito.group(1)) is not None)
     quest = next((a[6:] for a in argomenti if a.startswith("quest=")), "0")
