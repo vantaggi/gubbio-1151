@@ -145,7 +145,8 @@ struct Scheda
     Scheda s;
     s.cifra = Cifra::DANNO;
 
-    if(bersaglio.immune_al_taglio && abilita.elemento == Elemento::FISICO && bersaglio.ustione_cariche == 0)
+    if(bersaglio.immune_al_taglio && abilita.elemento == Elemento::FISICO && bersaglio.ustione_cariche == 0 &&
+       boost != BOOST_SUPREMA)
     {
         s.nota = Nota::IMMUNE;
         s.valore = 0;
@@ -218,6 +219,36 @@ struct Scheda
     }
 
     return colpo;
+}
+
+// Gli aiuti sul Fervore, ognuno una volta sola per partita (GameState::aiuti_visti, un bit per aiuto): che cos'e' la
+// barra gialla, alla prima scelta di un giocatore, e la Suprema, la prima volta che un Santo la puo' pagare.
+enum class Aiuto : uint8_t
+{
+    FERVORE,
+    SUPREMA,
+    NESSUNO,
+};
+
+[[nodiscard]] constexpr Aiuto aiuto_da_dare(const Battaglia& b, uint8_t visti)
+{
+    if(! (visti & (1 << int(Aiuto::FERVORE))))
+    {
+        return Aiuto::FERVORE;
+    }
+
+    for(int e = 0; e < EROI && ! (visti & (1 << int(Aiuto::SUPREMA))); ++e)
+    {
+        const Unita& eroe = b.eroe(e);
+
+        if(eroe.vivo() && ! eroe.carica &&
+           eroe.fervore >= costo_del_comando(Comando(TipoComando::CARICA, ABILITA_FIRMA[e], -1, 0)))
+        {
+            return Aiuto::SUPREMA;
+        }
+    }
+
+    return Aiuto::NESSUNO;
 }
 
 // L'elenco mostra QUATTRO voci per volta (le quattro righe del pannello): la prima visibile, perche' la voce

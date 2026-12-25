@@ -91,6 +91,10 @@ namespace
     #endif
     constexpr int FRAME_ESITO = 150;
     constexpr int FRAME_LIVELLO = 75;
+    constexpr int ENTRATA_ONDATA = 96;                  // da quanto fuori dal bordo entrano i nemici di un'ondata
+    constexpr int PASSO_ONDATA = 3;
+    constexpr int FRAME_ONDATA = 30;
+    constexpr int FRAME_AIUTO = 20;
     constexpr int FRECCIA_Y_MIN = -72;                  // la freccia del bersaglio resta tutta sullo schermo
 
     // Indici della palette dei Santi usati dalle barre (tools/genera_battaglia.py).
@@ -200,6 +204,11 @@ namespace
         void nascondi()
         {
             _sprite.set_visible(false);
+        }
+
+        void scopri()
+        {
+            _sprite.set_visible(true);
         }
 
         void mostra(int valore, int massimo)
@@ -625,10 +634,11 @@ namespace
     class Scena
     {
     public:
-        Scena(int incontro, Guida guida, const bn::sprite_palette_ptr& palette_testo, bool istantanee,
-              GameState* partita) :
+        Scena(int incontro, const Incontro& scontro, Guida guida, const bn::sprite_palette_ptr& palette_testo,
+              bool istantanee, GameState* partita) :
             _partita(partita),
             _incontro(incontro),
+            _scontro(&scontro),
             _guida(guida),
             _istantanee(istantanee),
             _palette_sfondo(bn::bg_palette_ptr::create(
@@ -672,8 +682,7 @@ namespace
             _numero.porta_sopra(-4);
             _numero.nascondi();
             _riquadri.cornice(0, PANNELLO_Y, stile::DIALOGO_COLONNE, stile::DIALOGO_RIGHE);
-            int nemici = GUBBIO_VOCE(INCONTRO, incontro).nemici;
-            _vista.inizia(g_scena, nemici);
+            _vista.inizia(g_scena, g_scena.nemici());
 
             for(int e = 0; e < EROI; ++e)
             {
@@ -694,24 +703,7 @@ namespace
                                         INCHIOSTRO_CONTORNO);
             }
 
-            for(int n = 0; n < nemici; ++n)
-            {
-                int s = EROI + n;
-                const Figura& f = GUBBIO_VOCE(FIGURE_NEMICI, int(GUBBIO_VOCE(INCONTRO, incontro).schieramento[n]));
-                _figure[s] = tiles_di(f);
-                _palette[s] = crea_palette(f.colori);
-                _colpo[s] = f.colpo;
-                _mischia[s] = f.mischia;
-                _vola[s] = GUBBIO_VOCE(INCONTRO, incontro).schieramento[n] == NemicoId::SPETTRO_DEL_DUBBIO;
-                bool grande = f.lato > 32;
-                _x[s] = grande ? X_CORRADO : GUBBIO_VOCE(X_NEMICI, n);
-                _y[s] = grande ? GUBBIO_VOCE(Y_FILA, 1) : GUBBIO_VOCE(Y_FILA, n);
-                _sprite[s] = bn::sprite_ptr::create(_x[s], _y[s], bn::sprite_shape_size(f.lato, f.lato),
-                                                    _figure[s]->create_tiles(0), *_palette[s]);
-                _terra[s] = _y[s];
-                _pv.emplace_back(X_BARRA_NEMICO, _y[s] + (grande ? 0 : 6), BARRA_PV, _palette_santi);
-            }
-
+            crea_nemici();
             aggiorna_barre();
 
             // chi non e' nel gruppo non si vede: ne' figura, ne' barre, ne' PV in cifre
@@ -729,14 +721,7 @@ namespace
             // le ombre sotto i piedi, che seguono le figure a ogni frame
             bn::blending::set_transparency_alpha(bn::fixed(OMBRA_ALFA_DECIMI) / 10);
 
-            for(int s = 0; s < SLOT_VISTA; ++s)
-            {
-                if(_sprite[s])
-                {
-                    _ombra[s] = crea_ombra(_sprite[s]->shape_size().width() > 32 ? 32 : 20, _palette_ombra);
-                }
-            }
-
+            crea_ombre(0);
             segui_le_ombre();
             g_ogni_frame = [](void* scena) { static_cast<Scena*>(scena)->segui_le_ombre(); };
             g_ogni_frame_di = this;
@@ -792,6 +777,13 @@ namespace
                 for(int i = 0; i < g_scena.eventi_round(); ++i)
                 {
                     const Evento& evento = g_scena.evento(i);
+
+                    if(evento.kind == EventKind::NUOVA_ONDATA)
+                    {
+                        entra_ondata(evento);
+                        continue;
+                    }
+
                     Mossa m = _vista.consuma(evento);
                     consuma_oggetto(evento);
 
@@ -895,6 +887,7 @@ namespace
         GameState* _partita;
         int _riservati[int(OggettoId::CONTEGGIO)] = {};     // oggetti gia' scelti in questo round
         int _incontro;
+        const Incontro* _scontro;           // i nemici, ondata per ondata
         Guida _guida;
         bool _istantanee;
         bool _veloce = false;
@@ -963,6 +956,115 @@ namespace
 
             _nome[k] = 0;
             return _nome;
+        }
+
+        // I nemici in campo, dal modello: all'inizio e a ogni ondata.
+        void crea_nemici()
+        {
+            const Ondata& ondata = ondata_dell_incontro(*_scontro, g_scena.ondata());
+
+            for(int n = 0; n < ondata.nemici; ++n)
+            {
+                int s = EROI + n;
+                const Figura& f = GUBBIO_VOCE(FIGURE_NEMICI, int(ondata.schieramento[n]));
+                _figure[s] = tiles_di(f);
+                _palette[s] = crea_palette(f.colori);
+                _colpo[s] = f.colpo;
+                _mischia[s] = f.mischia;
+                _vola[s] = ondata.schieramento[n] == NemicoId::SPETTRO_DEL_DUBBIO;
+                bool grande = f.lato > 32;
+                _x[s] = grande ? X_CORRADO : GUBBIO_VOCE(X_NEMICI, n);
+                _y[s] = grande ? GUBBIO_VOCE(Y_FILA, 1) : GUBBIO_VOCE(Y_FILA, n);
+                _sprite[s] = bn::sprite_ptr::create(_x[s], _y[s], bn::sprite_shape_size(f.lato, f.lato),
+                                                    _figure[s]->create_tiles(0), *_palette[s]);
+                _terra[s] = _y[s];
+                _pv.emplace_back(X_BARRA_NEMICO, _y[s] + (grande ? 0 : 6), BARRA_PV, _palette_santi);
+            }
+        }
+
+        void crea_ombre(int da)
+        {
+            for(int s = da; s < SLOT_VISTA; ++s)
+            {
+                if(_sprite[s])
+                {
+                    _ombra[s] = crea_ombra(_sprite[s]->shape_size().width() > 32 ? 32 : 20, _palette_ombra);
+                }
+            }
+        }
+
+        // Caduti tutti i nemici, ne entrano altri dal bordo destro.
+        void entra_ondata(const Evento& evento)
+        {
+            for(int s = EROI; s < SLOT_VISTA; ++s)
+            {
+                _ombra[s].reset();
+                _sprite[s].reset();
+                _palette[s].reset();
+                _figure[s].reset();
+                _scarto[s] = 0;
+            }
+
+            while(_pv.size() > EROI)
+            {
+                _pv.pop_back();
+            }
+
+            _a_morte = -1;
+            _forte_di = -1;
+            nascondi_menu();
+            _titolo.scrivi(TestoId::BATT_ONDATA);
+            aspetta(1);         // Butano libera tile e palette di quelli caduti al prossimo aggiornamento
+            _vista.nuova_ondata(g_scena);
+            crea_nemici();
+
+            for(int s = EROI; s < SLOT_VISTA; ++s)
+            {
+                if(_sprite[s])
+                {
+                    _sprite[s]->set_x(_x[s] + ENTRATA_ONDATA);
+                }
+            }
+
+            crea_ombre(EROI);
+            segui_le_ombre();
+            aggiorna_barre();
+
+            for(int s = EROI; s < _pv.size(); ++s)
+            {
+                _pv[s].nascondi();      // i nemici entrano passando di li'
+            }
+
+            audio::evento(evento);
+
+            for(int dx = ENTRATA_ONDATA; dx > 0; dx -= PASSO_ONDATA)
+            {
+                for(int s = EROI; s < SLOT_VISTA; ++s)
+                {
+                    if(_sprite[s])
+                    {
+                        _sprite[s]->set_x(_x[s] + dx);
+                    }
+                }
+
+                aspetta(1);
+            }
+
+            for(int s = EROI; s < SLOT_VISTA; ++s)
+            {
+                if(_sprite[s])
+                {
+                    _sprite[s]->set_x(_x[s]);
+                }
+            }
+
+            for(int s = EROI; s < _pv.size(); ++s)
+            {
+                _pv[s].scopri();
+            }
+
+            aspetta(FRAME_ONDATA);
+            _titolo.nascondi();
         }
 
         void aggiorna_barre()
@@ -1096,6 +1198,36 @@ namespace
             _aiuto.nascondi();
         }
 
+        // Gli aiuti sul Fervore, nel pannello, prima della scelta: si va avanti con A.
+        void dai_gli_aiuti()
+        {
+            constexpr TestoId TESTI[int(Aiuto::NESSUNO)] = { TestoId::BATT_A_FERVORE, TestoId::BATT_A_SUPREMA };
+
+            while(_partita)
+            {
+                Aiuto aiuto = aiuto_da_dare(g_scena, _partita->aiuti_visti);
+
+                if(aiuto == Aiuto::NESSUNO)
+                {
+                    return;
+                }
+
+                _titolo.scrivi(GUBBIO_VOCE(TESTI, int(aiuto)));
+                _aiuto.scrivi(TestoId::BATT_A_AVANTI);
+                aspetta(FRAME_AIUTO);       // chi sta premendo A per i colpi non lo salta senza vederlo
+
+                while(! bn::keypad::a_pressed())
+                {
+                    aspetta(1);
+                }
+
+                audio::suona(colonna::Suono::CONFERMA);
+                _partita->aiuti_visti = uint8_t(_partita->aiuti_visti | (1 << int(aiuto)));
+                nascondi_menu();
+                aspetta(1);
+            }
+        }
+
         // I comandi dei Santi vivi, uno per volta, nella schermata delle mosse. B torna al Santo prima.
         void scegli_comandi()
         {
@@ -1105,6 +1237,7 @@ namespace
             }
 
             nascondi_menu();
+            dai_gli_aiuti();
             PannelloMosse pannello;
             Comando scelti[EROI];
             int e = 0;
@@ -1656,8 +1789,10 @@ namespace
 }
 
 Esito scena_battaglia(int incontro, uint32_t seme, Guida guida, const bn::sprite_palette_ptr& palette_testo,
-                      bool istantanee, GameState* partita)
+                      bool istantanee, GameState* partita, const Incontro* prova)
 {
+    const Incontro& scontro = prova ? *prova : GUBBIO_VOCE(INCONTRO, incontro);
+
     // i Santi al loro livello, se c'e' una partita; se no al livello 1 (il menu di prova, le istantanee)
     Statistiche eroi[EROI] = {};
 
@@ -1677,13 +1812,13 @@ Esito scena_battaglia(int incontro, uint32_t seme, Guida guida, const bn::sprite
     // i Ceri risvegliati (A1-08): il Fervore dei Santi parte piu' alto
     bool ceri = partita && storia::ceri_accesi(*partita);
     // e i PV che i miasmi della gola hanno tolto: pesano su questa battaglia, poi si azzerano (storia::guarisci)
-    g_scena.ricomincia(incontro, seme, false, eroi, presenti, scudi_in_meno, a_digiuno, partita ? partita->ferite : nullptr,
+    g_scena.ricomincia(scontro, seme, false, eroi, presenti, scudi_in_meno, a_digiuno, partita ? partita->ferite : nullptr,
                        ceri);
     Esito esito;
     audio::battaglia(incontro);
 
     {
-        Scena scena(incontro, guida, palette_testo, istantanee, partita);
+        Scena scena(incontro, scontro, guida, palette_testo, istantanee, partita);
         esito = scena.gioca(partita);
     }
 
@@ -1726,6 +1861,9 @@ void istantanee_battaglie(const bn::sprite_palette_ptr& palette_testo)
         BN_LOG("Scontro ", i, " esito ", int(esito));
     }
 
+    // lo scontro finto a tre ondate, sul fondale del primo: nel gioco non c'e'
+    Esito esito = scena_battaglia(0, 1, Guida::PILOTA, palette_testo, false, nullptr, &INCONTRO_DI_PROVA);
+    BN_LOG("Ondate di prova: esito ", int(esito), " ondata ", g_scena.ondata());
     BN_LOG("Istantanee finite");
 
     while(true)

@@ -26,9 +26,10 @@ enum class Guida : uint8_t
 // fotografare (tools/istantanee.py --battaglia). Ritorna l'esito.
 // Con una partita, i Santi combattono al loro livello e una vittoria da' l'esperienza (con il
 // messaggio di chi sale di livello).
+// 'prova': i nemici di uno scontro finto al posto di quelli di 'incontro' (lo usano le istantanee per le ondate).
 battaglia::Esito scena_battaglia(int incontro, uint32_t seme, Guida guida,
                                  const bn::sprite_palette_ptr& palette_testo, bool istantanee = false,
-                                 GameState* partita = nullptr);
+                                 GameState* partita = nullptr, const battaglia::Incontro* prova = nullptr);
 
 // Il nemico di uno scontro come si vede sulla mappa: il primo dello schieramento, fermo.
 [[nodiscard]] bn::sprite_ptr sprite_sulla_mappa(int incontro);

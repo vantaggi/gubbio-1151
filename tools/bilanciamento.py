@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Il bilanciamento della v1 (F8): gioca gli scontri del mirror (tools/battaglia_mirror.py) ai livelli
-che i Santi hanno davvero in quel punto della storia, con tre piloti:
+che i Santi hanno davvero in quel punto della storia, con questi piloti:
 
 - forte: il pilota del mirror (quasi ottimo);
 - medio: un giocatore plausibile, sceglie a caso fra le mosse sensate (stesso caso per ogni seme);
-- debole: solo l'Attacco, sempre.
+- debole: solo l'Attacco, sempre;
+- curioso: come il medio, ma carica la mossa finale appena la puo' pagare;
+- accorto e accorto_senza: un gioco ordinato (il Bastione, il fuoco su chi non brucia), con e senza la mossa finale.
+
+Per ogni Santo si conta anche in quante partite, almeno una volta, ha avuto il Fervore per la mossa finale (pagabile).
 
 L'esperienza e la crescita si leggono da include/progressione.h, cosi' i numeri non si sdoppiano.
 I risultati vanno in docs/bilanciamento.md; tests/test_bilanciamento.py controlla gli obiettivi.
@@ -123,15 +127,58 @@ class Medio(M.Battaglia):
             self.comandi[e] = rng.choice(opz)
 
 
+def costo_finale(e):
+    return M.ABILITA[M.ABILITA_FIRMA[e]][3] + M.BOOST_COSTO[M.BOOST_SUPREMA]
+
+
+class Curioso(Medio):
+    def pilota(self):
+        super().pilota()
+        for e, eroe in enumerate(self.eroi):
+            if eroe.vivo() and not eroe.carica and eroe.fervore >= costo_finale(e):
+                self.comandi[e] = (M.T_CARICA, M.ABILITA_FIRMA[e], -1, 0)
+
+
+class Accorto(M.Battaglia):
+    finale = True
+
+    def pilota(self):
+        vivi = [n for n, u in enumerate(self.nemici) if u.vivo()]
+        for e, eroe in enumerate(self.eroi):
+            firma = M.ABILITA_FIRMA[e]
+            c = (M.T_ABILITA, M.ATTACCO, vivi[0], 0)
+            if eroe.vivo():
+                if eroe.carica:
+                    c = (M.T_SUPREMA, firma, vivi[0], M.BOOST_SUPREMA)
+                elif self.finale and eroe.fervore >= costo_finale(e):
+                    c = (M.T_CARICA, firma, -1, 0)
+                elif e == M.GIORGIO and eroe.fervore >= M.ABILITA[M.BASTIONE_AZZURRO][3]:
+                    c = (M.T_ABILITA, M.BASTIONE_AZZURRO, -1, 0)
+                elif e == M.ANTONIO and eroe.fervore >= M.ABILITA[firma][3]:
+                    spenti = [n for n in vivi if self.nemici[n].ustione_cariche == 0]
+                    if spenti or not self.finale:
+                        c = (M.T_ABILITA, firma, spenti[0] if spenti else vivi[0], 0)
+                elif e == M.UBALDO and not self.finale and eroe.fervore >= M.ABILITA[firma][3]:
+                    c = (M.T_ABILITA, firma, vivi[0], 0)
+            self.comandi[e] = c
+
+
+class AccortoSenza(Accorto):
+    finale = False
+
+
+PILOTI = {"medio": Medio, "curioso": Curioso, "accorto": Accorto, "accorto_senza": AccortoSenza}
+
+
 def gioca(incontro, liv, pilota, seme, scudo_meno=0, ceri=False, scorte=None):
     crescita = leggi_tabella("CRESCITA_PERCENTO")
     base = M.STATISTICHE_EROI
     try:
-        M.STATISTICHE_EROI = [tuple(v * crescita[liv - 1] // 100 if k < 6 else v for k, v in enumerate(s))
+        M.STATISTICHE_EROI = [tuple(v * crescita[liv - 1] // 100 if k < 6 and k != 1 else v for k, v in enumerate(s))
                               for s in base]
         # lo scudo in meno passa dalla stessa manopola del C++ (Battaglia::ricomincia, scudi_in_meno)
-        if pilota == "medio":
-            b = Medio(incontro, seme, scudi_in_meno=scudo_meno, ceri=ceri)
+        if pilota in PILOTI:
+            b = PILOTI[pilota](incontro, seme, scudi_in_meno=scudo_meno, ceri=ceri)
             b.rng = random.Random(seme * 7919)
             b.scorte = dict(scorte) if scorte else None
         else:
@@ -147,6 +194,21 @@ def misura(incontro, liv, pilota, semi=200, scudo_meno=0, ceri=False, scorte=Non
                                      for s in range(1, semi + 1))
                    if f.esito == M.VITTORIA)
     return len(vinte) * 100 // semi, (vinte[len(vinte) // 2] if vinte else None)
+
+
+def pagabile(incontro, liv, pilota, semi=200, scudo_meno=0, ceri=False):
+    """Per ogni Santo, la percentuale di partite in cui almeno una volta ha il Fervore per la mossa finale: si legge
+    dagli eventi, che dicono il Fervore dopo ogni guadagno (si parte sempre sotto il costo: lo prova il test)."""
+    guadagno = M.EVENT_KINDS.index("FERVOR_GAIN")
+    partite = [0] * M.EROI
+    for s in range(1, semi + 1):
+        massimo = [0] * M.EROI
+        for kind, _, b, _, _, _, dopo in gioca(incontro, liv, pilota, s, scudo_meno, ceri).lista:
+            if kind == guadagno:
+                massimo[b] = max(massimo[b], dopo)
+        for e in range(M.EROI):
+            partite[e] += massimo[e] >= costo_finale(e)
+    return [p * 100 // semi for p in partite]
 
 
 def main():
@@ -166,6 +228,14 @@ def main():
                 riga.append(f"medio senza ceri {v}% r{r}")
                 v, r = misura(i, livelli[i], "medio", ceri=True, scorte=BISACCIA_PIENA)
                 riga.append(f"medio bisaccia piena {v}% r{r}")
+            print("  " + " | ".join(riga))
+        for scudo in (0, 1):
+            liv = livelli[2]
+            riga = [f"Corrado liv {liv}, scudi in meno {scudo}"]
+            for p in ("curioso", "accorto", "accorto_senza"):
+                v, r = misura(2, liv, p, scudo_meno=scudo, ceri=True)
+                riga.append(f"{p} {v}% r{r}")
+            riga.append("mossa finale pagabile (medio): " + "/".join(str(x) for x in pagabile(2, liv, "medio", scudo_meno=scudo, ceri=True)))
             print("  " + " | ".join(riga))
     print("facoltative, al livello piu' basso")
     for i, liv in LIVELLO_FACOLTATIVI.items():

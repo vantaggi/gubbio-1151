@@ -28,7 +28,7 @@ inline constexpr int LIVELLI_BOOST = 4;
 inline constexpr int BOOST_SUPREMA = 3;
 inline constexpr int BOOST_COSTO[LIVELLI_BOOST] = { 0, 25, 50, 100 };
 inline constexpr int BOOST_COLPI[LIVELLI_BOOST] = { 1, 1, 2, 1 };
-inline constexpr int BOOST_DANNO[LIVELLI_BOOST] = { 100, 150, 100, 350 };
+inline constexpr int BOOST_DANNO[LIVELLI_BOOST] = { 100, 150, 100, 450 };
 inline constexpr int BOOST_SCUDO_PER_COLPO[LIVELLI_BOOST] = { 1, 1, 1, 3 };
 inline constexpr int BOOST_SOSTEGNO[LIVELLI_BOOST] = { 100, 200, 200, 350 };
 
@@ -41,6 +41,7 @@ inline constexpr int DURATA_GUARDIA = 1;
 inline constexpr int FERVORE_GIORGIO_COLPITO = 15;
 inline constexpr int FERVORE_UBALDO_SOSTEGNO = 20;
 inline constexpr int FERVORE_ANTONIO_USTIONE = 10;
+inline constexpr int FERVORE_A_TURNO = 15;           // a ogni Santo vivo, alla fine di ogni round
 
 inline constexpr int VARIANZA_MINIMA = 90;      // danno x 90..110 %
 inline constexpr int VARIANZA_PASSI = 21;
@@ -91,7 +92,7 @@ struct Abilita
 
 inline constexpr Abilita ABILITA[int(AbilitaId::CONTEGGIO)] = {
     { Elemento::FISICO,  Bersaglio::NEMICO,  Effetto::NESSUNO,         0, 100,  0,  0, 0 },  // Attacco
-    { Elemento::FEDE,    Bersaglio::ALLEATO, Effetto::MURO_DELLA_FEDE, 25,  0,  0,  0, 4 },  // Muro della Fede
+    { Elemento::FEDE,    Bersaglio::ALLEATO, Effetto::MURO_DELLA_FEDE, 15,  0,  0,  0, 4 },  // Muro della Fede
     { Elemento::FEDE,    Bersaglio::NEMICO,  Effetto::NESSUNO,        20,   0, 35,  0, 0 },  // Giudizio della Verga
     { Elemento::FISICO,  Bersaglio::NEMICO,  Effetto::NESSUNO,        20, 160,  0, 50, 0 },  // Fendente del Drago
     { Elemento::NESSUNO, Bersaglio::ALLEATO, Effetto::BASTIONE,       15,   0,  0,  0, 8 },  // Bastione Azzurro
@@ -102,7 +103,8 @@ inline constexpr Abilita ABILITA[int(AbilitaId::CONTEGGIO)] = {
     { Elemento::FISICO,  Bersaglio::NEMICO,  Effetto::NESSUNO,         0, 220,  0, 25, -4 }, // Martello d'Assedio
 };
 
-// I tre Santi (Sezione 5 del GDD). Fervore d'ingresso in percentuale del pool.
+// I tre Santi (Sezione 5 del GDD). Il Fervore (D151): la stessa barra per tutti, 150, che non cresce col livello, parte
+// a meta' e sale da sola a ogni round (FERVORE_A_TURNO): cosi' nei duelli tutti e tre arrivano alla Suprema.
 inline constexpr int EROI = 3;
 inline constexpr int UBALDO = 0;
 inline constexpr int GIORGIO = 1;
@@ -123,13 +125,13 @@ struct Statistiche
 };
 
 inline constexpr Statistiche STATISTICHE_EROI[EROI] = {
-    { 240, 180, 25, 45, 95, 72, 30, 0, Elemento::NESSUNO, Elemento::NESSUNO },   // Ubaldo
-    { 380, 120, 90, 80, 25, 40, 42, 0, Elemento::NESSUNO, Elemento::NESSUNO },   // Giorgio
-    { 210, 210, 18, 28, 95, 56, 38, 0, Elemento::NESSUNO, Elemento::NESSUNO },   // Antonio
+    { 240, 150, 25, 45, 95, 72, 30, 0, Elemento::NESSUNO, Elemento::NESSUNO },   // Ubaldo
+    { 380, 150, 90, 80, 25, 40, 42, 0, Elemento::NESSUNO, Elemento::NESSUNO },   // Giorgio
+    { 210, 150, 18, 28, 95, 56, 38, 0, Elemento::NESSUNO, Elemento::NESSUNO },   // Antonio
 };
-inline constexpr int FERVORE_INIZIALE[EROI] = { 80, 45, 20 };
+inline constexpr int FERVORE_INIZIALE[EROI] = { 50, 50, 50 };
 // Con i Ceri risvegliati (CERI_RISVEGLIATI, A1-08: «il Fervore che parte piu' alto in battaglia») ogni Santo
-// parte con questi punti percentuali in piu' del suo Fervore massimo, mai oltre il massimo: 95, 60, 35.
+// parte con questi punti percentuali in piu' del suo Fervore massimo, mai oltre il massimo: 65.
 // Il mirror Python ha lo stesso numero (FERVORE_CERI di tools/battaglia_mirror.py).
 inline constexpr int FERVORE_CERI = 15;
 inline constexpr AbilitaId ABILITA_FIRMA[EROI] = {
@@ -212,14 +214,14 @@ struct Nemico
 {
     Statistiche statistiche;
     int azioni_per_turno;       // il boss due, i comuni una (decisione del piano F4)
-    bool immune_al_taglio;      // Corrado: il fisico non lo scalfisce finche' non e' ustionato
+    bool immune_al_taglio;      // Corrado: solo la Suprema lo scalfisce col ferro finche' non e' ustionato
     int script;
 };
 
 inline constexpr Nemico NEMICI[int(NemicoId::CONTEGGIO)] = {
     { { 228, 0, 45, 40,  8, 20, 26, 2, Elemento::FIAMMA, Elemento::NESSUNO }, 1, false, SCRIPT_MOB },     // Fante di Perugia
     { { 456, 0, 62, 55, 12, 26, 34, 3, Elemento::FEDE,   Elemento::FISICO },  1, false, SCRIPT_MOB },     // Balestriere Pesante
-    { { 1520, 0, 95, 60, 20, 30, 22, 4, Elemento::FIAMMA, Elemento::FISICO }, 2, true, SCRIPT_CORRADO },  // Corrado di Spoleto
+    { { 1680, 0, 101, 60, 20, 30, 22, 4, Elemento::FIAMMA, Elemento::FISICO }, 2, true, SCRIPT_CORRADO },  // Corrado di Spoleto
     // La spia umbra dell'imboscata agli Stradoni (copione v1, A1-07): nel GDD non ha numeri.
     // Provvisoria, da tarare: rapida e fragile, debole alla Fede.
     { { 180, 0, 50, 30, 10, 22, 44, 2, Elemento::FEDE,   Elemento::NESSUNO }, 1, false, SCRIPT_SPIA },    // Spia umbra
@@ -237,11 +239,24 @@ inline constexpr Nemico NEMICI[int(NemicoId::CONTEGGIO)] = {
 
 inline constexpr int NEMICI_MAX = 6;
 
-struct Incontro
+struct Ondata
 {
     int nemici;
     NemicoId schieramento[NEMICI_MAX];
 };
+
+// Uno scontro: chi c'e' all'inizio (la prima ondata, i campi di Ondata) e chi arriva quando tutti i nemici sono
+// caduti. Negli scontri dell'Atto I arriva solo la prima. PV e Fervore dei Santi restano da un'ondata all'altra.
+struct Incontro : Ondata
+{
+    int altre_ondate = 0;
+    const Ondata* seguono = nullptr;
+};
+
+[[nodiscard]] constexpr const Ondata& ondata_dell_incontro(const Incontro& incontro, int k)
+{
+    return k ? incontro.seguono[k - 1] : incontro;
+}
 
 inline constexpr int INCONTRI = 7;
 inline constexpr Incontro INCONTRO[INCONTRI] = {
@@ -258,6 +273,14 @@ inline constexpr Incontro INCONTRO[INCONTRI] = {
 inline constexpr int INCONTRO_GUERRIERI = 4;
 inline constexpr int INCONTRO_FORNACE = 5;
 inline constexpr int INCONTRO_INFILTRATO = 6;
+
+// Uno scontro finto a tre ondate, fuori da INCONTRO: nel gioco non c'e'. Lo giocano le prove (src/autotest_battaglia.cpp,
+// il mirror, e la scena con -DGUBBIO_PROVA_ONDATE).
+inline constexpr Ondata ONDATE_DI_PROVA[] = {
+    { 3, { NemicoId::FANTE_DI_PERUGIA, NemicoId::SPIA_UMBRA, NemicoId::FANTE_DI_PERUGIA } },
+    { 2, { NemicoId::BALESTRIERE_PESANTE, NemicoId::SPIA_UMBRA } },
+};
+inline constexpr Incontro INCONTRO_DI_PROVA = { { 1, { NemicoId::FANTE_DI_PERUGIA } }, 2, ONDATE_DI_PROVA };
 
 // I consumabili (dal prototipo, include/item_data.h, Sezione 8E del GDD), nell'ordine dei posti
 // di GameState::oggetti. In battaglia per ora si usano la Crescia (cura) e i Biscotti (purificano
@@ -289,7 +312,7 @@ inline constexpr Oggetto OGGETTI[int(OggettoId::CONTEGGIO)] = {
     { false, 0, false, 6, 3 },      // Vino (il potenziamento: piu' avanti)
 };
 
-inline constexpr int ROUND_MAX = 40;            // oltre, la battaglia finisce in parita'
+inline constexpr int ROUND_MAX = 40;            // per ondata: oltre, la battaglia finisce in parita'
 
 }
 

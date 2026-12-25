@@ -13,6 +13,7 @@ namespace gubbio
 void battaglia_diversa_dal_mirror(int indice);
 void scudo_in_meno_diverso_dal_mirror(int indice);
 void ceri_diversi_dal_mirror(int indice);
+void ondate_diverse_dal_mirror(int indice);
 
 namespace
 {
@@ -128,6 +129,89 @@ namespace
                   "gli scudi di Corrado");
     static_assert(! scudi_di_corrado(1, 4), "negativa: con uno scudo in meno Corrado non ne ha 4");
 
+    // Le ondate, su uno scontro finto a tre ondate (INCONTRO_DI_PROVA): le firme sono quelle del mirror.
+    consteval int verifica_ondate()
+    {
+        for(int i = 0; i < battaglia::ATTESE_ONDATE_CONTEGGIO; ++i)
+        {
+            const battaglia::Attesa& a = battaglia::ATTESE_ONDATE[i];
+            battaglia::Firma f = battaglia::Battaglia(battaglia::INCONTRO_DI_PROVA, a.seme, a.pilota_debole).gioca();
+
+            if(f.hash != a.hash || f.eventi != a.eventi || f.round != a.round || f.esito != a.esito ||
+               f.tipi != a.tipi || f.traboccato)
+            {
+                ondate_diverse_dal_mirror(i);
+            }
+        }
+
+        return battaglia::ATTESE_ONDATE_CONTEGGIO;
+    }
+
+    static_assert(verifica_ondate() == 100, "autotest delle ondate");
+
+    // Quando entra un'ondata i Santi hanno i PV e il Fervore di un attimo prima, i nemici sono quelli giusti e interi,
+    // con gli scudi in meno dello scontro; l'evento e' l'ultimo del round; la vittoria arriva solo dopo la terza.
+    consteval bool ondate_in_fila(int scudi_in_meno)
+    {
+        battaglia::Battaglia b(battaglia::INCONTRO_DI_PROVA, 3);
+        b.ricomincia(battaglia::INCONTRO_DI_PROVA, 3, false, nullptr, battaglia::TUTTI_PRESENTI, scudi_in_meno);
+        int entrate = 0;
+        bool santi_provati = false;
+
+        while(b.avanza())
+        {
+            if(b.fase() != battaglia::Fase::ESITO || b.ondata() == entrate)
+            {
+                continue;
+            }
+
+            ++entrate;
+            const battaglia::Evento& e = b.evento(b.eventi_round() - 1);
+            const battaglia::Ondata& o = battaglia::ondata_dell_incontro(battaglia::INCONTRO_DI_PROVA, entrate);
+
+            if(e.kind != battaglia::EventKind::NUOVA_ONDATA || e.quantita != entrate || e.pv_dopo != o.nemici ||
+               b.ondata() != entrate || b.nemici() != o.nemici)
+            {
+                return false;
+            }
+
+            for(int n = 0; n < o.nemici; ++n)
+            {
+                const battaglia::Statistiche& s = battaglia::NEMICI[int(o.schieramento[n])].statistiche;
+
+                if(b.nemico(n).pv != s.pv || b.nemico(n).scudo != s.scudo - scudi_in_meno || b.nemico(n).ustione_turni)
+                {
+                    return false;
+                }
+            }
+
+            for(int eroe = 0; eroe < battaglia::EROI; ++eroe)
+            {
+                santi_provati = santi_provati || (b.eroe(eroe).pv > 0 && b.eroe(eroe).pv < b.eroe(eroe).pv_max);
+            }
+        }
+
+        return entrate == 2 && santi_provati && b.firma().esito == battaglia::Esito::VITTORIA && b.nemici() == 2;
+    }
+
+    static_assert(ondate_in_fila(0) && ondate_in_fila(1), "le ondate non arrivano come devono");
+
+    // Negativa: negli scontri dell'Atto I non arriva nessuna ondata.
+    consteval bool atto_uno_senza_ondate()
+    {
+        for(const battaglia::Incontro& i : battaglia::INCONTRO)
+        {
+            if(i.altre_ondate)
+            {
+                return false;
+            }
+        }
+
+        return ! (battaglia::gioca(0, 1).tipi & (1u << int(battaglia::EventKind::NUOVA_ONDATA)));
+    }
+
+    static_assert(atto_uno_senza_ondate(), "uno scontro dell'Atto I ha preso un'ondata");
+
     // I Ceri risvegliati (CERI_RISVEGLIATI, storia::ceri_accesi()): Corrado e i Guerrieri di B-03 con il Fervore
     // iniziale piu' alto. Le firme del C++ con ceri = true sono quelle del mirror con la stessa manopola.
 
@@ -167,7 +251,7 @@ namespace
 
     static_assert(ceri_contano(), "i Ceri risvegliati non cambiano la battaglia");
 
-    // Il Fervore iniziale: 80, 45, 20 per cento del massimo senza i Ceri, 95, 60, 35 con.
+    // Il Fervore iniziale: meta' barra per tutti senza i Ceri, il 65 per cento con.
     consteval bool fervore_iniziale(int eroe, bool ceri, int percento)
     {
         battaglia::Battaglia b(2, 1);
@@ -175,11 +259,49 @@ namespace
         return b.eroe(eroe).fervore == b.eroe(eroe).fervore_max * percento / 100;
     }
 
-    static_assert(battaglia::FERVORE_CERI == 15 && fervore_iniziale(0, false, 80) && fervore_iniziale(0, true, 95) &&
-                  fervore_iniziale(1, true, 60) && fervore_iniziale(2, true, 35) && fervore_iniziale(2, false, 20),
+    static_assert(battaglia::FERVORE_CERI == 15 && fervore_iniziale(0, false, 50) && fervore_iniziale(0, true, 65) &&
+                  fervore_iniziale(1, true, 65) && fervore_iniziale(2, true, 65) && fervore_iniziale(2, false, 50),
                   "il Fervore dei Ceri");
-    static_assert(! fervore_iniziale(1, true, 45) && ! fervore_iniziale(1, false, 60),
+    static_assert(! fervore_iniziale(1, true, 50) && ! fervore_iniziale(1, false, 65),
                   "negativa: con i Ceri il Fervore di Giorgio parte come senza");
+
+    // La mossa finale di Giorgio non viene mai respinta da Corrado, anche se non brucia; il Fendente e l'Attacco si'.
+    consteval bool colpo_su_corrado(bool suprema)
+    {
+        battaglia::Statistiche eroi[battaglia::EROI] = { battaglia::STATISTICHE_EROI[0], battaglia::STATISTICHE_EROI[1],
+                                                         battaglia::STATISTICHE_EROI[2] };
+        eroi[battaglia::GIORGIO].pv = 9999;
+        battaglia::Battaglia b(battaglia::INCONTRO[2], 1);
+        b.ricomincia(2, 1, false, eroi, 1 << battaglia::GIORGIO, 0, 0, nullptr, true);
+
+        // Giorgio da solo, nessun fuoco: Bastione mai, solo la Carica quando si puo' e poi la Suprema
+        for(int round = 0; round < 12; ++round)
+        {
+            b.avanza();
+            const battaglia::Unita& g = b.eroe(battaglia::GIORGIO);
+            battaglia::Comando c(battaglia::TipoComando::USA_ABILITA, battaglia::AbilitaId::ATTACCO, 0, 0);
+
+            if(suprema && g.carica)
+            {
+                c = battaglia::Comando(battaglia::TipoComando::SUPREMA, battaglia::AbilitaId::FENDENTE_DEL_DRAGO, 0, battaglia::BOOST_SUPREMA);
+            }
+            else if(suprema && g.fervore >= 120)
+            {
+                c = battaglia::Comando(battaglia::TipoComando::CARICA, battaglia::AbilitaId::FENDENTE_DEL_DRAGO, -1, 0);
+            }
+
+            b.imposta_comando(battaglia::GIORGIO, c);
+
+            while(b.avanza() && b.fase() != battaglia::Fase::SCELTA_COMANDI)
+            {
+            }
+        }
+
+        return b.nemico(0).pv < b.nemico(0).pv_max;
+    }
+
+    static_assert(colpo_su_corrado(true), "Corrado respinge la mossa finale di Giorgio");
+    static_assert(! colpo_su_corrado(false), "negativa: senza fuoco l'Attacco non deve scalfire Corrado");
 }
 
 }

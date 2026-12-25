@@ -20,11 +20,11 @@ namespace
 {
     using namespace battaglia;
 
-    consteval bool prova_vista(int incontro, uint32_t seme)
+    consteval bool prova_vista(int incontro, uint32_t seme, const Incontro* prova = nullptr)
     {
-        Battaglia b(incontro, seme);
+        Battaglia b(prova ? *prova : INCONTRO[incontro], seme);
         VistaBattaglia v;
-        v.inizia(b, INCONTRO[incontro].nemici);
+        v.inizia(b, b.nemici());
         int colpi = 0;
 
         while(b.avanza())
@@ -37,6 +37,22 @@ namespace
             for(int i = 0; i < b.eventi_round(); ++i)
             {
                 const Evento& e = b.evento(i);
+
+                if(e.kind == EventKind::NUOVA_ONDATA)
+                {
+                    // prima di farli entrare, a schermo quelli di prima sono tutti caduti
+                    for(int n = 0; n < v.nemici(); ++n)
+                    {
+                        if(! v.caduto(EROI + n) || v.pv(EROI + n))
+                        {
+                            vista_diversa_dal_modello_a_fine_round(incontro);
+                        }
+                    }
+
+                    v.nuova_ondata(b);
+                    continue;
+                }
+
                 int pv_prima[SLOT_VISTA] = {};
                 int fervore_prima[EROI] = {};
 
@@ -82,7 +98,7 @@ namespace
                 }
             }
 
-            for(int n = 0; n < INCONTRO[incontro].nemici; ++n)
+            for(int n = 0; n < b.nemici(); ++n)
             {
                 if(v.pv(EROI + n) != b.nemico(n).pv)
                 {
@@ -125,7 +141,8 @@ namespace
     }
 
     static_assert(prova_vista(0, 1) && prova_vista(0, 7) && prova_vista(1, 3) && prova_vista(1, 11) &&
-                  prova_vista(2, 1) && prova_vista(2, 5),
+                  prova_vista(2, 1) && prova_vista(2, 5) &&
+                  prova_vista(0, 1, &INCONTRO_DI_PROVA) && prova_vista(0, 4, &INCONTRO_DI_PROVA),
                   "la vista della battaglia cambia una barra fuori dal suo evento, o non torna con il modello");
     static_assert(barra_dal_modello_sbaglia(0, 1) && barra_dal_modello_sbaglia(2, 1),
                   "la negativa non regge: il modello non e' gia' risolto quando la vista mostra il colpo");
@@ -237,15 +254,37 @@ namespace
         Voci u = voci_del_menu(b, UBALDO, SENZA_OGGETTI);
         Voci a = voci_del_menu(b, ANTONIO, SENZA_OGGETTI);
         Voci c = voci_del_menu(b, UBALDO, DUE_CRESCE);
-        // Ubaldo ha 144 di Fervore: la Carica (20 + 100) si puo'; Antonio ne ha 42: la Carica (15 + 100) e' spenta
+        // al primo round tutti hanno 75 di Fervore: la Carica (120 per Ubaldo, 115 per Antonio) e' nell'elenco, spenta
         return u.quante == 4 && u.voce[0].comando.abilita == AbilitaId::ATTACCO &&
                u.voce[1].comando.abilita == AbilitaId::GIUDIZIO_DELLA_VERGA &&
                u.voce[2].comando.abilita == AbilitaId::MURO_DELLA_FEDE && u.voce[3].comando.tipo == TipoComando::CARICA &&
-               u.voce[3].possibile && costo_del_comando(u.voce[3].comando) == 120 &&
+               ! u.voce[3].possibile && costo_del_comando(u.voce[3].comando) == 120 &&
                a.quante == 3 && a.voce[1].comando.abilita == AbilitaId::FUOCO_DI_SANTANTONIO && a.voce[1].possibile &&
                ! a.voce[2].possibile &&
                c.quante == 5 && c.voce[4].comando.tipo == TipoComando::OGGETTO && c.voce[4].comando.oggetto == OggettoId::CRESCIA;
     }
+
+    // Gli aiuti sul Fervore: prima la barra, poi la Suprema solo quando un Santo la puo' pagare, ognuno una volta.
+    consteval bool prova_aiuti()
+    {
+        Battaglia b(0, 1, true);
+        constexpr uint8_t FERVORE = 1 << int(Aiuto::FERVORE), SUPREMA = 1 << int(Aiuto::SUPREMA);
+
+        if(aiuto_da_dare(b, 0) != Aiuto::FERVORE || aiuto_da_dare(b, FERVORE) != Aiuto::NESSUNO)
+        {
+            return false;
+        }
+
+        // col solo Attacco il Fervore sale e basta: 75, 90, 105, 120
+        while(b.avanza() && b.firma().round < 4)
+        {
+        }
+
+        return b.eroe(UBALDO).fervore == 120 && voci_del_menu(b, UBALDO, SENZA_OGGETTI).voce[3].possibile &&
+               aiuto_da_dare(b, FERVORE) == Aiuto::SUPREMA && aiuto_da_dare(b, FERVORE | SUPREMA) == Aiuto::NESSUNO;
+    }
+
+    static_assert(prova_aiuti(), "gli aiuti sul Fervore non arrivano quando devono");
 
     consteval bool prova_schede()
     {
@@ -261,13 +300,14 @@ namespace
         Scheda ferro = scheda_del_comando(b, GIORGIO, attacco, 2);
         Scheda fiamma = scheda_del_comando(b, ANTONIO, fuoco, 0);
         Scheda corrado = scheda_del_comando(d, GIORGIO, attacco, 0);
+        Scheda finale = anteprima_colpo(d.eroe(GIORGIO), d.nemico(0), AbilitaId::FENDENTE_DEL_DRAGO, BOOST_SUPREMA);
         Scheda barriera = scheda_del_comando(b, UBALDO, muro, 1);
         return nel_menu.cifra == Cifra::DANNO && nel_menu.nota == Nota::NESSUNA && nel_menu.costo == 20 &&
                nel_menu.valore == sul_fante.valore && sul_fante.nota == Nota::NESSUNA &&
                sul_balestriere.nota == Nota::DEBOLE && sul_balestriere.valore > sul_fante.valore &&
                ferro.nota == Nota::RESISTE && fiamma.nota == Nota::DEBOLE &&
-               corrado.nota == Nota::IMMUNE && corrado.valore == 0 &&
-               barriera.cifra == Cifra::BARRIERA && barriera.valore == calcola_muro(b.eroe(UBALDO), 0) && barriera.costo == 25;
+               corrado.nota == Nota::IMMUNE && corrado.valore == 0 && finale.nota == Nota::RESISTE && finale.valore > 0 &&
+               barriera.cifra == Cifra::BARRIERA && barriera.valore == calcola_muro(b.eroe(UBALDO), 0) && barriera.costo == 15;
     }
 
     // La negativa: senza togliere la varianza dal conto, il danno del menu sarebbe quello di un colpo vero, che

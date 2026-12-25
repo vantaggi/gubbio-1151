@@ -21,17 +21,27 @@ namespace gubbio::negozio
 inline constexpr int DENARI_NEMICO[int(battaglia::NemicoId::CONTEGGIO)] = { 12, 15, 0, 9, 20, 13, 10 };
 inline constexpr int DENARI_MASSIMI = 9999;
 
-[[nodiscard]] constexpr int denari_incontro(int incontro)
+// Di tutte le ondate insieme.
+[[nodiscard]] constexpr int denari_incontro(const battaglia::Incontro& incontro)
 {
-    const battaglia::Incontro& i = battaglia::INCONTRO[incontro];
     int somma = 0;
 
-    for(int n = 0; n < i.nemici; ++n)
+    for(int k = 0; k <= incontro.altre_ondate; ++k)
     {
-        somma += DENARI_NEMICO[int(i.schieramento[n])];
+        const battaglia::Ondata& o = battaglia::ondata_dell_incontro(incontro, k);
+
+        for(int n = 0; n < o.nemici; ++n)
+        {
+            somma += DENARI_NEMICO[int(o.schieramento[n])];
+        }
     }
 
     return somma;
+}
+
+[[nodiscard]] constexpr int denari_incontro(int incontro)
+{
+    return denari_incontro(battaglia::INCONTRO[incontro]);
 }
 
 constexpr void assegna_denari(GameState& p, int incontro)

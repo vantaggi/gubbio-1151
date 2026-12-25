@@ -74,6 +74,10 @@ def errori_tabelle(testo):
         c = [int(v) for v in re.search(r"%s\[[^\]]*\] = \{([^}]*)\}" % nome, testo).group(1).split(",")]
         if c != getattr(B, nome):
             err.append(f"{nome}: C++ {c}, mirror {getattr(B, nome)}")
+    for nome in ("FERVORE_A_TURNO", "FERVORE_GIORGIO_COLPITO", "FERVORE_UBALDO_SOSTEGNO", "FERVORE_ANTONIO_USTIONE"):
+        c = int(re.search(r"inline constexpr int %s = (\d+);" % nome, testo).group(1))
+        if c != getattr(B, nome):
+            err.append(f"{nome}: C++ {c}, mirror {getattr(B, nome)}")
     ceri = int(re.search(r"inline constexpr int FERVORE_CERI = (\d+);", testo).group(1))
     if ceri != B.FERVORE_CERI:
         err.append(f"FERVORE_CERI: C++ {ceri}, mirror {B.FERVORE_CERI}")
@@ -174,10 +178,10 @@ class FirmeEMirror(unittest.TestCase):
         self.assertEqual(len(firme), 200)
         self.assertEqual({k[0] for k in firme}, {2, 4})
         self.assertIn(f"ATTESE_CERI_CONTEGGIO = {len(firme)};", open(B.USCITA, encoding="utf-8").read())
-        # il Fervore iniziale: 80, 45, 20 per cento senza, 95, 60, 35 con
+        # il Fervore iniziale: meta' barra per tutti senza, il 65 per cento con
         senza, con = B.Battaglia(2, 1), B.Battaglia(2, 1, ceri=True)
-        self.assertEqual([u.fervore * 100 // u.fervore_max for u in senza.eroi], [80, 45, 20])
-        self.assertEqual([u.fervore for u in con.eroi], [u.fervore_max * p // 100 for u, p in zip(con.eroi, (95, 60, 35))])
+        self.assertEqual([u.fervore * 100 // u.fervore_max for u in senza.eroi], [50, 50, 50])
+        self.assertEqual([u.fervore for u in con.eroi], [u.fervore_max * p // 100 for u, p in zip(con.eroi, (65, 65, 65))])
 
     def test_negativa_ceri_cambiano_la_battaglia(self):
         """Stesso seme, firma diversa con i Ceri; senza la manopola e' la battaglia di sempre."""
@@ -189,6 +193,10 @@ class FirmeEMirror(unittest.TestCase):
         """Un FERVORE_CERI diverso fra C++ e mirror viene segnalato."""
         alterato = re.sub(r"FERVORE_CERI = \d+;", "FERVORE_CERI = 99;", DATI)
         self.assertEqual(errori_tabelle(alterato), [f"FERVORE_CERI: C++ 99, mirror {B.FERVORE_CERI}"])
+
+    def test_negativa_fervore_a_turno_diverso(self):
+        alterato = DATI.replace("FERVORE_A_TURNO = 15;", "FERVORE_A_TURNO = 10;")
+        self.assertEqual(errori_tabelle(alterato), [f"FERVORE_A_TURNO: C++ 10, mirror {B.FERVORE_A_TURNO}"])
 
     def test_con_il_pilota_debole_si_perde(self):
         perse = [k for k, f in FIRME.items() if k[2] and f.esito == B.SCONFITTA]
@@ -277,7 +285,7 @@ class DecisioniDelPiano(unittest.TestCase):
 
     def test_boss_due_azioni_comuni_una(self):
         self.assertEqual([n[1] for n in B.NEMICI], [1, 1, 2, 1, 1, 1, 1])
-        self.assertIn("{ 1520, 0, 95, 60, 20, 30, 22, 4, Elemento::FIAMMA, Elemento::FISICO }, 2, true", DATI)
+        self.assertIn("{ 1680, 0, 101, 60, 20, 30, 22, 4, Elemento::FIAMMA, Elemento::FISICO }, 2, true", DATI)
 
     def test_shield_break_annulla_entrambe(self):
         esiti = [break_annulla_tutte(FIRME[(2, s, False)].lista) for s in B.SEMI]
@@ -294,11 +302,11 @@ class DecisioniDelPiano(unittest.TestCase):
         azione = (False, B.GIORGIO, (B.T_ABILITA, B.ATTACCO, 0, 0), 0)
         b.colpo(azione, attacco, 0, 0)
         self.assertEqual(b.firma.lista[-1][0], B.IMMUNE)
-        self.assertEqual(b.nemici[0].pv, 1520)
+        self.assertEqual(b.nemici[0].pv, 1680)
         b.nemici[0].ustione_cariche = 1
         b.colpo(azione, attacco, 0, 0)
         self.assertEqual(b.firma.lista[-1][0], B.HIT)
-        self.assertLess(b.nemici[0].pv, 1520)
+        self.assertLess(b.nemici[0].pv, 1680)
 
     def test_negativa_senza_immunita_si_ferisce(self):
         b = B.Battaglia(2, 1)
@@ -322,6 +330,7 @@ class DecisioniDelPiano(unittest.TestCase):
 
     def test_suprema_richiede_la_carica(self):
         b = B.Battaglia(0, 1)
+        b.eroi[B.UBALDO].fervore = 150
         suprema = (False, B.UBALDO, (B.T_SUPREMA, B.GIUDIZIO, 0, B.BOOST_SUPREMA), 0)
         b.esegui(suprema)
         self.assertEqual([e[0] for e in b.firma.lista], [B.CHARGE])

@@ -24,7 +24,7 @@ ELEMENTO_DEBOLE, ELEMENTO_NEUTRO, ELEMENTO_RESISTE = 150, 100, 50
 BOOST_SUPREMA = 3
 BOOST_COSTO = [0, 25, 50, 100]
 BOOST_COLPI = [1, 1, 2, 1]
-BOOST_DANNO = [100, 150, 100, 350]
+BOOST_DANNO = [100, 150, 100, 450]
 BOOST_SCUDO_PER_COLPO = [1, 1, 1, 3]
 BOOST_SOSTEGNO = [100, 200, 200, 350]
 DURATA_BREAK = 2
@@ -35,6 +35,7 @@ DURATA_GUARDIA = 1
 FERVORE_GIORGIO_COLPITO = 15
 FERVORE_UBALDO_SOSTEGNO = 20
 FERVORE_ANTONIO_USTIONE = 10
+FERVORE_A_TURNO = 15          # a ogni Santo vivo, alla fine di ogni round
 VARIANZA_MINIMA, VARIANZA_PASSI = 90, 21
 ROUND_MAX = 40
 
@@ -45,7 +46,7 @@ ATTACCO, MURO_DELLA_FEDE, GIUDIZIO, FENDENTE, BASTIONE_AZZURRO, FUOCO, COLPO_NEM
 # (elemento, bersaglio, effetto, costo, potenza, danno_mistico, perforazione, priorita)
 ABILITA = [
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 0, 100, 0, 0, 0),
-    (FEDE, ALLEATO_B, MURO, 25, 0, 0, 0, 4),
+    (FEDE, ALLEATO_B, MURO, 15, 0, 0, 0, 4),
     (FEDE, NEMICO_B, NESSUN_EFFETTO, 20, 0, 35, 0, 0),
     (FISICO, NEMICO_B, NESSUN_EFFETTO, 20, 160, 0, 50, 0),
     (NESSUNO, ALLEATO_B, BASTIONE, 15, 0, 0, 0, 8),
@@ -57,11 +58,12 @@ ABILITA = [
 EROI, UBALDO, GIORGIO, ANTONIO = 3, 0, 1, 2
 # (pv, fervore, attacco, difesa, mistico, resistenza, velocita, scudo, debolezza, resiste)
 STATISTICHE_EROI = [
-    (240, 180, 25, 45, 95, 72, 30, 0, NESSUNO, NESSUNO),
-    (380, 120, 90, 80, 25, 40, 42, 0, NESSUNO, NESSUNO),
-    (210, 210, 18, 28, 95, 56, 38, 0, NESSUNO, NESSUNO),
+    (240, 150, 25, 45, 95, 72, 30, 0, NESSUNO, NESSUNO),
+    (380, 150, 90, 80, 25, 40, 42, 0, NESSUNO, NESSUNO),
+    (210, 150, 18, 28, 95, 56, 38, 0, NESSUNO, NESSUNO),
 ]
-FERVORE_INIZIALE = [80, 45, 20]
+FERVORE_INIZIALE = [50, 50, 50]
+# La barra e' la stessa per tutti e non cresce col livello (tools/bilanciamento.py).
 # Con i Ceri risvegliati (CERI_RISVEGLIATI, A1-08) ogni Santo parte con questi punti percentuali in piu' del
 # suo Fervore massimo, mai oltre il massimo (FERVORE_CERI di battaglia_dati.h).
 FERVORE_CERI = 15
@@ -83,7 +85,7 @@ SCRIPT = [(0, 1), (1, 1), (2, 3)]
 NEMICI = [
     ((228, 0, 45, 40, 8, 20, 26, 2, FIAMMA, NESSUNO), 1, False, SCRIPT_MOB),
     ((456, 0, 62, 55, 12, 26, 34, 3, FEDE, FISICO), 1, False, SCRIPT_MOB),
-    ((1520, 0, 95, 60, 20, 30, 22, 4, FIAMMA, FISICO), 2, True, SCRIPT_CORRADO),
+    ((1680, 0, 101, 60, 20, 30, 22, 4, FIAMMA, FISICO), 2, True, SCRIPT_CORRADO),
     ((180, 0, 50, 30, 10, 22, 44, 2, FEDE, NESSUNO), 1, False, SCRIPT_SPIA),
     ((300, 0, 40, 30, 30, 40, 30, 2, FEDE, FISICO), 1, False, SCRIPT_SPIA),
     ((520, 0, 60, 62, 10, 22, 24, 3, FIAMMA, FISICO), 1, False, SCRIPT_MOB),
@@ -91,6 +93,10 @@ NEMICI = [
 ]
 NEMICI_MAX = 6
 INCONTRO = [[0, 0, 1], [3, 3, 3], [2], [4, 4], [5, 5], [5], [6, 3, 3]]
+# Gli incontri a ondate: la prima e' quella di INCONTRO, le altre in fila (Incontro::seguono). Nell'Atto I nessuno.
+ONDATE = {}
+# Lo scontro finto a tre ondate di battaglia_dati.h (INCONTRO_DI_PROVA): fuori da INCONTRO, nel gioco non c'e'.
+INCONTRO_DI_PROVA = [[0], [0, 3, 0], [1, 3]]
 NOMI_INCONTRI = ["Pattuglia perugina", "Imboscata agli Stradoni", "Duello con Corrado", "Il rito della Basilica",
                  "Guerrieri della Roccia", "Guardia della fornace", "L'infiltrato delle Logge"]
 
@@ -99,7 +105,10 @@ NOMI_INCONTRI = ["Pattuglia perugina", "Imboscata agli Stradoni", "Duello con Co
 EVENT_KINDS = ["HIT", "SHIELD_BREAK", "BARRIER_ABSORB", "GUARD_REDIRECT", "FERVOR_GAIN", "BURN_TICK", "DEFEAT",
                "BARRIER_UP", "GUARD_UP", "CHARGE", "BREAK_SKIP", "IMMUNE", "FERVOR_SPEND", "DEF_UP",
                # i consumabili: li usa solo il giocatore, il pilota mai (il mirror non li gioca)
-               "CURA", "PURIFICA"]
+               "CURA", "PURIFICA",
+               # caduti tutti i nemici ne arrivano altri: solo negli incontri a ondate
+               "NUOVA_ONDATA"]
+NUOVA_ONDATA = EVENT_KINDS.index("NUOVA_ONDATA")
 TIPI_DEL_PILOTA = EVENT_KINDS.index("CURA")
 IN_CORSO, VITTORIA, SCONFITTA, PARITA = range(4)
 T_ABILITA, T_CARICA, T_SUPREMA, T_OGGETTO = range(4)
@@ -214,18 +223,26 @@ class Battaglia:
             u = Unita(STATISTICHE_EROI[e], False)
             u.fervore = idiv(u.fervore_max * min(100, FERVORE_INIZIALE[e] + (FERVORE_CERI if ceri else 0)), 100)
             self.eroi.append(u)
+        # un incontro per indice, o la lista delle sue ondate
+        self.ondate = [INCONTRO[incontro]] + ONDATE.get(incontro, []) if isinstance(incontro, int) else incontro
+        self.scudi_in_meno = scudi_in_meno
+        self.firma = Firma()
+        self.comandi = [None] * EROI
+        self.azioni = []
+        self.schiera(0)
+
+    def schiera(self, k):
+        self.ondata = k
+        self.round_ondata = 0
         self.nemici = []
-        for n in INCONTRO[incontro]:
+        for n in self.ondate[k]:
             s, azioni, immune, script = NEMICI[n]
             u = Unita(s, True)
             u.azioni = azioni
             u.immune_al_taglio = immune
             u.script = script
-            u.scudo = u.scudo_max = max(0, u.scudo - scudi_in_meno)
+            u.scudo = u.scudo_max = max(0, u.scudo - self.scudi_in_meno)
             self.nemici.append(u)
-        self.firma = Firma()
-        self.comandi = [None] * EROI
-        self.azioni = []
 
     def unita(self, nemico, slot):
         return self.nemici[slot] if nemico else self.eroi[slot]
@@ -459,7 +476,7 @@ class Battaglia:
         if not b.vivo():
             return
         elemento, _, effetto = ab[0], ab[1], ab[2]
-        if b.immune_al_taglio and elemento == FISICO and b.ustione_cariche == 0:
+        if b.immune_al_taglio and elemento == FISICO and b.ustione_cariche == 0 and boost != BOOST_SUPREMA:
             self.emetti(IMMUNE, an, a_slot, lato_nemico, slot, 0, b.pv)
             return
         if elemento == b.debolezza and b.scudo > 0:
@@ -504,6 +521,10 @@ class Battaglia:
             if u.ustione_turni <= 0:
                 u.ustione_cariche = 0
                 u.ustione_turni = 0
+        if not nemico and u.vivo() and u.fervore < u.fervore_max:
+            guadagno = min(FERVORE_A_TURNO, u.fervore_max - u.fervore)
+            u.fervore += guadagno
+            self.emetti(FERVOR_GAIN, False, slot, False, slot, guadagno, u.fervore)
         if u.guardia > 0:
             u.guardia -= 1
         u.ia_round_bit = 0
@@ -515,6 +536,7 @@ class Battaglia:
     def gioca(self):
         while True:
             self.firma.round += 1
+            self.round_ondata += 1
             self.pilota()
             self.prepara_coda()
             for azione in self.azioni:
@@ -525,11 +547,15 @@ class Battaglia:
                 self.fine_round(u, True, n)
             for e, u in enumerate(self.eroi):
                 self.fine_round(u, False, e)
-            if self.tutti_morti(True):
+            ultima = len(self.ondate) - 1
+            if self.ondata < ultima and self.tutti_morti(True) and not self.tutti_morti(False):
+                self.schiera(self.ondata + 1)
+                self.emetti(NUOVA_ONDATA, True, 0, True, 0, self.ondata, len(self.nemici))
+            if self.tutti_morti(True) and self.ondata == ultima:
                 self.firma.esito = VITTORIA
             elif self.tutti_morti(False):
                 self.firma.esito = SCONFITTA
-            elif self.firma.round >= ROUND_MAX:
+            elif self.round_ondata >= ROUND_MAX:
                 self.firma.esito = PARITA
             if self.firma.esito != IN_CORSO:
                 return self.firma
@@ -564,6 +590,10 @@ INCONTRI_CON_I_CERI = (INCONTRO_CORRADO, 4)
 def firme_ceri():
     return {(i, s, d): gioca(i, s, pilota_debole=d, ceri=True)
             for d in PILOTI for i in INCONTRI_CON_I_CERI for s in SEMI}
+
+
+def firme_ondate():
+    return {(0, s, d): gioca(INCONTRO_DI_PROVA, s, pilota_debole=d) for d in PILOTI for s in SEMI}
 
 
 def righe_attese(firme):
@@ -611,6 +641,12 @@ def header(firme, scudo_in_meno=None, ceri=None):
             f"inline constexpr int ATTESE_CERI_CONTEGGIO = {len(ceri)};",
             "inline constexpr Attesa ATTESE_CERI[ATTESE_CERI_CONTEGGIO] = {"]
     out += righe_attese(ceri)
+    ondate = firme_ondate()
+    out += ["};", "",
+            "// Lo scontro finto a tre ondate (INCONTRO_DI_PROVA, non un indice di INCONTRO: il primo numero e' sempre 0).",
+            f"inline constexpr int ATTESE_ONDATE_CONTEGGIO = {len(ondate)};",
+            "inline constexpr Attesa ATTESE_ONDATE[ATTESE_ONDATE_CONTEGGIO] = {"]
+    out += righe_attese(ondate)
     out += ["};", "", "}", "", "#endif", ""]
     return "\n".join(out)
 

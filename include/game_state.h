@@ -44,7 +44,8 @@ struct GameState
     uint8_t scene_coda[4];      // le scene da 32 a 63
     uint8_t aree_coda[3];       // le aree da 24 a 47
     uint8_t cutscene_coda[2];   // le cutscene da 16 a 31
-    uint8_t riservato[5];
+    uint8_t aiuti_visti;        // un bit per battaglia::Aiuto gia' dato
+    uint8_t riservato[4];
 };
 
 inline constexpr uint8_t NESSUN_OBIETTIVO = 255;
@@ -60,7 +61,7 @@ static_assert(offsetof(GameState, frames) == 0 && offsetof(GameState, tempo_fram
               offsetof(GameState, aree_viste) == 60 && offsetof(GameState, scorte_comprate) == 63 &&
               offsetof(GameState, denari) == 64 && offsetof(GameState, scene_coda) == 66 &&
               offsetof(GameState, aree_coda) == 70 && offsetof(GameState, cutscene_coda) == 73 &&
-              offsetof(GameState, riservato) == 75,
+              offsetof(GameState, aiuti_visti) == 75 && offsetof(GameState, riservato) == 76,
               "GameState: gli offset sono congelati");
 
 // Un elenco di bit in due pezzi: i primi A byte dov'erano nella v4, il resto nella coda della v5.

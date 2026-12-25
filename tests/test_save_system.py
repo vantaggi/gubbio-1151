@@ -51,7 +51,7 @@ FORMATO_STATO_V3 = "<II3HhhB3B8B4B30x"
 # scorte_comprate, denari, riservato x14
 FORMATO_STATO = "<II3HhhB3B8B4B8s4s2s8s3sB3sBH14x"
 # v5: gli stessi, e al posto dei primi 9 riservati la coda di scene, aree e cutscene
-OFF_SCENE_CODA, OFF_AREE_CODA, OFF_CUTSCENE_CODA, OFF_RISERVATO = 66, 70, 73, 75
+OFF_SCENE_CODA, OFF_AREE_CODA, OFF_CUTSCENE_CODA, OFF_AIUTI_VISTI, OFF_RISERVATO = 66, 70, 73, 75, 76
 OFF_OBIETTIVO, OFF_AREE_VISTE, OFF_SCORTE, OFF_DENARI = 59, 60, 63, 64
 
 
@@ -153,7 +153,8 @@ class Formato(unittest.TestCase):
         self.assertIn(f"VERSIONE_V4 = {VERSIONE_V4};", HEADER)
         self.assertIn(f"BYTE_COMUNI_V4 == {COMUNI_V4}", HEADER)
         for campo, off in (("scene_coda", OFF_SCENE_CODA), ("aree_coda", OFF_AREE_CODA),
-                           ("cutscene_coda", OFF_CUTSCENE_CODA), ("riservato", OFF_RISERVATO)):
+                           ("cutscene_coda", OFF_CUTSCENE_CODA), ("aiuti_visti", OFF_AIUTI_VISTI),
+                           ("riservato", OFF_RISERVATO)):
             self.assertIn(f"offsetof(GameState, {campo}) == {off}", STATO_H)
         self.assertIn(f"SLOT = {SLOT};", HEADER)
         self.assertIn(f"BANCHE = {BANCHE};", HEADER)

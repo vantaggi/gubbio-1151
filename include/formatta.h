@@ -72,26 +72,33 @@ constexpr int formatta_tempo(int secondi, char (&testo)[TEMPO_CARATTERI_MAX + 1]
     return n;
 }
 
-// I livelli dei tre Santi come "4 4 3" (MAI: l'anteprima degli slot). Livelli da 1 a 9.
-inline constexpr int LIVELLI_CARATTERI = 5;
+// I livelli dei tre Santi come "4 4 3" o "12 11 9" (MAI: l'anteprima degli slot). Livelli da 1 a 99; ritorna i caratteri.
+inline constexpr int LIVELLI_CARATTERI = 8;
 
 constexpr int formatta_livelli(int a, int b, int c, char (&testo)[LIVELLI_CARATTERI + 1])
 {
     const int livelli[3] = { a, b, c };
+    int n = 0;
 
     for(int i = 0; i < 3; ++i)
     {
-        int l = livelli[i] < 1 ? 1 : (livelli[i] > 9 ? 9 : livelli[i]);
-        testo[2 * i] = char('0' + l);
+        int l = livelli[i] < 1 ? 1 : (livelli[i] > 99 ? 99 : livelli[i]);
 
-        if(i < 2)
+        if(i > 0)
         {
-            testo[2 * i + 1] = ' ';
+            testo[n++] = ' ';
         }
+
+        if(l >= 10)
+        {
+            testo[n++] = char('0' + l / 10);
+        }
+
+        testo[n++] = char('0' + l % 10);
     }
 
-    testo[LIVELLI_CARATTERI] = '\0';
-    return LIVELLI_CARATTERI;
+    testo[n] = '\0';
+    return n;
 }
 
 // Prova su ogni minuto fino a 100 ore e oltre: formatta, rilegge ore e minuti e confronta. Ritorna i valori

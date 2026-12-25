@@ -199,6 +199,12 @@ GameState stato()
     return s;
 }
 
+// La Battaglia si legge dalla memoria del GBA byte per byte: il suo puntatore, che qui e' lungo il doppio e non vale
+// niente, deve restare l'ultimo campo.
+static_assert(offsetof(battaglia::Battaglia, _incontro) > offsetof(battaglia::Battaglia, _pilota_debole) &&
+              offsetof(battaglia::Battaglia, _incontro) - offsetof(battaglia::Battaglia, _pilota_debole) <= 8,
+              "un campo dopo il puntatore della Battaglia: il giocatore automatico leggerebbe dati sbagliati");
+
 const battaglia::Battaglia& scena()
 {
     static battaglia::Battaglia b(0, 1);
@@ -382,6 +388,18 @@ void un_round()
     for(int i = 0; i < 40; ++i)     // il pannello si apre
     {
         un_frame(0);
+    }
+
+    // gli aiuti sul Fervore, la prima volta: A, e il pannello si apre
+    for(int i = 0; i < int(Aiuto::NESSUNO) && aiuto_da_dare(scena(), stato().aiuti_visti) != Aiuto::NESSUNO; ++i)
+    {
+        foto("aiuto_" + std::to_string(int(aiuto_da_dare(scena(), stato().aiuti_visti))));
+        tocca(A);
+
+        for(int k = 0; k < 40; ++k)
+        {
+            un_frame(0);
+        }
     }
 
     Battaglia b = scena();

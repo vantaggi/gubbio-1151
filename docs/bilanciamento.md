@@ -49,20 +49,43 @@ La bottega (`include/negozio.h`) vende solo Crescia (30 Denari) e Biscotti (20),
 
 Effetto su Corrado (pilota medio, coi Ceri, 200 semi): al livello 5 dal 61% al **59%**; al livello 6 con le quest e lo scudo in meno dal 75% al **74%**. Una Crescia costa il turno di chi la usa e i suoi 100 PV contano poco contro i colpi di Corrado: anche con 99 Crescia da 9999 PV il medio non supera il 68%. Lo prova `test_corrado_con_la_bisaccia_piena`, e `test_il_medio_mangia_davvero` che la prova non sia vuota.
 
+## Il Fervore della versione definitiva (25 dic 2026, D151)
+Prima la barra era diversa per ognuno (180, 120, 210 al livello 1), cresceva col livello e i costi no; Ubaldo partiva all'80% e la mossa finale la pagava sempre, Giorgio e Antonio quasi mai (contro Corrado, pilota medio: 100, 7 e 4 partite su 100). E quella di Giorgio, contro Corrado che non brucia, faceva danno zero.
+
+Ora:
+- barra di **150** per tutti e tre, che **non cresce** col livello; si parte a **metà**, coi Ceri al 65%;
+- **+15 a ogni round** a chi è in piedi (`FERVORE_A_TURNO`), oltre ai guadagni di prima (Giorgio colpito 15, Antonio dall'ustione 10, Ubaldo dal Muro 20);
+- il Muro della Fede costa **15** (prima 25) e continua a rendere 20;
+- la mossa finale fa il **450%** (prima 350) e Corrado non respinge più quella di Giorgio, anche se non brucia: l'Attacco e il Fendente sì, come prima;
+- Corrado: PV **1680** (prima 1520), Attacco **101** (prima 95), gli stessi 4 scudi;
+- due aiuti nel pannello della battaglia, una volta per partita: che cos'è la barra gialla, e quando il Fervore basta per la Suprema (`battaglia::aiuto_da_dare()`, `GameState::aiuti_visti`).
+
+Piloti nuovi di `tools/bilanciamento.py`: **curioso** (come il medio, ma carica la mossa finale appena può), **accorto** e **accorto_senza** (un gioco ordinato, con e senza la mossa finale). Contro Corrado, coi Ceri, 200 semi:
+
+| | livello 5 | livello 6, quest e scudo in meno | obiettivo |
+| :-- | --: | --: | :-- |
+| medio | 62%, 7 round | 68%, 7 | 55-75% |
+| curioso | 67%, 5 | 70%, 5 | 55-80% |
+| accorto | 100%, 5 | 100%, 4 | non più lungo di senza |
+| accorto senza mossa finale | 100%, 6 | 100%, 6 | |
+| mossa finale pagabile almeno una volta (Ubaldo, Giorgio, Antonio; medio) | 91, 93, 100% | 88, 90, 100% | almeno 80% |
+
+Gli obiettivi li controlla `tests/test_bilanciamento.py`. Le firme della battaglia sono cambiate tutte: mirror, `include/battaglia_attese.h` e il log del GBA si sono rigenerati insieme. Le misure delle sezioni sopra sono quelle della versione 1.
+
 ## Risultati (200 semi)
 
 | Scontro | forte | medio | debole |
 | :-- | :-- | :-- | :-- |
-| Pattuglia (liv 1) | 100%, 5 round | 100%, 6 | 98%, 23 |
-| Imboscata (liv 3) | 100%, 4 | 100%, 3 | 100%, 6 |
+| Pattuglia (liv 1) | 100%, 3 round | 100%, 6 | 98%, 23 |
+| Imboscata (liv 3) | 100%, 3 | 100%, 3 | 100%, 6 |
 | Spettri (liv 4) | 100%, 4 | 100%, 3 | 100%, 12 |
-| Guerrieri della Roccia (liv 5, coi Ceri) | 100%, 4 | 100%, 5 | 100%, 24 |
-| Corrado (liv 5, coi Ceri) | 100%, 6 | **61%**, 7 | 0% |
-| Corrado (liv 6, coi Ceri, con quest e scudo in meno) | 100%, 6 | **75%**, 6 | 0% |
-| Guardia della fornace (liv 1) | 100%, 4 | 100%, 3 | 100%, 18 |
-| L'infiltrato (liv 3) | 100%, 4 | 100%, 4 | 100%, 8 |
+| Guerrieri della Roccia (liv 5, coi Ceri) | 100%, 3 | 100%, 5 | 100%, 24 |
+| Corrado (liv 5, coi Ceri) | 100%, 4 | **62%**, 7 | 0% |
+| Corrado (liv 6, coi Ceri, con quest e scudo in meno) | 100%, 4 | **68%**, 7 | 0% |
+| Guardia della fornace (liv 1) | 100%, 3 | 100%, 3 | 100%, 18 |
+| L'infiltrato (liv 3) | 100%, 3 | 100%, 4 | 100%, 8 |
 
-Obiettivi: scontri normali vinti oltre il 90% in 3-6 round (forte e medio); Corrado 55-75% per il pilota medio al livello atteso; nessun livello in cui Corrado si batte con il solo Attacco. Tutti rispettati. Lo scudo in meno (Q-SM01 o Rufino) vale circa 8-10 punti di percentuale al livello 5 (coi Ceri 61 → 69%); i Ceri circa 2.
+Obiettivi: scontri normali vinti oltre il 90% in 3-6 round (forte e medio); Corrado 55-75% per il pilota medio al livello atteso; nessun livello in cui Corrado si batte con il solo Attacco. Tutti rispettati. Con la bisaccia piena il medio batte Corrado il 59% delle volte al livello 5; senza i Ceri il 58%.
 
 ## Da rifare dopo
 - Le quest ora sono giocabili (SV2c): ricontrollare con le quest fatte una alla volta e non tutte all'inizio. Con F10 le battaglie facoltative sono quattro (tre guardie delle fornaci, l'infiltrato con le sue spie: 144 punti) e B-03 ne aggiunge una obbligatoria (40): con tutto si arriva a Corrado con 665 punti, ancora al livello 6; lo prova `livello_con_l_infiltrato()` in `src/autotest_quest.cpp`.

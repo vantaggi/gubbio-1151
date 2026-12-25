@@ -7,21 +7,22 @@
 #include "game_state.h"
 #include "mondo_logica.h"
 
-// La crescita dei Santi (F5): esperienza, livelli da 1 a 8, statistiche che salgono con il livello,
+// La crescita dei Santi (F5): esperienza, livelli da 1 a 12, statistiche che salgono con il livello,
 // e gli scontri sulla mappa che danno l'esperienza. Tutto constexpr: src/autotest_progressione.cpp
 // prova la curva, la crescita e le posizioni dei nemici a tempo di compilazione.
 namespace gubbio::progressione
 {
 
-inline constexpr int LIVELLO_MAX = 8;
+inline constexpr int LIVELLO_MAX = 12;
 
 // L'esperienza totale per arrivare a ogni livello (indice = livello - 1). I salti crescono: un
-// livello alto costa piu' di uno basso.
-inline constexpr int ESPERIENZA_PER_LIVELLO[LIVELLO_MAX] = { 0, 40, 100, 190, 310, 470, 680, 950 };
+// livello alto costa piu' di uno basso. L'Atto I da' in tutto 865 punti e finisce al 7; i livelli dal 9 al 12 sono
+// per gli atti II e III (provvisori: si tarano coi loro scontri).
+inline constexpr int ESPERIENZA_PER_LIVELLO[LIVELLO_MAX] = { 0, 40, 100, 190, 310, 470, 680, 950, 1290, 1710, 2220, 2830 };
 
 // Le statistiche al livello, in percento di quelle di base (battaglia_dati.h). Al livello 1 sono
 // quelle di base: le battaglie del mirror Python (giocate al livello 1) restano le stesse.
-inline constexpr int CRESCITA_PERCENTO[LIVELLO_MAX] = { 100, 108, 116, 125, 134, 144, 155, 166 };
+inline constexpr int CRESCITA_PERCENTO[LIVELLO_MAX] = { 100, 108, 116, 125, 134, 144, 155, 166, 178, 190, 203, 216 };
 
 // L'esperienza che da' ogni nemico vinto, nell'ordine di NemicoId (F8, docs/bilanciamento.md):
 // Pattuglia 115 (livello 3), Imboscata 81 (livello 4), Spettri 120 (livello 5), cosi' a Corrado si
@@ -53,13 +54,13 @@ inline constexpr int ESPERIENZA_NEMICO[int(battaglia::NemicoId::CONTEGGIO)] = { 
     return valore * CRESCITA_PERCENTO[livello - 1] / 100;
 }
 
-// Le statistiche di un Santo al suo livello: crescono PV, Fervore, Attacco, Difesa, Mistico e
-// Resistenza; la Velocita' no (l'ordine dei turni resta quello dei personaggi).
+// Le statistiche di un Santo al suo livello: crescono PV, Attacco, Difesa, Mistico e Resistenza; la
+// Velocita' no (l'ordine dei turni resta quello dei personaggi) e il Fervore neanche: i costi delle mosse sono fissi, e
+// una barra che cresce li renderebbe gratis (D151).
 [[nodiscard]] constexpr battaglia::Statistiche statistiche_al_livello(const battaglia::Statistiche& base, int livello)
 {
     battaglia::Statistiche s = base;
     s.pv = cresci(base.pv, livello);
-    s.fervore = cresci(base.fervore, livello);
     s.attacco = cresci(base.attacco, livello);
     s.difesa = cresci(base.difesa, livello);
     s.mistico = cresci(base.mistico, livello);
@@ -67,17 +68,27 @@ inline constexpr int ESPERIENZA_NEMICO[int(battaglia::NemicoId::CONTEGGIO)] = { 
     return s;
 }
 
-[[nodiscard]] constexpr int esperienza_incontro(int incontro)
+// Di tutte le ondate insieme.
+[[nodiscard]] constexpr int esperienza_incontro(const battaglia::Incontro& incontro)
 {
-    const battaglia::Incontro& i = battaglia::INCONTRO[incontro];
     int somma = 0;
 
-    for(int n = 0; n < i.nemici; ++n)
+    for(int k = 0; k <= incontro.altre_ondate; ++k)
     {
-        somma += ESPERIENZA_NEMICO[int(i.schieramento[n])];
+        const battaglia::Ondata& o = battaglia::ondata_dell_incontro(incontro, k);
+
+        for(int n = 0; n < o.nemici; ++n)
+        {
+            somma += ESPERIENZA_NEMICO[int(o.schieramento[n])];
+        }
     }
 
     return somma;
+}
+
+[[nodiscard]] constexpr int esperienza_incontro(int incontro)
+{
+    return esperienza_incontro(battaglia::INCONTRO[incontro]);
 }
 
 inline constexpr int ESPERIENZA_MASSIMA = 65535;
@@ -145,6 +156,7 @@ constexpr void partita_nuova(GameState& partita)
     }
 
     partita.scorte_comprate = 0;
+    partita.aiuti_visti = 0;
     partita.denari = 0;
 }
 

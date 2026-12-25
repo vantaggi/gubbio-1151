@@ -135,7 +135,7 @@ PROVE = {
     "src/autotest_oggetti.cpp": ["static_assert(crescia_al_primo_round(UBALDO, GIORGIO, UBALDO_A_DIGIUNO) == -1"],
     "src/autotest_battaglia.cpp": ["static_assert(verifica_scudo_in_meno() == 100", "static_assert(verifica_ceri() == 200"],
     # la scena passa le due regole alla battaglia
-    "src/scena_battaglia.cpp": ["g_scena.ricomincia(incontro, seme, false, eroi, presenti, scudi_in_meno, a_digiuno, partita ? partita->ferite : nullptr,\n                       ceri);",
+    "src/scena_battaglia.cpp": ["g_scena.ricomincia(scontro, seme, false, eroi, presenti, scudi_in_meno, a_digiuno, partita ? partita->ferite : nullptr,\n                       ceri);",
                                 "storia::scudi_in_meno(*partita, incontro)", "storia::a_digiuno(*partita)",
                                 "storia::ceri_accesi(*partita)"],
 }
