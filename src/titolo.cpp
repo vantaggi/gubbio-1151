@@ -465,6 +465,32 @@ namespace
         storia::dopo_il_caricamento(p);
         return p;
     }
+
+    // La partita di chi ha appena finito un atto, in Piazza Grande: il livello e l'esperienza di chi ha fatto solo la
+    // strada della storia, le cutscene gia' viste, la bisaccia rifornita. Le scelte le accende chi chiama.
+    [[maybe_unused]] GameState fine_di_un_atto(const char* ultima, uint32_t secondi, int livello, regia::CutsceneId vista)
+    {
+        GameState p = partita_fino_a(ultima, mondo::AreaId::PIAZZA_GRANDE, 0, livello, secondi);
+
+        for(int k = int(regia::CutsceneId::C1); k <= int(vista); ++k)
+        {
+            accendi_bit(p.cutscene_viste, p.cutscene_coda, k);
+        }
+
+        p.scontri_vinti[0] = 7;     // la pattuglia, l'imboscata e il duello sulla mappa
+
+        for(int e = 0; e < 3; ++e)
+        {
+            p.livello[e] = uint8_t(livello);
+            // la soglia del livello: con 0 la prima vittoria lo ricalcolerebbe piu' basso
+            p.esperienza[e] = uint16_t(progressione::ESPERIENZA_PER_LIVELLO[livello - 1]);
+        }
+
+        p.oggetti[int(battaglia::OggettoId::CRESCIA)] = 3;
+        p.oggetti[int(battaglia::OggettoId::BISCOTTI)] = 2;
+        p.denari = 100;
+        return p;
+    }
 }
 
 void prepara_slot_di_prova()
@@ -494,7 +520,7 @@ void prepara_l_atto_II()
     }
 
     // l'Atto I finito, con le risposte che il giocatore da' piu' spesso (la prima di ogni scelta)
-    GameState p = partita_fino_a("E-02", mondo::AreaId::PIAZZA_GRANDE, 0, 6, 9000);
+    GameState p = fine_di_un_atto("E-02", 9000, 6, regia::CutsceneId::C7S);
 
     for(Bandiera b : { Bandiera::BORGO_DENTRO, Bandiera::ESULE_PRIGIONIERO, Bandiera::GIUSTIZIA_OFFERTA,
                        Bandiera::ALBA_CONFERMATA })
@@ -502,26 +528,26 @@ void prepara_l_atto_II()
         storia::accendi_una(p, int(b));
     }
 
-    // le cutscene di quell'atto, gia' viste
-    for(int k = int(regia::CutsceneId::C1); k <= int(regia::CutsceneId::C7S); ++k)
-    {
-        accendi_bit(p.cutscene_viste, p.cutscene_coda, k);
-    }
-
-    p.scontri_vinti[0] = 7;     // la pattuglia, l'imboscata e il duello sulla mappa
-
-    for(int e = 0; e < 3; ++e)
-    {
-        p.livello[e] = 6;
-        p.esperienza[e] = 470;      // la soglia del livello 6: con 0 la prima vittoria lo ricalcolerebbe piu' basso
-    }
-
-    p.oggetti[int(battaglia::OggettoId::CRESCIA)] = 3;
-    p.oggetti[int(battaglia::OggettoId::BISCOTTI)] = 2;
-    p.denari = 100;
     storia::dopo_il_caricamento(p);
     bool ok = salvataggio::salva(0, p);
     BN_LOG("Inizio dall'Atto II: ", ok ? "OK" : "FALLITO");
+
+    if constexpr(storia::ATTO_III)
+    {
+        // nel secondo slot anche l'Atto II finito, per chi vuole provare subito il terzo. Il tempo e' un minuto in meno del
+        // primo: «Continua» si apre sulla partita piu' lunga, e qui deve essere il secondo atto
+        p = fine_di_un_atto("A2-13", 8940, 8, regia::CutsceneId::C12);
+
+        for(Bandiera b : { Bandiera::BORGO_DENTRO, Bandiera::ESULE_PRIGIONIERO, Bandiera::GIUSTIZIA_OFFERTA,
+                           Bandiera::ALBA_CONFERMATA, Bandiera::ILARIO_AI_CONSOLI, Bandiera::LETTERA_SVELATA })
+        {
+            storia::accendi_una(p, int(b));
+        }
+
+        storia::dopo_il_caricamento(p);
+        ok = salvataggio::salva(1, p);
+        BN_LOG("Inizio dall'Atto III: ", ok ? "OK" : "FALLITO");
+    }
 }
 
 void prova_salvataggio()

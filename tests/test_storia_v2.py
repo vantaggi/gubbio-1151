@@ -286,6 +286,28 @@ class Bandiere(unittest.TestCase):
         self.assertIn("VERSIONE_V4 = 4;", open(os.path.join(RADICE, "include", "save_data.h"), encoding="utf-8").read())  # MOB
 
 
+class SecondoLeScelte(unittest.TestCase):
+    """Due battute dell'atto III smentivano una scelta fatta prima (trovate rileggendo, 25 dicembre 2026):
+    chi era mandato altrove parlava lo stesso, e chi doveva aspettare fuori era gia' dentro."""
+
+    @staticmethod
+    def dette_da(codice, chi, accese):
+        frasi, _ = recita(PER_CODICE[codice], set(accese), 0)
+        return [b["frase"] for b in PER_CODICE[codice]["battute"] if b["chi"] == chi and b["frase"] in frasi]
+
+    def test_chi_tiene_l_altra_porta_non_e_sulle_mura(self):
+        for codice in ("A3-02", "A3-04"):
+            self.assertEqual(self.dette_da(codice, "CIACCIO", {"GIUSTIZIA_OFFERTA"}), [], codice)
+            self.assertEqual(len(self.dette_da(codice, "CIACCIO", set())), 1, codice)
+
+    def test_chi_aspetta_il_giudizio_entra_dopodomani(self):
+        for esule in ("ESULE_PRIGIONIERO", "ESULE_LIBERATO"):
+            for porte in ("PORTE_APERTE", "GIUDIZIO_PROMESSO"):
+                dette = self.dette_da("A3-12", "MEO", {esule, porte})
+                self.assertEqual(len(dette), 1, (esule, porte))
+                self.assertEqual("Dopodomani" in dette[0], porte == "GIUDIZIO_PROMESSO", (esule, porte))
+
+
 class C1(unittest.TestCase):
 
     def test_la_frase_nuova_del_narratore(self):

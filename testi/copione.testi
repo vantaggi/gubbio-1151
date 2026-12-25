@@ -800,13 +800,14 @@ C_A3_04_11                | DIALOGO | Ho perso io. Tu sei caduto dopo.
 C_A3_04_12                | DIALOGO | Di un Pater Noster. Vieni, appoggiati.
 C_A3_04_13                | DIALOGO | E il cavallo di papà?
 C_A3_04_14                | DIALOGO | È morto da vent'anni, Berardo. Andiamo a casa.
-C_A3_04_15                | DIALOGO | Scappano! Cavaliere, i cancelli! Se usciamo adesso li prendiamo tutti e due!
-C_A3_04_16                | DIALOGO | No. La porta resta chiusa. Il mio posto è questo.
-C_A3_04_17                | DIALOGO | Non ti ho detto niente.
-C_A3_04_18                | DIALOGO | Lo so, padre. Vi ho sentito lo stesso.
-C_A3_04_19                | DIALOGO | Monsignore! C'è un carrettiere alla porta. Dice che lo conoscete: gli avete staccato i muli.
-C_A3_04_20                | DIALOGO | Nocera vi aspetta al Teatro, prima di notte. Senza armi. E io non ho ancora visto la paga.
-C_A3_04_21                | DIALOGO | Raggiungi il Teatro Romano: Nocera vuole parlare.
+C_A3_04_15                | DIALOGO | Scappano! Batto la carica, cavaliere? Se usciamo adesso li prendiamo tutti e due!
+C_A3_04_16                | DIALOGO | Scappano! Cavaliere, i cancelli! Se usciamo adesso li prendiamo tutti e due!
+C_A3_04_17                | DIALOGO | No. La porta resta chiusa. Il mio posto è questo.
+C_A3_04_18                | DIALOGO | Non ti ho detto niente.
+C_A3_04_19                | DIALOGO | Lo so, padre. Vi ho sentito lo stesso.
+C_A3_04_20                | DIALOGO | Monsignore! C'è un carrettiere alla porta. Dice che lo conoscete: gli avete staccato i muli.
+C_A3_04_21                | DIALOGO | Nocera vi aspetta al Teatro, prima di notte. Senza armi. E io non ho ancora visto la paga.
+C_A3_04_22                | DIALOGO | Raggiungi il Teatro Romano: Nocera vuole parlare.
 C_A3_06_00                | DIALOGO | Eccoli, so arrivati. Nocera, Gualdo e Fossato: tre padroni, e un cavallo solo in tre.
 C_A3_06_01                | DIALOGO | Parlo per la via Flaminia, vescovo. I nostri uomini non prendono il soldo da tre mesi.
 C_A3_06_02                | DIALOGO | Questo lo dice in latino, monsignore. In volgare l'ha detto molto peggio.
@@ -989,16 +990,18 @@ C_A3_12_04                | DIALOGO | Uno solo, e domani parla. Così mi sta ben
 C_A3_12_05                | DIALOGO | Perché tu?
 C_A3_12_06                | DIALOGO | Perché voglio vedere che faccia hai quando mangi.
 C_A3_12_07                | DIALOGO | Cecco! Cecco! Mi ridai la cella? Voglio farla vedere a mia madre!
-C_A3_12_08                | DIALOGO | Monsignore! Sono io, quello della gola! Ho portato mia madre a vedere la città.
-C_A3_12_09                | DIALOGO | Rinaldo. Ho detto il tuo nome tutte le mattine. L'ultimo, sempre, così durava di più.
-C_A3_12_10                | DIALOGO | Hai la voce di nostro padre, Ugolino.
-C_A3_12_11                | DIALOGO | Ecco vostro fratello, messere. La cella l'ha lasciata pulita: è il primo che lo fa.
-C_A3_12_12                | DIALOGO | Ugolino.
-C_A3_12_13                | DIALOGO | Sei entrato dalla porta. Lo sognavo da undici anni, e me l'ero immaginato più difficile.
-C_A3_12_14                | DIALOGO | Allora io vado. Spoleto è lunga, a piedi.
-C_A3_12_15                | DIALOGO | Il martello nuovo lo lascio al vostro fabbro. L'altro tappa il condotto: lasciatelo lì, tiene bene.
-C_A3_12_16                | DIALOGO | Torna a trovarci, Corrado. Dalla porta.
-C_A3_12_17                | DIALOGO | Sali in Piazza Grande: vi aspettano tutti.
+C_A3_12_08                | DIALOGO | Cecco! Cecco! La cella tienimela così! Dopodomani entro e la mostro a mia madre!
+C_A3_12_09                | DIALOGO | Monsignore! Sono io, quello della gola! Ho portato mia madre a vedere la città.
+C_A3_12_10                | DIALOGO | Monsignore! Sono io, quello della gola! Dopodomani mia madre rivede la città. Non dorme più.
+C_A3_12_11                | DIALOGO | Rinaldo. Ho detto il tuo nome tutte le mattine. L'ultimo, sempre, così durava di più.
+C_A3_12_12                | DIALOGO | Hai la voce di nostro padre, Ugolino.
+C_A3_12_13                | DIALOGO | Ecco vostro fratello, messere. La cella l'ha lasciata pulita: è il primo che lo fa.
+C_A3_12_14                | DIALOGO | Ugolino.
+C_A3_12_15                | DIALOGO | Sei entrato dalla porta. Lo sognavo da undici anni, e me l'ero immaginato più difficile.
+C_A3_12_16                | DIALOGO | Allora io vado. Spoleto è lunga, a piedi.
+C_A3_12_17                | DIALOGO | Il martello nuovo lo lascio al vostro fabbro. L'altro tappa il condotto: lasciatelo lì, tiene bene.
+C_A3_12_18                | DIALOGO | Torna a trovarci, Corrado. Dalla porta.
+C_A3_12_19                | DIALOGO | Sali in Piazza Grande: vi aspettano tutti.
 C_A3_12B_00               | DIALOGO | Metà grano a Nocera, come promesso. L'altra metà è pane per tutti. Fetta intera!
 C_A3_12B_01               | DIALOGO | Nocera ha mandato sei carri di farina, monsignore. Dice che è l'anticipo del pedaggio.
 C_A3_12B_02               | DIALOGO | Fetta intera, e ne avanza. Ho rifatto il conto tre volte, per il gusto di rifarlo.
