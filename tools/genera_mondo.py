@@ -2789,7 +2789,8 @@ def controlla(aree, mondo):
     # (a) ogni uscita e' un arco di grafo.json, e ogni arco ha la sua uscita ai due capi
     archi = {}
     for e in grafo["archi"]:
-        archi.setdefault(e["da"].lower(), set()).add(e["a"].lower())
+        if not e.get("solo_ritorno"):           # in quelle aree ci porta solo la storia: l'uscita sta di la'
+            archi.setdefault(e["da"].lower(), set()).add(e["a"].lower())
         archi.setdefault(e["a"].lower(), set()).add(e["da"].lower())
     for a in aree:
         verso = [u[1] for u in a["uscite"] if u[1] not in DUNGEON]
@@ -3044,7 +3045,8 @@ def celle_fondale(a, mappa):
 # Gli interni esplorabili (pezzo INT2) vanno in coda, dopo le 19 aree di prima e in quest'ordine: i salvataggi
 # tengono l'indice dell'area (AreaId) e la nebbia della mappa ha un bit per area all'aperto (indici sotto 24).
 AREE_IN_CODA = ["taverna_interno", "spezieria_interno", "bottega_conti_interno", "carradore_interno",
-                "casa_medico_interno", "sala_consoli", "grotte_eremiti", "grotta_pece", "passo_scheggia"]
+                "casa_medico_interno", "sala_consoli", "grotte_eremiti", "grotta_pece", "passo_scheggia",
+                "mura_romana", "campo_nebbia", "campo_grifo"]
 
 
 def ordina(aree, giro):
@@ -3192,7 +3194,10 @@ def scrivi_header(aree, grafo, palette_stile):
                 varchi.append(f"{{ DUNGEON, 0, testi::TestoId::{DUNGEON[dest]} }}")
             else:
                 # si arriva sullo spawn che l'area di destinazione da' alla sua uscita verso di noi
-                arrivo = [u[2] for u in per_id[dest]["uscite"] if u[1] == a["id"]][0]
+                # (se di la' non c'e' l'uscita gemella, un arco "solo_ritorno", lo dice l'arco)
+                arrivo = next((u[2] for u in per_id[dest]["uscite"] if u[1] == a["id"]),
+                              next((e.get("arrivo", 0) for e in grafo["archi"]
+                                    if (e["da"].lower(), e["a"].lower()) == (dest, a["id"])), 0))
                 varchi.append(f"{{ {indice[dest]}, {arrivo}, testi::TestoId::{a['etichetta']} }}")
         while len(varchi) < len(VARCHI):
             varchi.append(f"{{ DUNGEON, 0, testi::TestoId::{a['etichetta']} }}")

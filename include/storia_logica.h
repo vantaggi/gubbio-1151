@@ -15,14 +15,19 @@
 namespace gubbio::storia
 {
 
-// Fin dove arriva la cronaca di questa ROM. Senza GUBBIO_ATTO_II e' la versione 1: le scene dopo E-02 ci sono nelle
-// tabelle ma non partono mai. Con il flag (l'assaggio) la storia prosegue fino all'ultima scena scritta.
+// Fin dove arriva la cronaca di questa ROM. Senza flag e' la versione 1: le scene dopo E-02 ci sono nelle tabelle ma
+// non partono mai. Con GUBBIO_ATTO_II la storia arriva alla fine del secondo atto, con GUBBIO_ATTO_III alla fine.
+#ifdef GUBBIO_ATTO_III
+inline constexpr bool ATTO_III = true;
+#else
+inline constexpr bool ATTO_III = false;
+#endif
 #ifdef GUBBIO_ATTO_II
 inline constexpr bool ATTO_II = true;
 #else
-inline constexpr bool ATTO_II = false;
+inline constexpr bool ATTO_II = ATTO_III;
 #endif
-inline constexpr int SCENE_APERTE = ATTO_II ? SCENE : SCENE_ATTO_I;
+inline constexpr int SCENE_APERTE = ATTO_III ? SCENE : (ATTO_II ? SCENE_ATTO_II : SCENE_ATTO_I);
 
 // L'indice della scena col codice dato, a tempo di compilazione; un codice che non c'e' non compila.
 void codice_di_scena_sconosciuto();     // mai definita: chiamarla ferma la compilazione
@@ -279,7 +284,8 @@ constexpr bool segna_obiettivo(GameState& p, const Battuta& b)
 
 // La bandiera che chiude il gioco intero: da li' in poi niente obiettivi ne' freccia. Nella versione 1 e' anche la fine
 // dell'Atto I (titoli di coda, mattino in citta'), che resta su CRONACA_V1_FINITA anche quando arrivano gli atti dopo.
-inline constexpr Bandiera FINE_DEL_GIOCO = ATTO_II ? Bandiera::ATTO_II_COMPLETATO : Bandiera::CRONACA_V1_FINITA;
+inline constexpr Bandiera FINE_DEL_GIOCO = ATTO_III ? Bandiera::CRONACA_FINITA :
+                                             (ATTO_II ? Bandiera::ATTO_II_COMPLETATO : Bandiera::CRONACA_V1_FINITA);
 
 // L'area dove porta l'obiettivo della cronaca (mondo::AreaId), -1 se non c'e' obiettivo. Dopo i titoli di coda non ce
 // n'e' piu': l'ultimo, gia' fatto, continuava a dire «raggiungi Piazza Grande».
@@ -600,14 +606,46 @@ static_assert(int(sizeof(BANDIERA_DELLO_SCONTRO) / sizeof(BANDIERA_DELLO_SCONTRO
 [[nodiscard]] constexpr int incontro_della_scena_ora(const GameState& p, int k)
 {
     int b = SCENA[k].battaglia;
-    return b == battaglia::INCONTRO_PASSO && accesa(p, Bandiera::GIUSTIZIA_OFFERTA) ? battaglia::INCONTRO_PASSO_CORRADO : b;
+    bool giustizia = accesa(p, Bandiera::GIUSTIZIA_OFFERTA);
+
+    switch(b)
+    {
+        case battaglia::INCONTRO_PASSO:
+            return giustizia ? battaglia::INCONTRO_PASSO_CORRADO : b;
+
+        case battaglia::INCONTRO_TORRE:             // A3-02: la porta rinforzata col ferro di Q-SM01, un'ondata in meno
+            return accesa(p, int(Q_SM01_CONSEGNATA)) ? battaglia::INCONTRO_TORRE_BREVE : b;
+
+        case battaglia::INCONTRO_PORTA:             // A3-05: Rinaldo secondo D4 e D6; avvisati, non si combatte
+        {
+            bool vescovo = accesa(p, Bandiera::ILARIO_AL_VESCOVO);
+            return giustizia && vescovo ? -1 : (giustizia || vescovo ? battaglia::INCONTRO_PORTA_BREVE : b);
+        }
+
+        default:
+            return b;
+    }
 }
 
 // La cutscene della scena k adesso: il secondo vetro (A2-13) cambia secondo chi ha giudicato Ilario (D6).
 [[nodiscard]] constexpr int regia_della_scena(const GameState& p, int k)
 {
     int r = SCENA[k].regia;
-    return r == int(regia::CutsceneId::C12) && accesa(p, Bandiera::ILARIO_AI_CONSOLI) ? int(regia::CutsceneId::C12S) : r;
+    bool solo = accesa(p, Bandiera::ILARIO_AI_CONSOLI);         // il canonico nel secondo vetro (D6)
+
+    if(r == int(regia::CutsceneId::C12))
+    {
+        return solo ? int(regia::CutsceneId::C12S) : r;
+    }
+
+    if(r == int(regia::CutsceneId::C15))                        // la fine: anche il vetro della porta (D8)
+    {
+        bool giudizio = accesa(p, Bandiera::GIUDIZIO_PROMESSO);
+        return int(giudizio ? (solo ? regia::CutsceneId::C15GS : regia::CutsceneId::C15G) :
+                              (solo ? regia::CutsceneId::C15S : regia::CutsceneId::C15));
+    }
+
+    return r;
 }
 
 inline constexpr int INCONTRO_DEL_TEATRO = 0;     // la Pattuglia Perugina che circonda Antonio (A1-04)
@@ -622,10 +660,20 @@ inline constexpr int INCONTRO_DEL_TEATRO = 0;     // la Pattuglia Perugina che c
     return uint8_t(g | (antonio ? 4 : 0));
 }
 
-// La fase degli NPC dalle bandiere (README del copione): ASSEDIO dall'Atto II, MATTINO dopo i titoli di coda, NOTTE dal
+// La fase degli NPC dalle bandiere (README del copione): FESTA a porte aperte, FAME dall'Atto III, ASSEDIO dall'Atto II, MATTINO dopo i titoli di coda, NOTTE dal
 // rientro da Porta Metauro, DIGIUNO da quando la citta' si chiude, prima ULTIMATUM.
 [[nodiscard]] constexpr Fase fase_npc(const GameState& p)
 {
+    if(accesa(p, Bandiera::GUBBIO_SALVA))
+    {
+        return Fase::FESTA;
+    }
+
+    if(accesa(p, Bandiera::ATTO_III_INIZIATO))
+    {
+        return Fase::FAME;
+    }
+
     if(accesa(p, Bandiera::ATTO_II_INIZIATO))
     {
         return Fase::ASSEDIO;
@@ -644,10 +692,18 @@ inline constexpr int INCONTRO_DEL_TEATRO = 0;     // la Pattuglia Perugina che c
     return accesa(p, Bandiera::CITTA_IN_DIGIUNO) ? Fase::DIGIUNO : Fase::ULTIMATUM;
 }
 
-// Un NPC d'ambiente che la storia ha portato via: Ilario, giudicato dai consoli, sta nelle celle.
+// Un NPC d'ambiente che la storia ha portato via: Ilario, giudicato dai consoli, sta nelle celle fino alla festa.
 [[nodiscard]] constexpr bool npc_assente(const GameState& p, int npc)
 {
-    return npc == NPC_ILARIO && accesa(p, Bandiera::ILARIO_AI_CONSOLI);
+    return npc == NPC_ILARIO && accesa(p, Bandiera::ILARIO_AI_CONSOLI) && ! accesa(p, Bandiera::GUBBIO_SALVA);
+}
+
+// Quelli del borgo (Npc::del_borgo) stanno dentro le mura, in Sant'Andrea: dal digiuno con BORGO_DENTRO, dal primo sasso
+// (A2-12, Guido apre Porta Romana) comunque; alla festa tornano a casa.
+[[nodiscard]] constexpr bool borgo_dentro(const GameState& p)
+{
+    return ! accesa(p, Bandiera::GUBBIO_SALVA) &&
+           (accesa(p, Bandiera::ATTO_II_COMPLETATO) || (accesa(p, Bandiera::BORGO_DENTRO) && fase_npc(p) != Fase::ULTIMATUM));
 }
 
 // Quando in citta' e' notte: da una tappa della storia a un'altra. La tappa e' una bandiera accesa o una scena
@@ -675,6 +731,12 @@ inline constexpr Intervallo NOTTE[] = {
     // la seconda: dal Duomo (A2-07b) al ritorno dal passo (A2-10b)
     { { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A2-07b")) },
       { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A2-10b")) } },
+    // Atto III: la quarta notte, dal Teatro a Porta Metauro (A3-06, A3-05)
+    { { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A3-06")) },
+      { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A3-05")) } },
+    // la quinta: dalla processione (A3-07) all'alba nel campo (A3-10)
+    { { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A3-07")) },
+      { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A3-10")) } },
 };
 
 [[nodiscard]] constexpr bool passato(const GameState& p, const Tappa& m)
@@ -930,11 +992,12 @@ constexpr bool batti_la_guardia(GameState& p, int k)
     return true;
 }
 
-// --- Le vedette dell'Atto II ---------------------------------------------------------------------------------
+// --- Le vedette degli atti II e III ---------------------------------------------------------------------------------
 [[nodiscard]] constexpr bool vedetta_presente(const GameState& p, int k)
 {
     const Vedetta& v = VEDETTA[k];
-    return fatta(p, int(v.da)) && ! accesa(p, int(v.bandiera)) && ! accesa(p, int(v.fino));
+    return fatta(p, int(v.da)) && ! accesa(p, int(v.bandiera)) && ! accesa(p, int(v.fino)) &&
+           (v.solo == NESSUNA_BANDIERA || accesa(p, int(v.solo)));
 }
 
 // La vedetta che il giocatore tocca nell'area, -1 se nessuna.
@@ -1195,11 +1258,11 @@ constexpr int gioca_tutta(GameState& p, const Scena* tabella = SCENA, int quante
     return ! accesa(p, Bandiera::PIANO_DI_CORRADO);
 }
 
-// La bottega dei conti sbarrata (INTp): con BORGO_DENTRO, dal digiuno in poi, Fazio e i suoi stanno in Sant'Andrea e la
+// La bottega dei conti sbarrata (INTp): col borgo dentro le mura Fazio e i suoi stanno in Sant'Andrea e la
 // porta della bottega, in Sant'Agostino, non si apre.
 [[nodiscard]] constexpr bool bottega_sbarrata(const GameState& p)
 {
-    return accesa(p, Bandiera::BORGO_DENTRO) && fase_npc(p) != Fase::ULTIMATUM;
+    return borgo_dentro(p);
 }
 
 // Il duello da cui non si fugge: dall'incontro con Corrado (CORRADO_INCONTRATO, acceso quando parte il duello) finche'
@@ -1231,6 +1294,18 @@ constexpr int gioca_tutta(GameState& p, const Scena* tabella = SCENA, int quante
         constexpr unsigned SALITA = bit_del_varco(mondo::AreaId::GROTTA_PECE, mondo::AreaId::PASSO_SCHEGGIA);
         constexpr unsigned DISCESA = bit_del_varco(mondo::AreaId::PASSO_SCHEGGIA, mondo::AreaId::GROTTA_PECE);
         return accesa(p, Bandiera::CORRADO_PRESO) ? 0u : (area == int(mondo::AreaId::GROTTA_PECE) ? SALITA : DISCESA);
+    }
+
+    // dalle mura di Porta Romana e dal campo (Atto III) si esce solo con la storia, a cose fatte: tutti i varchi verso la
+    // citta' chiusi; dal campo nella nebbia alle tende di Monaldo invece si passa a piedi
+    if(area == int(mondo::AreaId::MURA_ROMANA))
+    {
+        return bit_del_varco(mondo::AreaId::MURA_ROMANA, mondo::AreaId::SANT_ANDREA);
+    }
+
+    if(area == int(mondo::AreaId::CAMPO_NEBBIA))
+    {
+        return bit_del_varco(mondo::AreaId::CAMPO_NEBBIA, mondo::AreaId::TEATRO_ROMANO);
     }
 
     if(area != int(mondo::AreaId::CONDOTTO))
@@ -1432,7 +1507,7 @@ constexpr bool dai_dono(GameState& p, int k)
     }
 
     if(area == int(mondo::AreaId::BOTTEGA_CONTI_INTERNO) && accesa(p, Bandiera::RIENTRO_PORTA_METAURO) &&
-       accesa(p, Bandiera::BORGO_FUORI))
+       accesa(p, Bandiera::BORGO_FUORI) && ! accesa(p, Bandiera::GUBBIO_SALVA))
     {
         return int(mondo::VarianteId::BOTTEGA_CONTI_INTERNO_ROVESCIATA);
     }
@@ -1440,6 +1515,11 @@ constexpr bool dai_dono(GameState& p, int k)
     if(area == int(mondo::AreaId::PASSO_SCHEGGIA) && accesa(p, Bandiera::CORRADO_PRESO))
     {
         return int(mondo::VarianteId::PASSO_SCHEGGIA_BRUCIATO);
+    }
+
+    if(area == int(mondo::AreaId::CAMPO_GRIFO) && accesa(p, Bandiera::MONALDO_VINTO))
+    {
+        return int(mondo::VarianteId::CAMPO_GRIFO_ALBA);
     }
 
     return -1;

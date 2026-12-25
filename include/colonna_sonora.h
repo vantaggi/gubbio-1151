@@ -87,7 +87,7 @@ enum class Fase : uint8_t
 };
 
 inline constexpr int FASI = 5;
-inline constexpr int AREE = 28;
+inline constexpr int AREE = 31;
 
 // Il brano di ogni area (mondo::AreaId) in ogni fase.
 inline constexpr Brano BRANO_AREA[AREE][FASI] = {
@@ -119,6 +119,9 @@ inline constexpr Brano BRANO_AREA[AREE][FASI] = {
     { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // GROTTE_EREMITI
     { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // GROTTA_PECE
     { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // PASSO_SCHEGGIA
+    { Brano::CITTA, Brano::CITTA, Brano::NOTTE, Brano::CANZONE_DI_FLAVIANO, Brano::CITTA },   // MURA_ROMANA
+    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // CAMPO_NEBBIA
+    { Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE, Brano::BOTTACCIONE },   // CAMPO_GRIFO
 };
 
 enum class Modo : uint8_t
@@ -149,10 +152,10 @@ inline constexpr Luogo LUOGO[2] = {
 inline constexpr int LUOGO_TAVERNA = 0;
 inline constexpr int LUOGO_FAZIO = 1;
 
-inline constexpr int CUTSCENE = 20;
+inline constexpr int CUTSCENE = 27;
 // Per cutscene (regia::CUTSCENE_DATI): il codice (ricontrollato), il brano (Brano, o NESSUNO: resta
 // quello che suonava) e l'effetto del primo quadro (Effetto, o NESSUNO).
-inline constexpr const char* CODICE_CUTSCENE[CUTSCENE] = { "C0", "C1", "C2", "C2P", "C3A", "C3C", "C3G", "C3U", "C4", "C5", "C6", "C7B", "C7S", "C9", "C3V", "C10", "C3R", "C11", "C12", "C12S" };
+inline constexpr const char* CODICE_CUTSCENE[CUTSCENE] = { "C0", "C1", "C2", "C2P", "C3A", "C3C", "C3G", "C3U", "C4", "C5", "C6", "C7B", "C7S", "C9", "C3V", "C10", "C3R", "C11", "C12", "C12S", "C3B", "C13", "C14", "C15", "C15S", "C15G", "C15GS" };
 inline constexpr int8_t BRANO_CUTSCENE[CUTSCENE] = {
     NESSUNO,   // C0
     int8_t(Brano::PROLOGO),   // C1
@@ -174,6 +177,13 @@ inline constexpr int8_t BRANO_CUTSCENE[CUTSCENE] = {
     int8_t(Brano::UNDICI_BANDIERE),   // C11
     int8_t(Brano::TERZA_ALBA),   // C12
     int8_t(Brano::TERZA_ALBA),   // C12S
+    int8_t(Brano::PRESENTAZIONE),   // C3B
+    int8_t(Brano::BASILICA),   // C13
+    int8_t(Brano::CORRADO),   // C14
+    int8_t(Brano::TERZA_ALBA),   // C15
+    int8_t(Brano::TERZA_ALBA),   // C15S
+    int8_t(Brano::TERZA_ALBA),   // C15G
+    int8_t(Brano::TERZA_ALBA),   // C15GS
 };
 inline constexpr int8_t EFFETTO_CUTSCENE[CUTSCENE] = {
     NESSUNO,   // C0
@@ -196,17 +206,24 @@ inline constexpr int8_t EFFETTO_CUTSCENE[CUTSCENE] = {
     NESSUNO,   // C11
     NESSUNO,   // C12
     NESSUNO,   // C12S
+    NESSUNO,   // C3B
+    NESSUNO,   // C13
+    NESSUNO,   // C14
+    int8_t(Effetto::CAMPANONE),   // C15
+    int8_t(Effetto::CAMPANONE),   // C15S
+    int8_t(Effetto::CAMPANONE),   // C15G
+    int8_t(Effetto::CAMPANONE),   // C15GS
 };
 
 inline constexpr Brano BRANO_TITOLO = Brano::TITOLO;
 inline constexpr Brano BRANO_VITTORIA = Brano::VITTORIA;
 inline constexpr Brano BRANO_SCONFITTA = Brano::SCONFITTA;
 
-inline constexpr int INCONTRI = 11;
+inline constexpr int INCONTRI = 19;
 // Il brano di ogni incontro (battaglia::INCONTRO): la battaglia, o il duello.
-inline constexpr Brano BRANO_INCONTRO[INCONTRI] = { Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::CORRADO, Brano::CORRADO };
+inline constexpr Brano BRANO_INCONTRO[INCONTRI] = { Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::CORRADO, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::BATTAGLIA, Brano::CORRADO };
 
-inline constexpr int EVENTI = 17;
+inline constexpr int EVENTI = 20;
 // L'effetto di ogni evento della battaglia (battaglia::EventKind), o NESSUNO.
 inline constexpr int8_t EFFETTO_EVENTO[EVENTI] = {
     int8_t(Effetto::COLPO),   // HIT
@@ -226,6 +243,9 @@ inline constexpr int8_t EFFETTO_EVENTO[EVENTI] = {
     int8_t(Effetto::CURA),   // CURA
     int8_t(Effetto::CURA),   // PURIFICA
     int8_t(Effetto::SCUDO),   // NUOVA_ONDATA
+    int8_t(Effetto::SVANISCE),   // FERVOR_LOSS
+    int8_t(Effetto::SCUDO),   // INFURIATO
+    int8_t(Effetto::COLPO),   // INSIEME
 };
 
 // Il colpo di questo eroe non e' 'colpo': e' il suo fuoco.

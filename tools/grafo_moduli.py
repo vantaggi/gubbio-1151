@@ -217,7 +217,7 @@ def analizza():
             errori.append(f"area {a} in mondo/varchi.json ma non in include/mondo.h")
     for a, vs in varchi.items():
         for v in vs:
-            if not any(r["verso"] == a for r in varchi.get(v["verso"], [])):
+            if not v.get("solo_ritorno") and not any(r["verso"] == a for r in varchi.get(v["verso"], [])):
                 errori.append(f"varco {a} -> {v['verso']} senza il ritorno")
 
     for p in file:

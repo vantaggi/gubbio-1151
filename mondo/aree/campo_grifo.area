@@ -1,0 +1,40 @@
+# GENERATO da tools/pittore_interni.py --aree: non modificare a mano (la stanza e' scritta li').
+# Le tende di Monaldo, in fondo al campo (A3-10, A3-11): il grande stendardo sul carro, i bracieri, due tende rosse.
+# Variante «alba»: lo stendardo bruciato, i fuochi spenti.
+id campo_grifo
+etichetta AREA_CAMPO_GRIFO
+dimensioni 38 26
+monte basso
+interno
+riferimento 19 13
+fattore 0.73
+spawn 0 19 19
+spawn 1 19 19
+uscita A campo_nebbia 1
+griglia
+######################################
+######################################
+######################################
+######################################
+######################################
+######################################
+######################################
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LL######LLLL############LLLL######LL#
+#LL######LLLL############LLLL######LL#
+#LL######LL################LL######LL#
+#LL######LL################LL######LL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLL##LLLLLLLLLLLLLLLL##LLLLLLLL#
+#LLLLLLLL##LLLLLLLLLLLLLLLL##LLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL###
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL###
+###LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+###LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL##LLLL#
+#LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL##LLLL#
+#################AAAA#################

@@ -22,6 +22,9 @@ Varianti con bandiera (v2): una riga `- NOTTE (se BANDIERA): ...` vale solo con 
 
 **Il console Guido** (sotto il portone dei Consoli). Le sue battute di trama sono in A1-01, A1-05 ed E-01. Nella NOTTE rifà la domanda di B-05 a chi ha detto «Non ancora»: con «Sì, è ora» accende `ALBA_CONFERMATA` e parte E-01.
 
+- FESTA: GUIDO (calmo): Ho lasciato aperto il granaio. Dicono che è un'imprudenza. È la più bella della mia vita.
+- FAME (se PROCESSIONE): GUIDO (calmo): Sono scalzo anch'io, monsignore. Le pietre della piazza sono fredde: non lo sapevo.
+- FAME: GUIDO (preoccupato): Il granaio adesso rimbomba, monsignore. Ho mandato a casa le guardie: non c'è più niente da rubare.
 - ASSEDIO (se CORRADO_PRESO): GUIDO (calmo): Corrado nelle celle, Monaldo fuori dalle mura. Una delle due cose la so tenere, monsignore.
 - ASSEDIO (se VALERIO_SCONFITTO): GUIDO (calmo): Cagli ha levato le tende, monsignore. Le ho contate due volte: restano dieci stendardi.
 - ASSEDIO: GUIDO (preoccupato): Ho messo due guardie al granaio. Non per i ladri, monsignore: per i topi.
@@ -45,6 +48,9 @@ Con «Sì, è ora» (`ALBA_CONFERMATA`):
 
 **Berto il Tagliapietre** (sul selciato, verso il parapetto)
 
+- FESTA: BERTO: Mancano dodici conci alle mura di San Pietro. Li rimetto lunedì. Oggi mi siedo sopra quelli rimasti.
+- FAME (se PROCESSIONE): BERTO: Ho messo la candela sul parapetto. Il vento non la spegne: ci ho lasciato un incavo apposta.
+- FAME: BERTO: Le mie pietre reggono, monsignore. Sono io che ogni tanto mi appoggio a loro.
 - ASSEDIO: BERTO: Le tende sono a un tiro d'arco. In mezzo ci sono le mie pietre: ne rispondo io.
 - MATTINO: BERTO: Il Campanone ha scosso anche le mie pietre. Le mura però non si sono mosse di un dito.
 - NOTTE: BERTO: Siete tornati dal Bottaccione! L'avete vista, laggiù, la roccia nera?
@@ -55,6 +61,9 @@ Con «Sì, è ora» (`ALBA_CONFERMATA`):
 
 **Popolana** (vicino al parapetto)
 
+- FESTA: POPOLANA: Mio figlio ha mangiato due fette intere. Una e mezza, via: l'altra metà l'ha data al gatto.
+- FAME (se PROCESSIONE): POPOLANA: Sono scesa con lui in braccio. La candela la tiene lui: ha detto che è il suo turno.
+- FAME: POPOLANA: Gli ho detto che la fame passa contando le stelle. Ieri si è addormentato alla quarta.
 - ASSEDIO (se PANE_DATO): POPOLANA: Mio figlio divide la sua fetta col gatto. Dice che gliel'ha insegnato il vescovo.
 - ASSEDIO: POPOLANA: Una fetta a testa, hanno detto i consoli. La mia la tengo per lui.
 - MATTINO: POPOLANA: Mio figlio ha visto il drappo sul palazzo. Adesso ne vuole uno anche lui.
@@ -84,6 +93,9 @@ Con «Non ora»:
 
 **Merciaio** (davanti a una bottega chiusa)
 
+- FESTA: MERCIAIO: Ho riaperto bottega. Il prezzo è quello di prima dell'assedio. Quasi.
+- FAME (se PROCESSIONE): MERCIAIO: Le candele stanotte le do gratis, monsignore. Non ditelo in giro: anzi, ditelo.
+- FAME: MERCIAIO: Ho provato a vendere una cintura. Il vecchio della scalinata mi ha chiesto com'era di sapore.
 - ASSEDIO: MERCIAIO: Vendo la lana a metà prezzo. Nessuno compra: vogliono solo fazzoletti per la tosse.
 - MATTINO: MERCIAIO: Ho riportato su le stoffe dalla cantina. Se restiamo chiusi qui, vestiamoci bene.
 - ULTIMATUM: MERCIAIO: Se entrano i perugini, la prima cosa che rubano sono le stoffe. Le nascondo in cantina.
@@ -94,6 +106,8 @@ Con «Non ora»:
 
 **Mastro Tano** (accanto alla Fontana dei Matti). La Patente da Matto è fuori dalla v1: Tano la promette e basta.
 
+- FESTA: TANO: Tre giri intorno alla Fontana e siete matto anche voi, monsignore. Oggi li ha fatti tutta la città.
+- FAME: TANO: Chi ha la testa piena di niente e la pancia pure, è più leggero. Io volo già da ieri.
 - ASSEDIO: TANO: Dalla Fontana dei Matti l'acqua esce pulita. Bevo io per primo: tanto matto lo sono già.
 - MATTINO: TANO: Avete detto di no a undici città. E poi i matti saremmo noi della fontana!
 - NOTTE: TANO: Ancora in giro a quest'ora? Qui si dice che di notte girano solo i matti.
@@ -106,6 +120,8 @@ Con «Non ora»:
 
 **Cecco il Balestriere** (alla postierla). Le battute di trama sono in A1-03.
 
+- FESTA: CECCO: Le celle sono vuote, monsignore. La spia ha chiesto se può restare: cerca lavoro. Gliel'ho trovato.
+- FAME: CECCO: Ho dato la mia mezza fetta alla spia. Mi ha detto grazie, e poi mi ha detto da dove veniva.
 - ASSEDIO (se CORRADO_PRESO): CECCO: Corrado russa, monsignore. Con tutto quel ferro addosso rimbomba la torre.
 - ASSEDIO (se VALERIO_SCONFITTO): CECCO: Siete tornati con la puzza di pece addosso, ma siete tornati. Adesso dormo mezz'ora.
 - ASSEDIO: CECCO: La spia nelle celle chiede un'altra fetta. Le ho detto che la chiede anche Gubbio.
@@ -117,6 +133,8 @@ Con «Non ora»:
 
 **Lavandaia** (sul Camignano)
 
+- FESTA: LAVANDAIA: Ho steso tutti i lenzuoli sul Camignano. Dalla piana sembrava una resa. Invece era il bucato.
+- FAME: LAVANDAIA: Lavo le bende. Vengono bianche, monsignore: almeno in questo il fosso ha fatto pace con noi.
 - ASSEDIO (se VALERIO_SCONFITTO): LAVANDAIA: Guardate, monsignore: si rivede il fondo. Domani riprovo col lenzuolo.
 - ASSEDIO: LAVANDAIA: I panni li lavo alla vasca, adesso. Il fosso lascia tutto nero, anche le mani.
 - MATTINO: LAVANDAIA: L'acqua è limpida e ho tre giorni di panni arretrati. Questa è la mia battaglia.
@@ -138,6 +156,8 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Venditore delle Logge dei Tiratori**. Se F5 prevede un negozio, è qui; altrimenti diventa un dono una tantum.
 
+- FESTA: VENDITORE: Ho rifatto le scorte da un carro di Nocera. Contratto con la stretta di mano, come una volta.
+- FAME: VENDITORE: Da mangiare ho poco, monsignore, e quel poco lo tengo per chi sta sulle mura.
 - ASSEDIO: VENDITORE: Vendo al prezzo di prima. Se lo alzo adesso, finito l'assedio chi mi saluta più?
 - MATTINO: VENDITORE: Il digiuno è finito e il banco è aperto. Crescia e biscotti, finché ce n'è.
 - NOTTE: VENDITORE: Col digiuno non dovrei vendere. Ma chi combatte può mangiare, l'ha detto il vescovo.
@@ -147,6 +167,8 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Fra' Matteo il Pescatore**. Nota: la battuta del DIGIUNO imposta `DONO_MATTEO`. La prima volta parla la variante «se non `DONO_MATTEO`», dopo la riga senza condizione. Il dono del Baccalà alla Ceraiola non è nel gioco, quindi le battute non lo promettono più (21 dicembre 2026).
 
+- FESTA: FRA' MATTEO: Oggi non si pesca. Oggi i pesci fanno festa anche loro.
+- FAME: FRA' MATTEO: Due trote le ho portate all'ospizio di Valenza. La terza l'ho rimessa in acqua: era giovane.
 - ASSEDIO (se VALERIO_SCONFITTO): FRA' MATTEO: Ho visto una trota, piccola. L'ho salutata e l'ho lasciata dov'era.
 - ASSEDIO: FRA' MATTEO: I pesci del fosso sono spariti. Spero che abbiano trovato un'acqua migliore.
 - MATTINO: FRA' MATTEO: L'acqua è chiara e i pesci sono tornati. Adesso devo solo convincerli a salire.
@@ -159,6 +181,8 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Lucia la Tessitrice**. Nel GDD cuce i Fazzoletti Ceraioli, che sono della festa di oggi: qui cuce bende e stendardi.
 
+- FESTA: LUCIA: Il drappo è arrivato fino a terra. I bambini ci passano sotto, e nessuno si arrabbia.
+- FAME: LUCIA: Cucio un drappo grande, col monte bianco. Se lo tiriamo giù dal palazzo, voglio che arrivi in fondo.
 - ASSEDIO: LUCIA: Cucio fazzoletti da bagnare nell'aceto e tenere sulla bocca. Ne ho già finiti quaranta.
 - MATTINO: LUCIA: Avete visto il drappo sul palazzo, stamattina? L'ultimo orlo l'ho cucito io.
 - NOTTE: LUCIA: Ho cucito bende tutta la notte. Domani ne serviranno tante.
@@ -171,6 +195,8 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Vecchio sulla scalinata**
 
+- FESTA: VECCHIO: Un pranzo intero! La cintura me la rimetto. Era ora: mi cadevano le brache.
+- FAME: VECCHIO: La cintura l'ho messa a bollire, monsignore. Solo per l'odore. Mi ricorda la gioventù.
 - ASSEDIO: VECCHIO: Da giovane, in un assedio, ho mangiato una cintura. Questa me la tengo stretta.
 - MATTINO: VECCHIO: Il Campanone mi ha svegliato, Ubaldo. Stavolta il calcio l'hai dato tu a me.
 - NOTTE: VECCHIO: Ho sentito l'acqua tornare nelle fontane. Alla mia età il sonno è leggero, si sente tutto.
@@ -185,6 +211,8 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Frate agostiniano**
 
+- FESTA: FRATE: Nel libro ho scritto una riga corta: oggi si sono aperte le porte. Il resto lo racconterà chi c'era.
+- FAME: FRATE: Stanotte ho aperto la porta della chiesa e non l'ho più chiusa. Entra freddo. Entra anche gente.
 - ASSEDIO (se SEGRETO_ANTONIO): FRATE: Ho scritto nel libro: sette case, e tutti vivi. Ci ho messo vent'anni, a scriverlo.
 - ASSEDIO: FRATE: Suoniamo le ore anche di notte. Così chi sta sulle mura sa che siamo svegli.
 - MATTINO: FRATE: Stanotte abbiamo pregato, stamattina abbiamo cantato. Adesso, se permettete, si dorme.
@@ -200,6 +228,8 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Sentinella di Porta Romana**
 
+- FESTA: SENTINELLA: Oggi faccio la guardia a una porta aperta. È più difficile: bisogna salutare tutti.
+- FAME: SENTINELLA: Li ho visti accendere meno fuochi. O hanno finito la legna, o hanno finito la voglia.
 - ASSEDIO: SENTINELLA: Adesso sono così vicini che la sera li sento parlare. Hanno fame anche loro.
 - MATTINO: SENTINELLA: L'araldo è tornato al campo senza le chiavi. Da qui si vedeva che aveva fretta.
 - NOTTE: SENTINELLA: I fuochi dei perugini sono fermi. Anche loro aspettano l'alba, come noi.
@@ -213,6 +243,8 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 
 **Canonico** (sul varco del monte). La battuta di trama è in A1-06.
 
+- FESTA: ILARIO: Rinaldo è entrato in Duomo col cappuccio in testa. Gliel'ho tolto io, come quando eravamo bambini.
+- FAME: ILARIO: Spazzo, monsignore. La polvere torna ogni giorno. Comincio a trovarla una buona compagnia.
 - ASSEDIO (se ILARIO_AL_VESCOVO): ILARIO: Stamattina i nomi erano duecentododici. Li ho detti tutti. Anche quelli che non mi salutano.
 - ASSEDIO (se ILARIO_SCOPERTO): ILARIO: Verrò nella Sala dei Consoli, monsignore. Non c'è bisogno che mi mandiate a prendere.
 - ASSEDIO (se non RINALDO_INCONTRATO): CANONICO: Il capitolo divide il pane come tutti. Qualcuno di noi prega più a lungo del solito.
@@ -235,6 +267,9 @@ Con «Non ancora»:
 
 **Don Ubertino**, il canonico più vecchio, solo nell'Atto II. In A2-07 è uno dei tre a cui si chiede.
 
+- FESTA: DON UBERTINO: A ottant'anni ho ballato in piazza, monsignore. Con la schiena di oggi lo rifarei.
+- FAME (se PROCESSIONE): DON UBERTINO: Le candele le abbiamo portate fuori tutte. In chiesa è buio, e non importa a nessuno.
+- FAME: DON UBERTINO: La mezza fetta di don Marino gliela mangio io, per finta. Lui poi trova l'altra mezza sotto il breviario.
 - ASSEDIO (se ILARIO_SCOPERTO): DON UBERTINO: Due nomi raschiati, e io ho risposto solo del mio. Dovevo dirvi anche dell'altro.
 - ASSEDIO (se non RINALDO_INCONTRATO): DON UBERTINO: A ottant'anni una fetta è anche troppa. Mezza la do a don Marino, che cresce ancora.
 - ASSEDIO: DON UBERTINO: Il nome l'ho cambiato, sì. Mio padre prestava a usura: non volevo firmare come lui.
@@ -253,6 +288,8 @@ Con «Non ancora»:
 
 **Don Marino**, il canonico più giovane, solo nell'Atto II. In A2-07 è uno dei tre a cui si chiede.
 
+- FESTA: DON MARINO: Oggi ho suonato mezzogiorno due volte. La prima per l'ora, la seconda perché mi andava.
+- FAME: DON MARINO: Il mezzogiorno lo suono ancora. Qualcuno mi ha chiesto di suonarlo più tardi, per sperarci un po'.
 - ASSEDIO (se ILARIO_SCOPERTO): DON MARINO: Gli portavo le candele, ogni sera. Non mi ha mai lasciato salire con lui. Ora so perché.
 - ASSEDIO (se non RINALDO_INCONTRATO): DON MARINO: Suono io il mezzogiorno. Mangiare si mangia poco, ma almeno si sa a che ora.
 - ASSEDIO: DON MARINO: L'argilla? Sì, è della gola. Prima di giorno ci raccolgo le erbe per monna Agnese.
@@ -274,6 +311,8 @@ Con «Non ancora»:
 
 **Vecchio eremita** (accanto al fuoco, solo nell'Atto II: ci si arriva da A2-04). La prima volta dà tre Biscotti all'anice (`DONO_EREMITA`).
 
+- FESTA: EREMITA: Una casa col camino, ha detto. A lui! Verrò a vedere se si pulisce i piedi.
+- FAME: EREMITA: Da quassù la città sembra una candela sola. Dite ad Antonio che la sua legna è ancora qui, asciutta.
 - ASSEDIO (se VALERIO_SCONFITTO): EREMITA: L'aria è tornata buona. Lo dico io, che di aria cattiva me ne intendo.
 - ASSEDIO: EREMITA: Antonio brontolava anche vent'anni fa. Però la legna la portava sempre lui.
 

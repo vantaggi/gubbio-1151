@@ -53,11 +53,26 @@ enum class Bandiera : uint8_t
     LETTERA_SVELATA,
     LETTERA_TACIUTA,
     ATTO_II_COMPLETATO,
+    ATTO_III_INIZIATO,
+    TORRE_BRUCIATA,
+    GEMELLI_VINTI,
+    PEDAGGIO_DIVISO,
+    GRANO_PROMESSO,
+    PORTA_TENUTA,
+    PROCESSIONE,
+    FUOCHI_ACCESI,
+    CAMPO_ENTRATI,
+    MONALDO_VINTO,
+    PORTE_APERTE,
+    GIUDIZIO_PROMESSO,
+    GUBBIO_SALVA,
+    CRONACA_FINITA,
     CONTEGGIO,
 };
 
-inline constexpr int SCENE = 37;
+inline constexpr int SCENE = 53;
 inline constexpr int SCENE_ATTO_I = 20;      // fino a E-02, compresa
+inline constexpr int SCENE_ATTO_II = 37;     // fino a A2-13, compresa
 inline constexpr int NESSUNA_AREA = -1;
 
 enum class TipoBattuta : uint8_t
@@ -133,7 +148,7 @@ struct Scena
     uint16_t battute;
 };
 
-inline constexpr int BATTUTE = 556;
+inline constexpr int BATTUTE = 837;
 inline constexpr Battuta BATTUTA[BATTUTE] = {
     { testi::TestoId::C_P_01_00, testi::TestoId::C_P_01_00, TipoBattuta::NARRATORE, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::C_P_01_01, testi::TestoId::C_P_01_01, TipoBattuta::NARRATORE, Espressione::CALMO, 0, { 255, 255 }, -1 },
@@ -691,6 +706,287 @@ inline constexpr Battuta BATTUTA[BATTUTE] = {
     { testi::TestoId::C_A2_13_00, testi::TestoId::C_A2_13_00, TipoBattuta::NARRATORE, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::C_A2_13_01, testi::TestoId::C_A2_13_01, TipoBattuta::NARRATORE, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::C_A2_13_02, testi::TestoId::C_A2_13_02, TipoBattuta::NARRATORE, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_00, testi::TestoId::C_A3_01_00, TipoBattuta::AREA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_01, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_02, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_03, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 17, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_04, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 18, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_05, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_06, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_07, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_08, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_09, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_10, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_11, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 26, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_12, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 26, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_13, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 26, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_14, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 29, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_15, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 29, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_16, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_17, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_18, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_19, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_20, testi::TestoId::C_A3_01_20, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01_21, testi::TestoId::C_A3_01_21, TipoBattuta::OBIETTIVO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01B_00, testi::TestoId::PARLANTE_LEONORA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01B_01, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01B_02, testi::TestoId::PARLANTE_LEONORA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01B_03, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01B_04, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01B_05, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_01B_06, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_00, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_01, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_02, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_03, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_04, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_05, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_06, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_07, testi::TestoId::PARLANTE_NELLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 9, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_08, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 10, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_09, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_10, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_11, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_12, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_13, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_14, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_15, testi::TestoId::C_A3_02_15, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_16, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_17, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_18, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_02_19, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_00, testi::TestoId::PARLANTE_BERARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_01, testi::TestoId::PARLANTE_BERARDINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_02, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_03, testi::TestoId::PARLANTE_BERARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_04, testi::TestoId::PARLANTE_BERARDINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_05, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_06, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_07, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_08, testi::TestoId::PARLANTE_BERARDINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_09, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_10, testi::TestoId::C_A3_04_10, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_11, testi::TestoId::PARLANTE_BERARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_12, testi::TestoId::PARLANTE_BERARDINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_13, testi::TestoId::PARLANTE_BERARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_14, testi::TestoId::PARLANTE_BERARDINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_15, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_16, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_17, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_18, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_19, testi::TestoId::PARLANTE_NELLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_20, testi::TestoId::PARLANTE_CARRETTIERE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_04_21, testi::TestoId::C_A3_04_21, TipoBattuta::OBIETTIVO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_00, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_01, testi::TestoId::PARLANTE_AMBASCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_02, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_03, testi::TestoId::PARLANTE_AMBASCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_04, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_05, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_06, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_07, testi::TestoId::PARLANTE_AMBASCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_08, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_09, testi::TestoId::PARLANTE_AMBASCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_10, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_11, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_12, testi::TestoId::PARLANTE_AMBASCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_13, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_14, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_15, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_16, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_17, testi::TestoId::PARLANTE_AMBASCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_18, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_19, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_20, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_21_A, testi::TestoId::C_A3_06_21_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 44, 45 }, -1 },
+    { testi::TestoId::C_A3_06_22, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_23, testi::TestoId::PARLANTE_AMBASCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_24, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_25, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 2, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_26, testi::TestoId::PARLANTE_AMBASCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_27, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_28, testi::TestoId::PARLANTE_AMBASCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_29, testi::TestoId::PARLANTE_CARRETTIERE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_30, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_31, testi::TestoId::PARLANTE_NELLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_06_32, testi::TestoId::C_A3_06_32, TipoBattuta::OBIETTIVO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_00, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 31, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_01, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 31, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_02, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 31, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_03, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 31, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_04, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 31, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_05, testi::TestoId::PARLANTE_NELLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 32, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_06, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 32, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_07, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 32, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_08, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 32, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_09, testi::TestoId::PARLANTE_NELLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 33, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_10, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 33, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_11, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 33, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_12, testi::TestoId::PARLANTE_NELLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 34, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_13, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 34, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_14, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 34, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_15, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 34, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_16, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 34, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_17, testi::TestoId::PARLANTE_NELLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 9, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_18, testi::TestoId::PARLANTE_NELLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 10, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_19, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_20, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_21, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_22, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_23, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_24, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_25, testi::TestoId::C_A3_05_25, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_05_26, testi::TestoId::C_A3_05_26, TipoBattuta::OBIETTIVO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_00, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 27, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_01, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 27, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_02, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 27, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_03, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 27, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_04, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 27, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_05, testi::TestoId::PARLANTE_MERCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 26, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_06, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 26, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_07, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_08, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_09, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_10, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_11, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_12, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_13, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_14, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_15, testi::TestoId::C_A3_07_15, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07_16, testi::TestoId::C_A3_07_16, TipoBattuta::OBIETTIVO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_00, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_01, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 24, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_02, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 24, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_03, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 24, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_04, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 35, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_05, testi::TestoId::PARLANTE_ILARIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 36, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_06, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_07, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_08, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_09, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_10, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_11, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_12, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_13, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_14, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_15, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_07B_16, testi::TestoId::C_A3_07B_16, TipoBattuta::OBIETTIVO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_00, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_01, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_02, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_03, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_04, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_05, testi::TestoId::PARLANTE_MICHELINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_06, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_07, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_08, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_09, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_10, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_11, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_12, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_13, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_14, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_15, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_16, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_17, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_18, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_19, testi::TestoId::C_A3_08_19, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08_20, testi::TestoId::C_A3_08_20, TipoBattuta::OBIETTIVO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08B_00, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08B_01, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08B_02, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08B_03, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08B_04, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_08B_05, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_00, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_01, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_02, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_03, testi::TestoId::PARLANTE_CARRETTIERE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 38, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_04, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 39, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_05, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_06, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_07, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_08, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_09, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_10, testi::TestoId::C_A3_09_10, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_09_11, testi::TestoId::C_A3_09_11, TipoBattuta::OBIETTIVO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_00, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_01, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_02, testi::TestoId::PARLANTE_MONALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_03, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_04, testi::TestoId::PARLANTE_MONALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_05, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_06, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_07, testi::TestoId::C_A3_10_07, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_08, testi::TestoId::PARLANTE_MONALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_09_A, testi::TestoId::C_A3_10_09_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_10, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_11, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_12, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_13, testi::TestoId::PARLANTE_MONALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_14, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_15, testi::TestoId::PARLANTE_MONALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_10_16, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_00, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_01, testi::TestoId::PARLANTE_MONALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_02, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_03, testi::TestoId::PARLANTE_MONALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_04, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_05, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_06, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_07, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_08, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_09, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_10, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_11, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_12_A, testi::TestoId::C_A3_11_12_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 51, 52 }, -1 },
+    { testi::TestoId::C_A3_11_13, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_14, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_15, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_16, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 2, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_17, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_18, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_19, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_11_20, testi::TestoId::C_A3_11_20, TipoBattuta::OBIETTIVO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_00, testi::TestoId::PARLANTE_NELLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_01, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 40, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_02, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 40, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_03, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 40, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_04, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 41, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_05, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 41, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_06, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 41, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_07, testi::TestoId::PARLANTE_MEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 8, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_08, testi::TestoId::PARLANTE_MEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 21, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_09, testi::TestoId::PARLANTE_ILARIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 36, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_10, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 36, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_11, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_12, testi::TestoId::PARLANTE_RINALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_13, testi::TestoId::PARLANTE_ILARIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_14, testi::TestoId::PARLANTE_CORRADO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_15, testi::TestoId::PARLANTE_CORRADO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_16, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12_17, testi::TestoId::C_A3_12_17, TipoBattuta::OBIETTIVO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_00, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 39, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_01, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 38, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_02, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_03, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 24, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_04, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 26, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_05, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 27, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_06, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_07, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_08, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_09, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_10, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_11, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_12, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_13, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_14, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_A3_12B_15, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_E_03_00, testi::TestoId::C_E_03_00, TipoBattuta::NARRATORE, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_E_03_01, testi::TestoId::C_E_03_01, TipoBattuta::NARRATORE, Espressione::CALMO, 40, { 255, 255 }, -1 },
+    { testi::TestoId::C_E_03_02, testi::TestoId::C_E_03_02, TipoBattuta::NARRATORE, Espressione::CALMO, 41, { 255, 255 }, -1 },
+    { testi::TestoId::C_E_03_03, testi::TestoId::C_E_03_03, TipoBattuta::NARRATORE, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::C_E_03_04, testi::TestoId::C_E_03_04, TipoBattuta::NARRATORE, Espressione::CALMO, 0, { 255, 255 }, -1 },
 };
 
 inline constexpr Scena SCENA[SCENE] = {
@@ -731,6 +1027,22 @@ inline constexpr Scena SCENA[SCENE] = {
     { "A2-11", testi::TestoId::SCENA_A2_11, false, -1, int8_t(mondo::AreaId::SALA_CONSOLI), 0x0u, 0x0u, 0x0u, 33, -1, 515, 22 },
     { "A2-12", testi::TestoId::SCENA_A2_12, false, -1, int8_t(mondo::AreaId::PIAZZA_GRANDE), 0x0u, 0x0u, 0x0u, 34, -1, 537, 16 },
     { "A2-13", testi::TestoId::SCENA_A2_13, true, 18, NESSUNA_AREA, 0x0u, 0x0u, 0x10000000000u, 35, -1, 553, 3 },
+    { "A3-01", testi::TestoId::SCENA_A3_01, false, -1, int8_t(mondo::AreaId::PIAZZA_GRANDE), 0x10000000000u, 0x0u, 0x20000000000u, -1, -1, 556, 22 },
+    { "A3-01b", testi::TestoId::SCENA_A3_01B, false, -1, int8_t(mondo::AreaId::SANT_ANDREA), 0x0u, 0x0u, 0x0u, 37, -1, 578, 7 },
+    { "A3-02", testi::TestoId::SCENA_A3_02, false, -1, int8_t(mondo::AreaId::MURA_ROMANA), 0x0u, 0x0u, 0x40000000000u, 38, 11, 585, 20 },
+    { "A3-04", testi::TestoId::SCENA_A3_04, false, -1, int8_t(mondo::AreaId::MURA_ROMANA), 0x40000000000u, 0x0u, 0x80000000000u, -1, 13, 605, 22 },
+    { "A3-06", testi::TestoId::SCENA_A3_06, false, -1, int8_t(mondo::AreaId::TEATRO_ROMANO), 0x80000000000u, 0x0u, 0x0u, -1, -1, 627, 33 },
+    { "A3-05", testi::TestoId::SCENA_A3_05, false, -1, int8_t(mondo::AreaId::SAN_MARTINO), 0x0u, 0x0u, 0x400000000000u, 41, 14, 660, 27 },
+    { "A3-07", testi::TestoId::SCENA_A3_07, false, -1, int8_t(mondo::AreaId::PIAZZA_GRANDE), 0x400000000000u, 0x0u, 0x800000000000u, -1, -1, 687, 17 },
+    { "A3-07b", testi::TestoId::SCENA_A3_07B, false, -1, int8_t(mondo::AreaId::DUOMO_DUCALE), 0x800000000000u, 0x0u, 0x0u, -1, -1, 704, 17 },
+    { "A3-08", testi::TestoId::SCENA_A3_08, false, -1, int8_t(mondo::AreaId::MONTE_INGINO), 0x0u, 0x0u, 0x1000000000000u, 44, -1, 721, 21 },
+    { "A3-08b", testi::TestoId::SCENA_A3_08B, false, -1, int8_t(mondo::AreaId::TEATRO_ROMANO), 0x1000000000000u, 0x0u, 0x0u, -1, -1, 742, 6 },
+    { "A3-09", testi::TestoId::SCENA_A3_09, false, -1, int8_t(mondo::AreaId::CAMPO_NEBBIA), 0x0u, 0x0u, 0x2000000000000u, 46, -1, 748, 12 },
+    { "A3-10", testi::TestoId::SCENA_A3_10, false, -1, int8_t(mondo::AreaId::CAMPO_GRIFO), 0x2000000000000u, 0x0u, 0x4000000000000u, -1, 18, 760, 17 },
+    { "A3-11", testi::TestoId::SCENA_A3_11, false, -1, int8_t(mondo::AreaId::CAMPO_GRIFO), 0x4000000000000u, 0x0u, 0x0u, -1, -1, 777, 21 },
+    { "A3-12", testi::TestoId::SCENA_A3_12, false, -1, int8_t(mondo::AreaId::SAN_MARTINO), 0x0u, 0x0u, 0x0u, 49, -1, 798, 18 },
+    { "A3-12b", testi::TestoId::SCENA_A3_12B, false, -1, int8_t(mondo::AreaId::PIAZZA_GRANDE), 0x0u, 0x0u, 0x20000000000000u, 50, -1, 816, 16 },
+    { "E-03", testi::TestoId::SCENA_E_03, true, 23, NESSUNA_AREA, 0x20000000000000u, 0x0u, 0x40000000000000u, -1, -1, 832, 5 },
 };
 
 // Le cutscene dentro le scene: prima della battuta (indice in BATTUTA), la cutscene; le battute del
@@ -742,7 +1054,7 @@ struct Inserto
     uint8_t copre;
 };
 
-inline constexpr int INSERTI = 14;
+inline constexpr int INSERTI = 17;
 inline constexpr Inserto INSERTO[INSERTI > 0 ? INSERTI : 1] = {
     { 11, 7, 0 },  // A1-01 prima della battuta 1: C3U
     { 12, 6, 0 },  // A1-01 prima della battuta 2: C3G
@@ -758,6 +1070,9 @@ inline constexpr Inserto INSERTO[INSERTI > 0 ? INSERTI : 1] = {
     { 350, 14, 0 },  // A2-05 prima della battuta 0: C3V
     { 377, 16, 0 },  // A2-06 prima della battuta 4: C3R
     { 537, 17, 0 },  // A2-12 prima della battuta 0: C11
+    { 605, 20, 0 },  // A3-04 prima della battuta 0: C3B
+    { 733, 21, 0 },  // A3-08 prima della battuta 12: C13
+    { 760, 22, 0 },  // A3-10 prima della battuta 0: C14
 };
 
 // Le cartoline dei luoghi che partono entrando nell'area della scena (indice in SCENA) quando la scena e'
@@ -782,7 +1097,7 @@ struct BattagliaAMeta
     uint8_t vinta;
 };
 
-inline constexpr int BATTAGLIE_A_META = 7;
+inline constexpr int BATTAGLIE_A_META = 11;
 inline constexpr BattagliaAMeta BATTAGLIA_A_META[BATTAGLIE_A_META > 0 ? BATTAGLIE_A_META : 1] = {
     { 6, 57, NESSUNA_BANDIERA },  // A1-04 prima della battuta 7
     { 10, 107, NESSUNA_BANDIERA },  // A1-07 prima della battuta 6
@@ -791,6 +1106,10 @@ inline constexpr BattagliaAMeta BATTAGLIA_A_META[BATTAGLIE_A_META > 0 ? BATTAGLI
     { 16, 188, NESSUNA_BANDIERA },  // B-04 prima della battuta 7
     { 26, 358, NESSUNA_BANDIERA },  // A2-05 prima della battuta 8
     { 32, 491, NESSUNA_BANDIERA },  // A2-10 prima della battuta 10
+    { 39, 601, NESSUNA_BANDIERA },  // A3-02 prima della battuta 16
+    { 40, 616, NESSUNA_BANDIERA },  // A3-04 prima della battuta 11
+    { 42, 677, NESSUNA_BANDIERA },  // A3-05 prima della battuta 17
+    { 48, 768, NESSUNA_BANDIERA },  // A3-10 prima della battuta 8
 };
 
 // Le righe OBIETTIVO del copione (MOB, menu/PROPOSTA.md sez. 5): il testo, l'area meta (mondo::AreaId: il
@@ -804,7 +1123,7 @@ struct Obiettivo
     int8_t scena;
 };
 
-inline constexpr int OBIETTIVI = 29;
+inline constexpr int OBIETTIVI = 39;
 inline constexpr Obiettivo OBIETTIVO[OBIETTIVI > 0 ? OBIETTIVI : 1] = {
     { testi::TestoId::C_A1_01_29, int8_t(mondo::AreaId::SAN_MARTINO), -1, 3 },  // Esci dalle mura da San Martino e trova Antonio al Teatro Rom
     { testi::TestoId::C_A1_03_07, int8_t(mondo::AreaId::TEATRO_ROMANO), -1, 5 },  // Esci dalla postierla e trova Antonio al Teatro Romano.
@@ -832,6 +1151,16 @@ inline constexpr Obiettivo OBIETTIVO[OBIETTIVI > 0 ? OBIETTIVI : 1] = {
     { testi::TestoId::C_A2_10_19, int8_t(mondo::AreaId::SAN_MARTINO), -1, 32 },  // Rientra da Porta Metauro, a San Martino.
     { testi::TestoId::C_A2_10B_13, int8_t(mondo::AreaId::SALA_CONSOLI), -1, 33 },  // Vai nella Sala dei Consoli: Guido deve parlarti.
     { testi::TestoId::C_A2_11_21, int8_t(mondo::AreaId::PIAZZA_GRANDE), -1, 34 },  // Esci in Piazza Grande e guarda che cosa è successo.
+    { testi::TestoId::C_A3_01_21, int8_t(mondo::AreaId::SANT_ANDREA), -1, 37 },  // Raggiungi Porta Romana, in fondo a Sant'Andrea.
+    { testi::TestoId::C_A3_04_21, int8_t(mondo::AreaId::TEATRO_ROMANO), -1, 40 },  // Raggiungi il Teatro Romano: Nocera vuole parlare.
+    { testi::TestoId::C_A3_06_32, int8_t(mondo::AreaId::SAN_MARTINO), -1, 41 },  // Corri a San Martino: succede qualcosa a Porta Metauro.
+    { testi::TestoId::C_A3_05_26, int8_t(mondo::AreaId::PIAZZA_GRANDE), -1, 42 },  // Quando sei pronto, raggiungi Guido in Piazza Grande.
+    { testi::TestoId::C_A3_07_16, int8_t(mondo::AreaId::DUOMO_DUCALE), -1, 43 },  // Sali scalzo al Duomo, insieme alla città.
+    { testi::TestoId::C_A3_07B_16, int8_t(mondo::AreaId::MONTE_INGINO), -1, 44 },  // Sali sul Monte Ingino con le candele.
+    { testi::TestoId::C_A3_08_20, int8_t(mondo::AreaId::TEATRO_ROMANO), -1, 45 },  // Prima dell'alba, scendi al Teatro Romano: il campo comincia 
+    { testi::TestoId::C_A3_09_11, int8_t(mondo::AreaId::CAMPO_GRIFO), -1, 47 },  // Attraversa il campo nella nebbia, fino al fuoco rosso.
+    { testi::TestoId::C_A3_11_20, int8_t(mondo::AreaId::SAN_MARTINO), -1, 49 },  // Torna a casa, da Porta Metauro.
+    { testi::TestoId::C_A3_12_17, int8_t(mondo::AreaId::PIAZZA_GRANDE), -1, 50 },  // Sali in Piazza Grande: vi aspettano tutti.
     { testi::TestoId::QST_SM01_05, int8_t(mondo::AreaId::TEATRO_ROMANO), 0, -1 },  // Recupera 3 blocchi di ferro alle fornaci del Teatro Romano.
     { testi::TestoId::QST_SA01_07, int8_t(mondo::AreaId::BOTTACCIONE), 1, -1 },  // Raccogli 4 radici di elleboro nel Bottaccione.
     { testi::TestoId::QST_SP01_05, int8_t(mondo::AreaId::SAN_PIETRO), 2, -1 },  // Trova chi ha rubato la Rosa d'Argento. Chiedi in giro.
@@ -844,9 +1173,11 @@ enum class Fase : uint8_t
     NOTTE,
     MATTINO,
     ASSEDIO,
+    FAME,
+    FESTA,
 };
 
-inline constexpr int FASI = 5;      // al massimo 8: Npc::imposta_fasi e folla::Corrente::fasi sono maschere
+inline constexpr int FASI = 7;      // al massimo 8: Npc::imposta_fasi e folla::Corrente::fasi sono maschere
 static_assert(FASI <= 8);
 
 struct Npc
@@ -864,408 +1195,549 @@ struct Npc
     bool del_borgo;
 };
 
-inline constexpr int FRASI_NPC = 405;
+inline constexpr int FRASI_NPC = 546;
 inline constexpr Battuta FRASE_NPC[FRASI_NPC] = {
+    { testi::TestoId::NPC_00_12, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_00_07, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_00_08, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 17, { 255, 255 }, -1 },
     { testi::TestoId::NPC_00_09, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_00_04, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_00_05, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 17, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_00_10_A, testi::TestoId::NPC_00_10_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 27, 255 }, -1 },
+    { testi::TestoId::NPC_00_11, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 1, { 255, 255 }, -1 },
     { testi::TestoId::NPC_00_06, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_00_07_A, testi::TestoId::NPC_00_07_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 27, 255 }, -1 },
-    { testi::TestoId::NPC_00_08, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 1, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_00_03, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_00_00, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 29, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_00_01, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_00_03, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 42, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_00_04, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_00_05, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_00_01, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 44, { 255, 255 }, -1 },
     { testi::TestoId::NPC_00_02, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_00_00, testi::TestoId::PARLANTE_GUIDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_01_09, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_01_06, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_01_03, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_01_04, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_01_07, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_01_08, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_01_05, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_01_04, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_01_03, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_01_01, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 44, { 255, 255 }, -1 },
     { testi::TestoId::NPC_01_02, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_01_01, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_01_00, testi::TestoId::PARLANTE_BERTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_02_11, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_02_05, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 31, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_02_06, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_02_07_A, testi::TestoId::NPC_02_07_B, TipoBattuta::SCELTA, Espressione::CALMO, 32, { 69, 255 }, 0 },
-    { testi::TestoId::NPC_02_08, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_02_09, testi::TestoId::NPC_02_09, TipoBattuta::SISTEMA, Espressione::CALMO, 1, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_02_10, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_02_03, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 31, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_14, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_08, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 45, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_09, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_10_A, testi::TestoId::NPC_02_10_B, TipoBattuta::SCELTA, Espressione::CALMO, 46, { 69, 255 }, 0 },
+    { testi::TestoId::NPC_02_11, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_12, testi::TestoId::NPC_02_12, TipoBattuta::SISTEMA, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_13, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_06, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 45, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_07, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_05, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_03, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 45, { 255, 255 }, -1 },
     { testi::TestoId::NPC_02_04, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_01, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 44, { 255, 255 }, -1 },
     { testi::TestoId::NPC_02_02, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_02_00, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 31, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_02_01, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_02_00, testi::TestoId::PARLANTE_POPOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_03_05, testi::TestoId::PARLANTE_MERCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_03_04, testi::TestoId::PARLANTE_MERCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_03_03, testi::TestoId::PARLANTE_MERCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_03_01, testi::TestoId::PARLANTE_MERCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 44, { 255, 255 }, -1 },
     { testi::TestoId::NPC_03_02, testi::TestoId::PARLANTE_MERCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_03_01, testi::TestoId::PARLANTE_MERCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_03_00, testi::TestoId::PARLANTE_MERCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_04_06, testi::TestoId::PARLANTE_TANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_04_05, testi::TestoId::PARLANTE_TANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_04_04, testi::TestoId::PARLANTE_TANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_04_03, testi::TestoId::PARLANTE_TANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_04_02, testi::TestoId::PARLANTE_TANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_04_01, testi::TestoId::PARLANTE_TANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_04_00, testi::TestoId::PARLANTE_TANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_05_06, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 33, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_05_08, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 47, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_05_09, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_05_06, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 48, { 255, 255 }, -1 },
     { testi::TestoId::NPC_05_07, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_05_04, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 34, { 255, 255 }, -1 },
     { testi::TestoId::NPC_05_05, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_05_03, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_05_00, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 29, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_05_01, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_05_02, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_05_02, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 42, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_05_03, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_05_04, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_05_01, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_05_00, testi::TestoId::PARLANTE_CECCO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_06_07, testi::TestoId::PARLANTE_LAVANDAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_06_06, testi::TestoId::PARLANTE_LAVANDAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_06_05, testi::TestoId::PARLANTE_LAVANDAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_06_04, testi::TestoId::PARLANTE_LAVANDAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_06_02, testi::TestoId::PARLANTE_LAVANDAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
     { testi::TestoId::NPC_06_03, testi::TestoId::PARLANTE_LAVANDAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_06_02, testi::TestoId::PARLANTE_LAVANDAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_06_00, testi::TestoId::PARLANTE_LAVANDAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
     { testi::TestoId::NPC_06_01, testi::TestoId::PARLANTE_LAVANDAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_07_05, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_07_03, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 35, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_06_00, testi::TestoId::PARLANTE_LAVANDAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_07_07, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_07_05, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 49, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_07_06, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_07_04, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_07_03, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_07_02, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_07_01, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_07_00, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_08_03, testi::TestoId::PARLANTE_FRA__MATTEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 36, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_08_05, testi::TestoId::PARLANTE_FRA__MATTEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 50, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_08_06, testi::TestoId::PARLANTE_FRA__MATTEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_08_04, testi::TestoId::PARLANTE_FRA__MATTEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_08_02, testi::TestoId::PARLANTE_FRA__MATTEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_08_00, testi::TestoId::PARLANTE_FRA__MATTEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_08_02, testi::TestoId::PARLANTE_FRA__MATTEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_08_03, testi::TestoId::PARLANTE_FRA__MATTEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_08_01, testi::TestoId::PARLANTE_FRA__MATTEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_08_00, testi::TestoId::PARLANTE_FRA__MATTEO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_09_06, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_09_05, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_09_04, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_09_03, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_09_02, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_09_01, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_09_00, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_10_07, testi::TestoId::PARLANTE_VECCHIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_10_08, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_10_05, testi::TestoId::PARLANTE_VECCHIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_10_06, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_10_03, testi::TestoId::PARLANTE_VECCHIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_10_06, testi::TestoId::PARLANTE_VECCHIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_10_04, testi::TestoId::PARLANTE_VECCHIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_10_03, testi::TestoId::PARLANTE_VECCHIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_10_02, testi::TestoId::PARLANTE_VECCHIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_10_01, testi::TestoId::PARLANTE_VECCHIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_10_00, testi::TestoId::PARLANTE_VECCHIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_11_09, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_11_07, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_11_05, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_11_08, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_11_05, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 51, { 255, 255 }, -1 },
     { testi::TestoId::NPC_11_06, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_11_03, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
     { testi::TestoId::NPC_11_04, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_11_02, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_11_00, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 38, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_11_02, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 52, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_11_03, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_11_01, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_11_00, testi::TestoId::PARLANTE_FRATE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_12_07, testi::TestoId::PARLANTE_SENTINELLA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_12_05, testi::TestoId::PARLANTE_SENTINELLA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_12_03, testi::TestoId::PARLANTE_SENTINELLA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_12_06, testi::TestoId::PARLANTE_SENTINELLA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_12_04, testi::TestoId::PARLANTE_SENTINELLA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_12_03, testi::TestoId::PARLANTE_SENTINELLA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_12_02, testi::TestoId::PARLANTE_SENTINELLA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_12_01, testi::TestoId::PARLANTE_SENTINELLA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_12_00, testi::TestoId::PARLANTE_SENTINELLA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_13, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_12, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_13_11, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_13_10, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_13_09, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_13_00, testi::TestoId::PARLANTE_ILARIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 39, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_13_01, testi::TestoId::PARLANTE_ILARIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 40, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_13_02, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 41, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_13_03, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_13_04, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_02, testi::TestoId::PARLANTE_ILARIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 53, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_03, testi::TestoId::PARLANTE_ILARIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 54, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_04, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 55, { 255, 255 }, -1 },
     { testi::TestoId::NPC_13_05, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_13_06_A, testi::TestoId::NPC_13_06_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 32, 255 }, -1 },
-    { testi::TestoId::NPC_13_07, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_13_08, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_14_00, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 40, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_14_01, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 41, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_06, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_07, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_08_A, testi::TestoId::NPC_13_08_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 32, 255 }, -1 },
+    { testi::TestoId::NPC_13_09, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_10, testi::TestoId::PARLANTE_CANONICO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_01, testi::TestoId::PARLANTE_ILARIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_13_00, testi::TestoId::PARLANTE_ILARIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_03, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 54, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_04, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 55, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_05, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_06, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_07_A, testi::TestoId::NPC_14_07_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_08, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_09, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_10, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_11, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_01, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 44, { 255, 255 }, -1 },
     { testi::TestoId::NPC_14_02, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_14_03, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_14_04_A, testi::TestoId::NPC_14_04_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_14_05, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_14_06, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_14_07, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_14_08, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_15_00, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 40, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_15_01, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 41, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_15_02, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_15_03, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_15_04_A, testi::TestoId::NPC_15_04_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_15_05, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_15_06, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_15_07, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_16_00, testi::TestoId::PARLANTE_EREMITA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_14_00, testi::TestoId::PARLANTE_DON_UBERTINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_15_02, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 54, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_15_03, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 55, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_15_04, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_15_05, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_15_06_A, testi::TestoId::NPC_15_06_B, TipoBattuta::SCELTA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_15_07, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_15_08, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 1, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_15_09, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 2, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_15_01, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_15_00, testi::TestoId::PARLANTE_DON_MARINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_16_02, testi::TestoId::PARLANTE_EREMITA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_16_03, testi::TestoId::PARLANTE_EREMITA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_16_01, testi::TestoId::PARLANTE_EREMITA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_16_00, testi::TestoId::PARLANTE_EREMITA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_17_08, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_17_07, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_17_06, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_17_04, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 56, { 255, 255 }, -1 },
     { testi::TestoId::NPC_17_05, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_17_04, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_17_02, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 42, { 255, 255 }, -1 },
     { testi::TestoId::NPC_17_03, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_17_00, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 29, { 255, 255 }, -1 },
     { testi::TestoId::NPC_17_01, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_17_00, testi::TestoId::PARLANTE_CIACCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_18_06, testi::TestoId::PARLANTE_GIULIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_18_05, testi::TestoId::PARLANTE_GIULIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_18_04, testi::TestoId::PARLANTE_GIULIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_18_03, testi::TestoId::PARLANTE_GIULIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_18_02, testi::TestoId::PARLANTE_GIULIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_18_01, testi::TestoId::PARLANTE_GIULIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_18_00, testi::TestoId::PARLANTE_GIULIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_19_06, testi::TestoId::PARLANTE_FLAVIANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_19_05, testi::TestoId::PARLANTE_FLAVIANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_19_04, testi::TestoId::PARLANTE_FLAVIANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_19_03, testi::TestoId::PARLANTE_FLAVIANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_19_02, testi::TestoId::PARLANTE_FLAVIANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_19_01, testi::TestoId::PARLANTE_FLAVIANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_19_00, testi::TestoId::PARLANTE_FLAVIANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_20_06, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_20_05, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_20_04, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_20_03, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_20_02, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_20_01, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_20_00, testi::TestoId::PARLANTE_MASIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_21_06, testi::TestoId::PARLANTE_MONTANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_21_05, testi::TestoId::PARLANTE_MONTANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_21_04, testi::TestoId::PARLANTE_MONTANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_21_03, testi::TestoId::PARLANTE_MONTANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_21_02, testi::TestoId::PARLANTE_MONTANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_21_01, testi::TestoId::PARLANTE_MONTANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_21_00, testi::TestoId::PARLANTE_MONTANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_22_06, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_22_05, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_22_04, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_22_03, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_22_02, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_22_01, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_22_00, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_23_07, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_23_06, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_23_05, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_23_04, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_23_02, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 57, { 255, 255 }, -1 },
     { testi::TestoId::NPC_23_03, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_23_02, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_23_00, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
     { testi::TestoId::NPC_23_01, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_23_00, testi::TestoId::PARLANTE_FEBO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_24_08, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_24_07, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_24_06, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_24_05, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_24_02, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 57, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_24_03, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
     { testi::TestoId::NPC_24_04, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_24_03, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_24_00, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_24_01, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_24_02, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_24_01, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_24_00, testi::TestoId::PARLANTE_GIAMBONO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_25_07, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_25_06, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_25_05, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_25_04, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_25_02, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 42, { 255, 255 }, -1 },
     { testi::TestoId::NPC_25_03, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_25_02, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_25_00, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 29, { 255, 255 }, -1 },
     { testi::TestoId::NPC_25_01, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_25_00, testi::TestoId::PARLANTE_RICCIARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_26_06, testi::TestoId::PARLANTE_AURELIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_26_05, testi::TestoId::PARLANTE_AURELIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_26_04, testi::TestoId::PARLANTE_AURELIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_26_03, testi::TestoId::PARLANTE_AURELIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_26_02, testi::TestoId::PARLANTE_AURELIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_26_01, testi::TestoId::PARLANTE_AURELIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_26_00, testi::TestoId::PARLANTE_AURELIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_27_06, testi::TestoId::PARLANTE_LEONORA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_27_05, testi::TestoId::PARLANTE_LEONORA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_27_04, testi::TestoId::PARLANTE_LEONORA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_27_03, testi::TestoId::PARLANTE_LEONORA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_27_02, testi::TestoId::PARLANTE_LEONORA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_27_01, testi::TestoId::PARLANTE_LEONORA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_27_00, testi::TestoId::PARLANTE_LEONORA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_28_07, testi::TestoId::PARLANTE_RENZO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_28_05, testi::TestoId::PARLANTE_RENZO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_28_03, testi::TestoId::PARLANTE_RENZO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_28_06, testi::TestoId::PARLANTE_RENZO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_28_04, testi::TestoId::PARLANTE_RENZO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_28_03, testi::TestoId::PARLANTE_RENZO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_28_02, testi::TestoId::PARLANTE_RENZO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_28_01, testi::TestoId::PARLANTE_RENZO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_28_00, testi::TestoId::PARLANTE_RENZO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_29_08, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_29_07, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_29_06, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_29_05, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_29_02, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 54, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_29_03, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 58, { 255, 255 }, -1 },
     { testi::TestoId::NPC_29_04, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_29_03, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_29_00, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 40, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_29_01, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 44, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_29_02, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_29_01, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_29_00, testi::TestoId::PARLANTE_VALERIANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_30_08, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_30_07, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_30_05, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 51, { 255, 255 }, -1 },
     { testi::TestoId::NPC_30_06, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_30_05, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_30_03, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
     { testi::TestoId::NPC_30_04, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_30_02, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_30_00, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 38, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_30_02, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 52, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_30_03, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_30_01, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_31_06, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_31_05, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_31_03, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 35, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_31_04, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_31_02, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_31_00, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 35, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_30_00, testi::TestoId::PARLANTE_RAGNETTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_31_08, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_31_07, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_31_05, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 49, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_31_06, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 51, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_31_04, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_31_02, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 49, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_31_03, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_31_01, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_31_00, testi::TestoId::PARLANTE_ANDREUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_32_07, testi::TestoId::PARLANTE_MILIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_32_06, testi::TestoId::PARLANTE_MILIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_32_05, testi::TestoId::PARLANTE_MILIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_32_04, testi::TestoId::PARLANTE_MILIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_32_02, testi::TestoId::PARLANTE_MILIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 54, { 255, 255 }, -1 },
     { testi::TestoId::NPC_32_03, testi::TestoId::PARLANTE_MILIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_32_02, testi::TestoId::PARLANTE_MILIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_32_00, testi::TestoId::PARLANTE_MILIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 40, { 255, 255 }, -1 },
     { testi::TestoId::NPC_32_01, testi::TestoId::PARLANTE_MILIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_32_00, testi::TestoId::PARLANTE_MILIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_33_06, testi::TestoId::PARLANTE_MICHELINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_33_05, testi::TestoId::PARLANTE_MICHELINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_33_04, testi::TestoId::PARLANTE_MICHELINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_33_03, testi::TestoId::PARLANTE_MICHELINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_33_02, testi::TestoId::PARLANTE_MICHELINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_33_01, testi::TestoId::PARLANTE_MICHELINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_33_00, testi::TestoId::PARLANTE_MICHELINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_34_08, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_34_04, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 45, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_34_05, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 46, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_34_06, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 47, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_34_07, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_34_10, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_34_06, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 59, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_34_07, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 60, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_34_08, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 61, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_34_09, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_34_05, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_34_04, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_34_02, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
     { testi::TestoId::NPC_34_03, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_34_02, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_34_00, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
     { testi::TestoId::NPC_34_01, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_34_00, testi::TestoId::PARLANTE_PADELLINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_35_09, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_35_08, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_35_07, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_35_06, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_35_02, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 42, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_35_03, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 54, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_35_04, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 58, { 255, 255 }, -1 },
     { testi::TestoId::NPC_35_05, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_35_04, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_35_00, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 29, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_35_01, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 40, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_35_02, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 44, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_35_03, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_35_01, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_35_00, testi::TestoId::PARLANTE_GABRIONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_36_08, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_36_07, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_36_05, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 45, { 255, 255 }, -1 },
     { testi::TestoId::NPC_36_06, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_36_05, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_36_03, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 31, { 255, 255 }, -1 },
     { testi::TestoId::NPC_36_04, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_36_02, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_36_00, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_36_02, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_36_03, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_36_01, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_37_05, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_37_04, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_37_02, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 35, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_37_03, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_36_00, testi::TestoId::PARLANTE_VALENZA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_37_07, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_37_06, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_37_04, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 49, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_37_05, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 51, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_37_03, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_37_02, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_37_01, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_37_00, testi::TestoId::PARLANTE_CIOTTO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_38_07, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_38_06, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_38_04, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 51, { 255, 255 }, -1 },
     { testi::TestoId::NPC_38_05, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_38_04, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_38_02, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
     { testi::TestoId::NPC_38_03, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_38_02, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_38_01, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_38_00, testi::TestoId::PARLANTE_FAZIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_39_08, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_39_05, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 35, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_39_06, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_39_07, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_39_03, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 37, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_39_10, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_39_07, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 49, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_39_08, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 51, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_39_09, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_39_05, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 51, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_39_06, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_39_04, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_39_02, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_39_00, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 35, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_39_02, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 49, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_39_03, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_39_01, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_39_00, testi::TestoId::PARLANTE_LAURETTA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_40_06, testi::TestoId::PARLANTE_NICOLUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_40_05, testi::TestoId::PARLANTE_NICOLUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_40_04, testi::TestoId::PARLANTE_NICOLUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_40_03, testi::TestoId::PARLANTE_NICOLUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_40_02, testi::TestoId::PARLANTE_NICOLUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_40_01, testi::TestoId::PARLANTE_NICOLUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_40_00, testi::TestoId::PARLANTE_NICOLUCCIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_41_08, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_41_07, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_41_06, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_41_05, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_41_02, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 42, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_41_03, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
     { testi::TestoId::NPC_41_04, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_41_03, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_41_00, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 29, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_41_01, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_41_02, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_41_01, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_41_00, testi::TestoId::PARLANTE_RUFINO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_42_06, testi::TestoId::PARLANTE_VANNI, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_42_05, testi::TestoId::PARLANTE_VANNI, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_42_04, testi::TestoId::PARLANTE_VANNI, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_42_03, testi::TestoId::PARLANTE_VANNI, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_42_02, testi::TestoId::PARLANTE_VANNI, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_42_01, testi::TestoId::PARLANTE_VANNI, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_42_00, testi::TestoId::PARLANTE_VANNI, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_43_06, testi::TestoId::PARLANTE_BANDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_43_05, testi::TestoId::PARLANTE_BANDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_43_04, testi::TestoId::PARLANTE_BANDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_43_03, testi::TestoId::PARLANTE_BANDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_43_02, testi::TestoId::PARLANTE_BANDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_43_01, testi::TestoId::PARLANTE_BANDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_43_00, testi::TestoId::PARLANTE_BANDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_44_06, testi::TestoId::PARLANTE_MISURATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_44_05, testi::TestoId::PARLANTE_MISURATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_44_04, testi::TestoId::PARLANTE_MISURATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_44_03, testi::TestoId::PARLANTE_MISURATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_44_02, testi::TestoId::PARLANTE_MISURATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_44_01, testi::TestoId::PARLANTE_MISURATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_44_00, testi::TestoId::PARLANTE_MISURATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_45_06, testi::TestoId::PARLANTE_FABBRO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_45_05, testi::TestoId::PARLANTE_FABBRO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_45_04, testi::TestoId::PARLANTE_FABBRO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_45_03, testi::TestoId::PARLANTE_FABBRO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_45_02, testi::TestoId::PARLANTE_FABBRO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_45_01, testi::TestoId::PARLANTE_FABBRO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_45_00, testi::TestoId::PARLANTE_FABBRO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_46_06, testi::TestoId::PARLANTE_VASAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_46_05, testi::TestoId::PARLANTE_VASAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_46_04, testi::TestoId::PARLANTE_VASAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_46_03, testi::TestoId::PARLANTE_VASAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_46_02, testi::TestoId::PARLANTE_VASAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_46_01, testi::TestoId::PARLANTE_VASAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_46_00, testi::TestoId::PARLANTE_VASAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_47_06, testi::TestoId::PARLANTE_ACQUAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_47_05, testi::TestoId::PARLANTE_ACQUAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_47_04, testi::TestoId::PARLANTE_ACQUAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_47_03, testi::TestoId::PARLANTE_ACQUAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_47_02, testi::TestoId::PARLANTE_ACQUAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_47_01, testi::TestoId::PARLANTE_ACQUAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_47_00, testi::TestoId::PARLANTE_ACQUAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_48_06, testi::TestoId::PARLANTE_FUNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_48_05, testi::TestoId::PARLANTE_FUNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_48_04, testi::TestoId::PARLANTE_FUNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_48_03, testi::TestoId::PARLANTE_FUNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_48_02, testi::TestoId::PARLANTE_FUNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_48_01, testi::TestoId::PARLANTE_FUNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_48_00, testi::TestoId::PARLANTE_FUNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_49_06, testi::TestoId::PARLANTE_TINTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_49_05, testi::TestoId::PARLANTE_TINTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_49_04, testi::TestoId::PARLANTE_TINTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_49_03, testi::TestoId::PARLANTE_TINTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_49_02, testi::TestoId::PARLANTE_TINTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_49_01, testi::TestoId::PARLANTE_TINTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_49_00, testi::TestoId::PARLANTE_TINTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_50_06, testi::TestoId::PARLANTE_CONCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_50_05, testi::TestoId::PARLANTE_CONCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_50_04, testi::TestoId::PARLANTE_CONCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_50_03, testi::TestoId::PARLANTE_CONCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_50_02, testi::TestoId::PARLANTE_CONCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_50_01, testi::TestoId::PARLANTE_CONCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_50_00, testi::TestoId::PARLANTE_CONCIATORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_51_07, testi::TestoId::PARLANTE_MUGNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_51_06, testi::TestoId::PARLANTE_MUGNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_51_05, testi::TestoId::PARLANTE_MUGNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_51_04, testi::TestoId::PARLANTE_MUGNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_51_02, testi::TestoId::PARLANTE_MUGNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 43, { 255, 255 }, -1 },
     { testi::TestoId::NPC_51_03, testi::TestoId::PARLANTE_MUGNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_51_02, testi::TestoId::PARLANTE_MUGNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_51_00, testi::TestoId::PARLANTE_MUGNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 30, { 255, 255 }, -1 },
     { testi::TestoId::NPC_51_01, testi::TestoId::PARLANTE_MUGNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_51_00, testi::TestoId::PARLANTE_MUGNAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_52_06, testi::TestoId::PARLANTE_LANAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_52_05, testi::TestoId::PARLANTE_LANAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_52_04, testi::TestoId::PARLANTE_LANAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_52_03, testi::TestoId::PARLANTE_LANAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_52_02, testi::TestoId::PARLANTE_LANAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_52_01, testi::TestoId::PARLANTE_LANAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_52_00, testi::TestoId::PARLANTE_LANAIOLO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_53_06, testi::TestoId::PARLANTE_PASTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_53_05, testi::TestoId::PARLANTE_PASTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_53_04, testi::TestoId::PARLANTE_PASTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_53_03, testi::TestoId::PARLANTE_PASTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_53_02, testi::TestoId::PARLANTE_PASTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_53_01, testi::TestoId::PARLANTE_PASTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_53_00, testi::TestoId::PARLANTE_PASTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_54_05, testi::TestoId::PARLANTE_MACELLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_54_04, testi::TestoId::PARLANTE_MACELLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_54_03, testi::TestoId::PARLANTE_MACELLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_54_02, testi::TestoId::PARLANTE_MACELLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_54_01, testi::TestoId::PARLANTE_MACELLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_54_00, testi::TestoId::PARLANTE_MACELLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_55_06, testi::TestoId::PARLANTE_FORNAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_55_05, testi::TestoId::PARLANTE_FORNAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_55_04, testi::TestoId::PARLANTE_FORNAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_55_03, testi::TestoId::PARLANTE_FORNAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_55_02, testi::TestoId::PARLANTE_FORNAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_55_01, testi::TestoId::PARLANTE_FORNAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_55_00, testi::TestoId::PARLANTE_FORNAIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_56_07, testi::TestoId::PARLANTE_CALZOLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_56_06, testi::TestoId::PARLANTE_CALZOLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_56_04, testi::TestoId::PARLANTE_CALZOLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 49, { 255, 255 }, -1 },
     { testi::TestoId::NPC_56_05, testi::TestoId::PARLANTE_CALZOLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_56_04, testi::TestoId::PARLANTE_CALZOLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::NPC_56_02, testi::TestoId::PARLANTE_CALZOLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 35, { 255, 255 }, -1 },
     { testi::TestoId::NPC_56_03, testi::TestoId::PARLANTE_CALZOLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_56_02, testi::TestoId::PARLANTE_CALZOLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_56_01, testi::TestoId::PARLANTE_CALZOLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_56_00, testi::TestoId::PARLANTE_CALZOLAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_57_06, testi::TestoId::PARLANTE_ORTOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_57_05, testi::TestoId::PARLANTE_ORTOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_57_04, testi::TestoId::PARLANTE_ORTOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_57_03, testi::TestoId::PARLANTE_ORTOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_57_02, testi::TestoId::PARLANTE_ORTOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_57_01, testi::TestoId::PARLANTE_ORTOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_57_00, testi::TestoId::PARLANTE_ORTOLANA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_58_05, testi::TestoId::PARLANTE_CARBONAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_58_04, testi::TestoId::PARLANTE_CARBONAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_58_03, testi::TestoId::PARLANTE_CARBONAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_58_02, testi::TestoId::PARLANTE_CARBONAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_58_01, testi::TestoId::PARLANTE_CARBONAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_58_00, testi::TestoId::PARLANTE_CARBONAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_59_06, testi::TestoId::PARLANTE_CARPENTIERE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_59_05, testi::TestoId::PARLANTE_CARPENTIERE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_59_04, testi::TestoId::PARLANTE_CARPENTIERE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_59_03, testi::TestoId::PARLANTE_CARPENTIERE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_59_02, testi::TestoId::PARLANTE_CARPENTIERE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_59_01, testi::TestoId::PARLANTE_CARPENTIERE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_59_00, testi::TestoId::PARLANTE_CARPENTIERE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_60_06, testi::TestoId::PARLANTE_FRECCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_60_05, testi::TestoId::PARLANTE_FRECCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_60_04, testi::TestoId::PARLANTE_FRECCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_60_03, testi::TestoId::PARLANTE_FRECCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_60_02, testi::TestoId::PARLANTE_FRECCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_60_01, testi::TestoId::PARLANTE_FRECCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_60_00, testi::TestoId::PARLANTE_FRECCIAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_61_06, testi::TestoId::PARLANTE_CAMPANARO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_61_05, testi::TestoId::PARLANTE_CAMPANARO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_61_04, testi::TestoId::PARLANTE_CAMPANARO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_61_03, testi::TestoId::PARLANTE_CAMPANARO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_61_02, testi::TestoId::PARLANTE_CAMPANARO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_61_01, testi::TestoId::PARLANTE_CAMPANARO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_61_00, testi::TestoId::PARLANTE_CAMPANARO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_62_06, testi::TestoId::PARLANTE_VIANDANTE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_62_05, testi::TestoId::PARLANTE_VIANDANTE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_62_04, testi::TestoId::PARLANTE_VIANDANTE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_62_03, testi::TestoId::PARLANTE_VIANDANTE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_62_02, testi::TestoId::PARLANTE_VIANDANTE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_62_01, testi::TestoId::PARLANTE_VIANDANTE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_62_00, testi::TestoId::PARLANTE_VIANDANTE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_63_06, testi::TestoId::PARLANTE_NOTAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_63_05, testi::TestoId::PARLANTE_NOTAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_63_04, testi::TestoId::PARLANTE_NOTAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_63_03, testi::TestoId::PARLANTE_NOTAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_63_02, testi::TestoId::PARLANTE_NOTAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_63_01, testi::TestoId::PARLANTE_NOTAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_63_00, testi::TestoId::PARLANTE_NOTAIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_64_06, testi::TestoId::PARLANTE_GUARDIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_64_05, testi::TestoId::PARLANTE_GUARDIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_64_04, testi::TestoId::PARLANTE_GUARDIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_64_03, testi::TestoId::PARLANTE_GUARDIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_64_02, testi::TestoId::PARLANTE_GUARDIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_64_01, testi::TestoId::PARLANTE_GUARDIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_64_00, testi::TestoId::PARLANTE_GUARDIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_65_06, testi::TestoId::PARLANTE_AVVENTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_65_05, testi::TestoId::PARLANTE_AVVENTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_65_04, testi::TestoId::PARLANTE_AVVENTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_65_03, testi::TestoId::PARLANTE_AVVENTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_65_02, testi::TestoId::PARLANTE_AVVENTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_65_01, testi::TestoId::PARLANTE_AVVENTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_65_00, testi::TestoId::PARLANTE_AVVENTORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_66_06, testi::TestoId::PARLANTE_RICOVERATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_66_05, testi::TestoId::PARLANTE_RICOVERATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_66_04, testi::TestoId::PARLANTE_RICOVERATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_66_03, testi::TestoId::PARLANTE_RICOVERATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_66_02, testi::TestoId::PARLANTE_RICOVERATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_66_01, testi::TestoId::PARLANTE_RICOVERATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_66_00, testi::TestoId::PARLANTE_RICOVERATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_67_06, testi::TestoId::PARLANTE_GARZONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::NPC_67_05, testi::TestoId::PARLANTE_GARZONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_67_04, testi::TestoId::PARLANTE_GARZONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_67_03, testi::TestoId::PARLANTE_GARZONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::NPC_67_02, testi::TestoId::PARLANTE_GARZONE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
@@ -1275,77 +1747,77 @@ inline constexpr Battuta FRASE_NPC[FRASI_NPC] = {
 
 inline constexpr int NPC = 68;
 inline constexpr Npc NPC_AMBIENTE[NPC] = {
-    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 30, 23, { 0xFFFF, 0, 1, 6, 7 }, { 0, 1, 5, 1, 3 }, 0, 255, 0, 0, 0, false },  // Il console Guido
-    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 33, 23, { 10, 11, 14, 15, 16 }, { 1, 3, 1, 1, 1 }, 1, 255, 0, 0, 0, false },  // Berto il Tagliapietre
-    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 34, 26, { 17, 18, 24, 26, 27 }, { 1, 6, 2, 1, 2 }, 2, 255, 0, 0, 0, false },  // Popolana
-    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 35, 10, { 29, 0xFFFF, 0xFFFF, 30, 31 }, { 1, 0, 0, 1, 1 }, 3, 255, 0, 0, 0, false },  // Merciaio
-    { int8_t(mondo::AreaId::LARGO_BARGELLO), 10, 10, { 32, 33, 34, 35, 36 }, { 1, 1, 1, 1, 1 }, 4, 255, 0, 0, 0, false },  // Mastro Tano
-    { int8_t(mondo::AreaId::SAN_MARTINO), 31, 81, { 0xFFFF, 37, 39, 41, 42 }, { 0, 2, 2, 1, 3 }, 5, 255, 0, 0, 0, false },  // Cecco il Balestriere
-    { int8_t(mondo::AreaId::SAN_MARTINO), 74, 84, { 45, 46, 47, 48, 49 }, { 1, 1, 1, 1, 2 }, 6, 255, 0, 0, 0, false },  // Lavandaia
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 54, 60, { 51, 52, 54, 55, 56 }, { 1, 2, 1, 1, 1 }, 7, 255, 0, 0, 0, false },  // Venditore delle Logge dei Tiratori
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 51, 64, { 0xFFFF, 57, 0xFFFF, 59, 60 }, { 0, 2, 0, 1, 2 }, 8, 70, 2, 0, 0, false },  // Fra' Matteo il Pescatore
-    { int8_t(mondo::AreaId::SAN_PIETRO), 19, 25, { 62, 63, 64, 65, 66 }, { 1, 1, 1, 1, 1 }, 9, 255, 0, 0, 0, false },  // Lucia la Tessitrice
-    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 29, 9, { 67, 69, 71, 72, 73 }, { 2, 2, 1, 1, 1 }, 10, 255, 0, 0, 0, false },  // Vecchio sulla scalinata
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 25, 27, { 74, 75, 77, 79, 80 }, { 1, 2, 2, 1, 2 }, 11, 255, 0, 0, 0, false },  // Frate agostiniano
-    { int8_t(mondo::AreaId::SANT_ANDREA), 29, 18, { 82, 83, 85, 86, 87 }, { 1, 2, 1, 1, 1 }, 12, 255, 0, 0, 0, false },  // Sentinella di Porta Romana
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 29, 36, { 88, 0xFFFF, 89, 90, 91 }, { 1, 0, 1, 1, 9 }, 13, 255, 0, 0, 0, false },  // Canonico
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 35, 36, { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 100 }, { 0, 0, 0, 0, 9 }, 14, 255, 0, 0, 0, false },  // Don Ubertino
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 26, 36, { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 109 }, { 0, 0, 0, 0, 8 }, 15, 255, 0, 0, 0, false },  // Don Marino
-    { int8_t(mondo::AreaId::GROTTE_EREMITI), 12, 12, { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 117 }, { 0, 0, 0, 0, 2 }, 16, 255, 0, 0, 0, false },  // Vecchio eremita
-    { int8_t(mondo::AreaId::SAN_MARTINO), 32, 4, { 119, 120, 121, 122, 124 }, { 1, 1, 1, 2, 2 }, 17, 255, 0, 0, 0, false },  // Ciaccio
-    { int8_t(mondo::AreaId::SAN_MARTINO), 32, 123, { 126, 127, 128, 129, 130 }, { 1, 1, 1, 1, 1 }, 18, 255, 0, 0, 0, false },  // Giuliana
-    { int8_t(mondo::AreaId::SAN_MARTINO), 80, 85, { 131, 132, 133, 134, 135 }, { 1, 1, 1, 1, 1 }, 19, 255, 0, 0, 0, false },  // Flaviano
-    { int8_t(mondo::AreaId::SAN_MARTINO), 61, 21, { 136, 137, 138, 139, 140 }, { 1, 1, 1, 1, 1 }, 20, 255, 0, 0, 0, false },  // Masio il Romano
-    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 50, 10, { 141, 142, 143, 144, 145 }, { 1, 1, 1, 1, 1 }, 21, 255, 0, 0, 0, false },  // Montano
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 79, 48, { 146, 147, 148, 149, 150 }, { 1, 1, 1, 1, 1 }, 22, 65, 2, 0, 0, false },  // Giordano
-    { int8_t(mondo::AreaId::SAN_PIETRO), 22, 23, { 151, 152, 153, 154, 155 }, { 1, 1, 1, 1, 2 }, 23, 255, 0, 0, 0, false },  // Febo
-    { int8_t(mondo::AreaId::SAN_PIETRO), 25, 25, { 157, 158, 159, 160, 161 }, { 1, 1, 1, 1, 3 }, 24, 66, 2, 0, 0, false },  // Giambono
-    { int8_t(mondo::AreaId::SAN_PIETRO), 18, 28, { 164, 165, 166, 167, 168 }, { 1, 1, 1, 1, 2 }, 25, 67, 31, 0, 0, false },  // Ricciardo
-    { int8_t(mondo::AreaId::SAN_PIETRO), 25, 28, { 170, 171, 172, 173, 174 }, { 1, 1, 1, 1, 1 }, 26, 255, 0, 0, 0, false },  // Aurelia
-    { int8_t(mondo::AreaId::SAN_PIETRO), 19, 31, { 175, 176, 177, 178, 179 }, { 1, 1, 1, 1, 1 }, 27, 255, 0, 0, 0, false },  // Leonora
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 48, 32, { 180, 181, 183, 184, 185 }, { 1, 2, 1, 1, 1 }, 28, 64, 2, 25, 57, true },  // Renzo
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 27, 4, { 186, 187, 188, 189, 190 }, { 1, 1, 1, 1, 3 }, 29, 255, 0, 25, 44, true },  // Valeriana
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 23, 19, { 193, 194, 195, 197, 198 }, { 1, 1, 2, 1, 2 }, 30, 255, 0, 25, 41, true },  // Ragnetto
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 15, 20, { 200, 201, 202, 204, 205 }, { 1, 1, 2, 1, 2 }, 31, 255, 0, 0, 0, false },  // Andreuccio
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 38, 36, { 207, 208, 209, 210, 211 }, { 1, 1, 1, 1, 2 }, 32, 255, 0, 0, 0, false },  // Milia
-    { int8_t(mondo::AreaId::SANT_ANDREA), 25, 47, { 213, 214, 215, 216, 217 }, { 1, 1, 1, 1, 1 }, 33, 255, 0, 0, 0, false },  // Michelino
-    { int8_t(mondo::AreaId::TAVERNA_INTERNO), 20, 14, { 218, 219, 223, 224, 225 }, { 1, 4, 1, 1, 2 }, 34, 255, 0, 0, 0, false },  // Padellino
-    { int8_t(mondo::AreaId::SPEZIERIA_INTERNO), 5, 9, { 227, 228, 229, 230, 231 }, { 1, 1, 1, 1, 4 }, 35, 255, 0, 0, 0, false },  // Gabrione
-    { int8_t(mondo::AreaId::SPEZIERIA_INTERNO), 20, 12, { 235, 236, 237, 239, 240 }, { 1, 1, 2, 1, 2 }, 36, 255, 0, 0, 0, false },  // Valenza
-    { int8_t(mondo::AreaId::BOTTEGA_CONTI_INTERNO), 22, 15, { 242, 243, 244, 246, 247 }, { 1, 1, 2, 1, 1 }, 37, 255, 0, 25, 38, true },  // Ciotto
-    { int8_t(mondo::AreaId::BOTTEGA_CONTI_INTERNO), 24, 11, { 248, 249, 250, 252, 253 }, { 1, 1, 2, 1, 1 }, 38, 255, 0, 25, 35, true },  // Fazio
-    { int8_t(mondo::AreaId::BOTTEGA_CONTI_INTERNO), 7, 14, { 254, 255, 258, 260, 261 }, { 1, 3, 2, 1, 2 }, 39, 255, 0, 25, 32, true },  // Lauretta
-    { int8_t(mondo::AreaId::BOTTEGA_CONTI_INTERNO), 10, 13, { 263, 264, 265, 266, 267 }, { 1, 1, 1, 1, 1 }, 40, 255, 0, 25, 29, true },  // Nicoluccio
-    { int8_t(mondo::AreaId::CARRADORE_INTERNO), 19, 13, { 268, 269, 270, 271, 272 }, { 1, 1, 1, 1, 3 }, 41, 68, 2, 0, 0, false },  // Mastro Rufino
-    { int8_t(mondo::AreaId::CASA_MEDICO_INTERNO), 13, 10, { 275, 276, 277, 278, 279 }, { 1, 1, 1, 1, 1 }, 42, 255, 0, 0, 0, false },  // Vanni
-    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 20, 44, { 280, 281, 282, 283, 284 }, { 1, 1, 1, 1, 1 }, 43, 255, 0, 0, 0, false },  // Il Banditore del Comune
-    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 91, 44, { 285, 286, 287, 288, 289 }, { 1, 1, 1, 1, 1 }, 44, 255, 0, 0, 0, false },  // Il Misuratore del grano
-    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 4, 10, { 290, 291, 292, 293, 294 }, { 1, 1, 1, 1, 1 }, 45, 255, 0, 0, 0, false },  // Il Fabbro
-    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 53, 14, { 295, 296, 297, 298, 299 }, { 1, 1, 1, 1, 1 }, 46, 255, 0, 0, 0, false },  // La Vasaia
-    { int8_t(mondo::AreaId::LARGO_BARGELLO), 17, 13, { 300, 301, 302, 303, 304 }, { 1, 1, 1, 1, 1 }, 47, 255, 0, 0, 0, false },  // L'Acquaiolo
-    { int8_t(mondo::AreaId::LARGO_BARGELLO), 8, 13, { 305, 306, 307, 308, 309 }, { 1, 1, 1, 1, 1 }, 48, 255, 0, 0, 0, false },  // Il Funaio
-    { int8_t(mondo::AreaId::SAN_MARTINO), 61, 123, { 310, 311, 312, 313, 314 }, { 1, 1, 1, 1, 1 }, 49, 255, 0, 0, 0, false },  // Il Tintore
-    { int8_t(mondo::AreaId::SAN_MARTINO), 68, 21, { 315, 316, 317, 318, 319 }, { 1, 1, 1, 1, 1 }, 50, 255, 0, 0, 0, false },  // Il Conciatore
-    { int8_t(mondo::AreaId::SAN_MARTINO), 3, 123, { 320, 321, 322, 323, 324 }, { 1, 1, 1, 1, 2 }, 51, 255, 0, 0, 0, false },  // Il Mugnaio
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 76, 48, { 326, 327, 328, 329, 330 }, { 1, 1, 1, 1, 1 }, 52, 255, 0, 0, 0, false },  // Il Lanaiolo
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 87, 85, { 331, 332, 333, 334, 335 }, { 1, 1, 1, 1, 1 }, 53, 255, 0, 0, 0, false },  // Il Pastore
-    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 102, 12, { 336, 337, 0xFFFF, 338, 339 }, { 1, 1, 0, 1, 1 }, 54, 255, 0, 0, 0, false },  // Il Macellaio
-    { int8_t(mondo::AreaId::SAN_PIETRO), 5, 34, { 340, 341, 342, 343, 344 }, { 1, 1, 1, 1, 1 }, 55, 255, 0, 0, 0, false },  // La Fornaia
-    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 4, 13, { 345, 346, 347, 349, 350 }, { 1, 1, 2, 1, 1 }, 56, 255, 0, 0, 0, false },  // Il Calzolaio
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 45, 32, { 351, 352, 353, 354, 355 }, { 1, 1, 1, 1, 1 }, 57, 255, 0, 0, 0, false },  // L'Ortolana
-    { int8_t(mondo::AreaId::SANT_AGOSTINO), 20, 19, { 356, 357, 0xFFFF, 358, 359 }, { 1, 1, 0, 1, 1 }, 58, 255, 0, 0, 0, false },  // Il Carbonaio
-    { int8_t(mondo::AreaId::SANT_ANDREA), 12, 4, { 360, 361, 362, 363, 364 }, { 1, 1, 1, 1, 1 }, 59, 255, 0, 0, 0, false },  // Il Carpentiere
-    { int8_t(mondo::AreaId::SANT_ANDREA), 25, 50, { 365, 366, 367, 368, 369 }, { 1, 1, 1, 1, 1 }, 60, 255, 0, 0, 0, false },  // Il Frecciaio
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 59, 30, { 370, 371, 372, 373, 374 }, { 1, 1, 1, 1, 1 }, 61, 255, 0, 0, 0, false },  // Il Campanaro
-    { int8_t(mondo::AreaId::DUOMO_DUCALE), 4, 36, { 375, 376, 377, 378, 379 }, { 1, 1, 1, 1, 1 }, 62, 255, 0, 0, 0, false },  // Il Viandante
-    { int8_t(mondo::AreaId::SALA_CONSOLI), 12, 14, { 380, 381, 382, 383, 384 }, { 1, 1, 1, 1, 1 }, 63, 255, 0, 0, 0, false },  // Il Notaio del Comune
-    { int8_t(mondo::AreaId::SALA_CONSOLI), 28, 8, { 385, 386, 387, 388, 389 }, { 1, 1, 1, 1, 1 }, 64, 255, 0, 0, 0, false },  // La Guardia della sala
-    { int8_t(mondo::AreaId::TAVERNA_INTERNO), 8, 8, { 390, 391, 392, 393, 394 }, { 1, 1, 1, 1, 1 }, 65, 255, 0, 0, 0, false },  // L'Avventore
-    { int8_t(mondo::AreaId::SPEZIERIA_INTERNO), 21, 15, { 395, 396, 397, 398, 399 }, { 1, 1, 1, 1, 1 }, 66, 255, 0, 0, 0, false },  // Il Ricoverato dell'ospizio
-    { int8_t(mondo::AreaId::CARRADORE_INTERNO), 10, 16, { 400, 401, 402, 403, 404 }, { 1, 1, 1, 1, 1 }, 67, 255, 0, 0, 0, false },  // Il Garzone del carradore
+    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 30, 23, { 0xFFFF, 0, 1, 6, 7, 10, 12 }, { 0, 1, 5, 1, 3, 2, 1 }, 0, 255, 0, 0, 0, false },  // Il console Guido
+    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 33, 23, { 13, 14, 17, 18, 19, 20, 22 }, { 1, 3, 1, 1, 1, 2, 1 }, 1, 255, 0, 0, 0, false },  // Berto il Tagliapietre
+    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 34, 26, { 23, 24, 30, 32, 33, 35, 37 }, { 1, 6, 2, 1, 2, 2, 1 }, 2, 255, 0, 0, 0, false },  // Popolana
+    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 35, 10, { 38, 0xFFFF, 0xFFFF, 39, 40, 41, 43 }, { 1, 0, 0, 1, 1, 2, 1 }, 3, 255, 0, 0, 0, false },  // Merciaio
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 10, 10, { 44, 45, 46, 47, 48, 49, 50 }, { 1, 1, 1, 1, 1, 1, 1 }, 4, 255, 0, 0, 0, false },  // Mastro Tano
+    { int8_t(mondo::AreaId::SAN_MARTINO), 31, 81, { 0xFFFF, 51, 53, 55, 56, 59, 60 }, { 0, 2, 2, 1, 3, 1, 1 }, 5, 255, 0, 0, 0, false },  // Cecco il Balestriere
+    { int8_t(mondo::AreaId::SAN_MARTINO), 74, 84, { 61, 62, 63, 64, 65, 67, 68 }, { 1, 1, 1, 1, 2, 1, 1 }, 6, 255, 0, 0, 0, false },  // Lavandaia
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 54, 60, { 69, 70, 72, 73, 74, 75, 76 }, { 1, 2, 1, 1, 1, 1, 1 }, 7, 255, 0, 0, 0, false },  // Venditore delle Logge dei Tiratori
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 51, 64, { 0xFFFF, 77, 0xFFFF, 79, 80, 82, 83 }, { 0, 2, 0, 1, 2, 1, 1 }, 8, 70, 2, 0, 0, false },  // Fra' Matteo il Pescatore
+    { int8_t(mondo::AreaId::SAN_PIETRO), 19, 25, { 84, 85, 86, 87, 88, 89, 90 }, { 1, 1, 1, 1, 1, 1, 1 }, 9, 255, 0, 0, 0, false },  // Lucia la Tessitrice
+    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 29, 9, { 91, 93, 95, 96, 97, 98, 99 }, { 2, 2, 1, 1, 1, 1, 1 }, 10, 255, 0, 0, 0, false },  // Vecchio sulla scalinata
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 25, 27, { 100, 101, 103, 105, 106, 108, 109 }, { 1, 2, 2, 1, 2, 1, 1 }, 11, 255, 0, 0, 0, false },  // Frate agostiniano
+    { int8_t(mondo::AreaId::SANT_ANDREA), 29, 18, { 110, 111, 113, 114, 115, 116, 117 }, { 1, 2, 1, 1, 1, 1, 1 }, 12, 255, 0, 0, 0, false },  // Sentinella di Porta Romana
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 29, 36, { 118, 0xFFFF, 119, 120, 121, 130, 131 }, { 1, 0, 1, 1, 9, 1, 1 }, 13, 255, 0, 0, 0, false },  // Canonico
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 35, 36, { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 132, 141, 143 }, { 0, 0, 0, 0, 9, 2, 1 }, 14, 255, 0, 0, 0, false },  // Don Ubertino
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 26, 36, { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 144, 152, 153 }, { 0, 0, 0, 0, 8, 1, 1 }, 15, 255, 0, 0, 0, false },  // Don Marino
+    { int8_t(mondo::AreaId::GROTTE_EREMITI), 12, 12, { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 154, 156, 157 }, { 0, 0, 0, 0, 2, 1, 1 }, 16, 255, 0, 0, 0, false },  // Vecchio eremita
+    { int8_t(mondo::AreaId::SAN_MARTINO), 32, 4, { 158, 159, 160, 161, 163, 165, 166 }, { 1, 1, 1, 2, 2, 1, 1 }, 17, 255, 0, 0, 0, false },  // Ciaccio
+    { int8_t(mondo::AreaId::SAN_MARTINO), 32, 123, { 167, 168, 169, 170, 171, 172, 173 }, { 1, 1, 1, 1, 1, 1, 1 }, 18, 255, 0, 0, 0, false },  // Giuliana
+    { int8_t(mondo::AreaId::SAN_MARTINO), 80, 85, { 174, 175, 176, 177, 178, 179, 180 }, { 1, 1, 1, 1, 1, 1, 1 }, 19, 255, 0, 0, 0, false },  // Flaviano
+    { int8_t(mondo::AreaId::SAN_MARTINO), 61, 21, { 181, 182, 183, 184, 185, 186, 187 }, { 1, 1, 1, 1, 1, 1, 1 }, 20, 255, 0, 0, 0, false },  // Masio il Romano
+    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 50, 10, { 188, 189, 190, 191, 192, 193, 194 }, { 1, 1, 1, 1, 1, 1, 1 }, 21, 255, 0, 0, 0, false },  // Montano
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 79, 48, { 195, 196, 197, 198, 199, 200, 201 }, { 1, 1, 1, 1, 1, 1, 1 }, 22, 65, 2, 0, 0, false },  // Giordano
+    { int8_t(mondo::AreaId::SAN_PIETRO), 22, 23, { 202, 203, 204, 205, 206, 208, 209 }, { 1, 1, 1, 1, 2, 1, 1 }, 23, 255, 0, 0, 0, false },  // Febo
+    { int8_t(mondo::AreaId::SAN_PIETRO), 25, 25, { 210, 211, 212, 213, 214, 217, 218 }, { 1, 1, 1, 1, 3, 1, 1 }, 24, 66, 2, 0, 0, false },  // Giambono
+    { int8_t(mondo::AreaId::SAN_PIETRO), 18, 28, { 219, 220, 221, 222, 223, 225, 226 }, { 1, 1, 1, 1, 2, 1, 1 }, 25, 67, 127, 0, 0, false },  // Ricciardo
+    { int8_t(mondo::AreaId::SAN_PIETRO), 25, 28, { 227, 228, 229, 230, 231, 232, 233 }, { 1, 1, 1, 1, 1, 1, 1 }, 26, 255, 0, 0, 0, false },  // Aurelia
+    { int8_t(mondo::AreaId::SAN_PIETRO), 19, 31, { 234, 235, 236, 237, 238, 239, 240 }, { 1, 1, 1, 1, 1, 1, 1 }, 27, 255, 0, 0, 0, false },  // Leonora
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 48, 32, { 241, 242, 244, 245, 246, 247, 248 }, { 1, 2, 1, 1, 1, 1, 1 }, 28, 64, 2, 25, 57, true },  // Renzo
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 27, 4, { 249, 250, 251, 252, 253, 256, 257 }, { 1, 1, 1, 1, 3, 1, 1 }, 29, 255, 0, 25, 44, true },  // Valeriana
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 23, 19, { 258, 259, 260, 262, 263, 265, 266 }, { 1, 1, 2, 1, 2, 1, 1 }, 30, 255, 0, 25, 41, true },  // Ragnetto
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 15, 20, { 267, 268, 269, 271, 272, 274, 275 }, { 1, 1, 2, 1, 2, 1, 1 }, 31, 255, 0, 0, 0, false },  // Andreuccio
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 38, 36, { 276, 277, 278, 279, 280, 282, 283 }, { 1, 1, 1, 1, 2, 1, 1 }, 32, 255, 0, 0, 0, false },  // Milia
+    { int8_t(mondo::AreaId::SANT_ANDREA), 25, 47, { 284, 285, 286, 287, 288, 289, 290 }, { 1, 1, 1, 1, 1, 1, 1 }, 33, 255, 0, 0, 0, false },  // Michelino
+    { int8_t(mondo::AreaId::TAVERNA_INTERNO), 20, 14, { 291, 292, 296, 297, 298, 300, 301 }, { 1, 4, 1, 1, 2, 1, 1 }, 34, 255, 0, 0, 0, false },  // Padellino
+    { int8_t(mondo::AreaId::SPEZIERIA_INTERNO), 5, 9, { 302, 303, 304, 305, 306, 310, 311 }, { 1, 1, 1, 1, 4, 1, 1 }, 35, 255, 0, 0, 0, false },  // Gabrione
+    { int8_t(mondo::AreaId::SPEZIERIA_INTERNO), 20, 12, { 312, 313, 314, 316, 317, 319, 320 }, { 1, 1, 2, 1, 2, 1, 1 }, 36, 255, 0, 0, 0, false },  // Valenza
+    { int8_t(mondo::AreaId::BOTTEGA_CONTI_INTERNO), 22, 15, { 321, 322, 323, 325, 326, 327, 328 }, { 1, 1, 2, 1, 1, 1, 1 }, 37, 255, 0, 25, 38, true },  // Ciotto
+    { int8_t(mondo::AreaId::BOTTEGA_CONTI_INTERNO), 24, 11, { 329, 330, 331, 333, 334, 335, 336 }, { 1, 1, 2, 1, 1, 1, 1 }, 38, 255, 0, 25, 35, true },  // Fazio
+    { int8_t(mondo::AreaId::BOTTEGA_CONTI_INTERNO), 7, 14, { 337, 338, 341, 343, 344, 346, 347 }, { 1, 3, 2, 1, 2, 1, 1 }, 39, 255, 0, 25, 32, true },  // Lauretta
+    { int8_t(mondo::AreaId::BOTTEGA_CONTI_INTERNO), 10, 13, { 348, 349, 350, 351, 352, 353, 354 }, { 1, 1, 1, 1, 1, 1, 1 }, 40, 255, 0, 25, 29, true },  // Nicoluccio
+    { int8_t(mondo::AreaId::CARRADORE_INTERNO), 19, 13, { 355, 356, 357, 358, 359, 362, 363 }, { 1, 1, 1, 1, 3, 1, 1 }, 41, 68, 2, 0, 0, false },  // Mastro Rufino
+    { int8_t(mondo::AreaId::CASA_MEDICO_INTERNO), 13, 10, { 364, 365, 366, 367, 368, 369, 370 }, { 1, 1, 1, 1, 1, 1, 1 }, 42, 255, 0, 0, 0, false },  // Vanni
+    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 20, 44, { 371, 372, 373, 374, 375, 376, 377 }, { 1, 1, 1, 1, 1, 1, 1 }, 43, 255, 0, 0, 0, false },  // Il Banditore del Comune
+    { int8_t(mondo::AreaId::PIAZZA_GRANDE), 91, 44, { 378, 379, 380, 381, 382, 383, 384 }, { 1, 1, 1, 1, 1, 1, 1 }, 44, 255, 0, 0, 0, false },  // Il Misuratore del grano
+    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 4, 10, { 385, 386, 387, 388, 389, 390, 391 }, { 1, 1, 1, 1, 1, 1, 1 }, 45, 255, 0, 0, 0, false },  // Il Fabbro
+    { int8_t(mondo::AreaId::VIA_DEI_CONSOLI), 53, 14, { 392, 393, 394, 395, 396, 397, 398 }, { 1, 1, 1, 1, 1, 1, 1 }, 46, 255, 0, 0, 0, false },  // La Vasaia
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 17, 13, { 399, 400, 401, 402, 403, 404, 405 }, { 1, 1, 1, 1, 1, 1, 1 }, 47, 255, 0, 0, 0, false },  // L'Acquaiolo
+    { int8_t(mondo::AreaId::LARGO_BARGELLO), 8, 13, { 406, 407, 408, 409, 410, 411, 412 }, { 1, 1, 1, 1, 1, 1, 1 }, 48, 255, 0, 0, 0, false },  // Il Funaio
+    { int8_t(mondo::AreaId::SAN_MARTINO), 61, 123, { 413, 414, 415, 416, 417, 418, 419 }, { 1, 1, 1, 1, 1, 1, 1 }, 49, 255, 0, 0, 0, false },  // Il Tintore
+    { int8_t(mondo::AreaId::SAN_MARTINO), 68, 21, { 420, 421, 422, 423, 424, 425, 426 }, { 1, 1, 1, 1, 1, 1, 1 }, 50, 255, 0, 0, 0, false },  // Il Conciatore
+    { int8_t(mondo::AreaId::SAN_MARTINO), 3, 123, { 427, 428, 429, 430, 431, 433, 434 }, { 1, 1, 1, 1, 2, 1, 1 }, 51, 255, 0, 0, 0, false },  // Il Mugnaio
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 76, 48, { 435, 436, 437, 438, 439, 440, 441 }, { 1, 1, 1, 1, 1, 1, 1 }, 52, 255, 0, 0, 0, false },  // Il Lanaiolo
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 87, 85, { 442, 443, 444, 445, 446, 447, 448 }, { 1, 1, 1, 1, 1, 1, 1 }, 53, 255, 0, 0, 0, false },  // Il Pastore
+    { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 102, 12, { 449, 450, 0xFFFF, 451, 452, 453, 454 }, { 1, 1, 0, 1, 1, 1, 1 }, 54, 255, 0, 0, 0, false },  // Il Macellaio
+    { int8_t(mondo::AreaId::SAN_PIETRO), 5, 34, { 455, 456, 457, 458, 459, 460, 461 }, { 1, 1, 1, 1, 1, 1, 1 }, 55, 255, 0, 0, 0, false },  // La Fornaia
+    { int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), 4, 13, { 462, 463, 464, 466, 467, 468, 469 }, { 1, 1, 2, 1, 1, 1, 1 }, 56, 255, 0, 0, 0, false },  // Il Calzolaio
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 45, 32, { 470, 471, 472, 473, 474, 475, 476 }, { 1, 1, 1, 1, 1, 1, 1 }, 57, 255, 0, 0, 0, false },  // L'Ortolana
+    { int8_t(mondo::AreaId::SANT_AGOSTINO), 20, 19, { 477, 478, 0xFFFF, 479, 480, 481, 482 }, { 1, 1, 0, 1, 1, 1, 1 }, 58, 255, 0, 0, 0, false },  // Il Carbonaio
+    { int8_t(mondo::AreaId::SANT_ANDREA), 12, 4, { 483, 484, 485, 486, 487, 488, 489 }, { 1, 1, 1, 1, 1, 1, 1 }, 59, 255, 0, 0, 0, false },  // Il Carpentiere
+    { int8_t(mondo::AreaId::SANT_ANDREA), 25, 50, { 490, 491, 492, 493, 494, 495, 496 }, { 1, 1, 1, 1, 1, 1, 1 }, 60, 255, 0, 0, 0, false },  // Il Frecciaio
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 59, 30, { 497, 498, 499, 500, 501, 502, 503 }, { 1, 1, 1, 1, 1, 1, 1 }, 61, 255, 0, 0, 0, false },  // Il Campanaro
+    { int8_t(mondo::AreaId::DUOMO_DUCALE), 4, 36, { 504, 505, 506, 507, 508, 509, 510 }, { 1, 1, 1, 1, 1, 1, 1 }, 62, 255, 0, 0, 0, false },  // Il Viandante
+    { int8_t(mondo::AreaId::SALA_CONSOLI), 12, 14, { 511, 512, 513, 514, 515, 516, 517 }, { 1, 1, 1, 1, 1, 1, 1 }, 63, 255, 0, 0, 0, false },  // Il Notaio del Comune
+    { int8_t(mondo::AreaId::SALA_CONSOLI), 28, 8, { 518, 519, 520, 521, 522, 523, 524 }, { 1, 1, 1, 1, 1, 1, 1 }, 64, 255, 0, 0, 0, false },  // La Guardia della sala
+    { int8_t(mondo::AreaId::TAVERNA_INTERNO), 8, 8, { 525, 526, 527, 528, 529, 530, 531 }, { 1, 1, 1, 1, 1, 1, 1 }, 65, 255, 0, 0, 0, false },  // L'Avventore
+    { int8_t(mondo::AreaId::SPEZIERIA_INTERNO), 21, 15, { 532, 533, 534, 535, 536, 537, 538 }, { 1, 1, 1, 1, 1, 1, 1 }, 66, 255, 0, 0, 0, false },  // Il Ricoverato dell'ospizio
+    { int8_t(mondo::AreaId::CARRADORE_INTERNO), 10, 16, { 539, 540, 541, 542, 543, 544, 545 }, { 1, 1, 1, 1, 1, 1, 1 }, 67, 255, 0, 0, 0, false },  // Il Garzone del carradore
 };
 
-inline constexpr int GUARDIE = 55;
+inline constexpr int GUARDIE = 69;
 inline constexpr Guardia GUARDIA[GUARDIE] = {
     { TipoGuardia::SEMPRE, 0, 0, 0 },
     { TipoGuardia::SCELTA, 0, 0, 0 },
@@ -1376,8 +1848,22 @@ inline constexpr Guardia GUARDIA[GUARDIE] = {
     { TipoGuardia::BANDIERA, 38, 0, 0 },
     { TipoGuardia::BANDIERA, 39, 0, 0 },
     { TipoGuardia::BANDIERA, 23, 0, 0 },
+    { TipoGuardia::NON_BANDIERA, 38, 0, 0 },
+    { TipoGuardia::BANDIERA, 74, 0, 0 },
+    { TipoGuardia::TUTTE, 26, 36, 255 },
+    { TipoGuardia::TUTTE, 26, 35, 255 },
+    { TipoGuardia::TUTTE, 36, 154, 255 },
+    { TipoGuardia::TUTTE, 35, 154, 255 },
+    { TipoGuardia::NON_BANDIERA, 69, 0, 0 },
+    { TipoGuardia::BANDIERA, 36, 0, 0 },
+    { TipoGuardia::BANDIERA, 35, 0, 0 },
+    { TipoGuardia::BANDIERA, 44, 0, 0 },
+    { TipoGuardia::BANDIERA, 45, 0, 0 },
+    { TipoGuardia::BANDIERA, 51, 0, 0 },
+    { TipoGuardia::BANDIERA, 52, 0, 0 },
     { TipoGuardia::VARIANTE_BANDIERA, 37, 0, 0 },
     { TipoGuardia::VARIANTE_BANDIERA, 30, 0, 0 },
+    { TipoGuardia::VARIANTE_BANDIERA, 47, 0, 0 },
     { TipoGuardia::VARIANTE_BANDIERA, 69, 0, 0 },
     { TipoGuardia::OGGETTO_E_NON_BANDIERA, 0, 69, 0 },
     { TipoGuardia::VARIANTE_BANDIERA, 66, 0, 0 },
@@ -1440,6 +1926,9 @@ inline constexpr uint8_t DONO_VALENZA = 95;
 inline constexpr uint8_t GUARDIA_CAGLI_1 = 96;
 inline constexpr uint8_t GUARDIA_CAGLI_2 = 97;
 inline constexpr uint8_t DONO_EREMITA = 98;
+inline constexpr uint8_t GUARDIA_CAMPO_1 = 99;
+inline constexpr uint8_t GUARDIA_CAMPO_2 = 100;
+inline constexpr uint8_t GUARDIA_CARRI = 101;
 
 // Le tre quest della v1 (copione/04_quest.md): dove si consegnano, da quale bandiera si prendono, entro
 // quale si consegnano, la bandiera della consegna e il premio (indice di GameState::oggetti, come
@@ -1470,7 +1959,7 @@ struct Righe
     uint8_t quante;
 };
 
-inline constexpr int FRASI_QUEST = 80;
+inline constexpr int FRASI_QUEST = 86;
 inline constexpr Battuta FRASE_QUEST[FRASI_QUEST] = {
     { testi::TestoId::QST_SM01_00, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_01, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
@@ -1487,15 +1976,17 @@ inline constexpr Battuta FRASE_QUEST[FRASI_QUEST] = {
     { testi::TestoId::QST_SM01_12, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_13, testi::TestoId::QST_SM01_13, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_14, testi::TestoId::QST_SM01_14, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SM01_15, testi::TestoId::QST_SM01_15, TipoBattuta::SISTEMA, Espressione::CALMO, 48, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SM01_16, testi::TestoId::QST_SM01_16, TipoBattuta::SISTEMA, Espressione::CALMO, 49, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SM01_17, testi::TestoId::QST_SM01_17, TipoBattuta::SISTEMA, Espressione::CALMO, 50, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SM01_18, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 51, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_15, testi::TestoId::QST_SM01_15, TipoBattuta::SISTEMA, Espressione::CALMO, 62, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_16, testi::TestoId::QST_SM01_16, TipoBattuta::SISTEMA, Espressione::CALMO, 63, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_17, testi::TestoId::QST_SM01_17, TipoBattuta::SISTEMA, Espressione::CALMO, 64, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_18, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 65, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_19, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_20, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_21, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_22, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SM01_23, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_24, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SM01_25, testi::TestoId::PARLANTE_RANIERO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_00, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_01, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_02, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
@@ -1510,16 +2001,18 @@ inline constexpr Battuta FRASE_QUEST[FRASI_QUEST] = {
     { testi::TestoId::QST_SA01_11, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_12, testi::TestoId::QST_SA01_12, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_13, testi::TestoId::QST_SA01_13, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA01_14, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 52, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA01_14, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 66, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_15, testi::TestoId::QST_SA01_15, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA01_16, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 53, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SA01_17, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 54, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA01_16, testi::TestoId::PARLANTE_ANTONIO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 67, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA01_17, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 68, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_18, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_19, testi::TestoId::PARLANTE_FERITO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_20, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_21, testi::TestoId::PARLANTE_FERITO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_22, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SA01_23, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA01_24, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SA01_25, testi::TestoId::PARLANTE_AGNESE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SP01_00, testi::TestoId::PARLANTE_FRA__BERNARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SP01_01, testi::TestoId::PARLANTE_FRA__BERNARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SP01_02, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
@@ -1537,21 +2030,23 @@ inline constexpr Battuta FRASE_QUEST[FRASI_QUEST] = {
     { testi::TestoId::QST_SP01_14, testi::TestoId::PARLANTE_FRA__BERNARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SP01_15, testi::TestoId::PARLANTE_FRA__BERNARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SP01_16, testi::TestoId::PARLANTE_FRA__BERNARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_17, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_18, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_19, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_20, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_21, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_22, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_23, testi::TestoId::QST_SP01_23, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_24, testi::TestoId::PARLANTE_INFILTRATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_25, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_17, testi::TestoId::PARLANTE_FRA__BERNARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_18, testi::TestoId::PARLANTE_FRA__BERNARDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_19, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_20, testi::TestoId::PARLANTE_LUCIA, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_21, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_22, testi::TestoId::PARLANTE_VENDITORE, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_23, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_24, testi::TestoId::PARLANTE_GIORDANO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_25, testi::TestoId::QST_SP01_25, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
     { testi::TestoId::QST_SP01_26, testi::TestoId::PARLANTE_INFILTRATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_27, testi::TestoId::PARLANTE_INFILTRATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_28, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_29, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_30, testi::TestoId::PARLANTE_INFILTRATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
-    { testi::TestoId::QST_SP01_31, testi::TestoId::QST_SP01_31, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_27, testi::TestoId::PARLANTE_GIORGIO, TipoBattuta::PERSONAGGIO, Espressione::DECISO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_28, testi::TestoId::PARLANTE_INFILTRATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_29, testi::TestoId::PARLANTE_INFILTRATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_30, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_31, testi::TestoId::PARLANTE_UBALDO, TipoBattuta::PERSONAGGIO, Espressione::PREOCCUPATO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_32, testi::TestoId::PARLANTE_INFILTRATO, TipoBattuta::PERSONAGGIO, Espressione::CALMO, 0, { 255, 255 }, -1 },
+    { testi::TestoId::QST_SP01_33, testi::TestoId::QST_SP01_33, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { 255, 255 }, -1 },
 };
 
 // Il datore di ogni quest (nell'ordine di QUEST_V1) e i pezzi dell'obiettivo: bandiere consecutive da
@@ -1573,9 +2068,9 @@ struct QuestGioco
 };
 
 inline constexpr QuestGioco QUEST_GIOCO[QUEST] = {
-    { Q_SM01_PRESA, 80, 3, int8_t(mondo::AreaId::SAN_MARTINO), 34, 81, 68, { 0, 6 }, { 6, 1 }, { 7, 8 }, { 15, 4 }, { { 19, 1 }, { 20, 1 }, { 21, 1 }, { 22, 1 }, { 23, 1 } } },  // Q-SM01, Mastro Raniero
-    { Q_SA01_PRESA, 83, 4, int8_t(mondo::AreaId::SANT_ANDREA), 25, 21, 69, { 24, 8 }, { 32, 1 }, { 33, 6 }, { 39, 3 }, { { 42, 0 }, { 42, 1 }, { 43, 2 }, { 45, 2 }, { 47, 1 } } },  // Q-SA01, Monna Agnese
-    { Q_SP01_PRESA, 87, 1, int8_t(mondo::AreaId::SAN_PIETRO), 16, 23, 70, { 48, 6 }, { 54, 1 }, { 55, 6 }, { 61, 0 }, { { 61, 0 }, { 61, 1 }, { 62, 1 }, { 63, 1 }, { 64, 1 } } },  // Q-SP01, Fra' Bernardo
+    { Q_SM01_PRESA, 80, 3, int8_t(mondo::AreaId::SAN_MARTINO), 34, 81, 68, { 0, 6 }, { 6, 1 }, { 7, 8 }, { 15, 4 }, { { 19, 1 }, { 20, 1 }, { 21, 1 }, { 22, 1 }, { 23, 1 }, { 24, 1 }, { 25, 1 } } },  // Q-SM01, Mastro Raniero
+    { Q_SA01_PRESA, 83, 4, int8_t(mondo::AreaId::SANT_ANDREA), 25, 21, 69, { 26, 8 }, { 34, 1 }, { 35, 6 }, { 41, 3 }, { { 44, 0 }, { 44, 1 }, { 45, 2 }, { 47, 2 }, { 49, 1 }, { 50, 1 }, { 51, 1 } } },  // Q-SA01, Monna Agnese
+    { Q_SP01_PRESA, 87, 1, int8_t(mondo::AreaId::SAN_PIETRO), 16, 23, 70, { 52, 6 }, { 58, 1 }, { 59, 6 }, { 65, 0 }, { { 65, 0 }, { 65, 1 }, { 66, 1 }, { 67, 1 }, { 68, 1 }, { 69, 1 }, { 70, 1 } } },  // Q-SP01, Fra' Bernardo
 };
 
 // Gli oggetti da raccogliere sulla mappa: ci sono finche' la loro bandiera e' spenta (anche se la quest non
@@ -1648,12 +2143,12 @@ struct Indizio
 inline constexpr int QUEST_DEGLI_INDIZI = 2;
 inline constexpr int INDIZI = 3;
 inline constexpr Indizio INDIZIO[INDIZI] = {
-    { 9, INDIZIO_LUCIA, { 65, 2 } },  // Lucia la Tessitrice
-    { 7, INDIZIO_VENDITORE, { 67, 2 } },  // Venditore delle Logge
-    { 22, INDIZIO_FONTANIERE, { 69, 2 } },  // Giordano il fontaniere
+    { 9, INDIZIO_LUCIA, { 71, 2 } },  // Lucia la Tessitrice
+    { 7, INDIZIO_VENDITORE, { 73, 2 } },  // Venditore delle Logge
+    { 22, INDIZIO_FONTANIERE, { 75, 2 } },  // Giordano il fontaniere
 };
 
-inline constexpr Righe INDIZI_COMPLETI = { 71, 1 };
+inline constexpr Righe INDIZI_COMPLETI = { 77, 1 };
 
 // L'infiltrato sotto le Logge: compare con i tre indizi; parlargli fa dire le righe di prima, la battaglia,
 // e se si vince quelle di dopo e ROSA_RIPRESA.
@@ -1668,7 +2163,7 @@ struct Infiltrato
     Righe dopo;
 };
 
-inline constexpr Infiltrato INFILTRATO = { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 82, 48, 71, 6, { 72, 3 }, { 75, 5 } };
+inline constexpr Infiltrato INFILTRATO = { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), 82, 48, 71, 6, { 78, 3 }, { 81, 5 } };
 
 // --- La gola del Bottaccione (T2) ----------------------------------------------------------------
 // Le scene che partono su una cella dell'area (non entrando): B-02 sulla prima nebbia, B-03 sotto l'arco.
@@ -1756,12 +2251,16 @@ struct Vedetta
     uint8_t incontro;             // battaglia::INCONTRO
     uint8_t da;                   // indice in SCENA
     uint8_t fino;                 // Bandiera
+    uint8_t solo;                 // Bandiera che ci vuole, NESSUNA_BANDIERA se basta il resto
 };
 
-inline constexpr int VEDETTE = 2;
+inline constexpr int VEDETTE = 5;
 inline constexpr Vedetta VEDETTA[VEDETTE] = {
-    { int8_t(mondo::AreaId::GOLA_ARCO), 47, 18, GUARDIA_CAGLI_1, 7, 24, uint8_t(Bandiera::VALERIO_SCONFITTO) },  // dopo A2-04
-    { int8_t(mondo::AreaId::CONDOTTO), 45, 15, GUARDIA_CAGLI_2, 7, 24, uint8_t(Bandiera::VALERIO_SCONFITTO) },  // dopo A2-04
+    { int8_t(mondo::AreaId::GOLA_ARCO), 47, 18, GUARDIA_CAGLI_1, 7, 24, uint8_t(Bandiera::VALERIO_SCONFITTO), NESSUNA_BANDIERA },  // dopo A2-04
+    { int8_t(mondo::AreaId::CONDOTTO), 45, 15, GUARDIA_CAGLI_2, 7, 24, uint8_t(Bandiera::VALERIO_SCONFITTO), NESSUNA_BANDIERA },  // dopo A2-04
+    { int8_t(mondo::AreaId::CAMPO_NEBBIA), 12, 22, GUARDIA_CAMPO_1, 16, 47, uint8_t(Bandiera::MONALDO_VINTO), NESSUNA_BANDIERA },  // dopo A3-09
+    { int8_t(mondo::AreaId::CAMPO_NEBBIA), 24, 22, GUARDIA_CAMPO_2, 16, 47, uint8_t(Bandiera::MONALDO_VINTO), NESSUNA_BANDIERA },  // dopo A3-09
+    { int8_t(mondo::AreaId::CAMPO_NEBBIA), 18, 16, GUARDIA_CARRI, 17, 47, uint8_t(Bandiera::MONALDO_VINTO), uint8_t(Bandiera::GRANO_PROMESSO) },  // dopo A3-09
 };
 
 // I trasporti: finita la scena, se la bandiera e' accesa, una dissolvenza porta il gruppo nell'area.
@@ -1773,11 +2272,15 @@ struct Trasporto
     uint8_t spawn;
 };
 
-inline constexpr int TRASPORTI = 3;
+inline constexpr int TRASPORTI = 7;
 inline constexpr Trasporto TRASPORTO[TRASPORTI] = {
     { 24, uint8_t(Bandiera::ESULE_PRIGIONIERO), int8_t(mondo::AreaId::CONDOTTO), 0 },  // A2-04
     { 31, uint8_t(Bandiera::SEGRETO_ANTONIO), int8_t(mondo::AreaId::PASSO_SCHEGGIA), 0 },  // A2-09
     { 32, uint8_t(Bandiera::CORRADO_PRESO), int8_t(mondo::AreaId::SAN_MARTINO), 3 },  // A2-10
+    { 38, uint8_t(Bandiera::ATTO_III_INIZIATO), int8_t(mondo::AreaId::MURA_ROMANA), 0 },  // A3-01b
+    { 40, uint8_t(Bandiera::GEMELLI_VINTI), int8_t(mondo::AreaId::SANT_ANDREA), 2 },  // A3-04
+    { 46, uint8_t(Bandiera::FUOCHI_ACCESI), int8_t(mondo::AreaId::CAMPO_NEBBIA), 0 },  // A3-08b
+    { 49, uint8_t(Bandiera::MONALDO_VINTO), int8_t(mondo::AreaId::SAN_MARTINO), 3 },  // A3-11
 };
 
 // --- Gli interni (INTC) ----------------------------------------------------------------------------
@@ -1792,7 +2295,7 @@ struct Cosa
     testi::TestoId testo;
 };
 
-inline constexpr int COSE = 18;
+inline constexpr int COSE = 24;
 inline constexpr Cosa COSA[COSE] = {
     { int8_t(mondo::AreaId::TAVERNA_INTERNO), 18, 10, 144, 48, testi::TestoId::ESAMINA_TAVERNA_CAMINO },  // camino
     { int8_t(mondo::AreaId::TAVERNA_INTERNO), 12, 8, 96, 48, testi::TestoId::ESAMINA_TAVERNA_FIASCHI },  // fiaschi
@@ -1812,6 +2315,12 @@ inline constexpr Cosa COSA[COSE] = {
     { int8_t(mondo::AreaId::GROTTA_PECE), 30, 16, 240, 112, testi::TestoId::ESAMINA_PECE_CONTI },  // conti
     { int8_t(mondo::AreaId::PASSO_SCHEGGIA), 6, 14, 48, 96, testi::TestoId::ESAMINA_PASSO_CARRO },  // carro
     { int8_t(mondo::AreaId::PASSO_SCHEGGIA), 29, 14, 240, 96, testi::TestoId::ESAMINA_PASSO_RUOTA },  // ruota
+    { int8_t(mondo::AreaId::MURA_ROMANA), 6, 13, 32, 88, testi::TestoId::ESAMINA_MURA_ARGANO },  // argano
+    { int8_t(mondo::AreaId::MURA_ROMANA), 24, 11, 192, 72, testi::TestoId::ESAMINA_MURA_PIETRE },  // pietre
+    { int8_t(mondo::AreaId::CAMPO_NEBBIA), 12, 36, 96, 272, testi::TestoId::ESAMINA_CAMPO_TENDA },  // tenda
+    { int8_t(mondo::AreaId::CAMPO_NEBBIA), 14, 20, 112, 144, testi::TestoId::ESAMINA_CAMPO_GRANO },  // grano
+    { int8_t(mondo::AreaId::CAMPO_GRIFO), 18, 14, 144, 96, testi::TestoId::ESAMINA_GRIFO_STENDARDO },  // stendardo
+    { int8_t(mondo::AreaId::CAMPO_GRIFO), 32, 14, 256, 96, testi::TestoId::ESAMINA_GRIFO_TENDA },  // tenda
 };
 
 // I doni: dopo le battute dell'NPC (indice in NPC_AMBIENTE), una volta sola, l'oggetto e il testo.

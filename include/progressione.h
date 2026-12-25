@@ -33,7 +33,8 @@ inline constexpr int CRESCITA_PERCENTO[LIVELLO_MAX] = { 100, 108, 116, 125, 134,
 // portare al 7 (316 + 165 + 40 + 60 + 84 = 665, il 7 e' a 680). Lo provano src/autotest_progressione.cpp
 // e tests/test_bilanciamento.py.
 // Atto II: a Valerio (150) si arriva fra il 6 e l'8, a Corrado al passo (160) fra il 7 e il 9.
-inline constexpr int ESPERIENZA_NEMICO[int(battaglia::NemicoId::CONTEGGIO)] = { 35, 45, 200, 27, 60, 20, 30, 150, 160 };
+// Atto III: ai Gemelli si arriva fra l'8 e il 9, a Monaldo fra il 9 e l'11.
+inline constexpr int ESPERIENZA_NEMICO[int(battaglia::NemicoId::CONTEGGIO)] = { 35, 45, 200, 27, 60, 20, 30, 150, 160, 30, 35, 120, 120, 60, 200 };
 
 [[nodiscard]] constexpr int livello_da_esperienza(int esperienza)
 {

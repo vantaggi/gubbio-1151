@@ -35,9 +35,10 @@ import genera_storia as GS  # noqa: E402
 
 RADICE = GS.RADICE
 ERRORE, AVVISO, NOTA = "ERRORE", "AVVISO", "NOTA"
-FINE = "ATTO_II_COMPLETATO"             # l'ultima scena scritta dell'Atto II; la fine del gioco intero: storia::FINE_DEL_GIOCO
+FINE = "CRONACA_FINITA"                 # la fine del gioco intero: storia::FINE_DEL_GIOCO
 FINE_ATTO_I = "CRONACA_V1_FINITA"       # da qui e' MATTINO in citta'
 INIZIO_ATTO_II = "ATTO_II_INIZIATO"     # da qui e' ASSEDIO (07_atto_II.md)
+INIZIO_ATTO_III = "ATTO_III_INIZIATO"   # da qui e\' FAME, da GUBBIO_SALVA e\' FESTA (08_atto_III.md)
 TUTTE_NOTE = set(GS.BANDIERE) | set(GS.BANDIERE_QUEST)
 FILE_COPIONE = GS.FILE_SCENE + (GS.FILE_NPC, "04_quest.md", GS.FILE_AMICI)
 # Le bandiere che accende il gioco da solo (storia_logica.h, all_ingresso).
@@ -56,6 +57,9 @@ ACCESE_DAL_GIOCO = {"BORGO_FUORI": "storia::all_ingresso(): salire agli Stradoni
                     "ELLEBORO_1": "storia::raccogli(): una radice di elleboro sulla Strada del Bottaccione",
                     "ELLEBORO_2": "storia::raccogli(): una radice di elleboro nella gola",
                     "ELLEBORO_3": "storia::raccogli(): una radice di elleboro nei miasmi",
+                    "GUARDIA_CAMPO_1": "storia::batti_la_vedetta(): una sentinella del campo nella nebbia",
+                    "GUARDIA_CAMPO_2": "storia::batti_la_vedetta(): l'altra sentinella del campo",
+                    "GUARDIA_CARRI": "storia::batti_la_vedetta(): la guardia dei carri del grano",
                     "ELLEBORO_4": "storia::raccogli(): una radice di elleboro sotto gli archi di B-03",
                     "ROSA_RIPRESA": "storia::riprendi_la_rosa(): la battaglia con l'infiltrato vinta",
                     "INDIZIO_LUCIA": "storia::trova_indizio(): Lucia, con Q-SP01 presa",
@@ -126,6 +130,10 @@ def bandiere_della_guardia(g):
 
 
 def fase(accese):
+    if "GUBBIO_SALVA" in accese:
+        return "FESTA"
+    if INIZIO_ATTO_III in accese:
+        return "FAME"
     if INIZIO_ATTO_II in accese:
         return "ASSEDIO"
     if FINE_ATTO_I in accese:
@@ -133,6 +141,12 @@ def fase(accese):
     if "RIENTRO_PORTA_METAURO" in accese:
         return "NOTTE"
     return "DIGIUNO" if "CITTA_IN_DIGIUNO" in accese else "ULTIMATUM"
+
+
+def borgo_dentro(accese):
+    """storia::borgo_dentro(): dal digiuno con BORGO_DENTRO, dal primo sasso (A2-12) comunque, fino alla festa."""
+    return ("GUBBIO_SALVA" not in accese and fase(accese) != "ULTIMATUM"
+            and ("BORGO_DENTRO" in accese or "ATTO_II_COMPLETATO" in accese))
 
 
 def nella_trama(accese):
@@ -144,13 +158,18 @@ def potatura(m):
     """Dall'inizio dell'Atto II le bandiere degli indizi e degli ascolti che nessuna scena e nessuna battuta di quella
     fase legge piu' non distinguono piu' gli stati: si tolgono. Senza, ogni combinazione dell'Atto I si porterebbe
     dietro tutto l'atto dopo (il giro sulla mappa passa da un minuto a piu' di dieci). Le bandiere della storia restano."""
-    lette = {f for s in m["scene"] if s["codice"].startswith("A2-") for b in s["battute"]
-             for f in bandiere_della_guardia(b["guardia"])}
-    lette |= {f for p in m["npc"] for b in p["frasi"] if b["fase"] == "ASSEDIO" for f in bandiere_della_guardia(b["guardia"])}
-    via = frozenset(GS.BANDIERE_QUEST) - lette
+    def da_togliere(scene, fasi):
+        lette = {f for s in m["scene"] if s["codice"].startswith(scene) for b in s["battute"]
+                 for f in bandiere_della_guardia(b["guardia"])}
+        lette |= {f for p in m["npc"] for b in p["frasi"] if b["fase"] in fasi for f in bandiere_della_guardia(b["guardia"])}
+        return frozenset(GS.BANDIERE_QUEST) - lette
+    nel_secondo = da_togliere(("A2-", "A3-", "E-03"), ("ASSEDIO", "FAME", "FESTA"))
+    nel_terzo = da_togliere(("A3-", "E-03"), ("FAME", "FESTA"))
 
     def pota(accese):
-        return frozenset(accese) - via if INIZIO_ATTO_II in accese else frozenset(accese)
+        if INIZIO_ATTO_III in accese:
+            return frozenset(accese) - nel_terzo
+        return frozenset(accese) - nel_secondo if INIZIO_ATTO_II in accese else frozenset(accese)
     return pota
 
 
@@ -242,7 +261,8 @@ def _memo_recita():
     tornano centinaia di migliaia di volte con il resto dello stato diverso, quindi si ricorda l'esito sulle
     sole bandiere lette e lo si rimette sopra le bandiere vere. Una memoria per esplorazione."""
     memo_scene, memo_npc, lette = {}, {}, {}
-    di_fase = frozenset({"RIENTRO_PORTA_METAURO", "CITTA_IN_DIGIUNO", FINE_ATTO_I, INIZIO_ATTO_II})
+    di_fase = frozenset({"RIENTRO_PORTA_METAURO", "CITTA_IN_DIGIUNO", FINE_ATTO_I, INIZIO_ATTO_II, INIZIO_ATTO_III,
+                          "GUBBIO_SALVA"})
 
     def lette_da(battute):
         out = set()
@@ -378,7 +398,7 @@ def vicini():
 
 def area_dell_npc(p, accese):
     """Gli amici del borgo, con il borgo dentro, dal digiuno stanno in Sant'Andrea (Storia::_prepara_npc)."""
-    if p.get("amico") and GS.AMICI[p["amico"]].get("borgo") and "BORGO_DENTRO" in accese and fase(accese) != "ULTIMATUM":
+    if p.get("amico") and GS.AMICI[p["amico"]].get("borgo") and borgo_dentro(accese):
         return "SANT_ANDREA"
     return p["area"]
 
@@ -637,8 +657,8 @@ def controlla_v1(m, e):
             continue
         cosa = f"{b['chi']}{' (' + b['fase'] + ')' if b['fase'] else ''}: «{b['frase'][:70]}»"
         guardia = ", ".join(bandiere_della_guardia(b["guardia"])) or b["guardia"][0]
-        if b["fase"] in ("MATTINO", "ASSEDIO") and b["id"] in e["dette_prima"] | e["dette_dopo"]:
-            continue                    # il dopo-finale dell'Atto I (D138), e l'assedio dopo l'ultima scena scritta
+        if b["fase"] in ("MATTINO", "FESTA") and b["id"] in e["dette_prima"] | e["dette_dopo"]:
+            continue                    # il dopo-finale dell'Atto I (D138), e la festa dopo i titoli
         if b["id"] in e["dette_prima"]:
             pr.append(problema(AVVISO, "BATTUTA_SOLO_NELL_EPILOGO", f"{dove} ({b['dove']})",
                                f"{cosa} si sente solo fra la terza alba e la vetrata, camminando fino a {finale['area']} per "
@@ -1216,7 +1236,7 @@ def main(argv=None):
     errori = [p for p in r["problemi"] if p["gravita"] == ERRORE]
     for p in r["problemi"]:
         if p["gravita"] != NOTA:
-            print(f"[trama] {p['gravita']} {p['atto']} {p['codice']} {p['dove']}: {p['testo']}")
+            print(f"[trama] {p['gravita']} {p.get('atto', '?')} {p['codice']} {p['dove']}: {p['testo']}")
     c = r["conti"]
     print(f"[trama] {c.get('stati')} stati, {c.get('finali')} finali, {len(errori)} errori, "
           f"{sum(p['gravita'] == AVVISO for p in r['problemi'])} avvisi")

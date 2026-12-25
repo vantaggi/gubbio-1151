@@ -18,6 +18,12 @@ ESAMINA_PECE_CALDERONE       | DIALOGO | Pece e zolfo, densi come fango. L'odore
 ESAMINA_PECE_CONTI           | DIALOGO | Un conto scritto fitto: tanta pece, tante botti, tanti giorni di sete.
 ESAMINA_PASSO_CARRO          | DIALOGO | Il braccio del mangano è un tizzone lungo sei passi. Sa ancora di pece.
 ESAMINA_PASSO_RUOTA          | DIALOGO | Una ruota di Nocera, cerchiata bene. Mastro Rufino la vorrebbe intera.
+ESAMINA_MURA_ARGANO          | DIALOGO | L'argano di Fazio. La corda è nuova, il nodo è suo: non lo scioglie nessun altro.
+ESAMINA_MURA_PIETRE          | DIALOGO | Pietre in piramide, portate a mano da tutta la via. Una ha un nome graffiato.
+ESAMINA_CAMPO_TENDA          | DIALOGO | La tenda è vuota. Dentro, un pagliericcio piegato con cura, come chi torna a casa.
+ESAMINA_CAMPO_GRANO          | DIALOGO | Sacchi di grano fino all'orlo. Su uno, col gesso, c'è scritto «Gubbio».
+ESAMINA_GRIFO_STENDARDO      | DIALOGO | Stoffa, legno e una lanterna per occhio. Da vicino si vedono le cuciture.
+ESAMINA_GRIFO_TENDA          | DIALOGO | Un tavolo da campo, undici sedie. Sette hanno la polvere sopra.
 DONO_PADELLINO               | DIALOGO | Padellino: «Questa è per dopo.» Ricevi 1 fetta di Crescia di Pasqua.
 DONO_VALENZA                 | DIALOGO | Valenza: «Per la salita, che sul monte si sviene.» Ricevi 2 Biscotti all'anice.
 DONO_EREMITA                 | DIALOGO | L'eremita: «Anice. Contro il fuoco e contro i pensieri.» Ricevi 3 Biscotti all'anice.

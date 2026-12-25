@@ -1,0 +1,13 @@
+# C15GS L'ultima vetrata (atto III, E-03): il giudizio, il canonico solo. Quale delle quattro si recita lo
+# decide storia::regia_della_scena(). Alla fine i vetri si sciolgono in quelli del prologo, come si vedono oggi.
+cutscene C15GS | L'ultima vetrata
+inquadratura 7 | c15_porta | 0
+narratore R_E_03_00
+inquadratura 8 | vetrata_tutti_solo_carta | 0
+narratore R_E_03_02
+inquadratura 8 | cielo:giorno monte:giorno gubbio:giorno c15_corteo | 16
+narratore R_E_03_03
+inquadratura 3 | vetrata_tutti_solo_carta | 0
+inquadratura 4 | vetrata_storia vetrata_tutti_solo_carta | 0 | dissolvi
+narratore R_E_03_04
+inquadratura 4 | vetrata_storia | 0

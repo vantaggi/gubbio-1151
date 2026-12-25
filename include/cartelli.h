@@ -19,7 +19,7 @@ struct Cartello
     testi::TestoId oltre;
 };
 
-inline constexpr int CARTELLI = 68;
+inline constexpr int CARTELLI = 74;
 inline constexpr Cartello CARTELLO[CARTELLI] = {
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), int8_t(mondo::AreaId::VIA_DEI_CONSOLI), testi::TestoId::CARTELLO_PIAZZA_GRANDE_VIA_DEI_CONSOLI },
     { int8_t(mondo::AreaId::PIAZZA_GRANDE), int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), testi::TestoId::CARTELLO_PIAZZA_GRANDE_VIA_XX_SETTEMBRE },
@@ -37,6 +37,7 @@ inline constexpr Cartello CARTELLO[CARTELLI] = {
     { int8_t(mondo::AreaId::SAN_MARTINO), int8_t(mondo::AreaId::CASA_MEDICO_INTERNO), testi::TestoId::CARTELLO_SAN_MARTINO_CASA_MEDICO_INTERNO },
     { int8_t(mondo::AreaId::TEATRO_ROMANO), int8_t(mondo::AreaId::SAN_MARTINO), testi::TestoId::CARTELLO_TEATRO_ROMANO_SAN_MARTINO },
     { int8_t(mondo::AreaId::TEATRO_ROMANO), int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), testi::TestoId::CARTELLO_TEATRO_ROMANO_PIAZZA_QUARANTA_MARTIRI },
+    { int8_t(mondo::AreaId::TEATRO_ROMANO), int8_t(mondo::AreaId::CAMPO_NEBBIA), testi::TestoId::CARTELLO_TEATRO_ROMANO_CAMPO_NEBBIA },
     { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), int8_t(mondo::AreaId::SAN_MARTINO), testi::TestoId::CARTELLO_PIAZZA_QUARANTA_MARTIRI_SAN_MARTINO },
     { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), int8_t(mondo::AreaId::TEATRO_ROMANO), testi::TestoId::CARTELLO_PIAZZA_QUARANTA_MARTIRI_TEATRO_ROMANO },
     { int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI), int8_t(mondo::AreaId::VIA_DEI_CONSOLI), testi::TestoId::CARTELLO_PIAZZA_QUARANTA_MARTIRI_VIA_DEI_CONSOLI },
@@ -57,6 +58,7 @@ inline constexpr Cartello CARTELLO[CARTELLI] = {
     { int8_t(mondo::AreaId::SANT_ANDREA), int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), testi::TestoId::CARTELLO_SANT_ANDREA_VIA_XX_SETTEMBRE },
     { int8_t(mondo::AreaId::SANT_ANDREA), int8_t(mondo::AreaId::SANT_AGOSTINO), testi::TestoId::CARTELLO_SANT_ANDREA_SANT_AGOSTINO },
     { int8_t(mondo::AreaId::SANT_ANDREA), int8_t(mondo::AreaId::MONTE_INGINO), testi::TestoId::CARTELLO_SANT_ANDREA_MONTE_INGINO },
+    { int8_t(mondo::AreaId::SANT_ANDREA), int8_t(mondo::AreaId::MURA_ROMANA), testi::TestoId::CARTELLO_SANT_ANDREA_MURA_ROMANA },
     { int8_t(mondo::AreaId::DUOMO_DUCALE), int8_t(mondo::AreaId::VIA_XX_SETTEMBRE), testi::TestoId::CARTELLO_DUOMO_DUCALE_VIA_XX_SETTEMBRE },
     { int8_t(mondo::AreaId::DUOMO_DUCALE), int8_t(mondo::AreaId::MONTE_INGINO), testi::TestoId::CARTELLO_DUOMO_DUCALE_MONTE_INGINO },
     { int8_t(mondo::AreaId::DUOMO_DUCALE), int8_t(mondo::AreaId::LARGO_BARGELLO), testi::TestoId::CARTELLO_DUOMO_DUCALE_LARGO_BARGELLO },
@@ -89,6 +91,10 @@ inline constexpr Cartello CARTELLO[CARTELLI] = {
     { int8_t(mondo::AreaId::GROTTA_PECE), int8_t(mondo::AreaId::GROTTE_EREMITI), testi::TestoId::CARTELLO_GROTTA_PECE_GROTTE_EREMITI },
     { int8_t(mondo::AreaId::GROTTA_PECE), int8_t(mondo::AreaId::PASSO_SCHEGGIA), testi::TestoId::CARTELLO_GROTTA_PECE_PASSO_SCHEGGIA },
     { int8_t(mondo::AreaId::PASSO_SCHEGGIA), int8_t(mondo::AreaId::GROTTA_PECE), testi::TestoId::CARTELLO_PASSO_SCHEGGIA_GROTTA_PECE },
+    { int8_t(mondo::AreaId::MURA_ROMANA), int8_t(mondo::AreaId::SANT_ANDREA), testi::TestoId::CARTELLO_MURA_ROMANA_SANT_ANDREA },
+    { int8_t(mondo::AreaId::CAMPO_NEBBIA), int8_t(mondo::AreaId::TEATRO_ROMANO), testi::TestoId::CARTELLO_CAMPO_NEBBIA_TEATRO_ROMANO },
+    { int8_t(mondo::AreaId::CAMPO_NEBBIA), int8_t(mondo::AreaId::CAMPO_GRIFO), testi::TestoId::CARTELLO_CAMPO_NEBBIA_CAMPO_GRIFO },
+    { int8_t(mondo::AreaId::CAMPO_GRIFO), int8_t(mondo::AreaId::CAMPO_NEBBIA), testi::TestoId::CARTELLO_CAMPO_GRIFO_CAMPO_NEBBIA },
 };
 
 }

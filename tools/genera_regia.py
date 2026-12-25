@@ -50,6 +50,8 @@ ORDINE = (
     "c3_ubaldo", "c4_terza_alba", "c5_risveglio_ceri", "c6_visione_vetro", "c7b_bottaccione", "c7s_stradoni",
     "c9_panorami",
     "c3_valerio", "c10_assedio", "c3_rinaldo", "c11_primo_sasso", "c12_secondo_vetro", "c12s_secondo_vetro_solo",   # atto II
+    "c3_gemelli", "c13_fuochi", "c14_grifo", "c15_ultima_vetrata", "c15s_ultima_vetrata_solo",                      # atto III
+    "c15g_ultima_vetrata_giudizio", "c15gs_ultima_vetrata_giudizio_solo",
 )
 TESTI_COPIONE = os.path.join(RADICE, "testi", "copione.testi")
 SECONDI_MAX = 60

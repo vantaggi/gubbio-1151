@@ -29,6 +29,19 @@ BATT_CAGLI                | DIALOGO | Balestrieri di Cagli
 BATT_VALERIO              | DIALOGO | Valerio di Cagli
 BATT_PASSO                | DIALOGO | I mangani al passo
 BATT_PASSO_CORRADO        | DIALOGO | Corrado al passo
+BATT_TORRE                | DIALOGO | La torre di legno
+BATT_TORRE_BREVE          | DIALOGO | La torre di legno (breve)
+BATT_GEMELLI              | DIALOGO | I Gemelli
+BATT_PORTA                | DIALOGO | La porta
+BATT_PORTA_BREVE          | DIALOGO | La porta (breve)
+BATT_CAMPO                | DIALOGO | Sentinelle del campo
+BATT_CARRI                | DIALOGO | La guardia dei carri
+BATT_GRIFO                | DIALOGO | Il Grifo di Sangue
+BATT_STOFFA               | DIALOGO | Cade la stoffa: sotto c'è un uomo!
+BATT_INDIZIO_STOFFA       | DIALOGO | Passa attraverso la stoffa. Il fuoco, invece...
+BATT_TOGLIE_FERVORE       | DIALOGO | La paura porta via il Fervore.
+BATT_INFURIATO            | DIALOGO | È rimasto solo: si infuria e si scopre!
+BATT_INSIEME              | DIALOGO | Insieme!
 BATT_SCEGLI               | DIALOGO | Su e giù per scegliere, A per confermare.
 BATT_SALE_UBALDO          | DIALOGO | Ubaldo sale di livello!
 BATT_SALE_GIORGIO         | DIALOGO | Giorgio sale di livello!

@@ -37,6 +37,9 @@ enum class EventKind : uint8_t
     CURA,             // un consumabile cura un alleato: quantita = PV restituiti, pv_dopo = PV dopo
     PURIFICA,         // un consumabile toglie l'ustione a un alleato
     NUOVA_ONDATA,     // caduti tutti i nemici ne arrivano altri: quantita = quale ondata (da 1), pv_dopo = quanti sono
+    FERVOR_LOSS,      // Fervore portato via da un nemico: quantita = quanto, pv_dopo = Fervore rimasto
+    INFURIATO,        // un nemico rimasto solo: un'azione in piu' e meno Difesa (quantita, in percento)
+    INSIEME,          // le tre Supreme nello stesso round: quantita = danno, pv_dopo = PV rimasti
     COUNT,
 };
 
@@ -44,7 +47,8 @@ inline constexpr uint8_t TUTTI_PRESENTI = 0b111;
 
 // I tipi che il pilota puo' emettere: tutti tranne CURA e PURIFICA (i consumabili li usa solo il
 // giocatore). E' la copertura che prova_battaglia e il mirror controllano.
-inline constexpr uint32_t TIPI_DEL_PILOTA = ((1u << int(EventKind::CURA)) - 1) | (1u << int(EventKind::NUOVA_ONDATA));
+inline constexpr uint32_t TIPI_DEL_PILOTA = ((1u << int(EventKind::CURA)) - 1) | (1u << int(EventKind::NUOVA_ONDATA)) |
+        (1u << int(EventKind::FERVOR_LOSS)) | (1u << int(EventKind::INFURIATO)) | (1u << int(EventKind::INSIEME));
 
 struct Evento
 {
@@ -63,7 +67,8 @@ struct Evento
 inline constexpr int EVENTI_PER_COLPO = 7;
 inline constexpr int AZIONI_MAX = EROI + NEMICI_MAX * 2;
 inline constexpr int EVENTI_ROUND_MAX =
-        EROI * NEMICI_MAX * EVENTI_PER_COLPO + NEMICI_MAX * 2 * EVENTI_PER_COLPO + AZIONI_MAX * 3 + (EROI + NEMICI_MAX) * 3 + 1;     // e l'ondata
+        EROI * NEMICI_MAX * EVENTI_PER_COLPO + NEMICI_MAX * 2 * EVENTI_PER_COLPO + AZIONI_MAX * 3 + (EROI + NEMICI_MAX) * 3 +
+        1 + EROI + NEMICI_MAX * 2 + 1;      // l'ondata col Fervore che torna a meta', le tre Supreme insieme, chi si infuria
 
 enum class Esito : uint8_t
 {
@@ -141,6 +146,7 @@ struct Unita
     bool carica = false;
     bool nemico = false;
     bool immune_al_taglio = false;
+    uint8_t tratti = 0;         // TRATTO_*, le regole speciali dei nemici
     bool a_digiuno = false;     // non mangia: nessun consumabile da lui ne' su di lui (Ubaldo nel DIGIUNO)
 
     [[nodiscard]] constexpr bool vivo() const
@@ -349,6 +355,7 @@ public:
             ++_firma.round;
             ++_round_ondata;
             _n_eventi_round = 0;
+            _supreme_round = 0;
             pilota();
             _fase = Fase::CODA;
             return true;
@@ -383,11 +390,14 @@ public:
                 fine_round(_eroi[e], false, e);
             }
 
+            chi_resta_solo();
+
             // caduti tutti i nemici, arrivano gli altri: i Santi restano come sono, coi PV e il Fervore che hanno
             if(_ondata < _incontro->altre_ondate && tutti_morti(true) && ! tutti_morti(false))
             {
                 schiera(_ondata + 1);
                 emetti(EventKind::NUOVA_ONDATA, true, 0, true, 0, _ondata, _n_nemici);
+                fervore_dell_ondata();
             }
 
             _fase = Fase::ESITO;
@@ -475,6 +485,7 @@ private:
     int _ondata = 0;
     int _round_ondata = 0;
     int _scudi_in_meno = 0;
+    int _supreme_round = 0;             // le Supreme dei Santi in questo round (EventKind::INSIEME)
     Comando _comandi[EROI];
     Azione _azioni[AZIONI_MAX];
     int _n_azioni = 0;
@@ -524,8 +535,90 @@ private:
             _nemici[n].azioni = dati.azioni_per_turno;
             _nemici[n].immune_al_taglio = dati.immune_al_taglio;
             _nemici[n].script = dati.script;
+            _nemici[n].tratti = uint8_t(dati.tratti);
             int scudo = dati.statistiche.scudo - _scudi_in_meno;
             _nemici[n].scudo = _nemici[n].scudo_max = scudo > 0 ? scudo : 0;
+        }
+    }
+
+    // L'ondata che rimette il Fervore a una parte del massimo (Ondata::fervore_percento) e fa cadere le cariche.
+    constexpr void fervore_dell_ondata()
+    {
+        int percento = ondata_dell_incontro(*_incontro, _ondata).fervore_percento;
+
+        if(percento < 0)
+        {
+            return;
+        }
+
+        for(int e = 0; e < EROI; ++e)
+        {
+            Unita& u = _eroi[e];
+
+            if(! u.vivo())
+            {
+                continue;
+            }
+
+            int prima = u.fervore;
+            u.carica = false;
+            u.fervore = (u.fervore_max * percento) / 100;
+
+            if(u.fervore != prima)
+            {
+                bool sale = u.fervore > prima;
+                emetti(sale ? EventKind::FERVOR_GAIN : EventKind::FERVOR_SPEND, false, e, false, e,
+                       sale ? u.fervore - prima : prima - u.fervore, u.fervore);
+            }
+        }
+    }
+
+    // Chi ha TRATTO_INFURIA ed e' rimasto l'unico in piedi dei suoi: una volta per ondata.
+    constexpr void chi_resta_solo()
+    {
+        int solo = -1;
+
+        for(int n = 0; n < _n_nemici; ++n)
+        {
+            if(_nemici[n].vivo())
+            {
+                if(solo >= 0)
+                {
+                    return;
+                }
+
+                solo = n;
+            }
+        }
+
+        if(solo >= 0 && (_nemici[solo].tratti & TRATTO_INFURIA))
+        {
+            Unita& u = _nemici[solo];
+            u.tratti = uint8_t(u.tratti & ~TRATTO_INFURIA);
+            ++u.azioni;
+            u.difesa_bonus = INFURIATO_DIFESA;
+            emetti(EventKind::INFURIATO, true, solo, true, solo, INFURIATO_DIFESA, u.pv);
+        }
+    }
+
+    // I tre Santi hanno scatenato la Suprema nello stesso round: chi ha TRATTO_INSIEME perde una parte dei PV massimi.
+    constexpr void insieme(int eroe)
+    {
+        for(int n = 0; n < _n_nemici; ++n)
+        {
+            Unita& u = _nemici[n];
+
+            if(u.vivo() && (u.tratti & TRATTO_INSIEME))
+            {
+                int danno = (u.pv_max * INSIEME_PERCENTO) / 100;
+                u.pv = u.pv > danno ? u.pv - danno : 0;
+                emetti(EventKind::INSIEME, false, eroe, true, n, danno, u.pv);
+
+                if(! u.vivo())
+                {
+                    emetti(EventKind::DEFEAT, false, eroe, true, n, 0, 0);
+                }
+            }
         }
     }
 
@@ -748,12 +841,14 @@ private:
 
         for(int e = 0; e < EROI; ++e)
         {
-            if(! _eroi[e].vivo())
+            // chi ha gia' caricato la Suprema non si lascia spaventare: se no resterebbe carico senza poterla pagare
+            if(! _eroi[e].vivo() || (m == Mira::PIU_FERVORE && _eroi[e].carica))
             {
                 continue;
             }
 
-            if(scelto < 0 || (m == Mira::MENO_PV ? _eroi[e].pv < _eroi[scelto].pv
+            if(scelto < 0 || (m == Mira::PIU_FERVORE ? _eroi[e].fervore > _eroi[scelto].fervore :
+                              m == Mira::MENO_PV ? _eroi[e].pv < _eroi[scelto].pv
                                                  : _eroi[e].difesa_effettiva() < _eroi[scelto].difesa_effettiva()))
             {
                 scelto = e;
@@ -957,6 +1052,21 @@ private:
 
         bool lato_nemico = ! azione.nemico;
 
+        // solo di un nemico: il Bastione non ferma la paura, e senza Fervore da togliere il colpo va a vuoto
+        if(abilita.effetto == Effetto::TOGLIE_FERVORE)
+        {
+            Unita& eroe = _eroi[c.bersaglio];
+
+            if(eroe.vivo() && ! eroe.carica)
+            {
+                int tolto = eroe.fervore < FERVORE_TOLTO ? eroe.fervore : FERVORE_TOLTO;
+                eroe.fervore -= tolto;
+                emetti(EventKind::FERVOR_LOSS, true, azione.slot, false, c.bersaglio, tolto, eroe.fervore);
+            }
+
+            return;
+        }
+
         if(c.boost == BOOST_SUPREMA)
         {
             for(int i = 0; i < quanti(lato_nemico); ++i)
@@ -965,6 +1075,11 @@ private:
                 {
                     colpo(azione, abilita, c.boost, i);
                 }
+            }
+
+            if(lato_nemico && ++_supreme_round == EROI)
+            {
+                insieme(azione.slot);
             }
 
             return;
@@ -1047,6 +1162,12 @@ private:
 
         if(bersaglio.immune_al_taglio && abilita.elemento == Elemento::FISICO && bersaglio.ustione_cariche == 0 &&
            boost != BOOST_SUPREMA)
+        {
+            emetti(EventKind::IMMUNE, azione.nemico, azione.slot, lato_nemico, slot, 0, bersaglio.pv);
+            return;
+        }
+
+        if((bersaglio.tratti & TRATTO_SOLO_FUOCO) && abilita.elemento != Elemento::FIAMMA)
         {
             emetti(EventKind::IMMUNE, azione.nemico, azione.slot, lato_nemico, slot, 0, bersaglio.pv);
             return;

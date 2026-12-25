@@ -67,6 +67,8 @@ Regia: la fornace di Raniero si riaccende. Da qui la sua battuta cambia.
 
 ### Dopo
 
+- FESTA: RANIERO: Il martello di Corrado l'ho appeso in bottega. Non per usarlo: per ricordarmi com'è finita.
+- FAME: RANIERO: Ho fuso anche l'insegna della bottega. Tanto chi cerca un fabbro segue il rumore.
 - ASSEDIO: RANIERO: Col vostro ferro ho cerchiato quaranta scudi. Li vedete, sulle mura? Quelli che brillano.
 - MATTINO: RANIERO: Il martello adesso lo batto di giorno. Col Campanone non mi sentiva nessuno lo stesso.
 - NOTTE: RANIERO: Ho riacceso la fornace. Lavoro di notte, per non rompere il digiuno con il rumore di giorno.
@@ -130,6 +132,8 @@ Se `CONDOTTO_SALVO` (la consegna avviene dopo il Condotto), una battuta in più:
 
 ### Dopo
 
+- FESTA: AGNESE: Tolgo dalla lista il veratro, la pece e la tosse. Metto le indigestioni: ne ho già sei.
+- FAME: AGNESE: Per la fame le erbe non bastano. Però la malva calda riempie, e fa compagnia.
 - ASSEDIO: AGNESE: Le vostre radici le faccio bastare. Una presa nell'acqua calda, e la tosse cala.
 - MATTINO: FERITO: Stamattina mi sono alzato da solo. Volevo vedere il drappo coi miei occhi.
 - MATTINO: AGNESE: Si sono alzati tutti e sei, come vi avevo detto. Uno voleva già tornare sulle mura.
@@ -206,6 +210,8 @@ Dopo la vittoria:
 
 ### Dopo
 
+- FESTA: FRA' BERNARDO: La Rosa d'Argento oggi l'ho portata in piazza. È di Perugia, e l'hanno applaudita lo stesso.
+- FAME: FRA' BERNARDO: Mi hanno chiesto se la Rosa si può vendere per il pane. Si potrebbe. Ma non c'è pane da comprare.
 - ASSEDIO: FRA' BERNARDO: La Rosa è al suo posto. Di notte ci metto davanti uno sgabello, e sullo sgabello io.
 - MATTINO: FRA' BERNARDO: La Rosa è al suo posto. Stamattina, con le campane, tremava anche lei.
 - NOTTE: FRA' BERNARDO: Ho benedetto le guardie una per una. Nessuna ha tremato.

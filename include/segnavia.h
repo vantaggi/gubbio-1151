@@ -91,7 +91,7 @@ namespace segnavia
                 continue;       // l'inchiesta di A2-07: la freccia non dice quale canonico e'
             }
 
-            bool borgo = n.del_borgo && accesa(p, Bandiera::BORGO_DENTRO) && fase_npc(p) != Fase::ULTIMATUM;
+            bool borgo = n.del_borgo && borgo_dentro(p);
 
             if((borgo ? int(mondo::AreaId::SANT_ANDREA) : int(n.area)) != area)
             {

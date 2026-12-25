@@ -34,6 +34,8 @@ FORZIERE_BISCOTTI         | DIALOGO | Un forziere fra i sassi. Ricevi 3 Biscotti
 GROTTA_CHIUSA             | DIALOGO | Una bocca buia nella roccia. Non è il momento di entrarci.
 ATTO_II_FINE              | DIALOGO | Fine del secondo atto. Salva: la cronaca riprenderà da questa partita.
 TITOLO_ASSAGGIO           | HUD     | Assaggio Atto II
+TITOLO_TRE_ATTI           | HUD     | Prova dei tre atti
+INVITO_FINALE             | DIALOGO | La cronaca è finita. Salva: la città in festa resta aperta.
 CONDOTTO_CHIUSO           | DIALOGO | Corrado vi sbarra il ritorno. Da qui si esce solo battendolo.
 # MOB: il cartiglio delle righe OBIETTIVO (la cronaca e gli incarichi), al posto del nome di chi parla
 ETICHETTA_OBIETTIVO       | HUD     | Obiettivo

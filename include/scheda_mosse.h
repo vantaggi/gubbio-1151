@@ -167,6 +167,13 @@ struct Scheda
     Scheda s;
     s.cifra = Cifra::DANNO;
 
+    if((bersaglio.tratti & TRATTO_SOLO_FUOCO) && abilita.elemento != Elemento::FIAMMA)
+    {
+        s.nota = Nota::IMMUNE;
+        s.valore = 0;
+        return s;
+    }
+
     if(bersaglio.immune_al_taglio && abilita.elemento == Elemento::FISICO && bersaglio.ustione_cariche == 0 &&
        boost != BOOST_SUPREMA)
     {

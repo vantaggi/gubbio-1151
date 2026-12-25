@@ -465,6 +465,38 @@
         "lato": "basso",
         "come": "dal sentiero dietro i calderoni, su fino al passo (al contrario)"
       }
+    ],
+    "MURA_ROMANA": [
+      {
+        "verso": "SANT_ANDREA",
+        "bussola": "S",
+        "lato": "basso",
+        "come": "sul cammino di ronda ci porta la storia; si torna giu' dalla scala (al contrario)",
+        "solo_ritorno": true
+      }
+    ],
+    "CAMPO_NEBBIA": [
+      {
+        "verso": "CAMPO_GRIFO",
+        "bussola": "N",
+        "lato": "dentro",
+        "come": "dal cancello nella palizzata, in fondo al campo"
+      },
+      {
+        "verso": "TEATRO_ROMANO",
+        "bussola": "S",
+        "lato": "basso",
+        "come": "nel campo ci porta la storia, con la nebbia (al contrario)",
+        "solo_ritorno": true
+      }
+    ],
+    "CAMPO_GRIFO": [
+      {
+        "verso": "CAMPO_NEBBIA",
+        "bussola": "S",
+        "lato": "basso",
+        "come": "dal cancello nella palizzata, in fondo al campo (al contrario)"
+      }
     ]
   }
 }

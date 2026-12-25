@@ -123,8 +123,9 @@ namespace
     // i fondali (tools/fondali_battaglia.py): ognuno con la sua palette; l'incontro sceglie il suo (FONDALE_DI)
     constexpr Colori COLORI_SFONDO[G::FONDALI] = {
         colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 0)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 1)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 2)),
-        colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 3)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 4)) };
-    static_assert(G::FONDALI == 5, "COLORI_SFONDO: una voce per fondale");
+        colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 3)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 4)),
+        colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 5)) };
+    static_assert(G::FONDALI == 6, "COLORI_SFONDO: una voce per fondale");
     constexpr Colori COLORI_SANTI = colori(G::PALETTE_SANTI);
     constexpr Colori COLORI_EFFETTI = colori(G::PALETTE_EFFETTI);
     // i lampi, nell'ordine di animazione::Lampo (NESSUNO escluso)
@@ -168,13 +169,28 @@ namespace
         { G::SPRITE_VALERIO, G::TILE_PER_POSA_VALERIO, G::LATO_VALERIO, colori(G::PALETTE_VALERIO), A::Effetto::FIAMMA, true },
         { G::SPRITE_CORRADO_RIFATTO, G::TILE_PER_POSA_CORRADO_RIFATTO, G::LATO_CORRADO_RIFATTO, colori(G::PALETTE_CORRADO_RIFATTO),
           A::Effetto::URTO, true },
+        // i soldati scelti dell'atto III sono il fante e il balestriere di sempre
+        { G::SPRITE_FANTE, G::TILE_PER_POSA_FANTE, G::LATO_FANTE, colori(G::PALETTE_FANTE),
+          A::Effetto::AFFONDO, true },
+        { G::SPRITE_BALESTRIERE, G::TILE_PER_POSA_BALESTRIERE, G::LATO_BALESTRIERE, colori(G::PALETTE_BALESTRIERE),
+          A::Effetto::SCINTILLA, false },
+        { G::SPRITE_BERARDO, G::TILE_PER_POSA_BERARDO, G::LATO_BERARDO, colori(G::PALETTE_BERARDO),
+          A::Effetto::SCINTILLA, false },
+        { G::SPRITE_BERARDINO, G::TILE_PER_POSA_BERARDINO, G::LATO_BERARDINO, colori(G::PALETTE_BERARDINO),
+          A::Effetto::SCIA, true },
+        { G::SPRITE_STENDARDO, G::TILE_PER_POSA_STENDARDO, G::LATO_STENDARDO, colori(G::PALETTE_STENDARDO),
+          A::Effetto::AURA, false },
+        { G::SPRITE_MONALDO, G::TILE_PER_POSA_MONALDO, G::LATO_MONALDO, colori(G::PALETTE_MONALDO),
+          A::Effetto::SCIA, true },
     };
 
     constexpr TestoId NOMI_SANTI[EROI] = { TestoId::BATT_UBALDO, TestoId::BATT_GIORGIO, TestoId::BATT_ANTONIO };
     constexpr TestoId NOMI_INCONTRI[INCONTRI] = {
         TestoId::BATT_PATTUGLIA, TestoId::BATT_IMBOSCATA, TestoId::BATT_DUELLO, TestoId::BATT_RITO,
         TestoId::BATT_GUERRIERI, TestoId::BATT_FORNACE, TestoId::BATT_INFILTRATO, TestoId::BATT_CAGLI, TestoId::BATT_VALERIO,
-        TestoId::BATT_PASSO, TestoId::BATT_PASSO_CORRADO };
+        TestoId::BATT_PASSO, TestoId::BATT_PASSO_CORRADO, TestoId::BATT_TORRE, TestoId::BATT_TORRE_BREVE,
+        TestoId::BATT_GEMELLI, TestoId::BATT_PORTA, TestoId::BATT_PORTA_BREVE, TestoId::BATT_CAMPO, TestoId::BATT_CARRI,
+        TestoId::BATT_GRIFO };
 
     int fondale(int incontro)
     {
@@ -340,14 +356,6 @@ namespace
         ombra.set_blending_enabled(true);
         ombra.set_z_order(2);                   // dietro alle figure
         return ombra;
-    }
-
-    bn::sprite_palette_ptr crea_palette_ombra()
-    {
-        bn::color colori[16];
-        colori[1] = bn::color(0, 0, 0);
-        return bn::sprite_palette_ptr::create(bn::sprite_palette_item(bn::span<const bn::color>(colori),
-                                                                      bn::bpp_mode::BPP_4));
     }
 
     // La schermata delle mosse (include/scheda_mosse.h): nel riquadro del pannello, a sinistra l'elenco delle
@@ -922,7 +930,6 @@ namespace
         VistaBattaglia _vista;
         bn::optional<bn::sprite_tiles_item> _figure[SLOT_VISTA];
         bn::optional<bn::sprite_ptr> _sprite[SLOT_VISTA];
-        bn::sprite_palette_ptr _palette_ombra = crea_palette_ombra();
         bn::optional<bn::sprite_ptr> _ombra[SLOT_VISTA];
         bn::optional<bn::sprite_palette_ptr> _palette[SLOT_VISTA];
         A::Effetto _colpo[SLOT_VISTA] = {};
@@ -992,7 +999,7 @@ namespace
             {
                 if(_sprite[s])
                 {
-                    _ombra[s] = crea_ombra(_sprite[s]->shape_size().width() > 32 ? 32 : 20, _palette_ombra);
+                    _ombra[s] = crea_ombra(_sprite[s]->shape_size().width() > 32 ? 32 : 20, _palette_effetti);     // il suo colore 1 e' il quasi nero
                 }
             }
         }
@@ -1017,7 +1024,9 @@ namespace
             _a_morte = -1;
             _forte_di = -1;
             nascondi_menu();
-            _titolo.scrivi(TestoId::BATT_ONDATA);
+            // il Grifo (atto III): sotto la stoffa c'e' un uomo, e il Fervore riparte da meta'
+            bool cade_la_stoffa = ondata_dell_incontro(*_scontro, evento.quantita).fervore_percento >= 0;
+            _titolo.scrivi(cade_la_stoffa ? TestoId::BATT_STOFFA : TestoId::BATT_ONDATA);
             aspetta(1);         // Butano libera tile e palette di quelli caduti al prossimo aggiornamento
             _vista.nuova_ondata(g_scena);
             crea_nemici();
@@ -1608,7 +1617,22 @@ namespace
                     {
                         _immune.scrivi(TestoId::BATT_IMMUNE);
                         _immune.contorna(INCHIOSTRO_CONTORNO);
-                        _titolo.scrivi(TestoId::BATT_INDIZIO);
+                        const Unita& b = g_scena.nemico(m.bersaglio - EROI);
+                        _titolo.scrivi((b.tratti & TRATTO_SOLO_FUOCO) ? TestoId::BATT_INDIZIO_STOFFA : TestoId::BATT_INDIZIO);
+                    }
+
+                    // le regole nuove dell'atto III si dicono a parole mentre succedono
+                    if(evento.kind == EventKind::FERVOR_LOSS)
+                    {
+                        _titolo.scrivi(TestoId::BATT_TOGLIE_FERVORE);
+                    }
+                    else if(evento.kind == EventKind::INFURIATO)
+                    {
+                        _titolo.scrivi(TestoId::BATT_INFURIATO);
+                    }
+                    else if(evento.kind == EventKind::INSIEME)
+                    {
+                        _titolo.scrivi(TestoId::BATT_INSIEME);
                     }
 
                     if((m.gesto == Gesto::COLPO || m.gesto == Gesto::USTIONE) && _vista.pv(m.bersaglio) == 0)
@@ -1762,6 +1786,12 @@ namespace
             if(m.gesto == Gesto::IMMUNE)
             {
                 _immune.nascondi();
+                _titolo.nascondi();
+            }
+
+            if(evento.kind == EventKind::FERVOR_LOSS || evento.kind == EventKind::INFURIATO || evento.kind == EventKind::INSIEME)
+            {
+                aspetta(_veloce ? 1 : FRAME_AIUTO);
                 _titolo.nascondi();
             }
         }

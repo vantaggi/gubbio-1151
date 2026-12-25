@@ -188,7 +188,30 @@ class AccortoSenza(Accorto):
     finale = False
 
 
-PILOTI = {"medio": Medio, "curioso": Curioso, "accorto": Accorto, "accorto_senza": AccortoSenza}
+class Insieme(Accorto):
+    """Il consiglio di Giorgio davanti al Grifo (atto III): si tiene il Fervore finche' tutti e tre possono caricare, poi si
+    carica e si scatena nello stesso round. Contro lo stendardo solo il fuoco, intanto il Muro sul piu' ferito."""
+
+    def pilota(self):
+        super().pilota()
+        vivi = [n for n, u in enumerate(self.nemici) if u.vivo()]
+        in_piedi = [e for e, u in enumerate(self.eroi) if u.vivo()]
+        stoffa = self.nemici[vivi[0]].tratti & M.TRATTO_SOLO_FUOCO
+        pronti = not stoffa and all(self.eroi[e].fervore >= costo_finale(e) for e in in_piedi)
+        for e in in_piedi:
+            if self.eroi[e].carica:
+                continue
+            c = (M.T_ABILITA, M.ATTACCO, vivi[0], 0)
+            if pronti:
+                c = (M.T_CARICA, M.ABILITA_FIRMA[e], -1, 0)
+            elif stoffa and e == M.ANTONIO and self.eroi[e].fervore >= M.ABILITA[M.FUOCO][3]:
+                c = (M.T_ABILITA, M.FUOCO, vivi[0], 0)
+            elif not stoffa and e == M.UBALDO:
+                c = (M.T_ABILITA, M.MURO_DELLA_FEDE, -1, 0)         # il Muro rende piu' Fervore di quanto costa
+            self.comandi[e] = c
+
+
+PILOTI = {"insieme": Insieme, "medio": Medio, "curioso": Curioso, "accorto": Accorto, "accorto_senza": AccortoSenza}
 
 
 def gioca(incontro, liv, pilota, seme, scudo_meno=0, ceri=False, scorte=None):

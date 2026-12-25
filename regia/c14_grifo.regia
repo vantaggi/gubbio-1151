@@ -1,0 +1,7 @@
+# C14 Il Grifo di Sangue (atto III, A3-10): prima l'ombra nella nebbia, poi le ali da vicino.
+cutscene C14 | Il Grifo di Sangue
+inquadratura 1.5 | c14_nebbia | 0
+inquadratura 3.5 | c14_nebbia c14_ombra | 0 | entra
+narratore R_C14_00
+inquadratura 4 | c14_nebbia c14_ali | 0 | lampo
+narratore R_C14_01

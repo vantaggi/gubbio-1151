@@ -264,10 +264,14 @@ def calcola_varchi(grafo, censimento):
             rilev = rilevamento(ancora_area(aree[da], censimento), ancora_area(aree[a], censimento))
             lato = lato_varco(arco["verso"], rilev)
             ritorno = LATO_OPPOSTO[lato]
-        out[da].append({"verso": a, "bussola": arco["verso"], "lato": lato_nell_area(aree[da], lato),
-                        "come": arco["come"]})
-        out[a].append({"verso": da, "bussola": verso_inv, "lato": lato_nell_area(aree[a], ritorno),
-                       "come": arco["come"] + " (al contrario)"})
+        if not arco.get("solo_ritorno"):        # all'andata ci porta la storia (un trasporto): qui niente varco
+            out[da].append({"verso": a, "bussola": arco["verso"], "lato": lato_nell_area(aree[da], lato),
+                            "come": arco["come"]})
+        indietro = {"verso": da, "bussola": verso_inv, "lato": lato_nell_area(aree[a], ritorno),
+                    "come": arco["come"] + " (al contrario)"}
+        if arco.get("solo_ritorno"):
+            indietro["solo_ritorno"] = True
+        out[a].append(indietro)
     for aid in out:
         out[aid].sort(key=lambda v: v["verso"])
     return out
@@ -427,6 +431,8 @@ def errori_lati_varchi(varchi, coricate=()):
         if not lista:
             err.append("area senza varchi: %s" % aid)
         for v in lista:
+            if v.get("solo_ritorno"):       # di la' ci porta la storia: il varco c'e' da una parte sola
+                continue
             ritorno = [w for w in varchi[v["verso"]] if w["verso"] == aid]
             coppia = {v["lato"], ritorno[0]["lato"]} if len(ritorno) == 1 else set()
             if len(ritorno) != 1:
