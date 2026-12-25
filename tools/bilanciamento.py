@@ -35,7 +35,9 @@ FACOLTATIVI = [5, 5, 5, 6]
 LIVELLO_FACOLTATIVI = {5: 1, 6: 3}
 # Gli scontri della storia dopo il rito di A1-08 (CERI_RISVEGLIATI accesa a fine scena): si combattono coi Ceri,
 # il Fervore iniziale piu' alto (FERVORE_CERI del mirror). Gli Spettri, dentro A1-08, ancora senza.
-DOPO_I_CERI = (4, 2)
+DOPO_I_CERI = (4, 2, 7, 8)
+# L'atto II: le due vedette di Cagli (7) si possono schivare, Valerio (8) no.
+VEDETTE, VALERIO = [7, 7], 8
 
 
 def leggi_tabella(nome, testo=None):
@@ -67,6 +69,14 @@ def livelli_lungo_la_storia(esperienza_nemico=None, con_quest=False):
         livelli[i] = livello(xp, soglie)
         xp += sum(xp_nemico[n] for n in M.INCONTRO[i])
     return livelli
+
+
+def livello_da_valerio(con_quest=False, vedette=True):
+    """Il livello con cui si arriva a Valerio di Cagli: tutto l'atto I, poi le vedette battute o schivate."""
+    xp_nemico = leggi_tabella("ESPERIENZA_NEMICO")
+    incontri = ORDINE_STORIA + (FACOLTATIVI if con_quest else []) + (VEDETTE if vedette else [])
+    xp = sum(xp_nemico[n] for i in incontri for n in M.INCONTRO[i]) + (ESPERIENZA_QUEST * QUEST if con_quest else 0)
+    return livello(xp, leggi_tabella("ESPERIENZA_PER_LIVELLO"))
 
 
 # La bisaccia piena del Venditore (MNEG, include/negozio.h): con tutte le scorte comprate si arriva a Corrado col
@@ -237,6 +247,15 @@ def main():
                 riga.append(f"{p} {v}% r{r}")
             riga.append("mossa finale pagabile (medio): " + "/".join(str(x) for x in pagabile(2, liv, "medio", scudo_meno=scudo, ceri=True)))
             print("  " + " | ".join(riga))
+    print("atto II")
+    for con_quest, vedette in ((False, False), (False, True), (True, True)):
+        liv = livello_da_valerio(con_quest, vedette)
+        riga = [f"{M.NOMI_INCONTRI[VALERIO]:26} liv {liv}"]
+        for p in ("forte", "medio", "curioso", "debole"):
+            v, r = misura(VALERIO, liv, p, ceri=True)
+            riga.append(f"{p} {v}% ({r} round)")
+        riga.append(f"mossa finale pagabile {pagabile(VALERIO, liv, 'medio', ceri=True)}")
+        print("  ".join(riga))
     print("facoltative, al livello piu' basso")
     for i, liv in LIVELLO_FACOLTATIVI.items():
         riga = [f"{M.NOMI_INCONTRI[i]:26} liv {liv}"]

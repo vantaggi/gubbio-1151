@@ -148,7 +148,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Andreuccio**, miliziano di Porta Romana. Luogo: fuori Porta Romana. Figura: soldato con lo scudo col monte bianco.
 
-- ASSEDIO (se BORGO_DENTRO): ANDREUCCIO: Dentro dormono stretti stretti. Io resto qui fuori: c'è aria, e si vede bene.
+- ASSEDIO (se BORGO_DENTRO): ANDREUCCIO: Dentro dormono uno sull'altro. Io resto qui fuori: c'è aria, e si vede bene.
 - ASSEDIO: ANDREUCCIO: Dieci case e una chiesa, tutte ancora in piedi. Le conto prima di dormire.
 - MATTINO: ANDREUCCIO: Il Campanone ha suonato anche per noi del borgo. Da qui si sentiva benissimo.
 - NOTTE (se BORGO_DENTRO): ANDREUCCIO: Dormono tutti dentro. Io resto fuori: la mia porta è questa.

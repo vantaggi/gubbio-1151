@@ -69,7 +69,7 @@ class FineDelGioco(unittest.TestCase):
 
     def test_la_stessa_nel_grafo_e_nel_gioco(self):
         with open(os.path.join(GT.RADICE, "include", "storia_logica.h"), encoding="utf-8") as f:
-            self.assertIn(f"FINE_DEL_GIOCO = Bandiera::{GT.FINE};", f.read())
+            self.assertIn(f"FINE_DEL_GIOCO = ATTO_II ? Bandiera::{GT.FINE} : Bandiera::CRONACA_V1_FINITA;", f.read())
 
 
 class CopioneRotto(unittest.TestCase):
@@ -120,8 +120,8 @@ class CopioneRotto(unittest.TestCase):
 
     def test_obiettivo_senza_scena_dopo(self):
         # MOB: una riga OBIETTIVO nell'ultima scena, senza «(area: ID)», non ha meta
-        r = self.rompi("02_bottaccione_epilogo.md", "## E-02 · La vetrata",
-                       "## E-02 · La vetrata\n\n- OBIETTIVO: Guarda la vetrata.\n")
+        r = self.rompi("07_atto_II.md", "- OBIETTIVO: Torna in città prima dell'alba. (area: SAN_MARTINO)",
+                       "- OBIETTIVO: Torna in città prima dell'alba.")
         self.assertIn("OBIETTIVO_SENZA_META", codici(r))
 
     def test_obiettivo_irraggiungibile(self):

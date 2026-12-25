@@ -30,8 +30,8 @@ def area_preparata(aid, mondo, src=None):
 
 class AreeScritteDalPittore(unittest.TestCase):
 
-    def test_sei_interni(self):
-        self.assertEqual(len(PI.INTERNI), 6)
+    def test_sei_interni_e_due_grotte(self):
+        self.assertEqual(len(PI.INTERNI), 6 + 2)
         self.assertEqual(sorted(PI.STANZA_DELL_AREA), sorted(v[0] for v in PI.INTERNI.values()))
 
     def test_ogni_area_coincide_col_pittore(self):
@@ -50,7 +50,10 @@ class AreeScritteDalPittore(unittest.TestCase):
                     atteso = "#" if st.solide[cy][cx] else "L"
                     for dy in (0, 1):
                         for dx in (0, 1):
-                            self.assertEqual(g[ty + dy][tx + dx], atteso, (nome, cx, cy))
+                            c = g[ty + dy][tx + dx]
+                            if nome == "grotte_eremiti" and c == "E":
+                                continue            # la bocca della grotta grande, nel muro di fondo
+                            self.assertEqual(c, atteso, (nome, cx, cy))
 
     def test_negativa_un_arredo_in_piu_cambia_la_griglia(self):
         st = PI.stanza_di_gioco("taverna")
@@ -188,7 +191,8 @@ class FondaleNeiBanchi(unittest.TestCase):
 
     def test_budget_dei_tile(self):
         for aid, a in self.aree.items():
-            self.assertLessEqual(len(a["tile"]), 400, aid)
+            # le grotte non hanno la variante di notte da tenere accanto: il tetto e' piu' alto (un BG ne tiene 1024)
+            self.assertLessEqual(len(a["tile"]), 600 if aid == "grotta_pece" else 400, aid)
 
     def test_compromessi_pochi_e_vicini(self):
         """Nota alla regola C1: dove nessun banco ha tutti i colori di un tile, il pittore mette un tono della
@@ -280,12 +284,13 @@ class CoseDaEsaminare(unittest.TestCase):
 
 
 class DoniDegliAmici(unittest.TestCase):
-    """INTB: Padellino da' 1 Crescia, Valenza 2 Biscotti, con bandiere libere delle quest."""
+    """INTB: Padellino da' 1 Crescia, Valenza 2 Biscotti, il Vecchio eremita (atto II) 3, con bandiere libere delle quest."""
 
     def test_doni_e_bandiere(self):
         import genera_storia as GS
         doni = {d["npc"]: (d["oggetto"], d["quanti"]) for d in GS.DONI}
-        self.assertEqual(doni, {"Padellino": ("CRESCIA", 1), "Valenza": ("BISCOTTI", 2)})
+        self.assertEqual(doni, {"Padellino": ("CRESCIA", 1), "Valenza": ("BISCOTTI", 2),
+                                "Vecchio eremita": ("BISCOTTI", 3)})
         for d in GS.DONI:
             self.assertIn(d["bandiera"], GS.BANDIERE_QUEST)
 

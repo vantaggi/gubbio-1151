@@ -211,6 +211,26 @@ def pavimento_lastre(t, x0, y0, w, h, seme):
                           giunto: C("pietra calcarea", 1)})
 
 
+def pavimento_terra(t, x0, y0, w, h, seme):
+    """La terra battuta di una grotta: macchie larghe nei toni 2-3 della pietra, ciottoli con la luce a sinistra (L1)."""
+    rnd = random.Random(seme)
+    fondo, chiaro, buio = C("pietra calcarea", 2), C("pietra calcarea", 3), C("pietra calcarea", 1)
+    t.r(x0, y0, w, h, fondo)
+    for _ in range(w * h // 1500):
+        mx, my, rx, ry = rnd.randrange(x0, x0 + w), rnd.randrange(y0, y0 + h), rnd.randint(14, 30), rnd.randint(4, 8)
+        for yy in range(max(y0, my - ry), min(y0 + h, my + ry + 1)):
+            for xx in range(max(x0, mx - rx), min(x0 + w, mx + rx + 1)):
+                d = ((xx - mx) / rx) ** 2 + ((yy - my) / ry) ** 2
+                if (d < 0.45 and (xx * 3 + yy * 5) % 7) or (d <= 1 and (xx + yy) % 2 and (xx // 2 + yy) % 3):
+                    t.p(xx, yy, chiaro)
+    for _ in range(w * h // 700):
+        mx, my = rnd.randrange(x0 + 2, x0 + w - 5), rnd.randrange(y0 + 6, y0 + h - 3)
+        t.r(mx, my, 3, 2, chiaro)
+        t.p(mx, my, C("pietra calcarea", 4))
+        t.r(mx + 1, my + 2, 3, 1, buio)
+    t.ombra_suolo.update({fondo: buio, chiaro: buio})
+
+
 def luce_finestra(t, fx, fw, y0, h, x_max):
     """La luce che entra dalla finestra a sinistra: una lama in diagonale verso destra-basso (L1),
     i mattoni schiariscono di un tono (solo dove tocca: L5 vale anche di giorno)."""
@@ -240,7 +260,7 @@ class Stanza:
         self.uscita = uscita
         X, Y, w, h = self.x0, self.y0, cw * CELLA, ch * CELLA
         fondo = 3 * CELLA
-        {"cotto": pavimento_cotto, "assi": pavimento_assi, "lastre": pavimento_lastre}[suolo](
+        {"cotto": pavimento_cotto, "assi": pavimento_assi, "lastre": pavimento_lastre, "terra": pavimento_terra}[suolo](
             self.t, X, Y + fondo, w, h - fondo, seme)
         self.muro_di_fondo(X, Y, w, fondo, muro, seme)
         for cy in range(3):
@@ -258,6 +278,32 @@ class Stanza:
             if not ux0 <= xx < ux1:
                 self.t.r(xx, Y + h, 1, 4, cap.base)
                 self.t.p(xx, Y + h, cap.luce)
+        if muro == "roccia":
+            # le pareti di fianco e il bordo in basso: la roccia frastagliata vista dall'alto, il buio dietro
+            rnd = random.Random(seme + 3)
+            for lato in (0, 1):
+                spessore = 5
+                for yy in range(Y, Y + h + 4):
+                    if yy % 4 == 0:
+                        spessore = max(3, min(8, spessore + rnd.randint(-2, 2)))
+                    x = X if lato == 0 else X + w - spessore
+                    self.t.r(X - 4 if lato == 0 else x, yy, spessore + 4, 1, C("pietra calcarea", 1))
+                    self.t.r(X - 4 if lato == 0 else x + 2, yy, spessore + 2, 1, NERO())
+                    if lato == 1:
+                        self.t.p(x, yy, C("pietra calcarea", 3))
+            for xx in range(X, X + w):
+                if xx % 5 == 0:
+                    spessore = max(2, min(6, spessore + rnd.randint(-2, 2)))
+                if not ux0 <= xx < ux1:
+                    self.t.r(xx, Y + h - spessore, 1, spessore + 4, NERO())
+                    self.t.r(xx, Y + h - spessore, 1, 2, C("pietra calcarea", 1))
+            # niente soglia ne' tappeto, solo la luce di fuori sull'imboccatura
+            self.t.r(ux0, Y + h, ux1 - ux0, 4, C("pietra calcarea", 3))
+            self.t.r(ux0 + 3, Y + h - 5, ux1 - ux0 - 6, 5, C("pietra calcarea", 3))
+            self.t.r(ux0 + 6, Y + h - 2, ux1 - ux0 - 12, 6, C("pietra calcarea", 4))
+            for i in range(uscita):
+                self.marchi[ch - 1][mezzo - uscita // 2 + i] = "A"
+            return
         # la soglia chiara e il tappeto davanti all'uscita (F6)
         self.t.r(ux0, Y + h, ux1 - ux0, 4, C("pietra calcarea", 4))
         self.t.r(ux0, Y + h + 3, ux1 - ux0, 1, C("pietra calcarea", 3))
@@ -278,6 +324,8 @@ class Stanza:
     def muro_di_fondo(self, X, Y, w, h, muro, seme):
         t = self.t
         rnd = random.Random(seme + 7)
+        if muro == "roccia":
+            return self.parete_di_roccia(X, Y, w, h, rnd)
         # le travi del soffitto in alto (il buio sopra la stanza)
         t.r(X, Y, w, 5, C("legno e cuoio", 0))
         for xx in range(X, X + w, 24):
@@ -309,6 +357,55 @@ class Stanza:
         # lo spigolo a sinistra illuminato, a destra in ombra
         t.r(X, Y + 6, 1, h - 7, C("pietra calcarea", 5 if muro != "pietra" else 4))
         t.r(X + w - 2, Y + 6, 2, h - 7, C("pietra calcarea", 2))
+
+    def parete_di_roccia(self, X, Y, w, h, rnd):
+        """La parete di fondo di una grotta: la scaglia a strati inclinati (come la rupe della gola), il ciglio della
+        volta frastagliato col buio sopra, qualche crepa e il piede in ombra."""
+        t = self.t
+        ciglio, y = [], 9
+        for x in range(w):
+            if x % 5 == 0:
+                y = max(5, min(14, y + rnd.randint(-3, 3)))
+            ciglio.append(y + (0 if x % 5 not in (0, 4) else 1))
+        for x in range(w):
+            for yy in range(ciglio[x], h):
+                strato = (yy * 3 + x // 3 + (2 if (x // 11) % 2 else 0)) // 3
+                tono = (3, 3, 2, 3, 4, 3, 2)[(strato // 3) % 7]
+                if strato % 9 == 8:
+                    tono = 2                                     # il giunto fra due strati
+                if yy < ciglio[x] + 3:
+                    tono = 1                                     # l'ombra della volta
+                elif yy < ciglio[x] + 6:
+                    tono = min(tono, 2)
+                t.p(X + x, Y + yy, C("pietra calcarea", tono))
+            t.r(X + x, Y, 1, ciglio[x], NERO())
+        for _ in range(w // 28):                                 # le crepe
+            x, yy = X + rnd.randrange(6, w - 6), Y + rnd.randint(18, 24)
+            for _ in range(rnd.randint(8, 16)):
+                if yy < Y + h - 5:
+                    t.p(x, yy, C("pietra calcarea", 1))
+                    t.p(x + 1, yy, C("pietra calcarea", 4))
+                x += rnd.choice((-1, 0, 0, 1))
+                yy += 1
+        t.r(X, Y + h - 3, w, 3, C("pietra calcarea", 1))
+        for x in range(0, w, 7):                                 # i detriti al piede
+            if rnd.random() < 0.6:
+                t.r(X + x, Y + h - 5, rnd.randint(3, 6), 3, C("pietra calcarea", 2))
+                t.p(X + x, Y + h - 5, C("pietra calcarea", 3))
+
+    def bocca(self, cx, lettera, larga=2):
+        """Una bocca nella parete di fondo che porta altrove: il vano buio ad arco e, nella griglia, il varco."""
+        x, y = self.px(cx, 0)
+        t, w = self.t, larga * CELLA
+        for yy in range(14, 3 * CELLA + 2):
+            u = max(0.0, 1 - (yy - 14) / 14)
+            rientro = int(round((w / 2 - 2) * (1 - (1 - u * u) ** 0.5))) + (yy // 4) % 2
+            t.r(x + rientro - 2, y + yy, 2, 1, C("pietra calcarea", 4))
+            t.r(x + w - rientro, y + yy, 2, 1, C("pietra calcarea", 1))
+            t.r(x + rientro, y + yy, w - 2 * rientro, 1, NERO())
+        t.r(x + 5, y + 3 * CELLA - 2, w - 10, 3, C("pietra calcarea", 1))
+        for i in range(larga):
+            self.marchi[2][cx + i] = lettera
 
     def finestra(self, cx, larga=1, notte=False):
         """Una finestra nel muro di fondo (F5): strombo d'ombra a destra e in alto, cielo dentro,
@@ -1016,6 +1113,142 @@ def bottega_carradore(variante="giorno"):
     return st
 
 
+def fuoco(st, cx, cy):
+    """Il focolare in terra: le pietre in cerchio, i ciocchi, le fiamme."""
+    x, y = st.px(cx, cy)
+
+    def f():
+        t = st.t
+        t.ombra(x + 1, y + 6, 14, 9)
+        t.ellisse(x + 8, y + 10, 8, 5, PIETRA_SCURA.bordo)
+        for dx, dy in ((1, 7), (0, 10), (3, 13), (8, 14), (12, 12), (13, 8)):
+            t.r(x + dx, y + dy, 3, 2, PIETRA.base)
+            t.p(x + dx, y + dy, PIETRA.luce)
+        t.r(x + 4, y + 10, 9, 2, LEGNO.ombra)
+        t.r(x + 4, y + 10, 9, 1, LEGNO.base)
+        for fx, fh in ((4, 5), (6, 9), (8, 11), (10, 7)):
+            t.r(x + fx, y + 11 - fh, 2, fh, C("vermiglio comunale", 2))
+            t.r(x + fx, y + 13 - fh, 1, max(1, fh - 4), C("oro e bronzo", 3))
+    st.metti(y + 15, f)
+    st.segna(cx, cy, "f")
+
+
+def calderone(st, cx, cy, acceso=True):
+    """Un calderone di pece sul fuoco, largo due celle: il ferro nero, la pece lucida che bolle, i ciocchi sotto."""
+    x, y = st.px(cx, cy)
+    x += 3
+
+    def f():
+        t = st.t
+        t.ombra(x, y, 26, 18)
+        for fx in range(3, 23, 4):                                 # il fuoco sotto la pancia
+            if acceso:
+                fh = 5 + (fx * 7) % 4
+                t.r(x + fx, y + 19 - fh, 3, fh, C("vermiglio comunale", 2))
+                t.r(x + fx + 1, y + 20 - fh, 1, fh - 2, C("oro e bronzo", 3))
+        t.r(x + 2, y + 18, 22, 2, LEGNO.ombra)
+        t.ellisse(x + 13, y + 6, 13, 9, NERO())                    # la pancia
+        t.ellisse(x + 12, y + 5, 10, 7, PIETRA_SCURA.bordo)
+        t.r(x + 3, y + 5, 2, 5, PIETRA_SCURA.base)                 # il riflesso a sinistra (L1)
+        t.ellisse(x + 13, y, 13, 4, PIETRA_SCURA.base)             # il labbro
+        t.ellisse(x + 13, y, 11, 3, NERO())                        # la pece
+        for bx, by in ((8, -1), (15, 1), (19, -1)):                # le bolle
+            t.r(x + bx, y + by, 2, 1, PIETRA.base)
+    st.metti(y + 20, f)
+    st.segna(cx, cy, "c")
+    st.segna(cx + 1, cy, "c")
+
+
+def canaletta(st, cx, cy, ch):
+    """La canaletta di assi che porta la pece verso il fosso: due sponde di legno e il nero in mezzo."""
+    x, y = st.px(cx, cy)
+
+    def f():
+        t, h = st.t, ch * CELLA
+        t.ombra(x + 2, y, 12, h, alto=12)
+        t.r(x + 2, y, 12, h, LEGNO.bordo)
+        t.r(x + 3, y, 2, h, LEGNO.luce)
+        t.r(x + 11, y, 2, h, LEGNO.ombra)
+        t.r(x + 5, y, 6, h, NERO())
+        for yy in range(y + 3, y + h - 3, 9):
+            t.r(x + 6, yy, 1, 4, PIETRA_SCURA.base)
+        for yy in range(y + 11, y + h, 16):                        # le traverse
+            t.r(x + 2, yy, 12, 2, LEGNO.base)
+    st.metti(y + 4, f)
+    for i in range(ch):
+        st.segna(cx, cy + i, "n")
+
+
+def masso(st, cx, cy, alto=20):
+    """Uno sperone di roccia che sale dal suolo: chiaro a sinistra, in ombra a destra."""
+    x, y = st.px(cx, cy)
+
+    def f():
+        t = st.t
+        base = y + 15
+        t.ombra(x + 2, base - alto, 11, alto)
+        for i in range(alto):
+            meta = 2 + int(6 * ((i + 1) / alto) ** 0.6)
+            yy, c = base - alto + i, x + 8 + (1 if i % 6 < 2 else 0)
+            t.r(c - meta - 1, yy, 1, 1, PIETRA.bordo)
+            t.r(c - meta, yy, 2 * meta, 1, PIETRA.base if i % 5 else PIETRA.ombra)
+            t.r(c - meta, yy, max(1, meta // 2), 1, PIETRA.luce if i % 5 else PIETRA.base)
+            t.r(c + meta // 2, yy, meta - meta // 2, 1, PIETRA.ombra)
+            t.p(c + meta, yy, PIETRA.bordo)
+    st.metti(y + 15, f)
+    st.segna(cx, cy, "r")
+
+
+def croce(st, cx, dy=16):
+    """La croce di rami dell'eremo, appesa alla roccia."""
+    x, y = st.px(cx, 0)
+    t = st.t
+    x, y = x + 6, y + dy
+    t.r(x + 2, y + 1, 3, 20, C("pietra calcarea", 1))              # L3 sul muro
+    t.r(x - 3, y + 6, 12, 3, C("pietra calcarea", 1))
+    t.r(x, y, 3, 20, LEGNO.base)
+    t.r(x, y, 1, 20, LEGNO.luce)
+    t.r(x + 2, y, 1, 20, LEGNO.ombra)
+    t.r(x - 5, y + 5, 13, 3, LEGNO.base)
+    t.r(x - 5, y + 5, 13, 1, LEGNO.luce)
+    t.r(x - 5, y + 7, 13, 1, LEGNO.ombra)
+
+
+def grotte_eremiti(variante="giorno"):
+    """Le grotte degli eremiti, sopra il Condotto (A2-04b): il fuoco, i pagliericci, la croce di rami. In fondo a
+    destra la bocca buia che porta alla grotta grande. Antonio ci ha abitato e la chiama la sua reggia."""
+    st = Stanza("grotte_eremiti", 15, 10, "terra", seme=23, muro="roccia")
+    croce(st, 4)
+    st.bocca(11, "E")
+    esamina(st, 4, 3)
+    fuoco(st, 7, 5)
+    letto(st, 1, 4, coperta=PAGLIA); letto(st, 1, 6, coperta=VERDE)
+    sgabello(st, 5, 5)
+    giara(st, 0, 3); giara(st, 9, 3)
+    masso(st, 13, 6, 26); masso(st, 0, 9, 16); masso(st, 13, 9, 14)
+    tavolo(st, 9, 7, 2, oggetti=((3, 0, "pane"), (17, 0, "ciotola")))
+    figura(st, 5, 4, "anziano", None, fumetto=True, nome="L'eremita")
+    figura(st, 7, 8, giocatore=True)
+    return st
+
+
+def grotta_pece(variante="giorno"):
+    """La grotta grande, dove Valerio di Cagli cuoce la pece (A2-05): tre calderoni, le botti, il tavolo coi conti e la
+    canaletta di assi che la porta al fosso."""
+    st = Stanza("grotta_pece", 18, 12, "terra", seme=31, muro="roccia")
+    for cx in (3, 8, 13):
+        calderone(st, cx, 3)
+    for cx, cy in ((0, 3), (1, 3), (0, 4), (0, 5), (16, 3), (17, 3), (17, 4)):
+        botte(st, cx, cy)
+    canaletta(st, 17, 5, 7)
+    tavolo(st, 13, 6, 3, oggetti=((4, 0, "bilancia"), (22, 0, "rotoli"), (36, 0, "libri")))
+    esamina(st, 14, 5)
+    masso(st, 0, 8, 28); masso(st, 5, 9, 16); masso(st, 0, 11, 14); masso(st, 12, 10, 22)
+    figura(st, 9, 5, "notaio", None, fumetto=True, nome="Valerio di Cagli")
+    figura(st, 9, 10, giocatore=True)
+    return st
+
+
 def spezieria(variante="giorno"):
     """Spezieria e ospizio (San Pietro), di Gabrione e Valenza. A sinistra la spezieria: gli albarelli,
     il banco col mortaio e la bilancia, i disegni a carboncino. A destra l'ospizio: tre pagliericci.
@@ -1105,7 +1338,8 @@ def sala_consoli(variante="giorno"):
 
 
 STANZE = {"taverna": taverna, "bottega_conti": bottega_conti, "bottega_carradore": bottega_carradore,
-          "spezieria": spezieria, "casa_medico": casa_medico, "sala_consoli": sala_consoli}
+          "spezieria": spezieria, "casa_medico": casa_medico, "sala_consoli": sala_consoli,
+          "grotte_eremiti": grotte_eremiti, "grotta_pece": grotta_pece}
 VARIANTI = {"taverna": ("giorno", "digiuno"), "bottega_conti": ("giorno", "rovesciata")}
 
 
@@ -1118,6 +1352,9 @@ INTERNI = {
     "bottega_carradore": ("carradore_interno", "piazza_quaranta_martiri", "bottega_carradore", "I", 6),
     "casa_medico": ("casa_medico_interno", "san_martino", "casa_medico", "H", 5),
     "sala_consoli": ("sala_consoli", "piazza_grande", "consoli", "E", 4),
+    # le grotte dell'Atto II: si entra da una bocca nella roccia ("ingresso X roccia"), non da un portone
+    "grotte_eremiti": ("grotte_eremiti", "condotto", "roccia", "I", 2),
+    "grotta_pece": ("grotta_pece", "grotte_eremiti", "roccia", "E", 2),
 }
 STANZA_DELL_AREA = {v[0]: k for k, v in INTERNI.items()}
 
@@ -1137,6 +1374,9 @@ def stanza_di_gioco(nome, variante="giorno"):
     return st
 
 
+BOCCHE = "EGHI"        # Stanza.bocca: le lettere dei varchi nella parete di fondo
+
+
 def griglia_di_gioco(st):
     """La griglia dell'area in tile da 8 px: dentro la stanza le celle da 16 px (libere 'L', solide '#'),
     fuori il buio solido; sotto l'uscita la soglia calpestabile e, sull'ultima riga, il varco 'A'."""
@@ -1151,7 +1391,8 @@ def griglia_di_gioco(st):
             cx, cy = (x - st.x0) // CELLA, (y - st.y0) // CELLA
             dentro = st.x0 <= x < st.x0 + st.cw * CELLA and st.y0 <= y < stanza_basso
             if dentro:
-                r.append("#" if st.solide[cy][cx] else "L")
+                bocca = st.marchi[cy][cx] in BOCCHE
+                r.append(st.marchi[cy][cx] if bocca else "#" if st.solide[cy][cx] else "L")
             elif y >= stanza_basso and st.x0 <= x < st.x0 + st.cw * CELLA and cx in uscita:
                 r.append("A" if ty == th - 1 else "L")
             else:
@@ -1175,6 +1416,17 @@ def spawn_di_gioco(st):
     raise ValueError(f"nessuna cella libera per lo spawn in {st}")
 
 
+def bocche_di_gioco(aid, g):
+    """Le righe della .area per le bocche nella parete (Stanza.bocca): l'arrivo 6 tile sotto la bocca."""
+    righe = []
+    for altra, fuori, mid, lettera, spawn in INTERNI.values():
+        if fuori == aid and mid == "roccia":
+            celle = [(x, y) for y, r in enumerate(g) for x, c in enumerate(r) if c == lettera]
+            x, y = sum(x for x, _ in celle) // len(celle), max(y for _, y in celle) + 6
+            righe += [f"spawn {spawn} {x} {y}", f"ingresso {lettera} roccia", f"uscita {lettera} {altra} {spawn}"]
+    return righe
+
+
 def testo_area(nome):
     aid, fuori, mid, _, spawn_fuori = INTERNI[nome]
     st = stanza_di_gioco(nome)
@@ -1185,7 +1437,7 @@ def testo_area(nome):
              *("# " + d.strip() for d in doc),
              f"id {aid}", f"etichetta AREA_{aid.upper()}", f"dimensioni {len(g[0])} {len(g)}", "monte basso",
              "interno", f"riferimento {len(g[0]) // 2} {len(g) // 2}", "fattore 0.73",
-             f"spawn 0 {sx} {sy}", f"spawn 1 {sx} {sy}", f"uscita A {fuori} 1", "griglia", *g]
+             f"spawn 0 {sx} {sy}", f"spawn 1 {sx} {sy}", f"uscita A {fuori} 1", *bocche_di_gioco(aid, g), "griglia", *g]
     return "\n".join(righe) + "\n"
 
 
@@ -1297,6 +1549,10 @@ COSE = [
     ("casa_medico", "letto", 10, 4, "ESAMINA_MEDICO_LETTO"),
     ("sala_consoli", "stemma", 7, 2, "ESAMINA_SALA_STEMMA"),
     ("sala_consoli", "leggio", 12, 4, "ESAMINA_SALA_LEGGIO"),
+    ("grotte_eremiti", "croce", 4, 2, "ESAMINA_EREMITI_CROCE"),
+    ("grotte_eremiti", "letto", 1, 6, "ESAMINA_EREMITI_LETTO"),
+    ("grotta_pece", "calderone", 3, 3, "ESAMINA_PECE_CALDERONE"),
+    ("grotta_pece", "conti", 14, 6, "ESAMINA_PECE_CONTI"),
 ]
 
 

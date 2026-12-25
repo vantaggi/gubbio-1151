@@ -30,7 +30,7 @@ class Nomi(unittest.TestCase):
         self.assertEqual(amici["MILIA"]["area"], "DUOMO_DUCALE")
         self.assertEqual(amici["MICHELINO"]["area"], "SANT_ANDREA")
         for chi in ("MILIA", "MICHELINO"):
-            self.assertEqual({b["fase"] for b in amici[chi]["frasi"]}, {"ULTIMATUM", "DIGIUNO", "NOTTE", "MATTINO"})
+            self.assertEqual({b["fase"] for b in amici[chi]["frasi"]}, {"ULTIMATUM", "DIGIUNO", "NOTTE", "MATTINO", "ASSEDIO"})
 
     def test_ogni_mestiere_del_copione_ha_figura_e_posto(self):
         nel_copione = {p["nome"] for p in TUTTI if p.get("mestiere")}

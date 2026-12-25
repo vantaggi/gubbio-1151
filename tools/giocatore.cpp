@@ -727,7 +727,7 @@ struct Meta
 
 // Le distanze in celle dalla meta: si cammina scendendo. Gli altri varchi non si attraversano.
 // muro: celle da non attraversare (per sapere se una strada le evita).
-std::vector<int> campo(const mondo::Area& a, const Meta& m, int chiuso, const std::vector<std::pair<int, int>>& muro = {})
+std::vector<int> campo(const mondo::Area& a, const Meta& m, unsigned chiusi, const std::vector<std::pair<int, int>>& muro = {})
 {
     int w = a.larghezza, h = a.altezza;
     std::vector<int> d(size_t(w * h), -1);
@@ -742,7 +742,7 @@ std::vector<int> campo(const mondo::Area& a, const Meta& m, int chiuso, const st
 
     for(int i = 0; i < w * h; ++i)
     {
-        bool e = m.varco >= 0 && a.griglia[i] == mondo::PRIMO_VARCO + m.varco && m.varco != chiuso;
+        bool e = m.varco >= 0 && a.griglia[i] == mondo::PRIMO_VARCO + m.varco && ! ((chiusi >> m.varco) & 1);
 
         for(auto& c : m.celle)
         {
@@ -781,7 +781,7 @@ bool raggiungibile(const Meta& m, const GameState& p)
 {
     mondo::Esploratore e = piedi();
     const mondo::Area& a = mondo::area(e.area);
-    return campo(a, m, varco_chiuso(p, int(e.area)))[size_t(mondo::cella_x(e) + mondo::cella_y(e) * a.larghezza)] >= 0;
+    return campo(a, m, varchi_chiusi(p, int(e.area)))[size_t(mondo::cella_x(e) + mondo::cella_y(e) * a.larghezza)] >= 0;
 }
 
 // Cammina coi tasti fino alla meta. True se ci e' arrivato (o l'area e' cambiata, o e' partito qualcosa).
@@ -790,7 +790,7 @@ bool cammina(const Meta& m)
     mondo::Esploratore e = piedi();
     mondo::AreaId area = e.area;
     const mondo::Area& a = mondo::area(area);
-    std::vector<int> d = campo(a, m, varco_chiuso(stato(), int(area)));
+    std::vector<int> d = campo(a, m, varchi_chiusi(stato(), int(area)));
     int senza_muoversi = 0;
     int mx = 0, my = 0;
 
@@ -958,6 +958,17 @@ bool meta_facoltativa(const GameState& p, int area, Meta& m)
             }
         }
 
+        for(int k = 0; k < VEDETTE; ++k)
+        {
+            const Vedetta& v = VEDETTA[k];
+
+            if(v.area == area && vedetta_presente(p, k) &&
+               prova("vedetta " + std::to_string(k), intorno(area, v.tx, v.ty, progressione::DISTANZA_CONTATTO), false))
+            {
+                return true;
+            }
+        }
+
         for(int k = 0; k < RACCOLTE; ++k)
         {
             const Raccolta& r = RACCOLTA[k];
@@ -1114,7 +1125,7 @@ bool meta_della_scena(const GameState& p, int area, Meta& m)
     {
         int b = SCENA[k].battaglia;
 
-        if(b >= 0 && b < progressione::SCONTRI)
+        if(b >= 0 && progressione::scontro_dell_incontro(b) >= 0)
         {
             for(const progressione::ScontroSullaMappa& s : progressione::SCONTRI_SULLA_MAPPA)
             {
@@ -1197,7 +1208,7 @@ bool sulla_strada_della_freccia(const GameState& p, int area, int obiettivo)
     varco.varco = mondo::varco_verso(mondo::AreaId(area), mondo::AreaId(prossima));
     mondo::Esploratore e = piedi();
     const mondo::Area& a = mondo::area(e.area);
-    return campo(a, varco, -1, scena.celle)[size_t(mondo::cella_x(e) + mondo::cella_y(e) * a.larghezza)] < 0;
+    return campo(a, varco, 0u, scena.celle)[size_t(mondo::cella_x(e) + mondo::cella_y(e) * a.larghezza)] < 0;
 }
 
 void racconta(const char* titolo)
@@ -1499,7 +1510,7 @@ int main(int argc, char** argv)
             const mondo::Area& a = mondo::area(mondo::AreaId(area));
             int v = int(caso(a.varchi));
 
-            if(a.varco[v].destinazione < 0 || v == varco_chiuso(p, area))
+            if(a.varco[v].destinazione < 0 || ((varchi_chiusi(p, area) >> v) & 1))
             {
                 continue;
             }

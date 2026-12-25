@@ -10,6 +10,7 @@ Fasi:
 - **DIGIUNO**: da A1-05 alla partenza per il monte. Le strade sono più vuote.
 - **NOTTE**: da B-05 all'epilogo. Lanterne, voci basse, chi è sveglio aspetta l'alba.
 - **MATTINO**: dopo i titoli di coda (`CRONACA_V1_FINITA`). È giorno, il digiuno è finito, il Campanone ha suonato: la città tira il fiato. Nessuno fa domande e nessuno anticipa l'Atto II.
+- **ASSEDIO**: da A2-01 (`ATTO_II_INIZIATO`), nell'Atto II. Il pane è contato, le tende sono sotto le mura. Di giorno e di notte la battuta è la stessa.
 
 I datori di quest sono nel file delle quest, non qui. Gli amici di Cioti e le loro famiglie sono in [05_npc_amici.md](05_npc_amici.md).
 
@@ -213,6 +214,15 @@ Nessun NPC d'ambiente nella fase ULTIMATUM: al Teatro Romano c'è la scena A1-04
 - MATTINO: CANONICO: Le campane hanno suonato così forte che è caduta la polvere dalle travi del Duomo.
 - NOTTE: CANONICO: Noi canonici abbiamo pregato per voi tutte le notti. Vedo che è servito.
 - ULTIMATUM: CANONICO: Il vescovo sale al monte? Allora vi preparo tre candele, una per ciascuno.
+
+---
+
+## Grotte degli eremiti
+
+**Vecchio eremita** (accanto al fuoco, solo nell'Atto II: ci si arriva da A2-04). La prima volta dà tre Biscotti all'anice (`DONO_EREMITA`).
+
+- ASSEDIO (se VALERIO_SCONFITTO): EREMITA: L'aria è tornata buona. Lo dico io, che di aria cattiva me ne intendo.
+- ASSEDIO: EREMITA: Antonio brontolava anche vent'anni fa. Però la legna la portava sempre lui.
 
 ---
 

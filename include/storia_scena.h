@@ -84,7 +84,9 @@ private:
     void _gira_verso(int j, int dx, int dy);
     void _parla_col_datore(int quest, const bn::sprite_palette_ptr& palette_testo);
     void _affronta_l_infiltrato(Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette_testo);
-    void _affronta_la_guardia(int guardia, Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette_testo);
+    bool _affronta_la_guardia(int incontro, int ritirata, Esplorazione& esplorazione,
+                              const bn::sprite_palette_ptr& palette_testo);
+    void _trasporta(const storia::Trasporto& trasporto, Esplorazione& esplorazione);
     // Il duello con Corrado perso (MAI): «Riprova lo scontro / Carica / Torna al titolo». True se si e' caricato
     // uno slot (la scena si ferma: lo stato e' un altro), false per riprovare; il titolo riavvia il gioco.
     bool _dopo_il_duello_perso(Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette_testo);

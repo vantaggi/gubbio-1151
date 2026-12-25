@@ -124,11 +124,11 @@ public:
     [[nodiscard]] int schermo_x(int x) const;
     [[nodiscard]] int schermo_y(int y) const;
 
-    // Il varco 'indice' dell'area si urta come un muro (-1: tutti aperti). Lo decide la storia a ogni frame
-    // (storia::varco_chiuso(): il duello del Condotto).
-    void chiudi_varco(int indice)
+    // I varchi dell'area che si urtano come un muro (un bit per varco, 0: tutti aperti). Li decide la storia a ogni
+    // frame (storia::varchi_chiusi(): il duello del Condotto).
+    void chiudi_varchi(unsigned varchi)
     {
-        _varco_chiuso = indice;
+        _varchi_chiusi = varchi;
     }
 
     // Il giocatore ha urtato il varco chiuso dall'ultima chiamata? (una volta: poi torna false)
@@ -259,7 +259,7 @@ private:
     int _mezza_altezza_mappa = 0;
     int _dissolvenza = 0;           // >0 in uscita, <0 in entrata
     int _riflessi = 0;              // i frame dei riflessi dell'acqua nelle stanze della gola
-    int _varco_chiuso = -1;         // il varco che si urta come un muro (chiudi_varco)
+    unsigned _varchi_chiusi = 0;    // i varchi che si urtano come un muro (chiudi_varchi)
     bool _urto_al_varco = false;
     bool _notte = false;
     int _attesa_etichetta = 0;

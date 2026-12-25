@@ -74,8 +74,8 @@ ACCESE_DAL_GIOCO = {"BORGO_FUORI": "storia::all_ingresso(): salire agli Stradoni
                     "GUARDIA_FORNACE_2": "storia::batti_la_guardia(): la guardia della seconda fornace battuta",
                     "GUARDIA_FORNACE_3": "storia::batti_la_guardia(): la guardia della terza fornace battuta",
                     # l'Atto II
-                    "GUARDIA_CAGLI_1": "storia::batti_la_guardia(): i balestrieri di Cagli sotto gli archi della gola",
-                    "GUARDIA_CAGLI_2": "storia::batti_la_guardia(): i balestrieri di Cagli davanti alle grotte",
+                    "GUARDIA_CAGLI_1": "storia::batti_la_vedetta(): i balestrieri di Cagli sotto gli archi della gola",
+                    "GUARDIA_CAGLI_2": "storia::batti_la_vedetta(): i balestrieri di Cagli davanti alle grotte",
                     "DONO_EREMITA": "storia::dai_dono(): i Biscotti dell'eremita"}
 
 

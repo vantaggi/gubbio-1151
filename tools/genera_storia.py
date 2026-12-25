@@ -93,7 +93,7 @@ LETTE_DAL_GIOCO = {
     # T2, la gola del Bottaccione (storia_logica.h, FORZIERE di storia.h)
     "MIASMI_VISTI": "storia::respira_i_miasmi(): i miasmi feriscono solo dopo l'avviso di Ubaldo (B-02)",
     "PIANO_DI_CORRADO": "storia::sentinelle_presenti(): i due soldati di B-03 stanno oltre l'arco fino al piano",
-    "CORRADO_INCONTRATO": "storia::varco_chiuso() e storia::gia_incontrata(): l'uscita del Condotto chiusa nel duello, "
+    "CORRADO_INCONTRATO": "storia::varchi_chiusi() e storia::gia_incontrata(): l'uscita del Condotto chiusa nel duello, "
                           "le battute di B-04 dette una volta",
     "FORZIERE_CRESCIA": "storia::forziere_chiuso(): il forziere dello slargo della striscia nera, preso una volta",
     "FORZIERE_BISCOTTI": "storia::forziere_chiuso(): il forziere dello slargo dell'arco, preso una volta",
@@ -107,8 +107,8 @@ LETTE_DAL_GIOCO = {
     # l'Atto II (storia_logica.h, GUARDIA e DONO di storia.h)
     "ATTO_II_INIZIATO": "storia::fase_npc(): da qui e' ASSEDIO",
     "VALERIO_SCONFITTO": "storia::scontro_attivo(): Valerio sulla mappa non torna",
-    "GUARDIA_CAGLI_1": "storia::guardia_presente(): i balestrieri sotto gli archi non tornano",
-    "GUARDIA_CAGLI_2": "storia::guardia_presente(): i balestrieri davanti alle grotte non tornano",
+    "GUARDIA_CAGLI_1": "storia::vedetta_presente(): i balestrieri sotto gli archi non tornano",
+    "GUARDIA_CAGLI_2": "storia::vedetta_presente(): i balestrieri davanti alle grotte non tornano",
     "DONO_EREMITA": "storia::dono_dell_npc(): i Biscotti dell'eremita, dati una volta",
     # F10, i Ceri risvegliati di A1-08: in battaglia il Fervore parte piu' alto; nella Basilica i ceri accesi
     "CERI_RISVEGLIATI": "storia::ceri_accesi(): il Fervore iniziale dei Santi piu' alto, i tre ceri accesi sull'altare",
@@ -259,6 +259,14 @@ GUARDIE_FORNACE = [{"raccolta": "FERRO_1", "bandiera": "GUARDIA_FORNACE_1"},
                    {"raccolta": "FERRO_2", "bandiera": "GUARDIA_FORNACE_2"},
                    {"raccolta": "FERRO_3", "bandiera": "GUARDIA_FORNACE_3"}]
 INCONTRO_FORNACE = 5
+# L'Atto II: chi sbarra la strada sulla mappa senza una scena sua. Toccarlo avvia la battaglia; vinta, la bandiera si
+# accende e non torna. Ci sono da quando la scena 'da' e' fatta fino alla bandiera 'fino' (storia::vedetta_presente()).
+VEDETTE = [
+    {"bandiera": "GUARDIA_CAGLI_1", "area": "GOLA_ARCO", "posto": (47, 18), "incontro": 7, "da": "A2-04", "fino": "VALERIO_SCONFITTO"},
+    {"bandiera": "GUARDIA_CAGLI_2", "area": "CONDOTTO", "posto": (45, 15), "incontro": 7, "da": "A2-04", "fino": "VALERIO_SCONFITTO"},
+]
+# La strada che si accorcia: finita la scena, con la bandiera, una dissolvenza porta il gruppo sullo spawn dell'area.
+TRASPORTI = [{"scena": "A2-04", "bandiera": "ESULE_PRIGIONIERO", "area": "CONDOTTO", "spawn": 0}]
 
 # --- T2, la gola del Bottaccione ------------------------------------------------------------------------------
 # Le scene che partono su una cella dell'area invece che entrando: B-02 sulla prima nebbia dei miasmi («primo
@@ -284,6 +292,7 @@ FORZIERI = [
 DONI = [
     {"npc": "Padellino", "bandiera": "DONO_PADELLINO", "oggetto": "CRESCIA", "quanti": 1, "testo": "DONO_PADELLINO"},
     {"npc": "Valenza", "bandiera": "DONO_VALENZA", "oggetto": "BISCOTTI", "quanti": 2, "testo": "DONO_VALENZA"},
+    {"npc": "Vecchio eremita", "bandiera": "DONO_EREMITA", "oggetto": "BISCOTTI", "quanti": 3, "testo": "DONO_EREMITA"},
 ]
 
 AREE_NPC = {"Piazza Grande": "PIAZZA_GRANDE", "via dei Consoli": "VIA_DEI_CONSOLI",
@@ -296,7 +305,8 @@ AREE_NPC = {"Piazza Grande": "PIAZZA_GRANDE", "via dei Consoli": "VIA_DEI_CONSOL
             # gli interni esplorabili (pezzo INTC): chi ci lavora sta dentro
             "Taverna del corso": "TAVERNA_INTERNO", "Spezieria e ospizio": "SPEZIERIA_INTERNO",
             "Bottega dei conti e dei congegni": "BOTTEGA_CONTI_INTERNO", "Bottega del carradore": "CARRADORE_INTERNO",
-            "Casa del medico": "CASA_MEDICO_INTERNO", "Sala dei Consoli": "SALA_CONSOLI"}
+            "Casa del medico": "CASA_MEDICO_INTERNO", "Sala dei Consoli": "SALA_CONSOLI",
+            "Grotte degli eremiti": "GROTTE_EREMITI"}
 
 RIGA_BATTUTA = re.compile(r"^- ([A-Z][A-Z' ]*?)(?: \(([a-z]+)\))?: (.+)$")
 # Le righe di battaglia ("- IN BATTAGLIA (evento): PARLANTE: testo", B-04): si dicono dentro lo scontro, non
@@ -1331,6 +1341,7 @@ def header(scene, npc, posti, quest=None, posti_quest=None, posti_raccolte=None,
     out += blocco_quest
     out += parte_gola(codici, posti_raccolte, figure) if posti_raccolte else []
     out += parte_fornaci(posti_guardie) if posti_guardie else []
+    out += parte_atto_ii(codici)
     out += parte_interni(npc, posti)
     out += ["// Le figure della gente (pezzo VIVA, tools/figure_popolo.py): 16x32, 8 tile in mappatura 1D, con la",
             "// palette della gente (PALETTE_POPOLO). Per ognuna quattro pose: riposo e respiro di fronte (STANDARD A5),",
@@ -1528,6 +1539,36 @@ def parte_fornaci(posti_guardie):
             "};", "", f"inline constexpr int INCONTRO_FORNACE = {INCONTRO_FORNACE};     // battaglia::INCONTRO",
             f"inline constexpr int GUARDIE_FORNACE = {len(righe)};",
             "inline constexpr GuardiaFornace GUARDIA_FORNACE[GUARDIE_FORNACE] = {"] + righe + ["};", ""]
+
+
+def parte_atto_ii(codici):
+    """Le righe di storia.h dell'Atto II: le vedette sulla mappa e i trasporti."""
+    import genera_mondo as G  # noqa: E402
+    aree = aree_del_mondo()
+    vedette = []
+    for v in VEDETTE:
+        a, (tx, ty) = aree[v["area"]], v["posto"]
+        g = a["griglia"]
+        if ((tx, ty) not in raggiungibili_da(a, *a["spawn"][0], G) or
+                any(solida_nel_gioco(g[ty + j][tx + i], G) or g[ty + j][tx + i] in G.VARCHI
+                    for i in (-1, 0, 1) for j in (-1, 0, 1)) or
+                any(max(abs(tx - u), abs(ty - w)) < 4 for u, w in a["spawn"].values())):
+            raise ErroreStoria(f"la vedetta {v['bandiera']} in {v['area']} ({tx}, {ty}) non sta sulla via")
+        vedette.append(f"    {{ int8_t(mondo::AreaId::{v['area']}), {tx}, {ty}, {v['bandiera']}, {v['incontro']}, "
+                       f"{codici.index(v['da'])}, uint8_t(Bandiera::{v['fino']}) }},  // dopo {v['da']}")
+    trasporti = [f"    {{ {codici.index(t['scena'])}, uint8_t(Bandiera::{t['bandiera']}), int8_t(mondo::AreaId::{t['area']}), "
+                 f"{t['spawn']} }},  // {t['scena']}" for t in TRASPORTI]
+    return ["// --- L'Atto II --------------------------------------------------------------------------------------",
+            "// Le vedette: nemici sulla mappa senza una scena, dalla scena 'da' fatta fino alla bandiera 'fino'. Vinta la",
+            "// battaglia, la loro bandiera (64-127) si accende e non tornano.",
+            "struct Vedetta", "{", "    int8_t area;                  // mondo::AreaId", "    uint8_t tx;", "    uint8_t ty;",
+            "    uint8_t bandiera;", "    uint8_t incontro;             // battaglia::INCONTRO", "    uint8_t da;                   // indice in SCENA",
+            "    uint8_t fino;                 // Bandiera", "};", "",
+            f"inline constexpr int VEDETTE = {len(vedette)};", "inline constexpr Vedetta VEDETTA[VEDETTE] = {"] + vedette + ["};", "",
+            "// I trasporti: finita la scena, se la bandiera e' accesa, una dissolvenza porta il gruppo nell'area.",
+            "struct Trasporto", "{", "    uint8_t scena;                // indice in SCENA", "    uint8_t bandiera;             // Bandiera",
+            "    int8_t area;                  // mondo::AreaId", "    uint8_t spawn;", "};", "",
+            f"inline constexpr int TRASPORTI = {len(trasporti)};", "inline constexpr Trasporto TRASPORTO[TRASPORTI] = {"] + trasporti + ["};", ""]
 
 
 def testi_delle_quest(quest):

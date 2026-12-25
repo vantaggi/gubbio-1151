@@ -18,7 +18,7 @@ namespace gubbio::negozio
 {
 
 // I denari di ogni nemico vinto, nell'ordine di NemicoId: circa un terzo dell'esperienza (progressione.h).
-inline constexpr int DENARI_NEMICO[int(battaglia::NemicoId::CONTEGGIO)] = { 12, 15, 0, 9, 20, 13, 10 };
+inline constexpr int DENARI_NEMICO[int(battaglia::NemicoId::CONTEGGIO)] = { 12, 15, 0, 9, 20, 13, 10, 50 };
 inline constexpr int DENARI_MASSIMI = 9999;
 
 // Di tutte le ondate insieme.

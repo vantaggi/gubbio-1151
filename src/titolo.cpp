@@ -48,8 +48,8 @@ namespace
 
     TestoId testo_della_fase(aiuti::FaseCronaca f)
     {
-        constexpr TestoId FASI[4] = { TestoId::FASE_ULTIMATUM, TestoId::FASE_DIGIUNO, TestoId::FASE_NOTTE,
-                                      TestoId::FASE_DOPO_L_ALBA };
+        constexpr TestoId FASI[5] = { TestoId::FASE_ULTIMATUM, TestoId::FASE_DIGIUNO, TestoId::FASE_NOTTE,
+                                      TestoId::FASE_DOPO_L_ALBA, TestoId::FASE_ASSEDIO };
         return FASI[int(f)];
     }
 
@@ -136,7 +136,8 @@ int titolo(const bn::sprite_palette_ptr&, bool istantanea)
     Scritta sottotitolo(TestoId::TITOLO_SOTTOTITOLO, (240 - larghezza_testo(TestoId::TITOLO_SOTTOTITOLO)) / 2,
                         SOTTOTITOLO_Y, menu::ORO, palette);
     // in alto a destra, piccola: serve a sapere che ROM ha chi segnala un problema
-    Scritta versione(TestoId::TITOLO_VERSIONE, 236 - larghezza_testo(TestoId::TITOLO_VERSIONE), 3, menu::GRIGIO, palette);
+    constexpr TestoId VERSIONE = storia::ATTO_II ? TestoId::TITOLO_ASSAGGIO : TestoId::TITOLO_VERSIONE;
+    Scritta versione(VERSIONE, 236 - larghezza_testo(VERSIONE), 3, menu::GRIGIO, palette);
     StatoSlot stati[salvataggio::SLOT] = { salvataggio::stato(0), salvataggio::stato(1) };
     int validi = 0;
     int slot = -1;

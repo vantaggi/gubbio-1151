@@ -32,8 +32,8 @@ STORIA_H = leggi("include", "storia.h")
 
 class Tabella(unittest.TestCase):
 
-    def test_dodici_della_cronaca_e_tre_degli_incarichi(self):
-        self.assertEqual(sum(1 for r in RIGHE if r["quest"] < 0), 12)   # con il borgo (A1-05b) e gli Stradoni (A1-06)
+    def test_quelli_della_cronaca_e_tre_degli_incarichi(self):
+        self.assertEqual(sum(1 for r in RIGHE if r["quest"] < 0), 12 + 7)   # 7 dell'Atto II; con il borgo (A1-05b) e gli Stradoni (A1-06)
         self.assertEqual(sorted(r["quest"] for r in RIGHE if r["quest"] >= 0), [0, 1, 2])
         self.assertIn(f"inline constexpr int OBIETTIVI = {len(RIGHE)};", STORIA_H)
 

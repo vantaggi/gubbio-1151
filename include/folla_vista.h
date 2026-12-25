@@ -19,7 +19,7 @@ class Esplorazione;
 class Folla
 {
 public:
-    // Rifa' la folla dell'area per la fase (0 ULTIMATUM, 1 DIGIUNO, 2 NOTTE, 3 MATTINO), con la palette della gente.
+    // Rifa' la folla dell'area per la fase (0 ULTIMATUM, 1 DIGIUNO, 2 NOTTE, 3 MATTINO, 4 ASSEDIO), con la palette della gente.
     void prepara(int area, int fase, const Esplorazione& esplorazione, const bn::sprite_palette_ptr& gente);
 
     void svuota()

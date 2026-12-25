@@ -165,12 +165,13 @@ namespace
         { G::SPRITE_GUERRIERO, G::TILE_PER_POSA_GUERRIERO, G::LATO_GUERRIERO, colori(G::PALETTE_GUERRIERO), A::Effetto::SCIA, true },
         { G::SPRITE_INFILTRATO, G::TILE_PER_POSA_INFILTRATO, G::LATO_INFILTRATO, colori(G::PALETTE_INFILTRATO),
           A::Effetto::AFFONDO, true },
+        { G::SPRITE_VALERIO, G::TILE_PER_POSA_VALERIO, G::LATO_VALERIO, colori(G::PALETTE_VALERIO), A::Effetto::FIAMMA, true },
     };
 
     constexpr TestoId NOMI_SANTI[EROI] = { TestoId::BATT_UBALDO, TestoId::BATT_GIORGIO, TestoId::BATT_ANTONIO };
     constexpr TestoId NOMI_INCONTRI[INCONTRI] = {
         TestoId::BATT_PATTUGLIA, TestoId::BATT_IMBOSCATA, TestoId::BATT_DUELLO, TestoId::BATT_RITO,
-        TestoId::BATT_GUERRIERI, TestoId::BATT_FORNACE, TestoId::BATT_INFILTRATO };
+        TestoId::BATT_GUERRIERI, TestoId::BATT_FORNACE, TestoId::BATT_INFILTRATO, TestoId::BATT_CAGLI, TestoId::BATT_VALERIO };
 
     int fondale(int incontro)
     {
@@ -1835,7 +1836,10 @@ Esito scena_battaglia(int incontro, uint32_t seme, Guida guida, const bn::sprite
 
 bn::sprite_ptr sprite_sulla_mappa(int incontro)
 {
-    const Figura& f = GUBBIO_VOCE(FIGURE_NEMICI, int(GUBBIO_VOCE(INCONTRO, incontro).schieramento[0]));
+    // il capo dello scontro: il primo dell'ultima ondata
+    const Incontro& scontro = GUBBIO_VOCE(INCONTRO, incontro);
+    const Ondata& ultima = ondata_dell_incontro(scontro, scontro.altre_ondate);
+    const Figura& f = GUBBIO_VOCE(FIGURE_NEMICI, int(ultima.schieramento[0]));
     bn::sprite_tiles_item tiles = tiles_di(f);
     return bn::sprite_ptr::create(0, 0, bn::sprite_shape_size(f.lato, f.lato), tiles.create_tiles(0),
                                   crea_palette(f.colori));

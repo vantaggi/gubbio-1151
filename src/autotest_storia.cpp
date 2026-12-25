@@ -18,7 +18,7 @@ namespace
         GameState p = {};
         int visitate = gioca_tutta(p);
 
-        for(int k = 0; k < SCENE; ++k)
+        for(int k = 0; k < SCENE_APERTE; ++k)
         {
             if(! fatta(p, k))
             {
@@ -26,7 +26,7 @@ namespace
             }
         }
 
-        return visitate == SCENE && accesa(p, Bandiera::CRONACA_V1_FINITA) && accesa(p, Bandiera::CORRADO_SCONFITTO);
+        return visitate == SCENE_APERTE && accesa(p, FINE_DEL_GIOCO) && accesa(p, Bandiera::CORRADO_SCONFITTO);
     }
 
     static_assert(tutta_la_storia(), "il runner della storia non visita ogni scena fino ai titoli di coda");
@@ -227,6 +227,15 @@ namespace
 
     // Le guardie del copione v2, tutte quelle della tabella: con la bandiera accesa e spenta, con la
     // voce giusta e quella sbagliata, con due indizi e con uno, con la Crescia e senza.
+    // Le bandiere di una condizione (col bit NEGATA) messe come vuole, o al contrario.
+    consteval void accendi_la_condizione(GameState& p, uint8_t c, bool come_vuole)
+    {
+        if(bool(c & NEGATA) != come_vuole)
+        {
+            accendi_una(p, c & ~NEGATA);
+        }
+    }
+
     consteval bool guardie()
     {
         for(int i = 0; i < GUARDIE; ++i)
@@ -265,6 +274,19 @@ namespace
                         return false;
                     }
                     break;
+                case TipoGuardia::SCELTA_E_BANDIERA:
+                {
+                    // la voce giusta non basta: serve anche la condizione; e la condizione senza la voce non basta
+                    GameState ferma = {};
+                    GameState piena = {};
+                    accendi_la_condizione(ferma, g.b, false);
+                    accendi_la_condizione(piena, g.b, true);
+                    if(! vale(piena, i, g.a) || vale(piena, i, 1 - g.a) || vale(piena, i, -1) || vale(ferma, i, g.a))
+                    {
+                        return false;
+                    }
+                    break;
+                }
                 case TipoGuardia::ALMENO_DUE:
                     accendi_una(con, g.a);
                     if(vale(con, i, -1))
@@ -440,7 +462,7 @@ namespace
         GameState p = {};
         int visitate = gioca_tutta(p, SCENA, SCENE, voce);
         bool prima = voce == 0;
-        return visitate == SCENE && accesa(p, Bandiera::CRONACA_V1_FINITA) &&
+        return visitate == SCENE_APERTE && accesa(p, FINE_DEL_GIOCO) &&
                accesa(p, Bandiera::BORGO_DENTRO) == prima && accesa(p, Bandiera::BORGO_FUORI) == ! prima &&
                accesa(p, Bandiera::ESULE_PRIGIONIERO) == prima && accesa(p, Bandiera::ESULE_LIBERATO) == ! prima &&
                accesa(p, Bandiera::GIUSTIZIA_OFFERTA) == prima;

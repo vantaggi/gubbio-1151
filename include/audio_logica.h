@@ -13,9 +13,15 @@
 namespace gubbio::audio
 {
 
-// La fase della musica: quella degli NPC, piu' l'alba dopo la terza alba (E-01, ATTO_I_COMPLETATO).
+// La fase della musica: quella degli NPC, piu' l'alba dopo la terza alba (E-01, ATTO_I_COMPLETATO). Nell'assedio la
+// notte e' un pezzo della fase (storia::di_notte), e ha la musica della notte.
 [[nodiscard]] constexpr colonna::Fase fase_musicale(const GameState& p)
 {
+    if(storia::accesa(p, storia::Bandiera::ATTO_II_INIZIATO))
+    {
+        return storia::di_notte(p) ? colonna::Fase::NOTTE : colonna::Fase::ASSEDIO;
+    }
+
     if(storia::accesa(p, storia::Bandiera::ATTO_I_COMPLETATO))
     {
         return colonna::Fase::ALBA;

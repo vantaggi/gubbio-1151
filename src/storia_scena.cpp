@@ -758,7 +758,7 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
 
     if(s.battaglia >= 0)
     {
-        // l'incontro e' avvenuto anche se la battaglia si perde: l'uscita del Condotto si chiude (varco_chiuso)
+        // l'incontro e' avvenuto anche se la battaglia si perde: l'uscita del Condotto si chiude (varchi_chiusi)
         all_incontro(g_game_state, k);
 
         if(! battaglia_da_combattere(g_game_state, k))
@@ -860,6 +860,7 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
     }
 
     bool finita_prima = accesa(g_game_state, Bandiera::CRONACA_V1_FINITA);
+    bool fine_prima = accesa(g_game_state, FINE_DEL_GIOCO);
     chiudi_scena(g_game_state, k);
 
     // i titoli di coda: la cronaca della v1 e' finita (il resto arriva con gli aggiornamenti)
@@ -884,7 +885,50 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
         }
     }
 
+    // l'assaggio dell'Atto II finisce qui: lo si dice, e si apre la pagina Salva come dopo i titoli
+    if(ATTO_II && ! fine_prima && accesa(g_game_state, FINE_DEL_GIOCO))
+    {
+        BN_LOG("Fine dell'assaggio");
+
+        if(esplorazione && ! automatica)
+        {
+            di_sistema(testi::TestoId::ASSAGGIO_FINE, esplorazione, palette_testo);
+            _apri_salva = true;
+        }
+    }
+
+    int t = trasporto_dopo(g_game_state, k);
+
+    if(esplorazione && t >= 0)
+    {
+        _trasporta(GUBBIO_VOCE(TRASPORTO, t), *esplorazione);
+    }
+
     return true;
+}
+
+// Una dissolvenza al nero, il gruppo nell'area nuova, e si torna a vedere: la strada che la scena ha raccontato.
+void Storia::_trasporta(const storia::Trasporto& trasporto, Esplorazione& esplorazione)
+{
+    constexpr int FRAME = 16;
+    BN_LOG("Trasporto nell'area ", int(trasporto.area));
+
+    for(int f = 1; f <= FRAME; ++f)
+    {
+        bn::bg_palettes::set_fade(bn::color(0, 0, 0), bn::fixed(f) / FRAME);
+        bn::sprite_palettes::set_fade(bn::color(0, 0, 0), bn::fixed(f) / FRAME);
+        attendi(1);
+    }
+
+    svuota();
+    esplorazione.entra(mondo::AreaId(trasporto.area), int(trasporto.spawn));
+
+    for(int f = FRAME - 1; f >= 0; --f)
+    {
+        attendi(1);
+        bn::bg_palettes::set_fade(bn::color(0, 0, 0), bn::fixed(f) / FRAME);
+        bn::sprite_palettes::set_fade(bn::color(0, 0, 0), bn::fixed(f) / FRAME);
+    }
 }
 
 void Storia::prologo(const bn::sprite_palette_ptr& palette_testo, bool automatica)
@@ -1024,6 +1068,20 @@ void Storia::_prepara_npc(const Esplorazione& esplorazione)
         }
     }
 
+    // le vedette dell'Atto II, come le guardie
+    for(int k = 0; k < VEDETTE; ++k)
+    {
+        const Vedetta& v = GUBBIO_VOCE(VEDETTA, k);
+
+        if(v.area == _area && vedetta_presente(g_game_state, k))
+        {
+            bn::sprite_ptr sprite = sprite_sulla_mappa(int(v.incontro));
+            esplorazione.colloca_sulla_mappa(sprite, mondo::piedi_x(v.tx), mondo::piedi_y(v.ty),
+                                             sprite.shape_size().height());
+            _gola.push_back(bn::move(sprite));
+        }
+    }
+
     // gli oggetti da raccogliere ancora al loro posto
     for(int k = 0; k < RACCOLTE; ++k)
     {
@@ -1102,34 +1160,34 @@ void Storia::_affronta_l_infiltrato(Esplorazione& esplorazione, const bn::sprite
     }
 }
 
-// Una guardia di fornace: la battaglia (INCONTRO_FORNACE, un Guerriero della Roccia). Vinta, la guardia non torna;
-// persa, si torna all'ingresso dell'area (spawn 1) e la guardia resta davanti al suo blocco, come un nemico sulla mappa.
-void Storia::_affronta_la_guardia(int guardia, Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette_testo)
+// Una guardia di fornace o una vedetta: la battaglia. Vinta (true) chi chiama la toglie dalla mappa; persa, si torna
+// all'ingresso dell'area ('ritirata', uno spawn) e la guardia resta dov'e', come un nemico sulla mappa.
+bool Storia::_affronta_la_guardia(int incontro, int ritirata, Esplorazione& esplorazione,
+                                  const bn::sprite_palette_ptr& palette_testo)
 {
     mondo::AreaId area = esplorazione.esploratore().area;
     esplorazione.nascondi_etichetta();
     svuota();
     esplorazione.sospendi();
     attendi(1);
-    battaglia::Esito esito = scena_battaglia(INCONTRO_FORNACE, uint32_t(g_game_state.frames) | 1u, Guida::GIOCATORE,
+    battaglia::Esito esito = scena_battaglia(incontro, uint32_t(g_game_state.frames) | 1u, Guida::GIOCATORE,
                                              palette_testo, false, &g_game_state);
-    BN_LOG("Guardia della fornace ", guardia, ": esito ", int(esito));
+    BN_LOG("Guardia sulla mappa, incontro ", incontro, ": esito ", int(esito));
+    bool vinta = esito == battaglia::Esito::VITTORIA;
 
-    if(esito == battaglia::Esito::VITTORIA)
+    if(! vinta)
     {
-        batti_la_guardia(g_game_state, guardia);
-    }
-    else
-    {
-        mondo::colloca(esplorazione.esploratore(), area, 1);
+        mondo::colloca(esplorazione.esploratore(), area, ritirata);
     }
 
     esplorazione.ricompari();
 
-    if(esito != battaglia::Esito::VITTORIA)
+    if(! vinta)
     {
         di_sistema(testi::TestoId::SCONFITTA_INGRESSO, &esplorazione, palette_testo);
     }
+
+    return vinta;
 }
 
 bool Storia::_dopo_il_duello_perso(Esplorazione& esplorazione, const bn::sprite_palette_ptr& palette_testo)
@@ -1275,7 +1333,7 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
     }
 
     // l'uscita del Condotto chiusa durante il duello (T2): si urta come un muro, e lo si dice
-    esplorazione.chiudi_varco(varco_chiuso(g_game_state, int(e.area)));
+    esplorazione.chiudi_varchi(varchi_chiusi(g_game_state, int(e.area)));
 
     if(esplorazione.in_dissolvenza())
     {
@@ -1296,8 +1354,9 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
     if(esplorazione.urto_al_varco_chiuso() && g_game_state.frames - _ultimo_urto > 120)
     {
         _ultimo_urto = g_game_state.frames;
-        di_sistema(e.area == mondo::AreaId::SANT_AGOSTINO ? testi::TestoId::BOTTEGA_SBARRATA
-                                                          : testi::TestoId::CONDOTTO_CHIUSO, &esplorazione, palette_testo);
+        di_sistema(e.area == mondo::AreaId::SANT_AGOSTINO ? testi::TestoId::BOTTEGA_SBARRATA :
+                   (duello_in_corso(g_game_state) ? testi::TestoId::CONDOTTO_CHIUSO : testi::TestoId::GROTTA_CHIUSA),
+                   &esplorazione, palette_testo);
         return true;
     }
 
@@ -1383,8 +1442,25 @@ bool Storia::aggiorna(Esplorazione& esplorazione, const bn::sprite_palette_ptr& 
 
     if(guardia >= 0)
     {
-        _affronta_la_guardia(guardia, esplorazione, palette_testo);
+        if(_affronta_la_guardia(INCONTRO_FORNACE, 1, esplorazione, palette_testo))
+        {
+            batti_la_guardia(g_game_state, guardia);
+        }
+
         svuota();       // la guardia battuta sparisce: si rifa' tutto al prossimo frame
+        return true;
+    }
+
+    int vedetta = vedetta_toccata(g_game_state, int(e.area), e.x, e.y);
+
+    if(vedetta >= 0)
+    {
+        if(_affronta_la_guardia(int(GUBBIO_VOCE(VEDETTA, vedetta).incontro), 0, esplorazione, palette_testo))
+        {
+            batti_la_vedetta(g_game_state, vedetta);
+        }
+
+        svuota();
         return true;
     }
 
@@ -1582,7 +1658,7 @@ void prova_storia(const bn::sprite_palette_ptr& palette_testo)
         }
     }
 
-    for(int k = 0; k < SCENE; ++k)
+    for(int k = 0; k < SCENE_APERTE; ++k)
     {
         if(! fatta(g_game_state, k))
         {
@@ -1597,7 +1673,7 @@ void prova_storia(const bn::sprite_palette_ptr& palette_testo)
     }
 
     BN_LOG("Istantanee finite");
-    BN_LOG("Storia: ", visitate, " scene visitate su ", SCENE, ", ", mancanti, " mancanti, titoli di coda ",
+    BN_LOG("Storia: ", visitate, " scene visitate su ", SCENE_APERTE, ", ", mancanti, " mancanti, titoli di coda ",
            accesa(g_game_state, FINE_DEL_GIOCO) ? "raggiunti" : "NON raggiunti");
 
     while(true)

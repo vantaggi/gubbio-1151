@@ -607,10 +607,10 @@ void Esplorazione::muovi(int dx, int dy, int passi)
     {
         mondo::Evento evento = mondo::Evento::NESSUNO;
 
-        _urto_al_varco = _urto_al_varco || (dx && mondo::urta_il_varco(_e, dx, 0, _varco_chiuso)) ||
-                         (dy && mondo::urta_il_varco(_e, 0, dy, _varco_chiuso));
+        _urto_al_varco = _urto_al_varco || (dx && mondo::urta_il_varco(_e, dx, 0, _varchi_chiusi)) ||
+                         (dy && mondo::urta_il_varco(_e, 0, dy, _varchi_chiusi));
 
-        bool passato_x = dx && mondo::muovi_fino_al_varco(_e, dx, 0, _varco_chiuso);
+        bool passato_x = dx && mondo::muovi_fino_al_varco(_e, dx, 0, _varchi_chiusi);
 
         if(passato_x)
         {
@@ -621,7 +621,7 @@ void Esplorazione::muovi(int dx, int dy, int passi)
 
         if(evento == mondo::Evento::NESSUNO && dy)
         {
-            passato_y = mondo::muovi_fino_al_varco(_e, 0, dy, _varco_chiuso);
+            passato_y = mondo::muovi_fino_al_varco(_e, 0, dy, _varchi_chiusi);
 
             if(passato_y)
             {
@@ -631,7 +631,7 @@ void Esplorazione::muovi(int dx, int dy, int passi)
 
         // contro uno spigolo mancato di poco si scivola di lato invece di impuntarsi (solo coi passi dritti)
         if(evento == mondo::Evento::NESSUNO && ! passato_x && ! passato_y && (dx == 0) != (dy == 0) &&
-           mondo::scivola(_e, dx, dy, _varco_chiuso))
+           mondo::scivola(_e, dx, dy, _varchi_chiusi))
         {
             evento = mondo::controlla_varco(_e);
         }

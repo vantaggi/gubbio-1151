@@ -42,7 +42,7 @@ namespace
     static_assert(colonna::EVENTI == int(battaglia::EventKind::COUNT), "colonna_sonora.h: gli eventi di battaglia");
     static_assert(colonna::INCONTRI == battaglia::INCONTRI, "colonna_sonora.h: gli incontri di battaglia");
     static_assert(colonna::EROE_DEL_FUOCO == battaglia::ANTONIO, "il fuoco e' di Antonio");
-    static_assert(colonna::FASI == 4 && int(colonna::Fase::NOTTE) == int(storia::Fase::NOTTE) &&
+    static_assert(colonna::FASI == 5 && int(colonna::Fase::ASSEDIO) == int(storia::Fase::ASSEDIO) && int(colonna::Fase::NOTTE) == int(storia::Fase::NOTTE) &&
                   int(colonna::Fase::DIGIUNO) == int(storia::Fase::DIGIUNO), "le fasi della musica e degli NPC");
 
     constexpr bool codici_in_ordine()
@@ -99,6 +99,8 @@ namespace
                   fase_musicale(con(bit(storia::Bandiera::RIENTRO_PORTA_METAURO) |
                                     bit(storia::Bandiera::ATTO_I_COMPLETATO))) == colonna::Fase::ALBA,
                   "la fase della musica non segue la storia");
+    static_assert(fase_musicale(con(bit(storia::Bandiera::ATTO_I_COMPLETATO) | bit(storia::Bandiera::ATTO_II_INIZIATO))) ==
+                          colonna::Fase::ASSEDIO, "cominciato l'atto II la musica resta quella dell'alba");
 
     static_assert(brano_di_fondo(GameState{}, PIAZZA, 0, 0) == Brano::CITTA &&
                   brano_di_fondo(con(bit(storia::Bandiera::RIENTRO_PORTA_METAURO)), PIAZZA, 0, 0) == Brano::NOTTE &&

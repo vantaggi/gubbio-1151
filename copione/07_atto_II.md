@@ -1,6 +1,6 @@
 # Atto II: La guerra nell'ombra (prima parte)
 
-Scaletta: `storia/ATTO_II_SCALETTA.md` nella cartella del progetto. Formato nel [README](README.md). Il gioco recita queste scene solo se la ROM è compilata per arrivarci (`storia::ULTIMA_SCENA`, `include/atti.h`): nella versione 1 la cronaca finisce con E-02.
+Scaletta: `storia/ATTO_II_SCALETTA.md` nella cartella del progetto. Formato nel [README](README.md). Il gioco recita queste scene solo se la ROM è compilata per arrivarci (`-DGUBBIO_ATTO_II`, `storia::SCENE_APERTE`): nella versione 1 la cronaca finisce con E-02.
 
 | Scena | Area | Cosa succede | Bandiera alla fine |
 | :-- | :-- | :-- | :-- |
@@ -323,6 +323,6 @@ Regia: Antonio rovescia l'ultima torcia sulle botti vuote. Valerio si guarda la 
 - GIORGIO (deciso): E a Monaldo che cosa dirai?
 - VALERIO: Che la pece è finita. Cagli torna a casa. I pascoli li chiederemo a voce, un altro anno.
 - ANTONIO (calmo): Lo lasci andare così, vescovo?
-- UBALDO (calmo): Undici città, Antonio. Se se ne vanno una per volta, a me sta bene.
+- UBALDO (calmo): Undici città, Antonio. Se vanno via una per volta, a me sta bene.
 - SISTEMA: La pece è bruciata: il fosso tornerà chiaro.
 - OBIETTIVO: Torna in città prima dell'alba. (area: SAN_MARTINO)

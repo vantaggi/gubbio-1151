@@ -176,6 +176,9 @@ def ingombri_della_stanza(fare):
     return rec
 
 
+GROTTE = ("grotte_eremiti", "grotta_pece")
+
+
 class PareteDegliInterni(unittest.TestCase):
     def test_finestre_e_cose_appese_non_si_toccano(self):
         import pittore_interni as PI
@@ -183,6 +186,9 @@ class PareteDegliInterni(unittest.TestCase):
         for nome, stanza in sorted(PI.STANZE.items()):
             for variante in ("giorno", "notte"):
                 rec = ingombri_della_stanza(lambda: stanza(variante))
+                if nome in GROTTE:              # la roccia non ha finestre: niente da guardare
+                    self.assertEqual([r for r in rec if r[0] == "finestra"], [], nome)
+                    continue
                 self.assertTrue(rec, nome)
                 for i, a in enumerate(rec):
                     for b in rec[i + 1:]:

@@ -3044,7 +3044,7 @@ def celle_fondale(a, mappa):
 # Gli interni esplorabili (pezzo INT2) vanno in coda, dopo le 19 aree di prima e in quest'ordine: i salvataggi
 # tengono l'indice dell'area (AreaId) e la nebbia della mappa ha un bit per area all'aperto (indici sotto 24).
 AREE_IN_CODA = ["taverna_interno", "spezieria_interno", "bottega_conti_interno", "carradore_interno",
-                "casa_medico_interno", "sala_consoli"]
+                "casa_medico_interno", "sala_consoli", "grotte_eremiti", "grotta_pece"]
 
 
 def ordina(aree, giro):
@@ -3305,6 +3305,8 @@ def apri_ingressi(a):
     """"ingresso E basilica": il portone dell'edificio diventa il varco E, che porta dentro."""
     g = [list(r) for r in a["griglia"]]
     for lettera, mid in a.get("ingressi", {}).items():
+        if mid == "roccia":
+            continue            # la bocca di una grotta: il varco e' gia' nella griglia, non c'e' un edificio
         if mid not in a.get("edifici", {}):
             raise ErroreMondo(f"{a['file']}: ingresso '{lettera}' su {mid}, che non e' un edificio dell'area")
         x0, y0, w, h = a["edifici"][mid]

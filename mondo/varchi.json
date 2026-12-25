@@ -422,6 +422,34 @@
         "bussola": "S",
         "lato": "sinistra",
         "come": "si risale la gola lungo il Camignano (al contrario)"
+      },
+      {
+        "verso": "GROTTE_EREMITI",
+        "bussola": "N",
+        "lato": "dentro",
+        "come": "dalla bocca nella rupe, sopra lo slargo della diga"
+      }
+    ],
+    "GROTTE_EREMITI": [
+      {
+        "verso": "CONDOTTO",
+        "bussola": "S",
+        "lato": "basso",
+        "come": "dalla bocca nella rupe, sopra lo slargo della diga (al contrario)"
+      },
+      {
+        "verso": "GROTTA_PECE",
+        "bussola": "N",
+        "lato": "dentro",
+        "come": "dalla bocca in fondo alla grotta degli eremiti"
+      }
+    ],
+    "GROTTA_PECE": [
+      {
+        "verso": "GROTTE_EREMITI",
+        "bussola": "S",
+        "lato": "basso",
+        "come": "dalla bocca in fondo alla grotta degli eremiti (al contrario)"
       }
     ]
   }

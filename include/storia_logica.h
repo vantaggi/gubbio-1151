@@ -15,6 +15,41 @@
 namespace gubbio::storia
 {
 
+// Fin dove arriva la cronaca di questa ROM. Senza GUBBIO_ATTO_II e' la versione 1: le scene dopo E-02 ci sono nelle
+// tabelle ma non partono mai. Con il flag (l'assaggio) la storia prosegue fino all'ultima scena scritta.
+#ifdef GUBBIO_ATTO_II
+inline constexpr bool ATTO_II = true;
+#else
+inline constexpr bool ATTO_II = false;
+#endif
+inline constexpr int SCENE_APERTE = ATTO_II ? SCENE : SCENE_ATTO_I;
+
+// L'indice della scena col codice dato, a tempo di compilazione; un codice che non c'e' non compila.
+void codice_di_scena_sconosciuto();     // mai definita: chiamarla ferma la compilazione
+
+consteval int scena_del_copione(const char* codice)
+{
+    for(int k = 0; k < SCENE; ++k)
+    {
+        const char* a = SCENA[k].codice;
+        const char* b = codice;
+
+        while(*a && *a == *b)
+        {
+            ++a;
+            ++b;
+        }
+
+        if(*a == *b)
+        {
+            return k;
+        }
+    }
+
+    codice_di_scena_sconosciuto();
+    return -1;
+}
+
 [[nodiscard]] constexpr uint64_t bandiere(const GameState& p)
 {
     uint64_t v = 0;
@@ -102,6 +137,8 @@ constexpr void accendi_una(GameState& p, int b)
             return ! accesa(p, int(g.a));
         case TipoGuardia::SCELTA:
             return scelta == int(g.a);
+        case TipoGuardia::SCELTA_E_BANDIERA:
+            return scelta == int(g.a) && condizione(p, g.b);
         case TipoGuardia::ALMENO_DUE:
             return int(accesa(p, int(g.a))) + int(accesa(p, int(g.b))) + int(accesa(p, int(g.c))) >= 2;
         case TipoGuardia::OGGETTO_E_NON_BANDIERA:
@@ -240,9 +277,9 @@ constexpr bool segna_obiettivo(GameState& p, const Battuta& b)
     return true;
 }
 
-// La bandiera che chiude il gioco intero: da li' in poi niente obiettivi ne' freccia. Oggi e' anche la fine dell'Atto I
-// (titoli di coda, mattino in citta'): quelle restano su CRONACA_V1_FINITA, questa si sposta quando arriva l'atto dopo.
-inline constexpr Bandiera FINE_DEL_GIOCO = Bandiera::CRONACA_V1_FINITA;
+// La bandiera che chiude il gioco intero: da li' in poi niente obiettivi ne' freccia. Nella versione 1 e' anche la fine
+// dell'Atto I (titoli di coda, mattino in citta'), che resta su CRONACA_V1_FINITA anche quando arrivano gli atti dopo.
+inline constexpr Bandiera FINE_DEL_GIOCO = ATTO_II ? Bandiera::VALERIO_SCONFITTO : Bandiera::CRONACA_V1_FINITA;
 
 // L'area dove porta l'obiettivo della cronaca (mondo::AreaId), -1 se non c'e' obiettivo. Dopo i titoli di coda non ce
 // n'e' piu': l'ultimo, gia' fatto, continuava a dire «raggiungi Piazza Grande».
@@ -400,12 +437,13 @@ constexpr void dopo_il_caricamento(GameState& p)
 static_assert(SCENE <= 64, "le scene fatte stanno in 8 byte di GameState");
 static_assert(int(Bandiera::CONTEGGIO) <= 64, "le bandiere della storia stanno in 8 byte di GameState");
 
-// La scena k parte nell'area 'area' (NESSUNA_AREA per quelle a schermo intero)?
+// La scena k parte nell'area 'area' (NESSUNA_AREA per quelle a schermo intero)? Le scene degli atti che questa ROM non
+// racconta (SCENE_APERTE) non sono mai pronte.
 [[nodiscard]] constexpr bool pronta(const GameState& p, int k, int area, const Scena* tabella = SCENA)
 {
     const Scena& s = tabella[k];
     uint64_t v = bandiere(p);
-    return ! fatta(p, k) && s.area == area && (v & s.richieste) == s.richieste && (v & s.vietate) == 0 &&
+    return (tabella != SCENA || k < SCENE_APERTE) && ! fatta(p, k) && s.area == area && (v & s.richieste) == s.richieste && (v & s.vietate) == 0 &&
            (s.segue < 0 || fatta(p, s.segue));
 }
 
@@ -544,6 +582,7 @@ inline constexpr Bandiera BANDIERA_DELLO_SCONTRO[] = {      // nell'ordine di pr
     Bandiera::ANTONIO_NEL_GRUPPO,
     Bandiera::IMBOSCATA_STRADONI,
     Bandiera::CORRADO_SCONFITTO,
+    Bandiera::VALERIO_SCONFITTO,
 };
 
 static_assert(int(sizeof(BANDIERA_DELLO_SCONTRO) / sizeof(BANDIERA_DELLO_SCONTRO[0])) == progressione::SCONTRI,
@@ -568,10 +607,15 @@ inline constexpr int INCONTRO_DEL_TEATRO = 0;     // la Pattuglia Perugina che c
     return uint8_t(g | (antonio ? 4 : 0));
 }
 
-// La fase degli NPC dalle bandiere (README del copione): MATTINO dopo i titoli di coda, NOTTE dal
+// La fase degli NPC dalle bandiere (README del copione): ASSEDIO dall'Atto II, MATTINO dopo i titoli di coda, NOTTE dal
 // rientro da Porta Metauro, DIGIUNO da quando la citta' si chiude, prima ULTIMATUM.
 [[nodiscard]] constexpr Fase fase_npc(const GameState& p)
 {
+    if(accesa(p, Bandiera::ATTO_II_INIZIATO))
+    {
+        return Fase::ASSEDIO;
+    }
+
     if(accesa(p, Bandiera::CRONACA_V1_FINITA))
     {
         return Fase::MATTINO;
@@ -604,6 +648,9 @@ struct Intervallo
 inline constexpr Intervallo NOTTE[] = {
     { { Tappa::Tipo::ACCESA, uint8_t(Bandiera::RIENTRO_PORTA_METAURO) },
       { Tappa::Tipo::ACCESA, uint8_t(Bandiera::CRONACA_V1_FINITA) } },
+    // la prima notte d'assedio: dalle mura (A2-03) all'alba dopo Valerio (A2-05)
+    { { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A2-03")) },
+      { Tappa::Tipo::FATTA, uint8_t(scena_del_copione("A2-05")) } },
 };
 
 [[nodiscard]] constexpr bool passato(const GameState& p, const Tappa& m)
@@ -859,6 +906,52 @@ constexpr bool batti_la_guardia(GameState& p, int k)
     return true;
 }
 
+// --- Le vedette dell'Atto II ---------------------------------------------------------------------------------
+[[nodiscard]] constexpr bool vedetta_presente(const GameState& p, int k)
+{
+    const Vedetta& v = VEDETTA[k];
+    return fatta(p, int(v.da)) && ! accesa(p, int(v.bandiera)) && ! accesa(p, int(v.fino));
+}
+
+// La vedetta che il giocatore tocca nell'area, -1 se nessuna.
+[[nodiscard]] constexpr int vedetta_toccata(const GameState& p, int area, int x, int y)
+{
+    for(int k = 0; k < VEDETTE; ++k)
+    {
+        const Vedetta& v = VEDETTA[k];
+        int dx = x - mondo::piedi_x(v.tx);
+        int dy = y - mondo::piedi_y(v.ty);
+
+        if(v.area == area && vedetta_presente(p, k) && dx > -progressione::DISTANZA_CONTATTO &&
+           dx < progressione::DISTANZA_CONTATTO && dy > -progressione::DISTANZA_CONTATTO &&
+           dy < progressione::DISTANZA_CONTATTO)
+        {
+            return k;
+        }
+    }
+
+    return -1;
+}
+
+constexpr void batti_la_vedetta(GameState& p, int k)
+{
+    accendi_una(p, VEDETTA[k].bandiera);
+}
+
+// Il trasporto dopo la scena k (indice in TRASPORTO), -1 se si resta dove si e'.
+[[nodiscard]] constexpr int trasporto_dopo(const GameState& p, int k)
+{
+    for(int i = 0; i < TRASPORTI; ++i)
+    {
+        if(int(TRASPORTO[i].scena) == k && accesa(p, int(TRASPORTO[i].bandiera)))
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
 // L'oggetto k si puo' prendere: c'e', e nessuna guardia ancora in piedi lo guarda («battuto il guerriero, il
 // blocco si raccoglie toccando la fornace»). Le radici non hanno guardie.
 [[nodiscard]] constexpr bool raccolta_libera(const GameState& p, int k)
@@ -1078,32 +1171,44 @@ constexpr int gioca_tutta(GameState& p, const Scena* tabella = SCENA, int quante
     return ! accesa(p, Bandiera::PIANO_DI_CORRADO);
 }
 
-// Il varco chiuso nell'area: dopo l'incontro con Corrado (CORRADO_INCONTRATO, acceso quando parte il duello)
-// l'uscita del Condotto verso la gola resta chiusa finche' Corrado non e' battuto: «il duello da cui non si
-// fugge». Persa la battaglia si torna all'ingresso del Condotto e Corrado e' ancora li': si riprova a PV pieni.
-// -1 se nessun varco e' chiuso.
-// La bottega dei conti sbarrata (INTp): con BORGO_DENTRO, nel digiuno e nella notte, Fazio e i suoi stanno in
-// Sant'Andrea e la porta della bottega, in Sant'Agostino, non si apre.
+// La bottega dei conti sbarrata (INTp): con BORGO_DENTRO, dal digiuno in poi, Fazio e i suoi stanno in Sant'Andrea e la
+// porta della bottega, in Sant'Agostino, non si apre.
 [[nodiscard]] constexpr bool bottega_sbarrata(const GameState& p)
 {
     return accesa(p, Bandiera::BORGO_DENTRO) && fase_npc(p) != Fase::ULTIMATUM;
 }
 
-[[nodiscard]] constexpr int varco_chiuso(const GameState& p, int area)
+// Il duello da cui non si fugge: dall'incontro con Corrado (CORRADO_INCONTRATO, acceso quando parte il duello) finche'
+// non e' battuto. Persa la battaglia si torna all'ingresso del Condotto e Corrado e' ancora li': si riprova a PV pieni.
+[[nodiscard]] constexpr bool duello_in_corso(const GameState& p)
+{
+    return accesa(p, Bandiera::CORRADO_INCONTRATO) && ! accesa(p, Bandiera::CORRADO_SCONFITTO);
+}
+
+[[nodiscard]] constexpr unsigned bit_del_varco(mondo::AreaId da, mondo::AreaId a)
+{
+    int v = mondo::varco_verso(da, a);
+    return v >= 0 ? 1u << v : 0u;
+}
+
+// I varchi chiusi nell'area, un bit per varco (0 nessuno): la bottega sbarrata, l'uscita del Condotto durante il duello,
+// la bocca delle grotte finche' la storia non ci porta (A2-04).
+[[nodiscard]] constexpr unsigned varchi_chiusi(const GameState& p, int area)
 {
     if(area == int(mondo::AreaId::SANT_AGOSTINO))
     {
-        return bottega_sbarrata(p) ? mondo::varco_verso(mondo::AreaId::SANT_AGOSTINO,
-                                                        mondo::AreaId::BOTTEGA_CONTI_INTERNO) : -1;
+        constexpr unsigned BOTTEGA = bit_del_varco(mondo::AreaId::SANT_AGOSTINO, mondo::AreaId::BOTTEGA_CONTI_INTERNO);
+        return bottega_sbarrata(p) ? BOTTEGA : 0u;
     }
 
-    if(area != int(mondo::AreaId::CONDOTTO) || ! accesa(p, Bandiera::CORRADO_INCONTRATO) ||
-       accesa(p, Bandiera::CORRADO_SCONFITTO))
+    if(area != int(mondo::AreaId::CONDOTTO))
     {
-        return -1;
+        return 0u;
     }
 
-    return mondo::varco_verso(mondo::AreaId::CONDOTTO, mondo::AreaId::GOLA_ARCO);
+    constexpr unsigned USCITA = bit_del_varco(mondo::AreaId::CONDOTTO, mondo::AreaId::GOLA_ARCO);
+    constexpr unsigned GROTTE = bit_del_varco(mondo::AreaId::CONDOTTO, mondo::AreaId::GROTTE_EREMITI);
+    return (duello_in_corso(p) ? USCITA : 0u) | (fatta(p, scena_del_copione("A2-04")) ? 0u : GROTTE);
 }
 
 // Le bandiere che una scena con battaglia accende gia' quando la battaglia parte, non alla fine: l'incontro
