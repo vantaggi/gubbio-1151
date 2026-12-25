@@ -120,8 +120,8 @@ class CopioneRotto(unittest.TestCase):
 
     def test_obiettivo_senza_scena_dopo(self):
         # MOB: una riga OBIETTIVO nell'ultima scena, senza «(area: ID)», non ha meta
-        r = self.rompi("07_atto_II.md", "- OBIETTIVO: Torna in città prima dell'alba. (area: SAN_MARTINO)",
-                       "- OBIETTIVO: Torna in città prima dell'alba.")
+        r = self.rompi("07_atto_II.md", "A volte con un esercito, a volte con una candela.",
+                       "A volte con un esercito, a volte con una candela.\n- OBIETTIVO: Torna in città prima dell'alba.")
         self.assertIn("OBIETTIVO_SENZA_META", codici(r))
 
     def test_obiettivo_irraggiungibile(self):
@@ -147,7 +147,7 @@ SCALETTA = """# Atto II di prova
 
 ### A2-01 · Primo (Piazza Grande, giorno 1)
 
-- Con `CORRADO_PRESO` cambia tutto. Ripagato in A2-02.
+- Con `PASSO_PRESO` cambia tutto. Ripagato in A2-02.
 - **Imposta**: `ATTO_II_INIZIATO`.
 
 ### A2-02 · Secondo (San Martino, giorno 2)
@@ -159,9 +159,9 @@ SCALETTA = """# Atto II di prova
 
 - Ripaga A2-01. Con `GIUSTIZIA_OFFERTA` e `PANE_DATO`, `BORGO_DENTRO`, `ESULE_LIBERATO`.
 - Rimanda ad A2-09.
-- **Imposta**: `CORRADO_PRESO`.
+- **Imposta**: `PASSO_PRESO`.
 
-Bandiere nuove: `ATTO_II_INIZIATO`, `CORRADO_PRESO`, `SI_DETTO`, `NO_DETTO`.
+Bandiere nuove: `ATTO_II_INIZIATO`, `PASSO_PRESO`, `SI_DETTO`, `NO_DETTO`.
 """
 
 
@@ -173,7 +173,7 @@ class AttoII(unittest.TestCase):
         open(p, "w", encoding="utf-8").write(SCALETTA)
         r = GT.analizza(COPIONE, p)
         a2 = {x["codice"] for x in r["problemi"] if x["atto"] == "II"}
-        self.assertIn("A2_LETTA_PRIMA", a2)            # CORRADO_PRESO letta in A2-01, accesa in A2-03
+        self.assertIn("A2_LETTA_PRIMA", a2)            # PASSO_PRESO letta in A2-01, accesa in A2-03
         self.assertIn("A2_PROMESSA_SBAGLIATA", a2)     # «ripagato in A2-02», ma ripaga A2-03
         self.assertIn("A2_RIMANDO_ROTTO", a2)          # A2-09 non esiste
         self.assertIn("A2_ORDINE_DEL_TEMPO", a2)       # giorno 2 poi giorno 1

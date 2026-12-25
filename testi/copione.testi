@@ -568,7 +568,7 @@ C_A2_07_01                | DIALOGO | Qui il cognome è raschiato col coltello, 
 C_A2_07_02                | DIALOGO | Era permesso. Qualcuno ricomincia anche così.
 C_A2_07_03                | DIALOGO | Due? E come si capisce qual è il nostro?
 C_A2_07_04                | DIALOGO | Dai piedi, ragazzo. Chi scende nella gola torna con l'argilla nera. Guarda i miei.
-C_A2_07_05                | DIALOGO | Gabrione l'altra notte ne ha ritratto uno di passaggio. I sandali li ha fatti neri neri.
+C_A2_07_05                | DIALOGO | Gabrione l'altra notte ne ha ritratto uno di passaggio. I sandali li ha fatti neri.
 C_A2_07_06                | DIALOGO | L'ho visto anch'io, monsignore, dalla finestra. Lucerna coperta e passo svelto: vecchio non era.
 C_A2_07_07                | DIALOGO | L'infiltrato delle Logge ha parlato, in cella. Il suo contatto portava la tonsura e sapeva di cera.
 C_A2_07_08                | DIALOGO | Quello laggiù ha la faccia da traditore.
@@ -835,7 +835,7 @@ NPC_15_02                 | DIALOGO | L'argilla? Sì, è della gola. Prima di gi
 NPC_15_03                 | DIALOGO | Il nome è quello del battesimo: Marino, come mio nonno. Guardate il registro, è intero.
 NPC_15_04_A               | SCELTA  | È lui
 NPC_15_04_B               | SCELTA  | Non ancora
-NPC_15_05                 | DIALOGO | Io?! Monsignore, io arrossisco anche quando dico la verità!
+NPC_15_05                 | DIALOGO | Io? Monsignore, io arrossisco anche quando dico la verità!
 NPC_15_06                 | DIALOGO | È più rosso del drappo. Non è lui, padre.
 NPC_15_07                 | DIALOGO | Se vi servono erbe, monsignore, io so dove sono. Cioè... sapete, ora, dove vado.
 NPC_16_00                 | DIALOGO | L'aria è tornata buona. Lo dico io, che di aria cattiva me ne intendo.
@@ -948,9 +948,9 @@ NPC_34_05                 | DIALOGO | Giordano stamattina guardava la vasca come
 NPC_34_06                 | DIALOGO | Giambono dice che certe pietre non reggono. Chiedetegli quali.
 NPC_34_07                 | DIALOGO | Taverna chiusa, voci aperte. Dicono che al Bottaccione l'acqua ha cambiato colore.
 NPC_34_08                 | DIALOGO | Monsignore! Il solito? Ah no, oggi niente vino. Allora il solito di domani.
-NPC_35_00                 | DIALOGO | Il canonico del ritratto era lui. Gli ho rifatto i sandali: adesso sono solo sandali.
-NPC_35_01                 | DIALOGO | Quel canonico? Ho finito il carboncino sui sandali. Neri così ne ho visti solo ai vostri.
-NPC_35_02                 | DIALOGO | Aceto, miele e malva, tiepido. La scrivo col nome di chi l'ha data: è giusto così.
+NPC_35_00                 | DIALOGO | Aceto, miele e malva, tiepido. La scrivo col nome di chi l'ha data: è giusto così.
+NPC_35_01                 | DIALOGO | Il canonico del ritratto era lui. Gli ho rifatto i sandali: adesso sono solo sandali.
+NPC_35_02                 | DIALOGO | Quel canonico? Ho finito il carboncino sui sandali. Neri così ne ho visti solo ai vostri.
 NPC_35_03                 | DIALOGO | Ho ritratto il fosso. Un foglio tutto nero: mai finito un disegno così in fretta.
 NPC_35_04                 | DIALOGO | Stamattina ho finito il carboncino. Avevano tutti una faccia da ritratto.
 NPC_35_05                 | DIALOGO | Ho ritratto chi passava stanotte. Uno aveva l'abito da canonico.

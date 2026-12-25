@@ -116,6 +116,7 @@ def main():
     a.add_argument("nomi", nargs="*")
     a.add_argument("-j", type=int, default=os.cpu_count() or 4)
     a.add_argument("--foto")
+    a.add_argument("--altro", nargs="*", default=[], help="argomenti in piu' per il giocatore, per esempio ogni=60 da=80000")
     a.add_argument("--atto2", action="store_true")
     o = a.parse_args()
     ignote = [n for n in o.nomi if n not in PARTITE]
@@ -132,7 +133,7 @@ def main():
     giocatore = compila(flag)
     fallite = 0
     with concurrent.futures.ThreadPoolExecutor(o.j) as gruppo:
-        lavori = [gruppo.submit(gioca, n, PARTITE[n], giocatore, rom, dove, o.foto) for n in o.nomi or PARTITE]
+        lavori = [gruppo.submit(gioca, n, PARTITE[n] + o.altro, giocatore, rom, dove, o.foto) for n in o.nomi or PARTITE]
         for lavoro in concurrent.futures.as_completed(lavori):
             nome, buona, esito, testo, secondi = lavoro.result()
             fallite += not buona

@@ -147,6 +147,8 @@ void logga(mLogger*, int cat, mLogLevel lv, const char* f, va_list a)
 
 mLogger logger = {};
 
+long foto_ogni = 0, foto_da = 0;
+
 void foto(const std::string& nome)
 {
     if(cartella_foto.empty())
@@ -236,6 +238,12 @@ void un_frame(int tasti)
     core->setKeys(core, tasti);
     core->runFrame(core);
     ++frame_n;
+
+    if(foto_ogni && frame_n >= foto_da && frame_n % foto_ogni == 0)
+    {
+        foto("f_" + std::to_string(frame_n));
+    }
+
     uint32_t t = 0;
     leggi(ind_stato + offsetof(GameState, tempo_frames), t);
     int fermo_prima = fermo;
@@ -1349,7 +1357,8 @@ void gioca()
                 // il segnavia (la freccia d'oro) deve portare allo stesso posto
                 segnavia::Meta s = segnavia::meta(p, area);
 
-                if(s.tipo == segnavia::Meta::NIENTE)
+                // davanti ai tre canonici (A2-07) tace apposta: chi e' stato lo scopre chi gioca
+                if(s.tipo == segnavia::Meta::NIENTE && m.nome != "domanda di NPC " + std::to_string(NPC_ILARIO))
                 {
                     errore("il segnavia tace in area %d: %s", area, m.nome.c_str());
                 }
@@ -1453,6 +1462,8 @@ int main(int argc, char** argv)
         else if(k == "salva") con_salva = v == "1";
         else if(k == "seme") rng = uint32_t(atoi(v.c_str())) * 2654435761u + 1;
         else if(k == "foto") cartella_foto = v;
+        else if(k == "ogni") foto_ogni = atol(v.c_str());      // con foto=: una ogni tanti frame, da "da"
+        else if(k == "da") foto_da = atol(v.c_str());
         else if(k == "massimo") massimo = atol(v.c_str());
     }
 

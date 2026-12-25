@@ -210,9 +210,9 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 
 **Gabrione**, speziale, ritrae tutto a carboncino. Luogo: spezieria e ospizio (edificio nuovo). Figura: figura nuova: una testa più alta, pelata, carboncino in mano.
 
+- ASSEDIO (se CORRADO_PRESO): GABRIONE: Aceto, miele e malva, tiepido. La scrivo col nome di chi l'ha data: è giusto così.
 - ASSEDIO (se ILARIO_SCOPERTO): GABRIONE: Il canonico del ritratto era lui. Gli ho rifatto i sandali: adesso sono solo sandali.
 - ASSEDIO (se RINALDO_INCONTRATO): GABRIONE: Quel canonico? Ho finito il carboncino sui sandali. Neri così ne ho visti solo ai vostri.
-- ASSEDIO (se VALERIO_SCONFITTO): GABRIONE: Aceto, miele e malva, tiepido. La scrivo col nome di chi l'ha data: è giusto così.
 - ASSEDIO: GABRIONE: Ho ritratto il fosso. Un foglio tutto nero: mai finito un disegno così in fretta.
 - MATTINO: GABRIONE: Stamattina ho finito il carboncino. Avevano tutti una faccia da ritratto.
 - NOTTE: GABRIONE: Ho ritratto chi passava stanotte. Uno aveva l'abito da canonico.

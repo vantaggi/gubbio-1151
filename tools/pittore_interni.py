@@ -1328,8 +1328,31 @@ def mulo(st, cx, cy, dx=0):
     st.segna(cx + 1, cy, "m")
 
 
-def fiaccola(st, cx, cy):
-    """Una fiaccola piantata in terra."""
+def finimenti(st, cx, cy, dx=0):
+    """Quello che resta dove stavano i muli: il giogo per terra, le briglie, il basto lasciato li'. Occupa le stesse
+    celle del mulo: la griglia della variante e' quella della stanza (mondo::VARIANTE)."""
+    x, y = st.px(cx, cy)
+    x += dx
+
+    def f():
+        t = st.t
+        t.ombra(x + 4, y + 6, 24, 8, alto=4)
+        t.solido(x + 3, y + 7, 25, 4, LEGNO, ombra=False)          # il giogo
+        for gx in (7, 20):
+            t.r(x + gx, y + 9, 4, 5, NERO())
+            t.r(x + gx + 1, y + 9, 2, 4, LEGNO.ombra)
+        t.r(x + 11, y + 1, 10, 7, ROSSO.base)                      # il basto rovesciato
+        t.r(x + 11, y + 1, 10, 1, ROSSO.luce)
+        t.r(x + 11, y + 7, 10, 1, ROSSO.ombra)
+        for i in range(10):                                        # le briglie sciolte
+            t.p(x + 22 + i // 2, y + 3 + (i * 3) % 5, PAGLIA.ombra)
+    st.metti(y + 15, f)
+    st.segna(cx, cy, "m")
+    st.segna(cx + 1, cy, "m")
+
+
+def fiaccola(st, cx, cy, spenta=False):
+    """Una fiaccola piantata in terra; spenta, il palo col capo nero."""
     x, y = st.px(cx, cy)
 
     def f():
@@ -1337,6 +1360,9 @@ def fiaccola(st, cx, cy):
         t.ombra(x + 7, y - 4, 2, 18, alto=8)
         t.r(x + 7, y - 6, 2, 21, LEGNO.base)
         t.r(x + 7, y - 6, 1, 21, LEGNO.luce)
+        if spenta:
+            t.r(x + 6, y - 9, 4, 4, NERO())
+            return
         t.r(x + 5, y - 13, 6, 8, C("vermiglio comunale", 2))
         t.r(x + 6, y - 16, 3, 8, C("vermiglio comunale", 3))
         t.r(x + 7, y - 12, 2, 6, C("oro e bronzo", 3))
@@ -1351,12 +1377,10 @@ def passo_scheggia(variante="giorno"):
     bruciato = variante == "bruciato"
     for cx, cy in ((1, 4), (7, 4), (13, 4)):
         mangano(st, cx, cy, bruciato)
-    if not bruciato:
-        for cx, cy in ((0, 7), (11, 7)):
-            mulo(st, cx, cy)
-        mulo(st, 15, 7, dx=4)
-        for cx, cy in ((5, 4), (12, 4), (4, 9), (13, 9)):
-            fiaccola(st, cx, cy)
+    for cx, dx in ((0, 0), (11, 0), (15, 4)):
+        (finimenti if bruciato else mulo)(st, cx, 7, dx=dx)
+    for cx, cy in ((5, 4), (12, 4), (4, 9), (13, 9)):
+        fiaccola(st, cx, cy, spenta=bruciato)
     masso(st, 0, 10, 30); masso(st, 17, 9, 28); masso(st, 2, 11, 16); masso(st, 15, 11, 20); masso(st, 17, 11, 14)
     esamina(st, 8, 6)
     figura(st, 9, 7, "soldato", None, fumetto=True, nome="Corrado di Spoleto")

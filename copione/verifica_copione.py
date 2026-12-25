@@ -35,7 +35,7 @@ PARLANTI = {
     "GIULIANA", "LAURETTA", "AURELIA", "VALERIANA", "LEONORA", "VALENZA", "NICOLUCCIO",
     "PADELLINO", "MONTANO",
     # Atto II (07_atto_II.md)
-    "MEO", "EREMITA", "VALERIO",
+    "MEO", "EREMITA", "VALERIO", "RINALDO", "ILARIO", "DON UBERTINO", "DON MARINO", "CARRETTIERE",
 }
 # Gli amici di dati/amici.json (anche quelli aggiunti dopo, come MILIA e MICHELINO) e i mestieri di contorno
 # di 06_npc_mestieri.md (pezzo VIVA): i loro parlanti si leggono dai dati, cosi' nessuna battuta resta fuori

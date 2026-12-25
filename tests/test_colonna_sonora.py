@@ -70,7 +70,7 @@ class ColonnaSonora(unittest.TestCase):
     def test_ogni_area_ha_un_brano_in_ogni_fase(self):
         brani = set(self.audio[0])
         self.assertEqual(sorted(self.dati["aree"]), sorted(self.gioco["aree"]))
-        self.assertEqual(len(self.gioco["aree"]), 27)   # le 19 di prima, i 6 interni esplorabili e le 2 grotte
+        self.assertEqual(len(self.gioco["aree"]), 28)   # le 19 di prima, i 6 interni esplorabili, le 2 grotte e il passo
         for area, riga in self.dati["aree"].items():
             self.assertEqual(len(riga), len(GC.FASI), area)
             for b in riga:
@@ -170,7 +170,7 @@ class ColonnaSonora(unittest.TestCase):
         brani = [b.strip() for b in riga.split(",")]
         self.assertEqual(len(brani), self.gioco["incontri"])
         self.assertEqual(brani[2], "Brano::CORRADO")
-        self.assertEqual([i for i, b in enumerate(brani) if b == "Brano::CORRADO"], [2, 8])     # i due capi
+        self.assertEqual([i for i, b in enumerate(brani) if b == "Brano::CORRADO"], [2, 8, 9, 10])     # i capi
         self.assertTrue(all(b in ("Brano::BATTAGLIA", "Brano::CORRADO") for b in brani))
 
     def test_ogni_evento_ha_la_sua_riga(self):
@@ -180,7 +180,7 @@ class ColonnaSonora(unittest.TestCase):
         self.rifiuta(self.senza_riga("evento DEFEAT"), dice="evento DEFEAT")
 
     def test_negativa_duello_fuori_dagli_incontri(self):
-        self.rifiuta(self.testo.replace("duello     2  corrado", "duello     9  corrado"), dice="duello 9")
+        self.rifiuta(self.testo.replace("duello     2  corrado", "duello     11 corrado"), dice="duello 11")
 
     # --- luoghi: la taverna e il segnale di Fazio --------------------------------------------------------
     def test_il_segnale_di_fazio_entrando_in_bottega(self):

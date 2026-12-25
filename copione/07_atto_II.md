@@ -428,7 +428,7 @@ Regia: Milia apre un libro grande sullo scrittoio e gira le pagine con due dita.
 - UBALDO (calmo): Era permesso. Qualcuno ricomincia anche così.
 - GIORGIO (preoccupato): Due? E come si capisce qual è il nostro?
 - ANTONIO (calmo): Dai piedi, ragazzo. Chi scende nella gola torna con l'argilla nera. Guarda i miei.
-- MILIA: Gabrione l'altra notte ne ha ritratto uno di passaggio. I sandali li ha fatti neri neri.
+- MILIA: Gabrione l'altra notte ne ha ritratto uno di passaggio. I sandali li ha fatti neri.
 
 Se `PANE_DATO`:
 

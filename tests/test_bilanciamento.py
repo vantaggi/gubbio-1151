@@ -198,6 +198,27 @@ class AttoSecondo(unittest.TestCase):
             self.assertGreater(B.misura(B.VALERIO, liv, "curioso", ceri=True)[0],
                                B.misura(B.VALERIO, liv, "medio", ceri=True)[0], liv)
 
+    def test_il_passo(self):
+        """Il secondo scontro con Corrado: ci si arriva a livello 7 o 8, chi gioca bene vince, chi usa solo Attacco no;
+        avvisati (la seconda ondata sola) e' piu' corto."""
+        self.assertEqual([B.livello_al_passo(*a) for a in self.ARRIVI], [7, 8, 8])
+        for liv in (7, 8):
+            for i in (B.PASSO, B.PASSO_CORRADO):
+                self.assertTrue(75 <= B.misura(i, liv, "medio", semi=100, ceri=True)[0] <= 97, (i, liv))
+                self.assertEqual(B.misura(i, liv, "forte", semi=50, ceri=True)[0], 100, (i, liv))
+                self.assertLessEqual(B.misura(i, liv, "debole", semi=50, ceri=True)[0], 5, (i, liv))
+            self.assertLess(B.misura(B.PASSO_CORRADO, liv, "medio", semi=100, ceri=True)[1],
+                            B.misura(B.PASSO, liv, "medio", semi=100, ceri=True)[1], liv)
+
+    def test_il_riparo_ferma_il_fuoco(self):
+        """Al riparo (Scudo Alto, un round si' e uno no) Corrado non prende fuoco; negativa: scoperto si'."""
+        for guardia, atteso in ((1, 0), (0, 1)):
+            b = M.Battaglia(B.PASSO_CORRADO, 1)
+            n = b.nemici[0]
+            n.guardia, n.ustione_cariche = guardia, 0
+            b.esegui((False, M.ANTONIO, (M.T_ABILITA, M.FUOCO, 0, 0), 0))
+            self.assertEqual(int(n.ustione_cariche > 0), atteso, guardia)
+
     def test_negativa_valerio_senza_la_prima_ondata(self):
         vecchio = M.INCONTRO[8], M.ONDATE[8]
         con = B.misura(B.VALERIO, 6, "medio", ceri=True)[1]

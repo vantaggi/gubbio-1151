@@ -96,7 +96,7 @@ class Grafica(unittest.TestCase):
         for tile, mappa in fondali:
             self.assertLessEqual(len(tile), GB.TILE_SFONDO_MAX)
             self.assertEqual(len(mappa), 1024)
-        self.assertEqual(GB.FONDALE_DI, (0, 1, 2, 3, 4, 0, 2, 4, 4))
+        self.assertEqual(GB.FONDALE_DI, (0, 1, 2, 3, 4, 0, 2, 4, 4, 4, 4))
         for k in range(5):
             palette = FB.fondale(k)[1]
             self.assertEqual(len(palette), 16)

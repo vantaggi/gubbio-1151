@@ -261,7 +261,7 @@ Con «Non ancora»:
 
 Con «È lui»:
 
-- DON MARINO: Io?! Monsignore, io arrossisco anche quando dico la verità!
+- DON MARINO: Io? Monsignore, io arrossisco anche quando dico la verità!
 - GIORGIO (calmo): È più rosso del drappo. Non è lui, padre.
 
 Con «Non ancora»:
