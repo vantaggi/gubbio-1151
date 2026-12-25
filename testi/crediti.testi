@@ -4,6 +4,9 @@ FIRMA_PRESENTA            | AREA    | presenta
 FIRMA_AUTORE              | AREA    | un gioco di Cioti
 CREDITI_GIOCO             | AREA    | Gubbio 1151
 CREDITI_AUTORE            | AREA    | Un gioco di Cioti
+# I nickname scelti da chi ha partecipato, separati da virgola (D175).
+CREDITI_PARTECIPANTI      | AREA    | Hanno partecipato
+CREDITI_PARTECIPANTI_CHI  | AREA    | Cioti94
 CREDITI_IDEA              | AREA    | Idea e prove
 CREDITI_IDEA_CHI          | AREA    | Cioti
 CREDITI_LAVORO            | AREA    | Codice, grafica, musica e testi
