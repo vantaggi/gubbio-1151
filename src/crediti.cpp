@@ -46,8 +46,10 @@ namespace
         { TestoId::FIRMA_AUTORE, 110, menu::CHIARO },
         // i crediti
         { TestoId::STORIA_FINE, 72, menu::CHIARO },
-        { TestoId::CREDITI_GIOCO, 92, menu::ORO },
-        { TestoId::CREDITI_AUTORE, 110, menu::CHIARO },
+        { TestoId::CREDITI_GIOCO, 84, menu::ORO },
+        { TestoId::CREDITI_AUTORE, 98, menu::CHIARO },
+        { TestoId::CREDITI_PARTECIPANTI, 122, menu::ORO },
+        { TestoId::CREDITI_PARTECIPANTI_CHI, 136, menu::CHIARO },
         { TestoId::CREDITI_IDEA, 44, menu::ORO },
         { TestoId::CREDITI_IDEA_CHI, 58, menu::CHIARO },
         { TestoId::CREDITI_LAVORO, 84, menu::ORO },
@@ -63,7 +65,7 @@ namespace
     };
 
     constexpr Schermata FIRMA = { 0, 2, true };
-    constexpr Schermata PAGINE[] = { { 2, 1, false }, { 3, 2, true }, { 5, 4, false }, { 9, 5, false }, { 14, 3, false } };
+    constexpr Schermata PAGINE[] = { { 2, 1, false }, { 3, 4, true }, { 7, 4, false }, { 11, 5, false }, { 16, 3, false } };
     constexpr int RIGHE_MAX = 5;
     constexpr int STEMMA_Y = -36;           // dal centro dello schermo: 64x64, da y 12 a 76
     constexpr int FRAME_FIRMA = 90;
