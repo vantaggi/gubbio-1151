@@ -120,12 +120,13 @@ namespace
         return c;
     }
 
-    // i fondali (tools/fondali_battaglia.py): ognuno con la sua palette; l'incontro sceglie il suo (FONDALE_DI)
-    constexpr Colori COLORI_SFONDO[G::FONDALI] = {
+    // i fondali (tools/fondali_battaglia.py): l'incontro sceglie il suo (FONDALE_DI) e la sua luce (PALETTE_DI)
+    constexpr Colori COLORI_SFONDO[G::PALETTE_FONDALI] = {
         colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 0)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 1)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 2)),
-        colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 3)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 4)),
-        colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 5)) };
-    static_assert(G::FONDALI == 6, "COLORI_SFONDO: una voce per fondale");
+        colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 3)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 4)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 5)),
+        colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 6)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 7)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 8)),
+        colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 9)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 10)), colori(GUBBIO_VOCE(G::PALETTE_SFONDO, 11)) };
+    static_assert(G::PALETTE_FONDALI == 12, "COLORI_SFONDO: una voce per palette");
     constexpr Colori COLORI_SANTI = colori(G::PALETTE_SANTI);
     constexpr Colori COLORI_EFFETTI = colori(G::PALETTE_EFFETTI);
     // i lampi, nell'ordine di animazione::Lampo (NESSUNO escluso)
@@ -654,7 +655,7 @@ namespace
             _guida(guida),
             _istantanee(istantanee),
             _palette_sfondo(bn::bg_palette_ptr::create(
-                bn::bg_palette_item(bn::span<const bn::color>(GUBBIO_VOCE(COLORI_SFONDO, fondale(incontro)).colori),
+                bn::bg_palette_item(bn::span<const bn::color>(GUBBIO_VOCE(COLORI_SFONDO, GUBBIO_VOCE(G::PALETTE_DI, incontro)).colori),
                                     bn::bpp_mode::BPP_4))),
             _tiles_sfondo(bn::regular_bg_tiles_ptr::create(bn::regular_bg_tiles_item(
                 bn::span<const bn::tile>(GUBBIO_VOCE(G::TILE_SFONDO, fondale(incontro)),

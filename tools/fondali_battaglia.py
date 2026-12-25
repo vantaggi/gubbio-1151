@@ -501,7 +501,102 @@ def campo(t, rng):
             ciuffo(t, x, y, 1 + (y - ORIZZONTE) // 25)
 
 
-PITTORI = (pattuglia, imboscata, duello, rito, gola, campo)
+def mura(t, rng):
+    """Sul cammino di ronda di Porta Romana: oltre i merli la piana col campo lontano, sotto i piedi le lastre."""
+    cielo(t, 0, 13, [CIELO[2], CIELO[3], CIELO[4]])
+    for x in range(VISTO_W):                         # le colline in fondo alla piana, poi i campi
+        cima = 9 + int(3 * abs(((x / 61.0) % 2) - 1))
+        for y in range(cima, 23):
+            t.punto(x, y, VERDE[2] if y == cima else (VERDE[1] if y < 14 else VERDE[2 + (y // 3 + x // 34) % 2]))
+    for n, cx in enumerate(range(13, VISTO_W, 22)):  # le tende, piccole, una o due in ogni vuoto fra i merli
+        for dx, y0 in ((0, 16),) if n % 3 else ((-2, 15), (3, 18)):
+            for y in range(4):
+                for x in range(cx + dx - y, cx + dx + y + 1):
+                    t.punto(x, y0 + y, PIETRA[4] if x <= cx + dx else VERMIGLIO[1])
+    toni = (PIETRA[2], PIETRA[3], PIETRA[4])
+    conci(t, 0, 23, VISTO_W, ORIZZONTE - 23, toni, rng, alto=4, largo=(7, 12))
+    merli(t, -4, VISTO_W, 23, 9, 13, 9, toni)
+    for x in range(-4, VISTO_W, 22):                 # la feritoia di ogni merlo
+        t.rett(x + 6, 17, 1, 5, NERO)
+    suolo_prospettico(t, ORIZZONTE, PANNELLO_Y, toni, rng)
+    ombra_portata_sotto(t, 0, VISTO_W, ORIZZONTE, 3)
+    # sul bordo in basso lo spigolo interno del cammino; frecce spezzate e sassi per terra
+    for x, y in ((38, 62), (118, 46), (196, 84), (96, 92)):
+        for k in range(9):
+            t.punto(x + k, y - k // 3, LEGNO[1])
+        t.punto(x + 9, y - 3, PIETRA[1])
+        t.punto(x, y + 1, PIETRA[2])
+    for _ in range(7):
+        sasso(t, rng.randint(6, VISTO_W - 6), rng.randint(ORIZZONTE + 8, PANNELLO_Y - 4), 2.5, 1.6,
+              (PIETRA[1], PIETRA[2], PIETRA[4]))
+
+
+def grotta(t, rng):
+    """La grotta della pece: la roccia al buio, i calderoni sul fuoco, le botti, le pozze nere per terra."""
+    for y in range(0, ORIZZONTE + 2):
+        for x in range(VISTO_W):
+            piega = (x + int(5 * math.sin(y / 5.0)) + (x // 37) * 9) % 23
+            t.punto(x, y, NEUTRI[1] if piega < 3 else (PIETRA[1] if piega in (9, 10, 11) and y > 8 else PIETRA[0]))
+    for k in range(17):                              # le stalattiti
+        cx, lungo = k * 15 + rng.randint(-4, 4), rng.randint(5, 12)
+        for y in range(lungo):
+            m = (lungo - y) // 3
+            for x in range(cx - m, cx + m + 1):
+                t.punto(x, y, PIETRA[1] if x <= cx - m + 1 else NERO)
+    suolo_prospettico(t, ORIZZONTE, PANNELLO_Y, (PIETRA[0], PIETRA[1], PIETRA[2]), rng, corsi=False)
+    ombra_portata_sotto(t, 0, VISTO_W, ORIZZONTE, 3)
+    for cx in (52, 128, 204):                        # il riverbero del fuoco sulla roccia, poi il calderone
+        for y in range(6, ORIZZONTE + 7):
+            for x in range(cx - 24, cx + 25):
+                d = ((x - cx) / 24.0) ** 2 + ((y - 25) / 18.0) ** 2
+                if d < 0.35 or (d < 1 and (x + y) % 2 == 0):
+                    t.punto(x, y, COTTO[1])
+        t.ellisse(cx, 30, 10, 2.5, ORO[2])
+        for k, x in enumerate(range(cx - 8, cx + 9, 4)):
+            for y in range(24 + k % 2 * 2, 31):
+                t.punto(x, y, ORO[3] if y > 27 else ORO[2])
+                t.punto(x + 1, y + 1, ORO[2])
+        t.ellisse(cx, 20, 9, 6.5, NEUTRI[1])
+        t.ellisse(cx - 4, 19, 2, 3.5, PIETRA[1])
+        t.rett(cx - 10, 13, 21, 2, PIETRA[2])
+        t.rett(cx - 8, 13, 17, 1, NERO)
+        for x, y in ((cx - 3, 10), (cx + 2, 7), (cx + 1, 11)):
+            t.punto(x, y, PIETRA[1])
+    for cx in (14, 90, 166, 230):                    # le botti, in piedi, coi cerchi
+        for y in range(16, ORIZZONTE + 3):
+            m = 8 if 20 < y < 28 else 7
+            for x in range(cx - m, cx + m + 1):
+                cerchio = y in (19, 28)
+                t.punto(x, y, PIETRA[2] if cerchio and x < cx else (NEUTRI[1] if cerchio or x > cx + 4 or (x - cx) % 4 == 3
+                                                                    else LEGNO[2 if x < cx - 3 else 1]))
+        t.rett(cx - 6, 16, 13, 1, NERO)
+    for cx, cy, rx in ((40, 52, 13), (150, 44, 10), (120, 84, 20), (214, 72, 16), (20, 92, 15)):   # le pozze di pece
+        t.ellisse(cx, cy, rx, rx / 4.0, PIETRA[0])
+        t.ellisse(cx, cy, rx - 1, rx / 4.0 - 0.8, NERO)
+        for x in range(cx - rx // 2, cx - rx // 5):
+            t.punto(x, cy - 1, PIETRA[2])
+    for _ in range(9):
+        sasso(t, rng.randint(6, VISTO_W - 6), rng.randint(ORIZZONTE + 8, PANNELLO_Y - 4), 3, 2,
+              (PIETRA[0], PIETRA[1], PIETRA[3]))
+
+
+PITTORI = (pattuglia, imboscata, duello, rito, gola, campo, mura, grotta)
+
+# La luce di un fondale: la stessa pittura con un'altra palette. Di notte come le figure sulla mappa; nella nebbia
+# rossa delle tende di Monaldo il cielo, la nebbia e la pietra passano alla rampa del cotto (come nella cinematica C14).
+GIORNO, NOTTE, ROSSO = range(3)
+
+
+def colore_di(palette_stile, rif, luce):
+    """Il colore BGR555 di un riferimento con quella luce. Le voci del pannello non cambiano: le salta chi chiama."""
+    import stile as S
+    if luce == GIORNO or rif == NERO:
+        return S.colore(palette_stile, rif)
+    if rif[0] == "cielo e acqua" and luce == NOTTE:         # il cielo di notte e' scuro, non un azzurro acceso
+        return S.colore(palette_stile, (rif[0], max(0, rif[1] - 2)), True)
+    if luce == ROSSO and rif[0] in ("cielo e acqua", "pietra calcarea"):
+        return S.colore(palette_stile, ("cotto e coppi", max(0, rif[1] - 1)))
+    return S.colore_figura_notte(palette_stile, rif)
 
 
 def pannello(t):
@@ -516,7 +611,7 @@ def pannello(t):
 
 
 def fondale(indice):
-    """(griglia 256x256 di indici, palette di 16 riferimenti) del fondale 'indice' (0-5)."""
+    """(griglia 256x256 di indici, palette di 16 riferimenti) del fondale 'indice'."""
     t = Tela()
     PITTORI[indice](t, random.Random(1151 + indice))
     pannello(t)
@@ -559,13 +654,15 @@ def tavola(percorso):
     from PIL import Image
     import stile as S
     pal = S.carica("palette")
-    out = Image.new("RGB", (VISTO_W * 2, (VISTO_H * 2 + 4) * len(PITTORI)), (255, 255, 255))
-    for i in range(len(PITTORI)):
+    quadri = [(i, GIORNO) for i in range(len(PITTORI))] + [(0, NOTTE), (4, NOTTE), (5, NOTTE), (5, ROSSO)]
+    out = Image.new("RGB", (VISTO_W * 2 * 2 + 4, (PANNELLO_Y * 2 + 4) * ((len(quadri) + 1) // 2)), (255, 255, 255))
+    for n, (i, luce) in enumerate(quadri):
         px, palette = fondale(i)
-        rgb = [S.rgb_di(S.colore(pal, rif)) for rif in palette]
-        im = Image.new("RGB", (VISTO_W, VISTO_H))
-        im.putdata([rgb[px[y][x]] for y in range(VISTO_H) for x in range(VISTO_W)])
-        out.paste(im.resize((VISTO_W * 2, VISTO_H * 2), Image.NEAREST), (0, i * (VISTO_H * 2 + 4)))
+        rgb = [S.rgb_di(colore_di(pal, rif, GIORNO if k < len(PANNELLO) else luce)) for k, rif in enumerate(palette)]
+        im = Image.new("RGB", (VISTO_W, PANNELLO_Y))
+        im.putdata([rgb[px[y][x]] for y in range(PANNELLO_Y) for x in range(VISTO_W)])
+        out.paste(im.resize((VISTO_W * 2, PANNELLO_Y * 2), Image.NEAREST),
+                  (n % 2 * (VISTO_W * 2 + 4), n // 2 * (PANNELLO_Y * 2 + 4)))
     out.save(percorso)
 
 
