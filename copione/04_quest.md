@@ -1,4 +1,4 @@
-# Le tre quest della v1
+# Le tre quest della v1, e i due incarichi degli atti nuovi
 
 Scelte da Cioti il 1 novembre 2026: **Q-SM01** (Ferro), **Q-SA01** (Erbe), **Q-SP01** (Rosa). Fuori: Q-SG01 (San Giuliano non è tra le 14 aree) e Q-CIV01 (porta alla Patente da Matto). Fonte: GDD Sez. 31A e 31B. Formato nel [README](README.md).
 
@@ -218,3 +218,129 @@ Dopo la vittoria:
 - DIGIUNO: FRA' BERNARDO: La Rosa è tornata sull'altare. Il pellegrino, spero, in una cella.
 
 > Nota. «Benedizione Porta Vittoria» della Sez. 31A è un effetto dell'Atto III: nella v1 resta solo come battuta. L'infiltrato ha un nemico suo e combatte con due «spie umbre» degli Stradoni (vedi le battaglie nel README).
+
+---
+
+# Gli incarichi degli atti nuovi
+
+Due incarichi facoltativi, dalle voci «Facoltative» della scaletta dell'Atto III. Le regole sono quelle di sopra, con due differenze: gli oggetti ci sono solo a incarico preso (prima nessuno sa dove cercare), e si prendono e si consegnano fino a `GUBBIO_SALVA`. Chi li ha fatti sente una battuta in più in A3-12b.
+
+| Quest | Datore e luogo | Si prende | Obiettivo | Ricompensa |
+| :-- | :-- | :-- | :-- | :-- |
+| Q-SA02 Le castagne di Antonio | Monna Bice, Sant'Andrea | da `ATTO_II_INIZIATO` | 3 sacchi di castagne sul Monte Ingino | 3 Crescia di Pasqua; il forno dell'ospizio lavora |
+| Q-SM02 La canzone intera | Bindo, San Martino | da `ATTO_III_INIZIATO` | 3 strofe da chi le ricorda ancora | 3 Biscotti all'anice; la canzone del 1140 si canta intera |
+
+---
+
+## Q-SA02 · Le castagne di Antonio
+
+**Monna Bice** tiene il forno dell'ospizio, ai piedi di Sant'Andrea.
+
+### Proposta
+
+- BICE: Il forno dell'ospizio è caldo, monsignore. È il pane che manca.
+- BICE: Un forno caldo e vuoto fa più freddo di uno spento.
+- GIORGIO (preoccupato): La farina è contata, monna Bice. Pugno per pugno.
+- BICE: Non chiedo farina. Chiedo qualunque cosa si possa macinare.
+- ANTONIO (preoccupato): ...Qualunque cosa?
+- UBALDO (calmo): Antonio. Hai la faccia di quando ti chiedono la legna.
+- ANTONIO (preoccupato): Tre sacchi di castagne secche. Sul monte. Erano per l'inverno. Per un inverno brutto.
+- GIORGIO (calmo): Eremita, guardati intorno.
+- ANTONIO (calmo): ...Sì. È questo.
+- OBIETTIVO: Trova i 3 sacchi di castagne di Antonio sul Monte Ingino.
+
+### Attesa (presa, meno di 3 sacchi)
+
+- BICE: Io tengo caldo il forno, monsignore. Tre sacchi, sul monte.
+- ANTONIO (calmo): Lungo i tornanti, sul ciglio della strada. All'asciutto. Non sono uno sprovveduto.
+
+### Monte Ingino: i sacchi
+
+Regia: tre sacchi di tela sul ciglio, lungo gli stradoni: uno in basso, uno a metà, uno verso la cima.
+
+- SISTEMA: Hai trovato un sacco di castagne. Ancora 2.
+- SISTEMA: Hai trovato un sacco di castagne. Ancora 1.
+- SISTEMA: Hai trovato l'ultimo sacco di castagne. Portalo a Monna Bice.
+
+Al primo sacco, una volta sola:
+
+- GIORGIO (calmo): Pesa più di me. Quanto doveva durare, questo inverno?
+- ANTONIO (calmo): Dipendeva dagli ospiti. Non ne aspettavo.
+
+### Consegna (contatore 3)
+
+- BICE: Tre sacchi! E asciutti! Chi le ha seccate sapeva il fatto suo.
+- ANTONIO (calmo): Fumo di quercia, quaranta giorni. Non si parla, si gira.
+- BICE: Pane di castagne, allora. Dolce, scuro, e riempie. La prima infornata va all'ospizio.
+- GIORGIO (calmo): Eremita, hai appena regalato l'inverno.
+- ANTONIO (preoccupato): L'ho prestato. A mille persone.
+- BICE: E voi prendete queste, monsignore. Le tenevo da Pasqua, per un giorno giusto.
+- SISTEMA: Ricevi 3 fette di Crescia di Pasqua.
+- SISTEMA: L'ospizio ti è grato.
+
+### Dopo
+
+- FESTA: BICE: Oggi tutti vogliono il pane bianco. Uno solo mi ha chiesto quello di castagne. Indovinate chi.
+- FAME: BICE: Una fetta scura a testa, all'ospizio. Un vecchio l'ha annusata e ha detto: casa.
+- ASSEDIO: BICE: Qualche castagna la lascio intera nel forno, così scoppietta. I bambini vengono ad ascoltarla.
+
+---
+
+## Q-SM02 · La canzone intera
+
+**Bindo**, il ragazzo che impara la viella da Flaviano, sta vicino al Ponte di San Martino.
+
+### Proposta
+
+- BINDO: Flaviano mi ha insegnato tutte le canzoni, monsignore. Tutte meno una.
+- BINDO: Quella del 1140, dei Valmarcola. Dice che è a metà, e che a metà sta bene.
+- UBALDO (preoccupato): E le altre strofe, chi le sa?
+- BINDO: Le sanno in tre. Un vecchio, uno che lavora la pietra, una che tesse. A me dicono: sei piccolo.
+- GIORGIO (calmo): Tutto questo per una canzone?
+- ANTONIO (calmo): Le canzoni che nessuno finisce sono le più lunghe.
+- UBALDO (calmo): A me non possono dire che sono piccolo.
+- OBIETTIVO: Trova chi ricorda le 3 strofe della canzone del 1140.
+
+### Attesa (presa, meno di 3 strofe)
+
+- BINDO: Un vecchio, uno che lavora la pietra, una che tesse. Io intanto tengo il tempo.
+
+### Gli indizi
+
+Le tre strofe le dicono tre NPC già presenti, dopo la loro battuta, finché l'incarico è attivo. L'ordine è libero.
+
+**Vecchio sulla scalinata** (via XX Settembre). Imposta `STROFA_VECCHIO`.
+
+- VECCHIO: La canzone? «Sette carri scesero piano, e la città guardava lontano.» Non la dicevo da allora.
+- VECCHIO: Guardavo lontano anch'io, monsignore. Ero in prima fila.
+
+**Berto il Tagliapietre** (Piazza Grande). Imposta `STROFA_BERTO`.
+
+- BERTO: «La torre cadde in un solo mattino, la pietra buona fece un giardino.»
+- BERTO: La smontai io. Le pietre le contai tutte, monsignore. Non me l'aveva chiesto nessuno.
+
+**Lucia la Tessitrice** (San Pietro). Imposta `STROFA_LUCIA`.
+
+- LUCIA: «Una bambina contò le finestre: la sua era l'ultima, verso le ginestre.»
+- LUCIA: Questa strofa l'ho messa io. La bambina portava uno scialle mio, e non l'aveva ancora pagato.
+
+Con le tre strofe:
+
+- SISTEMA: Hai le tre strofe. Portale a Bindo, a San Martino.
+
+### Consegna (contatore 3)
+
+- BINDO: Aspettate, aspettate. I carri, la torre, le finestre... Adesso gira! Maestro! Maestro Flaviano! È intera!
+- FLAVIANO: Lo so che è intera, Bindo. L'avevo tagliata io.
+- FLAVIANO: Alla fine c'è una porta che si chiude, monsignore. E chi la benedice.
+- UBALDO (preoccupato): La benedissi io, Flaviano. Undici anni fa.
+- FLAVIANO: Per questo a voi non l'ho mai cantata.
+- UBALDO (calmo): Cantala. Piano, se vuoi. Ma tutta.
+- BINDO: Questi li manda mia madre: per chi porta le strofe, ha detto.
+- SISTEMA: Ricevi 3 Biscotti all'anice.
+- SISTEMA: San Martino ti è grato.
+
+### Dopo
+
+- FESTA: BINDO: L'ho cantata in piazza! Ho sbagliato una parola, e un signore alto me l'ha corretta. Aveva gli occhi lucidi.
+- FAME: BINDO: La canto piano, la sera, sotto le mura. Da fuori qualcuno la fischia insieme a me. La sa tutta.

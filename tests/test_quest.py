@@ -79,7 +79,8 @@ class Premi(unittest.TestCase):
 
     def test_premi_come_nel_copione(self):
         self.assertEqual(premi_sbagliati(GS.QUEST, QUEST_MD), [])
-        self.assertEqual([q["consegnata"] for q in GS.QUEST], ["Q_SM01_CONSEGNATA", "Q_SA01_CONSEGNATA", "Q_SP01_CONSEGNATA"])
+        self.assertEqual([q["consegnata"] for q in GS.QUEST], ["Q_SM01_CONSEGNATA", "Q_SA01_CONSEGNATA", "Q_SP01_CONSEGNATA",
+                                                                 "Q_SA02_CONSEGNATA", "Q_SM02_CONSEGNATA"])
         for q in GS.QUEST:
             self.assertIn(q["consegnata"], GS.BANDIERE_QUEST)
             self.assertIn(q["consegnata"], GS.LETTE_DAL_GIOCO)

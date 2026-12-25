@@ -69,7 +69,10 @@ BANDIERE_QUEST = ["INDIZIO_CARTA", "INDIZIO_ACQUA", "INDIZIO_ROCCIA", "RICCIARDO
          # l'Atto II: i balestrieri di Cagli battuti (96-97) e il dono dell'eremita (98)
          "GUARDIA_CAGLI_1", "GUARDIA_CAGLI_2", "DONO_EREMITA",
          # l'Atto III: le sentinelle del campo e la guardia dei carri battute (99-101)
-         "GUARDIA_CAMPO_1", "GUARDIA_CAMPO_2", "GUARDIA_CARRI"]
+         "GUARDIA_CAMPO_1", "GUARDIA_CAMPO_2", "GUARDIA_CARRI",
+         # gli incarichi degli atti nuovi (102-111): i tre sacchi di castagne e le tre strofe
+         "Q_SA02_CONSEGNATA", "Q_SM02_CONSEGNATA", "Q_SA02_PRESA", "Q_SM02_PRESA",
+         "CASTAGNE_1", "CASTAGNE_2", "CASTAGNE_3", "STROFA_VECCHIO", "STROFA_BERTO", "STROFA_LUCIA"]
 PRIMA_QUEST = 64
 TUTTE = BANDIERE + [None] * (PRIMA_QUEST - len(BANDIERE)) + BANDIERE_QUEST
 
@@ -98,6 +101,17 @@ LETTE_DAL_GIOCO = {
     "INDIZIO_LUCIA": "storia::infiltrato_presente(): con i tre indizi l'infiltrato compare sotto le Logge",
     "INDIZIO_VENDITORE": "storia::infiltrato_presente(): con i tre indizi l'infiltrato compare sotto le Logge",
     "INDIZIO_FONTANIERE": "storia::infiltrato_presente(): con i tre indizi l'infiltrato compare sotto le Logge",
+    # gli incarichi degli atti nuovi
+    "Q_SA02_CONSEGNATA": "storia::momento_del_datore(): consegnata, non si riprende",
+    "Q_SM02_CONSEGNATA": "storia::momento_del_datore(): consegnata, non si riprende",
+    "Q_SA02_PRESA": "storia::momento_del_datore() e storia::raccolta_presente(): Bice, e i sacchi che compaiono",
+    "Q_SM02_PRESA": "storia::momento_del_datore() e storia::indizi_attivi(): Bindo, e chi ricorda le strofe",
+    "CASTAGNE_1": "storia::pezzi_raccolti(): il contatore dei sacchi; il sacco non torna sulla mappa",
+    "CASTAGNE_2": "storia::pezzi_raccolti(): il contatore dei sacchi; il sacco non torna sulla mappa",
+    "CASTAGNE_3": "storia::pezzi_raccolti(): il contatore dei sacchi; il sacco non torna sulla mappa",
+    "STROFA_VECCHIO": "storia::pezzi_raccolti(): il contatore delle strofe",
+    "STROFA_BERTO": "storia::pezzi_raccolti(): il contatore delle strofe",
+    "STROFA_LUCIA": "storia::pezzi_raccolti(): il contatore delle strofe",
     # T2, la gola del Bottaccione (storia_logica.h, FORZIERE di storia.h)
     "MIASMI_VISTI": "storia::respira_i_miasmi(): i miasmi feriscono solo dopo l'avviso di Ubaldo (B-02)",
     "PIANO_DI_CORRADO": "storia::sentinelle_presenti(): i due soldati di B-03 stanno oltre l'arco fino al piano",
@@ -213,8 +227,8 @@ VINTA_A_META = {"B-03": "GUERRIERI_VINTI"}
 # citta' (li si riconosce dal parlante); questi no, e hanno una figura loro o quella della battaglia (NemicoId).
 PRIMA_SCENA_CON_ATTORI = "A2-01"
 ATTORI_FIGURA = {"RINALDO": "rinaldo", "MEO": "ragazzo", "RAGAZZO": "ragazzo", "AMBASCIATORE": "ambasciatore",
-                 "CARRETTIERE": "carrettiere", "NELLO": "soldato", "AGNESE": "popolana"}
-ATTORI_DATORI = {"AGNESE": "Monna Agnese"}       # chi da' una quest ha la stessa figura anche nelle scene
+                 "CARRETTIERE": "carrettiere", "NELLO": "soldato", "AGNESE": "popolana", "BICE": "popolana"}
+ATTORI_DATORI = {"AGNESE": "Monna Agnese", "BICE": "Monna Bice"}       # chi da' una quest ha la stessa figura anche nelle scene
 ATTORI_NEMICO = {"VALERIO": "VALERIO_DI_CAGLI", "CORRADO": "CORRADO_RIFATTO", "MONALDO": "MONALDO", "BERARDO": "BERARDO",
                  "BERARDINO": "BERARDINO"}
 TRIO = ("UBALDO", "GIORGIO", "ANTONIO")
@@ -226,7 +240,7 @@ PARLANTI = {"UBALDO": "Ubaldo", "GIORGIO": "Giorgio", "ANTONIO": "Antonio", "GUI
             "FOLLA": "Folla", "RAGAZZO": "Ragazzo eugubino", "FANTE": "Fante di Perugia", "CANONICO": "Canonico",
             # i datori delle quest e chi parla nelle loro battute (04_quest.md)
             "RANIERO": "Mastro Raniero", "AGNESE": "Monna Agnese", "FRA' BERNARDO": "Fra' Bernardo",
-            "FERITO": "Ferito", "INFILTRATO": "Infiltrato",
+            "FERITO": "Ferito", "INFILTRATO": "Infiltrato", "BICE": "Monna Bice", "BINDO": "Bindo",
             # l'Atto II (07_atto_II.md)
             "MEO": "Meo", "EREMITA": "Eremita", "VALERIO": "Valerio di Cagli",
             "RINALDO": "Rinaldo di Valmarcola", "ILARIO": "Ilario", "DON UBERTINO": "Don Ubertino",
@@ -271,7 +285,17 @@ QUEST = [
      "consegna": "SAN_PIETRO", "entro": "ATTO_I_COMPLETATO", "consegnata": "Q_SP01_CONSEGNATA",
      "premio": ("CENERE", 1), "nome_premio": "Crescia sotto la cenere",
      "presa": "Q_SP01_PRESA", "pezzi": ["ROSA_RIPRESA"], "ancora": "san_pietro"},
+    # gli atti II e III: in coda, i posti dei datori di prima non cambiano
+    {"id": "Q-SA02", "datore": "SANT_ANDREA", "da": "ATTO_II_INIZIATO", "obiettivo": "MONTE_INGINO",
+     "consegna": "SANT_ANDREA", "entro": "GUBBIO_SALVA", "consegnata": "Q_SA02_CONSEGNATA",
+     "premio": ("CRESCIA", 3), "nome_premio": "Crescia di Pasqua",
+     "presa": "Q_SA02_PRESA", "pezzi": ["CASTAGNE_1", "CASTAGNE_2", "CASTAGNE_3"], "ancora": None},
+    {"id": "Q-SM02", "datore": "SAN_MARTINO", "da": "ATTO_III_INIZIATO", "obiettivo": "PIAZZA_GRANDE",
+     "consegna": "SAN_MARTINO", "entro": "GUBBIO_SALVA", "consegnata": "Q_SM02_CONSEGNATA",
+     "premio": ("BISCOTTI", 3), "nome_premio": "Biscotti all'anice",
+     "presa": "Q_SM02_PRESA", "pezzi": ["STROFA_VECCHIO", "STROFA_BERTO", "STROFA_LUCIA"], "ancora": "posto 70 86"},
 ]
+QUEST_ATTO_I = 3        # le prime tre: i loro oggetti ci sono anche senza la quest, e se ne vanno con l'atto II
 FILE_QUEST = "04_quest.md"
 
 # Gli oggetti da raccogliere sulla mappa (SV2c): la bandiera, l'area che dice il copione, le celle accanto a cui
@@ -288,10 +312,14 @@ RACCOLTE = [
     {"bandiera": "ELLEBORO_2", "area": "GOLA_STRISCIA", "vicino": "k", "verso": (0.70, 0.30), "figura": "elleboro"},
     {"bandiera": "ELLEBORO_3", "area": "GOLA_MIASMI", "vicino": "g", "verso": (0.42, 0.45), "figura": "elleboro"},
     {"bandiera": "ELLEBORO_4", "area": "GOLA_ARCO", "vicino": "J", "verso": (0.50, 0.60), "figura": "elleboro"},
+    {"bandiera": "CASTAGNE_1", "area": "MONTE_INGINO", "vicino": "#", "verso": (0.25, 0.85), "figura": "sacco"},
+    {"bandiera": "CASTAGNE_2", "area": "MONTE_INGINO", "vicino": "#", "verso": (0.75, 0.50), "figura": "sacco"},
+    {"bandiera": "CASTAGNE_3", "area": "MONTE_INGINO", "vicino": "#", "verso": (0.30, 0.18), "figura": "sacco"},
 ]
 # Le aree dove il copione mette gli oggetti di ogni quest (il test controlla RACCOLTE contro queste).
 AREE_DELLE_RACCOLTE = {"Q-SM01": {"TEATRO_ROMANO"},
-                       "Q-SA01": {"BOTTACCIONE", "GOLA_STRISCIA", "GOLA_MIASMI", "GOLA_ARCO"}}
+                       "Q-SA01": {"BOTTACCIONE", "GOLA_STRISCIA", "GOLA_MIASMI", "GOLA_ARCO"},
+                       "Q-SA02": {"MONTE_INGINO"}}
 # L'infiltrato di Q-SP01: sotto le Logge dei Tiratori, con il mantello e il bastone del pellegrino; la battaglia
 # e' la sua (F10, battaglia::INCONTRO 6): l'infiltrato e due spie umbre, come dice il copione.
 # Gli NPC d'ambiente legati a un punto preciso (sono cercati vicino a quel punto invece che allo spawn 0):
@@ -790,7 +818,7 @@ def leggi_quest(testo):
             if g:
                 bersaglio = {"nome": g.group(1), "bandiera": g.group(2), "frasi": []}
                 attuale["indizi"].append(bersaglio)
-            elif riga.startswith("Con i tre indizi"):
+            elif riga.startswith(("Con i tre indizi", "Con le tre strofe")):
                 bersaglio = {"frasi": attuale["completi"]}
             elif nuova:
                 if bersaglio is None:
@@ -1392,13 +1420,14 @@ def header(scene, npc, posti, quest=None, posti_quest=None, posti_raccolte=None,
     out += [f"    {{ TipoGuardia::{g[0]}, {g[1]}, {g[2]}, {g[3]} }}," for g in guardie] + ["};", ""]
     out += ["// Le bandiere delle quest e degli indizi (64-127, GameState::quest), per nome."]
     out += [f"inline constexpr uint8_t {b} = {PRIMA_QUEST + i};" for i, b in enumerate(BANDIERE_QUEST)] + [""]
-    out += ["// Le tre quest della v1 (copione/04_quest.md): dove si consegnano, da quale bandiera si prendono, entro",
+    out += ["// Le quest, tre della v1 e due degli atti nuovi (copione/04_quest.md): dove si consegnano, da quale bandiera si prendono, entro",
             "// quale si consegnano, la bandiera della consegna e il premio (indice di GameState::oggetti, come",
             "// battaglia::OggettoId). Le legge storia::consegna_quest().",
             "struct Quest", "{", "    const char* codice;", "    int8_t consegna;             // mondo::AreaId",
             "    Bandiera da;", "    Bandiera entro;", "    uint8_t consegnata;          // bandiera 64-127",
             "    uint8_t oggetto;", "    uint8_t quanti;", "};", "",
-            f"inline constexpr int QUEST = {len(QUEST)};", "inline constexpr Quest QUEST_V1[QUEST] = {"]
+            f"inline constexpr int QUEST = {len(QUEST)};",
+            f"inline constexpr int QUEST_ATTO_I = {QUEST_ATTO_I};       // le prime sono dell'atto I", "inline constexpr Quest QUEST_V1[QUEST] = {"]
     out += [f"    {{ \"{q['id']}\", int8_t(mondo::AreaId::{q['consegna']}), Bandiera::{q['da']}, Bandiera::{q['entro']}, "
             f"{q['consegnata']}, {OGGETTI.index(q['premio'][0])}, {q['premio'][1]} }},  // {q['premio'][1]} {q['nome_premio']}"
             for q in QUEST] + ["};", ""]
@@ -1509,7 +1538,7 @@ def parte_quest(quest, npc, posti_quest, posti_raccolte, riga_battuta, figure):
         r = intervalli[d["id"]]
         righe_q.append(f"    {{ {d['presa']}, {pezzi[0]}, {len(pezzi)}, int8_t(mondo::AreaId::{d['consegna']}), {tx}, {ty}, "
                        f"{figure.index(figura)}, {r['proposta']}, {r['attesa']}, {r['consegna']}, {r['raccolta']}, "
-                       f"{{ {', '.join(str(r['dopo_' + f]) for f in FASI)} }} }},  // {d['id']}, {q['datore']}")
+                       f"{{ {', '.join(str(r['dopo_' + f]) for f in FASI)} }}, {r['completi']} }},  // {d['id']}, {q['datore']}")
     out = ["// --- Le quest giocabili (SV2c, copione/04_quest.md) ----------------------------------------------",
            "// Le battute delle quest: proposta, attesa, consegna, raccolta, dopo (per fase), indizi e infiltrato.",
            "struct Righe", "{", "    uint16_t prima;               // in FRASE_QUEST", "    uint8_t quante;", "};", "",
@@ -1521,7 +1550,7 @@ def parte_quest(quest, npc, posti_quest, posti_raccolte, riga_battuta, figure):
             "    uint8_t primo_pezzo;", "    uint8_t pezzi;", "    int8_t area;                  // dove sta il datore (mondo::AreaId)",
             "    uint8_t tx;", "    uint8_t ty;", "    uint8_t figura;               // FIGURA_NPC",
             "    Righe proposta;", "    Righe attesa;", "    Righe consegna;", "    Righe raccolta;      // dette a ogni pezzo raccolto, con le guardie CONTEGGIO",
-            "    Righe dopo[FASI];            // per fase", "};", "",
+            "    Righe dopo[FASI];            // per fase", "    Righe completi;              // dette col suo ultimo indizio", "};", "",
             "inline constexpr QuestGioco QUEST_GIOCO[QUEST] = {"] + righe_q + ["};", ""]
     nomi_fig = FN.ORDINE_RACCOLTE
     righe_r = []
@@ -1544,21 +1573,19 @@ def parte_quest(quest, npc, posti_quest, posti_raccolte, riga_battuta, figure):
         out.append("    },")
     out += ["};", ""]
     # gli indizi e l'infiltrato (Q-SP01)
-    qi_sp = next(i for i, d in enumerate(QUEST) if quest[d["id"]]["indizi"])
-    q = quest[QUEST[qi_sp]["id"]]
+    qi_sp = next(i for i, d in enumerate(QUEST) if quest[d["id"]]["infiltrato_prima"])
     r = intervalli[QUEST[qi_sp]["id"]]
-    righe_i = [f"    {{ {npc_dell_indizio(ind, npc)}, {ind['bandiera']}, {r[f'indizio_{k}']} }},  // {ind['nome']}"
-               for k, ind in enumerate(q["indizi"])]
+    righe_i = [f"    {{ {npc_dell_indizio(ind, npc)}, {ind['bandiera']}, {qi}, {intervalli[d['id']][f'indizio_{k}']} }},  // {ind['nome']}"
+               for qi, d in enumerate(QUEST) for k, ind in enumerate(quest[d["id"]]["indizi"])]
     (ix, iy) = posti_quest[len(QUEST)]
     fig_inf = figura_popolo(*INFILTRATO["figura"])
     if fig_inf not in figure:
         figure.append(fig_inf)
-    out += ["// Gli indizi di Q-SP01: l'NPC (NPC_AMBIENTE) che, con la quest presa e la Rosa non ancora ripresa, dopo le",
-            "// sue battute dice le righe dell'indizio e accende la bandiera. Con tutti e tre, INDIZI_COMPLETI.",
-            "struct Indizio", "{", "    uint8_t npc;", "    uint8_t bandiera;", "    Righe righe;", "};", "",
+    out += ["// Gli indizi (Q-SP01) e le strofe (Q-SM02): l'NPC (NPC_AMBIENTE) che, con la quest presa e l'obiettivo non finito,",
+            "// dopo le sue battute dice le righe dell'indizio e accende la bandiera. Con tutti, QUEST_GIOCO[quest].completi.",
+            "struct Indizio", "{", "    uint8_t npc;", "    uint8_t bandiera;", "    uint8_t quest;", "    Righe righe;", "};", "",
             f"inline constexpr int QUEST_DEGLI_INDIZI = {qi_sp};", f"inline constexpr int INDIZI = {len(righe_i)};",
             "inline constexpr Indizio INDIZIO[INDIZI] = {"] + righe_i + ["};", "",
-            f"inline constexpr Righe INDIZI_COMPLETI = {r['completi']};", "",
             "// L'infiltrato sotto le Logge: compare con i tre indizi; parlargli fa dire le righe di prima, la battaglia,",
             "// e se si vince quelle di dopo e ROSA_RIPRESA.",
             "struct Infiltrato", "{", "    int8_t area;", "    uint8_t tx;", "    uint8_t ty;", "    uint8_t figura;",
@@ -1699,8 +1726,10 @@ def posti_della_quest(npc, quest, con_guardie=False):
     'con_guardie', quelli delle guardie delle fornaci)."""
     occupati = {}
     altri = [(quest[d["id"]]["datore"], d["consegna"], d["ancora"]) for d in QUEST]
-    altri.append(("infiltrato", INFILTRATO["area"], INFILTRATO["ancora"]))
+    # l'infiltrato si cerca dopo i datori dell'atto I e prima dei nuovi, cosi' non si sposta
+    altri.insert(QUEST_ATTO_I, ("infiltrato", INFILTRATO["area"], INFILTRATO["ancora"]))
     posti, posti_quest = posti_degli_npc(npc, altri, occupati)
+    posti_quest.append(posti_quest.pop(QUEST_ATTO_I))
     posti_raccolte = posti_delle_raccolte(RACCOLTE, occupati)
     if con_guardie:
         return posti, posti_quest, posti_raccolte, posti_delle_guardie(posti_raccolte, occupati)

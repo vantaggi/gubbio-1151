@@ -43,6 +43,9 @@ ICONE = {
     "ELLEBORO": ["...gk...", "..kGgk..", ".kgkgGk.", "..kgk...", "...l....", "..lkl...", ".l.k.l..", "........"],
     "ROSA": ["..kkk...", ".kssSk..", "kssrsSk.", "ksrrrsk.", ".kssSk..", "..kSk...", "...k....", "..kSk..."],
     "INDIZIO": [".kkkkk..", ".kssskk.", ".ksnnsk.", ".kssssk.", ".ksnnsk.", ".kssssk.", ".kkkkkk.", "........"],
+    # gli incarichi degli atti nuovi: una castagna, e la strofa (il foglio con la nota)
+    "CASTAGNA": ["...k....", "..kCk...", ".kcCck..", "kcCccyk.", "kccccyk.", "kyccyyk.", ".kssSk..", "..kkk..."],
+    "STROFA": ["...kkkk.", "...koOk.", "...k..k.", "...k..k.", ".kkk.kk.", "kookkok.", "kokk.kk.", ".kk....."],
     # un pezzo non ancora raccolto: il solo contorno, in grigio
     "VUOTO": ["........", "........", ".nnnnnn.", "n......n", "n......n", ".nnnnnn.", "........", "........"],
     # i segnalini della mappa (MMA, mockup 03 e 03c); la bottega ha la porta in legno 2 (il mockup usava due

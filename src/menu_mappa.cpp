@@ -264,13 +264,16 @@ namespace
     };
 
     // Dove si fa ogni incarico (nell'ordine di storia::QUEST_V1): le fornaci del Teatro, le rocce del Bottaccione,
-    // e per la Rosa la citta' stessa, a partire da chi l'ha chiesta.
+    // e per la Rosa la citta' stessa, a partire da chi l'ha chiesta; le castagne sul monte, le strofe dalla piazza.
     constexpr mondo::AreaId DOVE_SI_FA[storia::QUEST] = {
-        mondo::AreaId::TEATRO_ROMANO, mondo::AreaId::BOTTACCIONE, mondo::AreaId::SAN_PIETRO };
-    constexpr IconaMenu BANDIERA[storia::QUEST] = { IconaMenu::INCARICO_SM, IconaMenu::INCARICO_SA, IconaMenu::INCARICO_SP };
-    constexpr IconaMenu CONSEGNA[storia::QUEST] = { IconaMenu::CONSEGNA_SM, IconaMenu::CONSEGNA_SA, IconaMenu::CONSEGNA_SP };
+        mondo::AreaId::TEATRO_ROMANO, mondo::AreaId::BOTTACCIONE, mondo::AreaId::SAN_PIETRO,
+        mondo::AreaId::MONTE_INGINO, mondo::AreaId::PIAZZA_GRANDE };
+    constexpr IconaMenu BANDIERA[storia::QUEST] = { IconaMenu::INCARICO_SM, IconaMenu::INCARICO_SA, IconaMenu::INCARICO_SP,
+                                                     IconaMenu::INCARICO_SA, IconaMenu::INCARICO_SM };
+    constexpr IconaMenu CONSEGNA[storia::QUEST] = { IconaMenu::CONSEGNA_SM, IconaMenu::CONSEGNA_SA, IconaMenu::CONSEGNA_SP,
+                                                     IconaMenu::CONSEGNA_SA, IconaMenu::CONSEGNA_SM };
 
-    static_assert(storia::QUEST == 3, "la mappa conosce tre incarichi: aggiungere i nuovi a DOVE_SI_FA");
+    static_assert(storia::QUEST == 5, "la mappa conosce cinque incarichi: aggiungere i nuovi a DOVE_SI_FA");
 
     constexpr int SEGNALINI_MAX = 12;
 
@@ -289,7 +292,7 @@ namespace
 
         for(int q = 0; q < storia::QUEST; ++q)
         {
-            if(! storia::presa(p, q) || storia::accesa(p, int(GUBBIO_VOCE(storia::QUEST_V1, q).consegnata)))
+            if(! storia::presa(p, q) || ! storia::quest_consegnabile(p, q))
             {
                 continue;
             }

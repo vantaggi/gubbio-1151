@@ -37,7 +37,8 @@ QUEST_MD = open(os.path.join(RADICE, "copione", "04_quest.md"), encoding="utf-8"
 GRAFO = json.load(open(os.path.join(RADICE, "mondo", "grafo.json"), encoding="utf-8"))
 AREE = GS.aree_del_mondo()
 NUOVE = ["Q_SM01_PRESA", "Q_SA01_PRESA", "Q_SP01_PRESA", "FERRO_1", "FERRO_2", "FERRO_3", "ELLEBORO_1", "ELLEBORO_2",
-         "ELLEBORO_3", "ELLEBORO_4", "ROSA_RIPRESA"]
+         "ELLEBORO_3", "ELLEBORO_4", "ROSA_RIPRESA", "Q_SA02_PRESA", "Q_SM02_PRESA", "CASTAGNE_1", "CASTAGNE_2", "CASTAGNE_3"]
+STROFE = ["STROFA_VECCHIO", "STROFA_BERTO", "STROFA_LUCIA"]
 INDIZI = ["INDIZIO_LUCIA", "INDIZIO_VENDITORE", "INDIZIO_FONTANIERE"]
 
 
@@ -93,7 +94,8 @@ def fasi_senza_dopo(quest, letto):
     """Le (quest, fase) in cui la quest si puo' consegnare ma il datore, dopo, non ha niente da dire."""
     mancano = []
     for q in quest:
-        prima = GS.FASI.index("DIGIUNO") if q["da"] == "CITTA_IN_DIGIUNO" else 0
+        prima = GS.FASI.index({"CITTA_IN_DIGIUNO": "DIGIUNO", "ATTO_II_INIZIATO": "ASSEDIO",
+                               "ATTO_III_INIZIATO": "FAME"}.get(q["da"], "ULTIMATUM"))
         for f in GS.FASI[prima:]:
             if not letto[q["id"]]["dopo"][f]:
                 mancano.append((q["id"], f))
@@ -121,10 +123,10 @@ class Bandiere(unittest.TestCase):
     def test_negativa_troppe_bandiere(self):
         # le bandiere delle quest dell'Atto I erano 32 (64-95: i due forzieri della gola, T2; la battaglia di B-03 e le tre
         # guardie delle fornaci, F10; i due doni degli interni, INTB; dell'Atto II il dono
-        # dell'eremita e le due guardie di Cagli; dell'Atto III le tre guardie del campo): sono 38, e la ventisettesima in
-        # piu' cade a 128
-        self.assertEqual(len(GS.BANDIERE_QUEST), 38)
-        self.assertEqual(fuori_intervallo(GS.BANDIERE_QUEST + [f"X{i}" for i in range(64)])[:1], ["X26"])
+        # dell'eremita e le due guardie di Cagli; dell'Atto III le tre guardie del campo; le dieci dei due
+        # incarichi degli atti nuovi): sono 48, e la diciassettesima in piu' cade a 128
+        self.assertEqual(len(GS.BANDIERE_QUEST), 48)
+        self.assertEqual(fuori_intervallo(GS.BANDIERE_QUEST + [f"X{i}" for i in range(64)])[:1], ["X16"])
 
     def test_negativa_pezzi_sparsi(self):
         quest = copy.deepcopy(GS.QUEST)
@@ -132,7 +134,7 @@ class Bandiere(unittest.TestCase):
         self.assertEqual(pezzi_non_consecutivi(quest), ["Q-SA01"])
 
     def test_lette_e_accese(self):
-        for b in NUOVE + INDIZI:
+        for b in NUOVE + INDIZI + STROFE:
             self.assertIn(b, GS.LETTE_DAL_GIOCO, b)
             self.assertIn(b, GT.ACCESE_DAL_GIOCO, b)
 
@@ -207,7 +209,8 @@ class Battute(unittest.TestCase):
             d = self.letto[q["id"]]
             for k in ("proposta", "attesa", "consegna"):
                 self.assertTrue(d[k], (q["id"], k))
-        self.assertEqual([self.letto[q["id"]]["datore"] for q in GS.QUEST], ["Mastro Raniero", "Monna Agnese", "Fra' Bernardo"])
+        self.assertEqual([self.letto[q["id"]]["datore"] for q in GS.QUEST], ["Mastro Raniero", "Monna Agnese", "Fra' Bernardo",
+                                                                            "Monna Bice", "Bindo"])
         self.assertEqual(fasi_senza_dopo(GS.QUEST, self.letto), [])
 
     def test_negativa_dopo_mancante(self):
@@ -248,6 +251,23 @@ class Battute(unittest.TestCase):
         self.assertTrue(nomi[0].startswith("Lucia") and nomi[1].startswith("Venditore") and nomi[2] == "Giordano", nomi)
         self.assertTrue(d["completi"] and d["infiltrato_prima"] and d["infiltrato_dopo"])
         self.assertIn("Hai ripreso la Rosa", d["infiltrato_dopo"][-1]["frase"])
+
+    def test_le_strofe(self):
+        """Q-SM02: tre NPC che ci sono gia', ognuno con la sua strofa, e le righe quando sono tutte e tre."""
+        _, npc = GS.leggi_copione()
+        d = self.letto["Q-SM02"]
+        self.assertEqual([i["bandiera"] for i in d["indizi"]], STROFE)
+        chi = [npc[GS.npc_dell_indizio(i, npc)] for i in d["indizi"]]
+        self.assertEqual(len({n["nome"] for n in chi}), 3)
+        for n in chi:
+            self.assertTrue([b for b in n["frasi"] if b["fase"] == "FAME"], n["nome"])
+        self.assertTrue(d["completi"])
+
+    def test_i_sacchi(self):
+        """Q-SA02: una riga di SISTEMA per sacco, e al primo parlano in due."""
+        righe = [(b["chi"], b["guardia"][:3]) for b in self.letto["Q-SA02"]["raccolta"]]
+        self.assertEqual(righe, [("SISTEMA", ("CONTEGGIO", 3, 1)), ("SISTEMA", ("CONTEGGIO", 3, 2)), ("SISTEMA", ("CONTEGGIO", 3, 3)),
+                                 ("GIORGIO", ("CONTEGGIO", 3, 1)), ("ANTONIO", ("CONTEGGIO", 3, 1))])
 
     def test_negativa_indizio_di_nessuno(self):
         _, npc = GS.leggi_copione()

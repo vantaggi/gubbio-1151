@@ -945,9 +945,12 @@ inline constexpr int DISTANZA_RACCOLTA = 10;
 
 // Un oggetto c'e' finche' non e' raccolto, anche se la quest non e' presa (regola «nessuna quest si perde»):
 // non legge la fase, quindi le radici della gola ci sono anche dopo B-05. Con l'atto II se ne va: le quest scadono prima.
+// Gli oggetti degli incarichi degli atti nuovi invece ci sono solo a incarico preso, finche' si puo' consegnare.
 [[nodiscard]] constexpr bool raccolta_presente(const GameState& p, int k)
 {
-    return ! accesa(p, int(RACCOLTA[k].bandiera)) && ! accesa(p, Bandiera::ATTO_II_INIZIATO);
+    int q = RACCOLTA[k].quest;
+    return ! accesa(p, int(RACCOLTA[k].bandiera)) &&
+           (q < QUEST_ATTO_I ? ! accesa(p, Bandiera::ATTO_II_INIZIATO) : presa(p, q) && quest_consegnabile(p, q));
 }
 
 // --- Le guardie delle fornaci (F10, Q-SM01) -------------------------------------------------------------
@@ -1093,24 +1096,19 @@ constexpr bool raccogli(GameState& p, int k)
     return true;
 }
 
-// Gli indizi di Q-SP01 si chiedono finche' la quest e' presa, la Rosa non e' ripresa e la quest si consegna.
-[[nodiscard]] constexpr bool indizi_attivi(const GameState& p)
+// Gli indizi di una quest (Q-SP01, le strofe di Q-SM02) si chiedono finche' e' presa, l'obiettivo non e' finito e si
+// consegna.
+[[nodiscard]] constexpr bool indizi_attivi(const GameState& p, int q)
 {
-    return presa(p, QUEST_DEGLI_INDIZI) && ! obiettivo_fatto(p, QUEST_DEGLI_INDIZI) &&
-           quest_consegnabile(p, QUEST_DEGLI_INDIZI);
+    return presa(p, q) && ! obiettivo_fatto(p, q) && quest_consegnabile(p, q);
 }
 
 // L'indizio che l'NPC d'ambiente 'npc' dice dopo le sue battute, -1 se nessuno (o se gli indizi non sono attivi).
 [[nodiscard]] constexpr int indizio_dell_npc(const GameState& p, int npc)
 {
-    if(! indizi_attivi(p))
-    {
-        return -1;
-    }
-
     for(int k = 0; k < INDIZI; ++k)
     {
-        if(INDIZIO[k].npc == npc)
+        if(INDIZIO[k].npc == npc && indizi_attivi(p, INDIZIO[k].quest))
         {
             return k;
         }
@@ -1119,30 +1117,46 @@ constexpr bool raccogli(GameState& p, int k)
     return -1;
 }
 
-[[nodiscard]] constexpr int indizi_trovati(const GameState& p)
+[[nodiscard]] constexpr int indizi_trovati(const GameState& p, int q)
 {
     int n = 0;
 
     for(const Indizio& i : INDIZIO)
     {
-        n += accesa(p, int(i.bandiera)) ? 1 : 0;
+        n += i.quest == q && accesa(p, int(i.bandiera)) ? 1 : 0;
     }
 
     return n;
 }
 
-// Accende l'indizio k. True se e' quello che li completa (la prima volta): allora si dice INDIZI_COMPLETI.
+[[nodiscard]] constexpr int indizi_in_tutto(int q)
+{
+    int n = 0;
+
+    for(const Indizio& i : INDIZIO)
+    {
+        n += i.quest == q ? 1 : 0;
+    }
+
+    return n;
+}
+
+// Accende l'indizio k. True se e' quello che li completa (la prima volta): allora si dicono le righe
+// 'completi' della sua quest.
 constexpr bool trova_indizio(GameState& p, int k)
 {
-    bool tutti_prima = indizi_trovati(p) == INDIZI;
+    int q = INDIZIO[k].quest;
+    int tutti = indizi_in_tutto(q);
+    bool tutti_prima = indizi_trovati(p, q) == tutti;
     accendi_una(p, INDIZIO[k].bandiera);
-    return ! tutti_prima && indizi_trovati(p) == INDIZI;
+    return ! tutti_prima && indizi_trovati(p, q) == tutti;
 }
 
 // L'infiltrato sta sotto le Logge con i tre indizi, finche' la Rosa non e' ripresa.
 [[nodiscard]] constexpr bool infiltrato_presente(const GameState& p)
 {
-    return indizi_attivi(p) && indizi_trovati(p) == INDIZI;
+    return indizi_attivi(p, QUEST_DEGLI_INDIZI) &&
+           indizi_trovati(p, QUEST_DEGLI_INDIZI) == indizi_in_tutto(QUEST_DEGLI_INDIZI);
 }
 
 static_assert(QUEST_GIOCO[QUEST_DEGLI_INDIZI].primo_pezzo == ROSA_RIPRESA && QUEST_GIOCO[QUEST_DEGLI_INDIZI].pezzi == 1,
