@@ -139,6 +139,19 @@ namespace
 
     static_assert(piena(), "nella bisaccia piena non se ne compra");
 
+    // Il premio di un incarico che non entra nella bisaccia diventa denari al prezzo della bottega; quello che entra no.
+    consteval int denari_del_premio(int q, int nella_bisaccia)
+    {
+        GameState p = nuova(DIGIUNO, 10);
+        const storia::Quest& d = storia::QUEST_V1[q];
+        p.oggetti[d.oggetto] = uint8_t(nella_bisaccia);
+        return paga_l_avanzo(p, d.oggetto, storia::avanzo_del_premio(p, q)) == p.denari - 10 ? p.denari - 10 : -1;
+    }
+
+    static_assert(denari_del_premio(0, 5) == 90 && denari_del_premio(0, 3) == 30 && denari_del_premio(1, 4) == 40,
+                  "il premio che non entra nella bisaccia si perde");
+    static_assert(denari_del_premio(0, 2) == 0 && denari_del_premio(2, 0) == 0, "negativa: si paga anche il premio che entra");
+
     // il Venditore e' l'NPC delle Logge, quello dell'indizio di Q-SP01
     static_assert(storia::NPC_AMBIENTE[NPC_VENDITORE].area == int8_t(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI) &&
                   storia::INDIZIO[1].npc == NPC_VENDITORE && storia::INDIZIO[1].bandiera == storia::INDIZIO_VENDITORE,

@@ -586,12 +586,18 @@ namespace
         }
     }
 
+    // Una riga del SISTEMA dentro un dialogo gia' aperto.
+    void recita_sistema(testi::TestoId id, const bn::sprite_palette_ptr& palette_testo)
+    {
+        const Battuta b = { id, id, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { NESSUNA_BANDIERA, NESSUNA_BANDIERA }, -1 };
+        recita_battute(&b, 0, 1, palette_testo, false);
+    }
+
     // Una riga del SISTEMA nel riquadro del dialogo (i forzieri, l'uscita chiusa del Condotto).
     void di_sistema(testi::TestoId id, Esplorazione* esplorazione, const bn::sprite_palette_ptr& palette_testo)
     {
-        const Battuta b = { id, id, TipoBattuta::SISTEMA, Espressione::CALMO, 0, { NESSUNA_BANDIERA, NESSUNA_BANDIERA }, -1 };
         dialogo_inizio(esplorazione);
-        recita_battute(&b, 0, 1, palette_testo, false);
+        recita_sistema(id, palette_testo);
         dialogo_fine();
     }
 
@@ -1326,10 +1332,18 @@ void Storia::_parla_col_datore(int q, const bn::sprite_palette_ptr& palette_test
     {
         recita_righe(righe_del_datore(g_game_state, q, m), palette_testo);
         bool saliti[battaglia::EROI] = {};
+        int avanzo = avanzo_del_premio(g_game_state, q);
 
         if(consegna_quest(g_game_state, q, saliti))
         {
-            BN_LOG("Quest ", GUBBIO_VOCE(QUEST_V1, q).codice, " consegnata");
+            BN_LOG("Quest ", GUBBIO_VOCE(QUEST_V1, q).codice, " consegnata, avanzo ", avanzo);
+
+            // la bisaccia era piena: quello che non ci sta diventa denari, invece di sparire
+            if(negozio::paga_l_avanzo(g_game_state, GUBBIO_VOCE(QUEST_V1, q).oggetto, avanzo) > 0)
+            {
+                recita_sistema(testi::TestoId::PREMIO_AVANZO, palette_testo);
+            }
+
             annuncia_livelli(saliti, palette_testo);
         }
     }

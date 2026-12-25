@@ -50,14 +50,14 @@ enum class FaseCronaca : uint8_t
     return FaseCronaca(int(fase_npc(p)));
 }
 
-// Gli incarichi presi e non ancora consegnati.
+// Gli incarichi presi, non ancora consegnati e ancora in tempo.
 [[nodiscard]] constexpr int incarichi_aperti(const GameState& p)
 {
     int n = 0;
 
     for(int q = 0; q < QUEST; ++q)
     {
-        n += presa(p, q) && ! accesa(p, int(QUEST_V1[q].consegnata)) ? 1 : 0;
+        n += presa(p, q) && ! accesa(p, int(QUEST_V1[q].consegnata)) && ! quest_scaduta(p, q) ? 1 : 0;
     }
 
     return n;

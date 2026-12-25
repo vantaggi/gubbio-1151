@@ -57,6 +57,10 @@ alla scena pronta (una scena che capita lungo la strada giusta non e' un problem
 scena salva dal menu, spegne, riprende con Continua e confronta lo stato byte per byte; lo rifa' dopo il
 finale. `PERSI` conta i frame persi camminando, con area e posizione.
 
+Con `quest=1` prende e consegna gli incarichi appena può, con `quest=2` (`mai_consegnati`) li prende e non li consegna mai,
+con `quest=3` (`all_ultimo`) raccoglie prima e li prende il più tardi possibile: la partita fallisce se alla fine il
+conto degli incarichi presi e consegnati non è quello giusto.
+
 Le partite `vecchia_*` partono dai .sav veri della 1.0 (`tests/dati/salvataggi_1_0`): la partita si riprende uguale
 byte per byte, si risalva nei due slot, si finisce, e nel .sav restano solo banche del formato di oggi più la copia
 dell'ultima partita vecchia.

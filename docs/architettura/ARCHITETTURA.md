@@ -12,8 +12,8 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Numeri
 
-- 108 file: 92 scritti a mano (28748 righe), 16 generati (107836 righe).
-- 301 include fra file del progetto.
+- 108 file: 92 scritti a mano (29120 righe), 16 generati (108017 righe).
+- 302 include fra file del progetto.
 - 39 asset, 39 usati.
 - 31 aree, 9 interni con una sola porta; 72 varchi.
 
@@ -21,10 +21,10 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 | Header | Generato da | Righe |
 | :-- | :-- | --: |
-| `include/battaglia_attese.h` | `tools/battaglia_mirror.py` | 2345 |
+| `include/battaglia_attese.h` | `tools/battaglia_mirror.py` | 2450 |
 | `include/battaglia_grafica.h` | `tools/genera_battaglia.py` | 8362 |
 | `include/cartelli.h` | `tools/genera_cartelli.py` | 102 |
-| `include/colonna_sonora.h` | `tools/genera_colonna_sonora.py` | 330 |
+| `include/colonna_sonora.h` | `tools/genera_colonna_sonora.py` | 331 |
 | `include/compagni.h` | `tools/sagome_compagni.py` | 428 |
 | `include/folla.h` | `tools/genera_folla.py` | 1365 |
 | `include/mondo.h` | `tools/genera_mondo.py` | 24345 |
@@ -35,8 +35,8 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 | `include/stile/mappa_menu.h` | `tools/genera_mappa_menu.py` | 534 |
 | `include/stile/palette.h` | `stile/esporta_cpp.py` | 45 |
 | `include/stile/pose.h` | `stile/esporta_cpp.py` | 80 |
-| `include/storia.h` | `tools/genera_storia.py` | 5210 |
-| `include/testi.h` | `tools/genera_testi.py` | 33960 |
+| `include/storia.h` | `tools/genera_storia.py` | 5213 |
+| `include/testi.h` | `tools/genera_testi.py` | 34032 |
 
 ## Gli header piu' inclusi
 
@@ -59,12 +59,12 @@ Si rifa' con `python3 tools/grafo_moduli.py`; `tests/test_architettura.py` contr
 
 ## Candidati da dividere (avvisi)
 
-- include/battaglia.h: 1297 righe scritte a mano
-- include/storia_logica.h: 1545 righe scritte a mano
+- include/battaglia.h: 1339 righe scritte a mano
+- include/storia_logica.h: 1595 righe scritte a mano
 - src/esplorazione.cpp: 1649 righe scritte a mano
 - src/main.cpp: include 17 moduli del progetto
-- src/scena_battaglia.cpp: 1920 righe scritte a mano
+- src/scena_battaglia.cpp: 1927 righe scritte a mano
 - src/scena_battaglia.cpp: include 14 moduli del progetto
-- src/storia_scena.cpp: 2149 righe scritte a mano
+- src/storia_scena.cpp: 2163 righe scritte a mano
 - src/storia_scena.cpp: include 22 moduli del progetto
 - src/titolo.cpp: include 14 moduli del progetto

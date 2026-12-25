@@ -47,21 +47,54 @@ namespace
 
     static_assert(storia::QUEST == 5, "il diario conosce cinque incarichi: aggiungere i nuovi a INCARICHI");
 
-    bool consegnata(const GameState& p, int q)
+    // Consegnato, o rimasto indietro quando il suo tempo e' passato: non c'e' piu' niente da farci.
+    bool chiuso(const GameState& p, int q)
     {
-        return storia::accesa(p, int(storia::QUEST_V1[q].consegnata));
+        return ! storia::quest_consegnabile(p, q);
     }
 
     // la bandierina: con l'oro al centro quando c'e' da tornare a riferire
     IconaMenu bandiera(const GameState& p, int q)
     {
-        return storia::obiettivo_fatto(p, q) && ! consegnata(p, q) ? INCARICHI[q].consegna : INCARICHI[q].bandiera;
+        return storia::obiettivo_fatto(p, q) && ! chiuso(p, q) ? INCARICHI[q].consegna : INCARICHI[q].bandiera;
     }
 
     TestoId nota(const GameState& p, int q)
     {
-        return consegnata(p, q) ? TestoId::DIARIO_CONSEGNATO :
-               (storia::obiettivo_fatto(p, q) ? TestoId::DIARIO_COMPIUTO : INCARICHI[q].da);
+        if(storia::quest_scaduta(p, q))
+        {
+            return TestoId::DIARIO_SCADUTO;
+        }
+
+        if(chiuso(p, q))
+        {
+            return TestoId::DIARIO_CONSEGNATO;
+        }
+
+        if(q == storia::QUEST_DEGLI_INDIZI && storia::infiltrato_presente(p))
+        {
+            return TestoId::DIARIO_LOGGE;
+        }
+
+        return storia::obiettivo_fatto(p, q) ? TestoId::DIARIO_COMPIUTO : INCARICHI[q].da;
+    }
+
+    // Cosa si conta: i pezzi, e per la Rosa gli indizi finche' non e' ripresa, come nella bisaccia.
+    struct Conto
+    {
+        int fatti;
+        int totale;
+        IconaMenu pezzo;
+    };
+
+    Conto conto_di(const GameState& p, int q)
+    {
+        if(q == storia::QUEST_DEGLI_INDIZI && ! storia::obiettivo_fatto(p, q))
+        {
+            return { storia::indizi_trovati(p, q), storia::indizi_in_tutto(q), IconaMenu::INDIZIO };
+        }
+
+        return { storia::pezzi_raccolti(p, q), storia::QUEST_GIOCO[q].pezzi, INCARICHI[q].pezzo };
     }
 
     // Una riga dell'elenco: bandierina, titolo, il pezzo e il contatore a destra, sotto la nota in grigio.
@@ -70,12 +103,13 @@ namespace
     public:
         Riga(int q, int y, const bn::sprite_palette_ptr& palette, const bn::sprite_palette_ptr& icone) :
             _bandiera(crea_icona(bandiera(g_game_state, q), 22, y + SU_RIGA_ICONA, icone)),
-            _pezzo(crea_icona(INCARICHI[q].pezzo, 196, y + SU_RIGA_ICONA, icone)),
-            _titolo(INCARICHI[q].titolo, 33, y, consegnata(g_game_state, q) ? NOTA : INCHIOSTRO, palette),
+            _pezzo(crea_icona(conto_di(g_game_state, q).pezzo, 196, y + SU_RIGA_ICONA, icone)),
+            _titolo(INCARICHI[q].titolo, 33, y, chiuso(g_game_state, q) ? NOTA : INCHIOSTRO, palette),
             _nota(nota(g_game_state, q), 33, y + 10, NOTA, palette),
             _conto(0, y, INCHIOSTRO, palette)
         {
-            _conto.mostra_frazione(storia::pezzi_raccolti(g_game_state, q), storia::QUEST_GIOCO[q].pezzi);
+            Conto c = conto_di(g_game_state, q);
+            _conto.mostra_frazione(c.fatti, c.totale);
             _conto.colloca_a_destra(DESTRA_X, y);
         }
 
@@ -97,18 +131,17 @@ namespace
         Scritta titolo(inc.titolo, 24, 24, TITOLO, palette);
         Scritta da(nota(p, q), 24, 35, NOTA, palette);
         Scritta storia_q(inc.storia, MARGINE_X, 52, INCHIOSTRO, palette);
-        int fatti = storia::pezzi_raccolti(p, q);
-        int tot = storia::QUEST_GIOCO[q].pezzi;
+        Conto c = conto_di(p, q);
         bn::vector<bn::sprite_ptr, 8> pezzi;
 
-        for(int k = 0; k < tot && k < 8; ++k)
+        for(int k = 0; k < c.totale && k < 8; ++k)
         {
-            pezzi.push_back(crea_icona(k < fatti ? inc.pezzo : IconaMenu::VUOTO, MARGINE_X + k * 14, 90, icone));
+            pezzi.push_back(crea_icona(k < c.fatti ? c.pezzo : IconaMenu::VUOTO, MARGINE_X + k * 14, 90, icone));
         }
 
         VistaNumero conto(0, 89, INCHIOSTRO, palette);
-        conto.mostra_frazione(fatti, tot);
-        conto.colloca(MARGINE_X + tot * 14 + 2, 89);
+        conto.mostra_frazione(c.fatti, c.totale);
+        conto.colloca(MARGINE_X + c.totale * 14 + 2, 89);
         Scritta premio(inc.premio, MARGINE_X, 110, NOTA, palette);
 
         if(istantanea)

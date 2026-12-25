@@ -81,7 +81,7 @@ def errori_tabelle(testo):
         if c != getattr(B, nome):
             err.append(f"{nome}: C++ {c}, mirror {getattr(B, nome)}")
     for nome in ("FERVORE_A_TURNO", "FERVORE_GIORGIO_COLPITO", "FERVORE_UBALDO_SOSTEGNO", "FERVORE_ANTONIO_USTIONE",
-                 "FERVORE_TOLTO", "INSIEME_PERCENTO"):
+                 "FERVORE_TOLTO", "INSIEME_PERCENTO", "CENERE_PV"):
         c = int(re.search(r"inline constexpr int %s = (\d+);" % nome, testo).group(1))
         if c != getattr(B, nome):
             err.append(f"{nome}: C++ {c}, mirror {getattr(B, nome)}")

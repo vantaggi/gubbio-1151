@@ -719,6 +719,7 @@ def leggi_npc(testo, file=FILE_NPC):
 SEZIONI_QUEST = {"Proposta": "proposta", "Attesa": "attesa", "Consegna": "consegna", "Dopo": "dopo",
                  "Gli indizi": "indizi", "L'infiltrato": "infiltrato", "La postierla": None}
 RIGA_UNA_VOLTA = re.compile(r"^(?:Al primo|Alla prima) \w+, una volta sola(?:.*`([A-Z_0-9]+)`)?.*:$")
+RIGA_NON_ATTIVA_SEMPRE = "Se la quest non è attiva:"        # per ogni pezzo: allora i conti («Ancora 2») valgono solo a quest presa
 RIGA_NON_ATTIVA = re.compile(r"^Se la quest non è attiva, (?:al primo|alla prima) \w+:$")
 
 
@@ -813,6 +814,9 @@ def leggi_quest(testo):
                 guardia, nel_blocco, in_testa = ("CONTEGGIO", qi, 1, indice(flag) if flag else NESSUNA), 0, False
             elif RIGA_NON_ATTIVA.match(r):
                 guardia, nel_blocco, in_testa = ("CONTEGGIO_E_NON_BANDIERA", qi, 1, indice(QUEST[qi]["presa"])), 0, False
+            elif r == RIGA_NON_ATTIVA_SEMPRE:
+                guardia, nel_blocco, in_testa = ("NON_BANDIERA", indice(QUEST[qi]["presa"]), 0, 0), 0, False
+                attuale["conti_a_quest_presa"] = True
         elif sezione == "indizi":
             g = re.match(r"^\*\*(.+?)\*\*.*Imposta `([A-Z_0-9]+)`", riga)
             if g:
@@ -831,10 +835,11 @@ def leggi_quest(testo):
                 attuale["infiltrato_prima" if in_testa else "infiltrato_dopo"].append(nuova)
     for q in quest.values():
         iniziali = q.pop("iniziali", [])
+        solo_presa = q.pop("conti_a_quest_presa", False)
         qi = ids.index(q["id"])
         if len(iniziali) > 1:
             for k, b in enumerate(iniziali):
-                b["guardia"] = ("CONTEGGIO", qi, k + 1, NESSUNA)
+                b["guardia"] = ("CONTEGGIO", qi, k + 1, indice(QUEST[qi]["presa"]) if solo_presa else NESSUNA)
         q["raccolta"] = iniziali + q["raccolta"]
     mancanti = [i for i in ids if i not in quest]
     if mancanti:

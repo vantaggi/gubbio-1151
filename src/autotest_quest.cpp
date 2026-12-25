@@ -842,10 +842,10 @@ namespace
                           raccolta_toccata(p, r.area, e.x, e.y) == -1;
                 ++n;
 
-                // Q-SM01: la riga n di SISTEMA («Ancora 2», «Ancora 1», «l'ultimo») e, al primo, Antonio;
+                // Q-SM01: la riga n di SISTEMA («Ancora 2», «Ancora 1», «l'ultimo») e, al primo, Antonio (la quarta e' di chi non ha l'incarico);
                 // Q-SA01: la riga di SISTEMA sempre, Antonio al primo (Ubaldo no: la quest e' presa)
                 // Q-SA02: come Q-SM01, ma al primo sacco parlano in due
-                uint32_t attese = q == 0 ? ((uint32_t(1) << (n - 1)) | (n == 1 ? 8u : 0u)) :
+                uint32_t attese = q == 0 ? ((uint32_t(1) << (n - 1)) | (n == 1 ? 16u : 0u)) :
                                   q == 3 ? ((uint32_t(1) << (n - 1)) | (n == 1 ? 24u : 0u)) : (1u | (n == 1 ? 2u : 0u));
                 g.righe = g.righe && righe_di_raccolta(p, q) == attese;
             }
@@ -999,10 +999,15 @@ namespace
 
     // Le righe della prima radice senza la quest presa: SISTEMA, Antonio e Ubaldo («Prendiamolo»). Il primo
     // blocco senza Antonio nel gruppo: solo SISTEMA. Negativa: alla seconda radice, Ubaldo non parla piu'.
-    consteval uint32_t prima_raccolta(int q, bool antonio, int quante)
+    consteval uint32_t prima_raccolta(int q, bool antonio, int quante, bool a_quest_presa = false)
     {
         GameState p = guardie_battute();
         accendi(p, DIGIUNO | (antonio ? uint64_t(1) << int(Bandiera::ANTONIO_NEL_GRUPPO) : 0));
+
+        if(a_quest_presa)
+        {
+            accendi_una(p, QUEST_GIOCO[q].presa);
+        }
 
         for(int k = 0, n = 0; k < RACCOLTE && n < quante; ++k)
         {
@@ -1016,10 +1021,121 @@ namespace
         return righe_di_raccolta(p, q);
     }
 
-    static_assert(prima_raccolta(1, true, 1) == 7u && prima_raccolta(0, false, 1) == 1u && prima_raccolta(0, true, 1) == 9u,
+    static_assert(prima_raccolta(1, true, 1) == 7u && prima_raccolta(0, false, 1) == 8u && prima_raccolta(0, true, 1) == 24u,
                   "le righe della prima raccolta");
-    static_assert(prima_raccolta(1, true, 2) == 1u && prima_raccolta(0, true, 3) == 4u,
+    static_assert(prima_raccolta(1, true, 2) == 1u && prima_raccolta(0, true, 3) == 8u,
                   "negativa: Ubaldo o Antonio parlano anche dopo il primo pezzo");
+
+    // «Ancora 2», «Riportalo a Raniero» solo a chi l'incarico ce l'ha; senza, a ogni blocco la riga che dice a chi serve.
+    static_assert(prima_raccolta(0, true, 1, true) == 17u && prima_raccolta(0, true, 2, true) == 2u &&
+                  prima_raccolta(0, true, 3, true) == 4u && prima_raccolta(0, true, 2) == 8u,
+                  "i conti del ferro si dicono a chi non ha l'incarico, o non a chi ce l'ha");
+
+    // Raniero alla consegna: Antonio parla solo se c'e' (il ferro si puo' portare prima di salvarlo).
+    consteval int battute_di_antonio_alla_consegna(bool antonio)
+    {
+        GameState p = {};
+        accendi(p, (uint64_t(1) << int(Bandiera::ULTIMATUM_RICEVUTO)) |
+                   (antonio ? uint64_t(1) << int(Bandiera::ANTONIO_NEL_GRUPPO) : 0));
+        const Righe& r = QUEST_GIOCO[0].consegna;
+        int valgono = 0;
+
+        for(int i = 0; i < r.quante; ++i)
+        {
+            valgono += vale(p, FRASE_QUEST[r.prima + i].guardia, -1) ? 1 : 0;
+        }
+
+        return valgono - (r.quante - 1);
+    }
+
+    static_assert(battute_di_antonio_alla_consegna(true) == 1 && battute_di_antonio_alla_consegna(false) == 0,
+                  "Antonio parla alla consegna di Q-SM01 senza esserci");
+
+    // Passato il suo tempo, un incarico preso e mai consegnato e' scaduto: sulla mappa non restano ne' i pezzi ne' le guardie
+    // (Q-SM01, Q-SA01 con ATTO_I_COMPLETATO). Prima, o consegnato, o mai preso, non e' scaduto.
+    consteval bool scade(int q, Bandiera fine, bool prendi, bool consegna)
+    {
+        GameState p = {};
+
+        if(prendi)
+        {
+            accendi_una(p, QUEST_GIOCO[q].presa);
+        }
+
+        if(consegna)
+        {
+            accendi_una(p, QUEST_V1[q].consegnata);
+        }
+
+        accendi_bandiera(p, fine);
+
+        for(int k = 0; k < RACCOLTE; ++k)
+        {
+            if(RACCOLTA[k].quest == q && raccolta_presente(p, k))
+            {
+                return false;
+            }
+        }
+
+        for(int k = 0; k < GUARDIE_FORNACE; ++k)
+        {
+            if(RACCOLTA[GUARDIA_FORNACE[k].raccolta].quest == q && guardia_presente(p, k))
+            {
+                return false;
+            }
+        }
+
+        return quest_scaduta(p, q);
+    }
+
+    static_assert(scade(0, Bandiera::ATTO_I_COMPLETATO, true, false) && scade(1, Bandiera::ATTO_I_COMPLETATO, true, false) &&
+                  scade(2, Bandiera::ATTO_I_COMPLETATO, true, false) && scade(3, Bandiera::GUBBIO_SALVA, true, false) &&
+                  scade(4, Bandiera::GUBBIO_SALVA, true, false), "un incarico passato non scade, o i suoi pezzi restano");
+    static_assert(! scade(0, Bandiera::CITTA_IN_DIGIUNO, true, false) && ! scade(0, Bandiera::ATTO_I_COMPLETATO, true, true) &&
+                  ! scade(0, Bandiera::ATTO_I_COMPLETATO, false, false) && ! scade(3, Bandiera::ATTO_I_COMPLETATO, true, false),
+                  "negativa: scade un incarico ancora in tempo, consegnato o mai preso");
+
+    // Il segnalino della mappa: il primo pezzo che manca, poi chi l'ha chiesto; per la Rosa le Logge solo coi tre indizi.
+    consteval int segnalino(int q, int indizi, bool fatto)
+    {
+        GameState p = nel_digiuno();
+        prendi_quest(p, q);
+
+        if(q >= QUEST_ATTO_I)
+        {
+            p = negli_atti_nuovi(true, false);
+            accendi_una(p, QUEST_GIOCO[q].presa);
+        }
+
+        for(int k = 0, n = 0; k < INDIZI && n < indizi; ++k)
+        {
+            if(INDIZIO[k].quest == q)
+            {
+                accendi_una(p, INDIZIO[k].bandiera);
+                ++n;
+            }
+        }
+
+        if(fatto)
+        {
+            completa(p, q);
+        }
+
+        return area_dell_incarico(p, q);
+    }
+
+    static_assert(segnalino(0, 0, false) == int(mondo::AreaId::TEATRO_ROMANO) &&
+                  segnalino(0, 0, true) == int(mondo::AreaId::SAN_MARTINO) &&
+                  segnalino(1, 0, false) == int(mondo::AreaId::BOTTACCIONE) &&
+                  segnalino(3, 0, false) == int(mondo::AreaId::MONTE_INGINO), "il segnalino di un incarico con oggetti");
+    static_assert(segnalino(2, 0, false) == int(mondo::AreaId::SAN_PIETRO) &&
+                  segnalino(2, 2, false) == int(mondo::AreaId::SAN_PIETRO) &&
+                  segnalino(2, 3, false) == int(mondo::AreaId::PIAZZA_QUARANTA_MARTIRI) &&
+                  segnalino(2, 3, true) == int(mondo::AreaId::SAN_PIETRO), "il segnalino della Rosa");
+    static_assert(segnalino(4, 0, false) == int(mondo::AreaId::VIA_XX_SETTEMBRE) &&
+                  segnalino(4, 1, false) == int(mondo::AreaId::PIAZZA_GRANDE) &&
+                  segnalino(4, 2, false) == int(mondo::AreaId::SAN_PIETRO) &&
+                  segnalino(4, 3, false) == int(mondo::AreaId::SAN_MARTINO), "il segnalino delle strofe");
 
     // Gli indizi: senza la quest presa nessun NPC li dice e l'infiltrato non c'e'; con due su tre nemmeno lui.
     consteval bool indizi_senza_quest()

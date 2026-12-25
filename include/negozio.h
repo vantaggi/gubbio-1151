@@ -129,6 +129,23 @@ constexpr Esito compra(GameState& p, int merce)
     return e;
 }
 
+// Il premio di una quest che non entra nella bisaccia (storia::avanzo_del_premio()) si paga in denari al prezzo della
+// bottega. Ritorna quanti denari; 0 se 'oggetto' la bottega non lo tiene.
+constexpr int paga_l_avanzo(GameState& p, int oggetto, int quanti)
+{
+    for(int m = 0; m < MERCI; ++m)
+    {
+        if(int(MERCE[m]) == oggetto && quanti > 0)
+        {
+            int d = p.denari + PREZZO[m] * quanti;
+            p.denari = uint16_t(d > DENARI_MASSIMI ? DENARI_MASSIMI : d);
+            return PREZZO[m] * quanti;
+        }
+    }
+
+    return 0;
+}
+
 }
 
 #endif

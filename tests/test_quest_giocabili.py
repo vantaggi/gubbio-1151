@@ -223,14 +223,22 @@ class Battute(unittest.TestCase):
             GS.leggi_quest(testo)
 
     def test_righe_di_raccolta(self):
-        """Q-SM01: le tre righe di SISTEMA una per blocco, Antonio al primo se e' nel gruppo. Q-SA01: SISTEMA a
+        """Q-SM01: le tre righe di SISTEMA una per blocco, a quest presa; senza, una riga che dice a chi serve; Antonio al primo se e' nel gruppo. Q-SA01: SISTEMA a
         ogni radice, Antonio alla prima, Ubaldo alla prima senza la quest presa."""
         ferro = [b["guardia"] for b in self.letto["Q-SM01"]["raccolta"]]
-        self.assertEqual(ferro, [("CONTEGGIO", 0, 1, GS.NESSUNA), ("CONTEGGIO", 0, 2, GS.NESSUNA), ("CONTEGGIO", 0, 3, GS.NESSUNA),
+        self.assertEqual(ferro, [*(("CONTEGGIO", 0, k, GS.indice("Q_SM01_PRESA")) for k in (1, 2, 3)),
+                                 ("NON_BANDIERA", GS.indice("Q_SM01_PRESA"), 0, 0),
                                  ("CONTEGGIO", 0, 1, GS.indice("ANTONIO_NEL_GRUPPO"))])
         erbe = [(b["chi"], b["guardia"]) for b in self.letto["Q-SA01"]["raccolta"]]
         self.assertEqual(erbe, [("SISTEMA", GS.SEMPRE), ("ANTONIO", ("CONTEGGIO", 1, 1, GS.NESSUNA)),
                                 ("UBALDO", ("CONTEGGIO_E_NON_BANDIERA", 1, 1, GS.indice("Q_SA01_PRESA")))])
+
+    def test_negativa_i_conti_senza_la_riga_della_quest_non_attiva(self):
+        """Senza la riga «Se la quest non è attiva:» i conti («Ancora 2») si dicono anche a chi l'incarico non ce l'ha."""
+        inizio = QUEST_MD.index("Se la quest non è attiva:\n")
+        testo = QUEST_MD[:inizio] + QUEST_MD[QUEST_MD.index("Al primo blocco", inizio):]
+        ferro = [b["guardia"] for b in GS.leggi_quest(testo)["Q-SM01"]["raccolta"]]
+        self.assertEqual(ferro[:3], [("CONTEGGIO", 0, k, GS.NESSUNA) for k in (1, 2, 3)])
 
     def test_negativa_antonio_a_ogni_radice(self):
         """Senza la riga «Alla prima radice, una volta sola:» Antonio parlerebbe a ogni radice."""

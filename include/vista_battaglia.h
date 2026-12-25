@@ -6,7 +6,7 @@
 // La vista della battaglia, senza Butano: quel che lo schermo mostra (le barre dei PV e del Fervore,
 // chi e' caduto) e come si anima ogni evento. Il modello (include/battaglia.h) risolve un round tutto
 // insieme; la vista consuma gli eventi uno per volta, e una barra cambia solo nel momento in cui la
-// scena consuma l'evento che la riguarda (HIT, BURN_TICK, CURA, FERVOR_GAIN, FERVOR_SPEND): mai leggendo
+// scena consuma l'evento che la riguarda (HIT, BURN_TICK, CURA, RIALZATO, FERVOR_GAIN, FERVOR_SPEND): mai leggendo
 // i PV gia' risolti del modello. src/autotest_vista.cpp lo prova a tempo di compilazione.
 namespace gubbio::battaglia
 {
@@ -105,6 +105,13 @@ public:
         case EventKind::CURA:
             _pv[bersaglio] = e.pv_dopo;
             m = { Gesto::CURA, attore, bersaglio, e.quantita };
+            break;
+
+        // la Crescia sotto la cenere: chi era caduto torna in piedi
+        case EventKind::RIALZATO:
+            _pv[bersaglio] = e.pv_dopo;
+            _caduto[bersaglio] = false;
+            m = { Gesto::CURA, -1, bersaglio, e.quantita };
             break;
 
         case EventKind::PURIFICA:

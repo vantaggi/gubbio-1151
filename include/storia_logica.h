@@ -830,6 +830,21 @@ inline constexpr CeroAltare CERO_ALTARE[CERI_ALTARE] = {
     return accesa(p, d.da) && ! accesa(p, d.entro) && ! accesa(p, int(d.consegnata));
 }
 
+// Presa e mai consegnata, e il suo tempo e' passato: il datore non c'e' piu', e il diario non manda piu' a riferire.
+[[nodiscard]] constexpr bool quest_scaduta(const GameState& p, int q)
+{
+    const Quest& d = QUEST_V1[q];
+    return accesa(p, int(QUEST_GIOCO[q].presa)) && accesa(p, d.entro) && ! accesa(p, int(d.consegnata));
+}
+
+// Quanti pezzi del premio di una quest non entrano nella bisaccia: glieli paga in denari negozio::paga_l_avanzo().
+[[nodiscard]] constexpr int avanzo_del_premio(const GameState& p, int q)
+{
+    const Quest& d = QUEST_V1[q];
+    int troppi = p.oggetti[d.oggetto] + d.quanti - battaglia::OGGETTI[d.oggetto].massimo;
+    return troppi > 0 ? troppi : 0;
+}
+
 // La quest q e' stata presa dal datore (la sua proposta e' stata detta).
 [[nodiscard]] constexpr bool presa(const GameState& p, int q)
 {
@@ -944,24 +959,25 @@ constexpr bool prendi_quest(GameState& p, int q)
 inline constexpr int DISTANZA_RACCOLTA = 10;
 
 // Un oggetto c'e' finche' non e' raccolto, anche se la quest non e' presa (regola «nessuna quest si perde»):
-// non legge la fase, quindi le radici della gola ci sono anche dopo B-05. Con l'atto II se ne va: le quest scadono prima.
+// non legge la fase, quindi le radici della gola ci sono anche dopo B-05. Se ne va quando la quest scade.
 // Gli oggetti degli incarichi degli atti nuovi invece ci sono solo a incarico preso, finche' si puo' consegnare.
 [[nodiscard]] constexpr bool raccolta_presente(const GameState& p, int k)
 {
     int q = RACCOLTA[k].quest;
     return ! accesa(p, int(RACCOLTA[k].bandiera)) &&
-           (q < QUEST_ATTO_I ? ! accesa(p, Bandiera::ATTO_II_INIZIATO) : presa(p, q) && quest_consegnabile(p, q));
+           (q < QUEST_ATTO_I ? ! accesa(p, QUEST_V1[q].entro) : presa(p, q) && quest_consegnabile(p, q));
 }
 
 // --- Le guardie delle fornaci (F10, Q-SM01) -------------------------------------------------------------
 // Un Guerriero della Roccia davanti a ogni blocco di ferro: c'e' finche' non e' battuto (la sua bandiera), anche
-// se la quest non e' presa, come il blocco. Con l'atto II se ne vanno tutti e due: la quest e' gia' scaduta, e «Ancora 2»
-// prometterebbe una consegna che non c'e' piu'. Toccarlo avvia la battaglia (INCONTRO_FORNACE); vinta, non torna.
+// se la quest non e' presa, come il blocco. Quando la quest scade se ne vanno tutti e due: «Ancora 2» prometterebbe una
+// consegna che non c'e' piu'. Toccarlo avvia la battaglia (INCONTRO_FORNACE); vinta, non torna.
 static_assert(INCONTRO_FORNACE == battaglia::INCONTRO_FORNACE, "la guardia della fornace e' l'incontro della fornace");
 
 [[nodiscard]] constexpr bool guardia_presente(const GameState& p, int k)
 {
-    return ! accesa(p, int(GUARDIA_FORNACE[k].bandiera)) && ! accesa(p, Bandiera::ATTO_II_INIZIATO);
+    const GuardiaFornace& g = GUARDIA_FORNACE[k];
+    return ! accesa(p, int(g.bandiera)) && ! accesa(p, QUEST_V1[RACCOLTA[g.raccolta].quest].entro);
 }
 
 // La guardia che il giocatore tocca nell'area (la distanza degli scontri sulla mappa), -1 se nessuna.
@@ -1157,6 +1173,40 @@ constexpr bool trova_indizio(GameState& p, int k)
 {
     return indizi_attivi(p, QUEST_DEGLI_INDIZI) &&
            indizi_trovati(p, QUEST_DEGLI_INDIZI) == indizi_in_tutto(QUEST_DEGLI_INDIZI);
+}
+
+// L'area dove andare per la quest q, presa e ancora in tempo: il segnalino della mappa. Con l'obiettivo finito da chi l'ha
+// chiesta; se no dal primo pezzo che manca (un oggetto, o l'NPC che sa la strofa). Per la Rosa la citta' stessa, a partire
+// dal datore: chi sa qualcosa non si dice (D157); coi tre indizi le Logge, che la riga dell'ultimo indizio nomina.
+[[nodiscard]] constexpr int area_dell_incarico(const GameState& p, int q)
+{
+    if(obiettivo_fatto(p, q))
+    {
+        return QUEST_V1[q].consegna;
+    }
+
+    if(q == QUEST_DEGLI_INDIZI)
+    {
+        return infiltrato_presente(p) ? INFILTRATO.area : QUEST_GIOCO[q].area;
+    }
+
+    for(const Raccolta& r : RACCOLTA)
+    {
+        if(r.quest == q && ! accesa(p, int(r.bandiera)))
+        {
+            return r.area;
+        }
+    }
+
+    for(const Indizio& i : INDIZIO)
+    {
+        if(i.quest == q && ! accesa(p, int(i.bandiera)))
+        {
+            return NPC_AMBIENTE[i.npc].area;
+        }
+    }
+
+    return QUEST_V1[q].consegna;
 }
 
 static_assert(QUEST_GIOCO[QUEST_DEGLI_INDIZI].primo_pezzo == ROSA_RIPRESA && QUEST_GIOCO[QUEST_DEGLI_INDIZI].pezzi == 1,

@@ -449,7 +449,7 @@ Regia: parte la cinematica C13, la cresta che si illumina vista dal campo.
 - GIORGIO (deciso): Scendiamo in tre?
 - ANTONIO (calmo): Siamo sempre scesi in tre.
 - CECCO: In quindici, cavaliere. Dietro ci siamo noi, e facciamo poco rumore.
-- SISTEMA: Dal campo si torna solo alla fine. Se vuoi, prima puoi ancora comprare e salvare.
+- SISTEMA: Dal campo si torna solo alla fine. Prima puoi ancora comprare, salvare e chiudere gli incarichi.
 - OBIETTIVO: Prima dell'alba, scendi al Teatro Romano: il campo comincia lì. (area: TEATRO_ROMANO)
 
 ---

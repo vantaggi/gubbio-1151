@@ -42,6 +42,7 @@ BATT_INDIZIO_STOFFA       | DIALOGO | Passa attraverso la stoffa. Il fuoco, inve
 BATT_TOGLIE_FERVORE       | DIALOGO | La paura porta via il Fervore.
 BATT_INFURIATO            | DIALOGO | È rimasto solo: si infuria e si scopre!
 BATT_INSIEME              | DIALOGO | Insieme!
+BATT_RIALZATO             | DIALOGO | La Crescia sotto la cenere rialza chi è caduto!
 BATT_SCEGLI               | DIALOGO | Su e giù per scegliere, A per confermare.
 BATT_SALE_UBALDO          | DIALOGO | Ubaldo sale di livello!
 BATT_SALE_GIORGIO         | DIALOGO | Giorgio sale di livello!
