@@ -148,10 +148,10 @@ inline constexpr Luogo LUOGO[2] = {
 inline constexpr int LUOGO_TAVERNA = 0;
 inline constexpr int LUOGO_FAZIO = 1;
 
-inline constexpr int CUTSCENE = 14;
+inline constexpr int CUTSCENE = 16;
 // Per cutscene (regia::CUTSCENE_DATI): il codice (ricontrollato), il brano (Brano, o NESSUNO: resta
 // quello che suonava) e l'effetto del primo quadro (Effetto, o NESSUNO).
-inline constexpr const char* CODICE_CUTSCENE[CUTSCENE] = { "C0", "C1", "C2", "C2P", "C3A", "C3C", "C3G", "C3U", "C4", "C5", "C6", "C7B", "C7S", "C9" };
+inline constexpr const char* CODICE_CUTSCENE[CUTSCENE] = { "C0", "C1", "C2", "C2P", "C3A", "C3C", "C3G", "C3U", "C4", "C5", "C6", "C7B", "C7S", "C9", "C3V", "C10" };
 inline constexpr int8_t BRANO_CUTSCENE[CUTSCENE] = {
     NESSUNO,   // C0
     int8_t(Brano::PROLOGO),   // C1
@@ -167,6 +167,8 @@ inline constexpr int8_t BRANO_CUTSCENE[CUTSCENE] = {
     int8_t(Brano::BOTTACCIONE),   // C7B
     int8_t(Brano::STRADONI),   // C7S
     NESSUNO,   // C9
+    int8_t(Brano::PRESENTAZIONE),   // C3V
+    int8_t(Brano::UNDICI_BANDIERE),   // C10
 };
 inline constexpr int8_t EFFETTO_CUTSCENE[CUTSCENE] = {
     NESSUNO,   // C0
@@ -183,6 +185,8 @@ inline constexpr int8_t EFFETTO_CUTSCENE[CUTSCENE] = {
     NESSUNO,   // C7B
     NESSUNO,   // C7S
     NESSUNO,   // C9
+    NESSUNO,   // C3V
+    NESSUNO,   // C10
 };
 
 inline constexpr Brano BRANO_TITOLO = Brano::TITOLO;

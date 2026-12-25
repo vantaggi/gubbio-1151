@@ -235,4 +235,40 @@ def corrado():
     return f
 
 
-FIGURE = {"ubaldo": ubaldo, "giorgio": giorgio, "antonio": antonio}
+def testa_valerio(f, t):
+    t.viso(("barba", 0))
+    t.parte("barba", "barba", [(-1.4, 1), (0.6, 2.2), (3.4, 1.8), (3.8, 3), (4.4, 6), (2.6, 5.4), (0.4, 5), (-1.2, 3.4)])
+    t.orecchio()
+    # la berretta da speziale, col risvolto e la falda che cade dietro la nuca
+    t.parte("falda", "veste", [(-3.4, -3.4), (-1.6, -2.4), (-3.2, 4), (-5.8, 4.8), (-5.4, -1.4)])
+    t.parte("berretta", "veste", [(-4.4, -1.8), (3.6, -2.2), (4.6, -4.6), (2.6, -7), (-2.4, -7.2), (-5, -4.8)])
+    t.parte("risvolto", "barba", [(-4.4, -2.8), (4, -3.2), (3.8, -1.9), (-4.2, -1.5)])
+
+
+def valerio(k):
+    """Valerio di Cagli, lo speziale: la veste lunga, il grembiule, la berretta con la falda, e il mestolo dal manico
+    lungo teso in avanti, colmo di pece accesa."""
+    VESTE = M("veste", ("cielo e acqua", 0), ("cielo e acqua", 1), ("cielo e acqua", 2))
+    CUOIO = M("cuoio", ("legno e cuoio", 1), ("legno e cuoio", 2), ("legno e cuoio", 3))
+    BARBA = M("barba", ("neutri", 2), ("neutri", 3), ("neutri", 3))
+    FUOCO = M("fuoco", ("vermiglio comunale", 2), ("oro e bronzo", 2), ("oro e bronzo", 3))
+    pal, ind, sing = palette_di([PELLE, VESTE, CUOIO, BARBA, FUOCO], [OCCHIO])
+    f = Figura(LATO, pal, ind, sing, k)
+    f.parte_nuova("veste", "veste").poligono([(9.4, 15), (16.8, 15), (17.6, 22), (18.8, PIEDI), (6.6, PIEDI), (8.4, 22)])
+    f.parte_nuova("grembiule", "cuoio").poligono([(13, 16.6), (17, 16.6), (18, 22), (18.4, 28), (11.6, 28), (12.6, 22)])
+    # il braccio dietro sul fianco: l'uomo che fa i conti, non un soldato
+    f.parte_nuova("braccio", "veste").arto([(10.2, 16.8), (6.2, 20), (9.6, 22.6)], 2.6)
+    testa_valerio(f, Testa(f, 14, 11))
+    mano = (20.6, 20.2)
+    f.parte_nuova("manico", "barba").arto([(15.4, 23.4), (26.4, 15.8)], 0.9)
+    f.parte_nuova("coppa", "barba").poligono([(24.2, 14.2), (30, 14.2), (29.2, 16.6), (25.2, 16.6)])
+    hx, hy = 27, 14.4
+    for nome, scala, tono in (("fuori", 1, 0), ("dentro", 0.68, 1), ("cuore", 0.36, 2)):
+        ind[nome] = (ind["fuoco"][tono],) * 3
+        f.parte_nuova("fiamma", nome).poligono([(hx + u * scala, hy + v * scala) for u, v in (
+            (-2, 0), (-2.8, -2), (-2.2, -4), (-1.2, -5.2), (-0.6, -7.6), (0.8, -9), (0.7, -6.6), (2, -5), (2.8, -2.8), (2.2, 0))])
+    braccio(f, "veste", (14.6, 17.4), (17.6, 20.6), mano)
+    return f
+
+
+FIGURE = {"ubaldo": ubaldo, "giorgio": giorgio, "antonio": antonio, "valerio": valerio}

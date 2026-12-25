@@ -153,7 +153,8 @@ REGIA_DENTRO = -2           # la scena e' gia' recitata dalla cutscene della sce
 # nel vetro) in A1-09 dopo lo scambio dei due indizi e prima che Ubaldo nomini il Bottaccione; le presentazioni
 # dei luoghi all'inizio della scena: C7S in A1-07 (prima di «Ingresso»), C7B in B-01 (prima di Antonio).
 INSERTI = {"A1-01": {1: "C3U", 2: "C3G", 4: "C2", 8: "C2P"}, "A1-04": {1: "C3A"}, "B-04": {0: "C3C"},
-           "A1-07": {0: "C7S"}, "A1-08": {9: "C5"}, "A1-09": {3: "C6"}, "B-01": {0: "C7B"}}
+           "A1-07": {0: "C7S"}, "A1-08": {9: "C5"}, "A1-09": {3: "C6"}, "B-01": {0: "C7B"},
+           "A2-01": {10: "C10"}, "A2-05": {0: "C3V"}}
 # Le cartoline dei luoghi che partono entrando nell'area della scena, non quando la scena comincia: A1-07 parte
 # toccando l'Imboscata a meta' salita (49,44), ma C7S presenta gli Stradoni al primo tornante (copione, «Ingresso»).
 # Partono la prima volta che si entra nell'area con la scena pronta (pronta(): non fatta, condizione accesa) e la
@@ -784,10 +785,11 @@ def id_parlante(chi):
 
 
 def codici_regia():
-    """I codici delle cutscene nell'ordine di include/regia.h (i file regia/*.regia in ordine)."""
+    """I codici delle cutscene nell'ordine di include/regia.h: quello di genera_regia.py (ORDINE), non l'alfabetico."""
+    import genera_regia
     import glob
     codici = []
-    for p in sorted(glob.glob(os.path.join(RADICE, "regia", "*.regia"))):
+    for p in genera_regia.in_ordine(glob.glob(os.path.join(RADICE, "regia", "*.regia"))):
         for riga in open(p, encoding="utf-8"):
             if riga.startswith("cutscene "):
                 codici.append(riga.split()[1])

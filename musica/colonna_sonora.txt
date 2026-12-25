@@ -73,6 +73,8 @@ cutscene C6   bottaccione                   # la visione nel vetro: la gola, pri
 cutscene C7B  bottaccione
 cutscene C7S  stradoni
 cutscene C9   -
+cutscene C3V  presentazione
+cutscene C10  undici_bandiere
 
 # --- Schermate e battaglia -------------------------------------------------------------------------
 titolo     titolo

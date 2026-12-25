@@ -462,7 +462,7 @@ def figura_a_colori(tela):
 class C3(unittest.TestCase):
     """Pezzo X: le presentazioni a fermo immagine (tools/pittore_c3.py, regia/c3_*.regia)."""
 
-    PERSONAGGI = {"C3U": "ubaldo", "C3G": "giorgio", "C3A": "antonio", "C3C": "corrado"}
+    PERSONAGGI = {"C3U": "ubaldo", "C3G": "giorgio", "C3A": "antonio", "C3C": "corrado", "C3V": "valerio"}
 
     def controluce(self, tela, palette, margine=0.3):
         """La sagoma scura (colore 1) col bordo acceso (colore 3) davanti a un bagliore piu' chiaro di
@@ -479,7 +479,7 @@ class C3(unittest.TestCase):
         sfondo = [luminanza(c) for r in righe for c in r[:240] if c not in (C3.R_SAGOMA, C3.R_BORDO)]
         return sagoma >= 1200 and bordo >= 40 and sum(sfondo) / len(sfondo) - luminanza(C3.R_SAGOMA) >= margine
 
-    def test_quattro_presentazioni_dal_copione(self):
+    def test_cinque_presentazioni_dal_copione(self):
         c = {GR.leggi(n, t)["codice"]: GR.leggi(n, t) for n, t in GR.sorgenti_del_repo()}
         for codice, chi in self.PERSONAGGI.items():
             q = c[codice]["inquadrature"]

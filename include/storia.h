@@ -539,7 +539,7 @@ struct Inserto
     uint8_t copre;
 };
 
-inline constexpr int INSERTI = 10;
+inline constexpr int INSERTI = 12;
 inline constexpr Inserto INSERTO[INSERTI > 0 ? INSERTI : 1] = {
     { 11, 7, 0 },  // A1-01 prima della battuta 1: C3U
     { 12, 6, 0 },  // A1-01 prima della battuta 2: C3G
@@ -551,6 +551,8 @@ inline constexpr Inserto INSERTO[INSERTI > 0 ? INSERTI : 1] = {
     { 145, 10, 0 },  // A1-09 prima della battuta 3: C6
     { 154, 11, 0 },  // B-01 prima della battuta 0: C7B
     { 181, 5, 0 },  // B-04 prima della battuta 0: C3C
+    { 249, 15, 0 },  // A2-01 prima della battuta 10: C10
+    { 350, 14, 0 },  // A2-05 prima della battuta 0: C3V
 };
 
 // Le cartoline dei luoghi che partono entrando nell'area della scena (indice in SCENA) quando la scena e'

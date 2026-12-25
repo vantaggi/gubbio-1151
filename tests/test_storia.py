@@ -378,10 +378,18 @@ class Inserti(unittest.TestCase):
         self.assertEqual(GS.INSERTI["A1-01"][self.prima_volta("A1-01", "GIORGIO")], "C3G")
         self.assertEqual(GS.INSERTI["A1-04"][self.prima_volta("A1-04", "ANTONIO")], "C3A")
         self.assertEqual(GS.INSERTI["B-04"][self.prima_volta("B-04", "CORRADO")], "C3C")
+        self.assertEqual(GS.INSERTI["A2-05"][self.prima_volta("A2-05", "VALERIO")], "C3V")
         a101 = next(s for s in SCENE if s["codice"] == "A1-01")["battute"]
         self.assertEqual(GS.INSERTI["A1-01"][1], "C3U")
         self.assertNotIn(a101[0][0], GS.PARLANTI)
         self.assertIn(a101[1][0], GS.PARLANTI)
+
+    def test_gli_indici_delle_cutscene_sono_quelli_della_regia(self):
+        """genera_storia.py le contava in ordine alfabetico, include/regia.h nell'ordine del salvataggio: la prima cutscene
+        dell'Atto II spostava tutte quelle dopo (25 dic 2026)."""
+        regia_h = open(os.path.join(RADICE, "include", "regia.h"), encoding="utf-8").read()
+        tabella = re.search(r"CUTSCENE_DATI\[CUTSCENE\] = \{(.*?)\n\};", regia_h, re.S).group(1)
+        self.assertEqual(GS.codici_regia(), re.findall(r'\{ "(\w+)"', tabella))
 
     def test_negativa_presentazione_dopo_la_prima_battuta(self):
         self.assertNotEqual(self.prima_volta("A1-04", "ANTONIO") + 1, [k for k, c in GS.INSERTI["A1-04"].items() if c == "C3A"][0])

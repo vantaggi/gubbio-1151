@@ -1,0 +1,7 @@
+# C10 L'assedio (atto II, A2-01): l'atto si apre con le undici citta' strette attorno alle mura, dopo il riassunto e
+# prima del cartello della piazza. I quadri sono quelli del prologo e di C2: le file che salgono, Gubbio coi campi attorno.
+cutscene C10 | L'assedio
+inquadratura 5 | colli fanti_lontani fanti_medi fanti_vicini | 12
+narratore R_C10_00
+inquadratura 7 | cielo:giorno monte:giorno gubbio:giorno campo:giorno | 8
+narratore R_C10_01
