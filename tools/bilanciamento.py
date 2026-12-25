@@ -35,9 +35,11 @@ FACOLTATIVI = [5, 5, 5, 6]
 LIVELLO_FACOLTATIVI = {5: 1, 6: 3}
 # Gli scontri della storia dopo il rito di A1-08 (CERI_RISVEGLIATI accesa a fine scena): si combattono coi Ceri,
 # il Fervore iniziale piu' alto (FERVORE_CERI del mirror). Gli Spettri, dentro A1-08, ancora senza.
-DOPO_I_CERI = (4, 2, *range(7, 19))
+DOPO_I_CERI = (4, 2, *range(7, 20))
 # L'atto II: le due vedette di Cagli (7) si possono schivare, Valerio (8) no.
 VEDETTE, VALERIO = [7, 7], 8
+# La pattuglia di notte nel borgo (A2-03b): facoltativa, prima delle vedette. La si conta in chi fa tutto.
+BORGO = 19
 # Il secondo scontro con Corrado, al passo (A2-10): due ondate (9), o la seconda sola se i tre sono stati avvisati (10).
 PASSO, PASSO_CORRADO = 9, 10
 # L'atto III: la torre e la porta in due misure (le decidono le scelte e le quest), i Gemelli, le sentinelle e i carri del
@@ -103,7 +105,7 @@ def livelli_atto_terzo(percorso):
 
     def vale(i):
         return sum(xp_nemico[n] for ondata in [M.INCONTRO[i]] + list(M.ONDATE.get(i, [])) for n in ondata)
-    prima = ORDINE_STORIA + (FACOLTATIVI + VEDETTE if tutto else []) + [VALERIO, PASSO_CORRADO if percorso == "corto" else PASSO]
+    prima = ORDINE_STORIA + (FACOLTATIVI + VEDETTE + [BORGO] if tutto else []) + [VALERIO, PASSO_CORRADO if percorso == "corto" else PASSO]
     xp = sum(vale(i) for i in prima) + (ESPERIENZA_QUEST * QUEST if tutto else 0)
     livelli = []
     for i in scontri:

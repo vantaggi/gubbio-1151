@@ -18,7 +18,7 @@ namespace
         GameState p = {};
         int visitate = gioca_tutta(p);
 
-        for(int k = 0; k < SCENE_APERTE; ++k)
+        for(int k = 0; k < SCENE_DELLA_STORIA; ++k)
         {
             if(! fatta(p, k))
             {
@@ -26,7 +26,7 @@ namespace
             }
         }
 
-        return visitate == SCENE_APERTE && accesa(p, FINE_DEL_GIOCO) && accesa(p, Bandiera::CORRADO_SCONFITTO);
+        return visitate == SCENE_DELLA_STORIA && accesa(p, FINE_DEL_GIOCO) && accesa(p, Bandiera::CORRADO_SCONFITTO);
     }
 
     static_assert(tutta_la_storia(), "il runner della storia non visita ogni scena fino ai titoli di coda");
@@ -462,7 +462,7 @@ namespace
         GameState p = {};
         int visitate = gioca_tutta(p, SCENA, SCENE, voce);
         bool prima = voce == 0;
-        return visitate == SCENE_APERTE && accesa(p, FINE_DEL_GIOCO) &&
+        return visitate == SCENE_DELLA_STORIA && accesa(p, FINE_DEL_GIOCO) &&
                accesa(p, Bandiera::BORGO_DENTRO) == prima && accesa(p, Bandiera::BORGO_FUORI) == ! prima &&
                accesa(p, Bandiera::ESULE_PRIGIONIERO) == prima && accesa(p, Bandiera::ESULE_LIBERATO) == ! prima &&
                accesa(p, Bandiera::GIUSTIZIA_OFFERTA) == prima;
@@ -470,6 +470,54 @@ namespace
 
     static_assert(scelte_di_tutta_la_storia(0), "la storia con le prime voci");
     static_assert(scelte_di_tutta_la_storia(1), "la storia con le seconde voci");
+
+    // Le dieci case (A2-03b), la scena facoltativa: c'e' solo col borgo lasciato fuori, dopo la prima sera sulle mura e
+    // finche' Valerio non e' battuto. Con la prima voce il borgo sta dentro le mura da li' in poi, con la seconda no;
+    // l'obiettivo della cronaca resta quello di prima.
+    consteval bool le_dieci_case()
+    {
+        constexpr int K = PRIMA_FACOLTATIVA;
+        constexpr int AREA = int(mondo::AreaId::SANT_AGOSTINO);
+        GameState p = {};
+
+        while(! pronta(p, K, AREA) && ! accesa(p, Bandiera::VALERIO_SCONFITTO))
+        {
+            int k = 0;
+
+            while(k < K && ! pronta(p, k, SCENA[k].area))
+            {
+                ++k;
+            }
+
+            if(k < K)
+            {
+                scegli_tutto(p, k, 1);
+                chiudi_scena(p, k);
+            }
+            else if(! risposta_di_un_npc(p))
+            {
+                return false;
+            }
+        }
+
+        if(! accesa(p, Bandiera::BORGO_FUORI) || accesa(p, Bandiera::VALERIO_SCONFITTO) || borgo_dentro(p))
+        {
+            return false;
+        }
+
+        GameState si = p;
+        GameState no = p;
+        GameState tardi = p;
+        scegli_tutto(si, K, 0);
+        chiudi_scena(si, K);
+        scegli_tutto(no, K, 1);
+        chiudi_scena(no, K);
+        accendi_una(tardi, int(Bandiera::VALERIO_SCONFITTO));
+        return borgo_dentro(si) && ! borgo_dentro(no) && ! pronta(si, K, AREA) && ! pronta(no, K, AREA) &&
+               ! pronta(tardi, K, AREA) && ricava_obiettivo(si) == p.obiettivo && ricava_obiettivo(no) == p.obiettivo;
+    }
+
+    static_assert(le_dieci_case(), "la scena facoltativa del borgo non sta dove deve");
 
     // F10, C7S: la cartolina degli Stradoni parte entrando nel Monte Ingino con A1-07 pronta (dopo A1-06,
     // PORTA_DEL_MONTE), prima di toccare l'Imboscata (il nemico c'e' ancora); una volta sola. Negative: in

@@ -238,7 +238,7 @@ namespace
             }
         }
 
-        return controlli == SCENE_APERTE;
+        return controlli == SCENE_DELLA_STORIA;
     }
 
     static_assert(ricavato_come_recitato(0), "l'obiettivo ricavato dalle scene non e' quello della recita (prima voce)");
@@ -952,9 +952,7 @@ namespace
         nessuna = nessuna && incarichi_aperti(p) == 0;
         GameState fine = partita();
         gioca_tutta(fine);
-        constexpr FaseCronaca ULTIMA = ATTO_III ? FaseCronaca::FESTA :
-                                       (ATTO_II ? FaseCronaca::ASSEDIO : FaseCronaca::DOPO_L_ALBA);
-        return inizio && una && nessuna && fase_della_cronaca(fine) == ULTIMA;
+        return inizio && una && nessuna && fase_della_cronaca(fine) == FaseCronaca::FESTA;
     }
 
     static_assert(fasi_e_incarichi(), "la fase della cronaca o il conto degli incarichi aperti sbaglia");
@@ -976,9 +974,9 @@ namespace
         return n;
     }
 
-    static_assert(riprove() == 6 && riprova_dopo_la_sconfitta(scena_di("A2-10")) && riprova_dopo_la_sconfitta(scena_di("A3-02")) &&
-                  riprova_dopo_la_sconfitta(scena_di("A3-10")),
-                  "il Riprova vale per i due scontri con Corrado e per i quattro dell'atto III");
+    static_assert(riprove() == 7 && riprova_dopo_la_sconfitta(scena_di("A2-10")) && riprova_dopo_la_sconfitta(scena_di("A3-02")) &&
+                  riprova_dopo_la_sconfitta(scena_di("A3-10")) && riprova_dopo_la_sconfitta(PRIMA_FACOLTATIVA),
+                  "il Riprova vale per i due scontri con Corrado e per i quattro dell'atto III e per il borgo di notte");
     static_assert(ritirata_della_scena(scena_di("B-03")) == Ritirata::ARCO &&
                   ritirata_della_scena(scena_di("A1-08")) == Ritirata::SUBITO &&
                   ritirata_della_scena(scena_di("A1-04")) == Ritirata::INGRESSO &&

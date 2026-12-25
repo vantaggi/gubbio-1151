@@ -180,7 +180,7 @@ class ColonnaSonora(unittest.TestCase):
         self.rifiuta(self.senza_riga("evento DEFEAT"), dice="evento DEFEAT")
 
     def test_negativa_duello_fuori_dagli_incontri(self):
-        self.rifiuta(self.testo.replace("duello     2  corrado", "duello     19 corrado"), dice="duello 19")
+        self.rifiuta(self.testo.replace("duello     2  corrado", "duello     20 corrado"), dice="duello 20")
 
     # --- luoghi: la taverna e il segnale di Fazio --------------------------------------------------------
     def test_il_segnale_di_fazio_entrando_in_bottega(self):

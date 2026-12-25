@@ -156,9 +156,10 @@ def fase(accese):
 
 
 def borgo_dentro(accese):
-    """storia::borgo_dentro(): dal digiuno con BORGO_DENTRO, dal primo sasso (A2-12) comunque, fino alla festa."""
+    """storia::borgo_dentro(): dal digiuno con BORGO_DENTRO, dal primo sasso (A2-12) comunque, fino alla festa; da
+    A2-03b se gli si e' aperto di notte (BORGO_ACCOLTO)."""
     return ("GUBBIO_SALVA" not in accese and fase(accese) != "ULTIMATUM"
-            and ("BORGO_DENTRO" in accese or "ATTO_II_COMPLETATO" in accese))
+            and ("BORGO_DENTRO" in accese or "ATTO_II_COMPLETATO" in accese or "BORGO_ACCOLTO" in accese))
 
 
 def nella_trama(accese):
@@ -176,7 +177,7 @@ def potatura(m):
                  for f in bandiere_della_guardia(b["guardia"])}
         lette |= {f for s in m["scene"] if s["codice"].startswith(scene) for f in list(s["richieste"]) + list(s["vietate"])}
         lette |= {f for p in m["npc"] for b in p["frasi"] if b["fase"] in fasi for f in bandiere_della_guardia(b["guardia"])}
-        return frozenset(GS.BANDIERE_QUEST) - lette
+        return frozenset(GS.BANDIERE_QUEST + ["BORGO_ACCOLTO"]) - lette
     tappe = (
         (INIZIO_ATTO_III, da_togliere(("A3-", "E-03"), ("FAME", "FESTA"))),
         (INIZIO_ATTO_II, da_togliere(("A2-", "A3-", "E-03"), ("ASSEDIO", "FAME", "FESTA"))),
@@ -187,6 +188,16 @@ def potatura(m):
         via = next((v for tappa, v in tappe if tappa in accese), frozenset())
         return frozenset(accese) - via
     return pota
+
+
+def fatte_che_contano(m):
+    """Una scena facoltativa scaduta (una sua bandiera vietata si e' accesa) non riparte piu', che sia stata giocata o no:
+    da li' in poi si toglie dalle fatte, se no raddoppia tutti gli stati fino alla fine."""
+    facoltative = [(s["codice"], set(s["vietate"])) for s in m["scene"] if s["codice"] in GS.FACOLTATIVE]
+
+    def conta(accese, fatte):
+        return frozenset(fatte) - {c for c, vietate in facoltative if vietate & set(accese)}
+    return conta
 
 
 def consegne(m):
@@ -344,7 +355,7 @@ def esplora(m):
     padre = {inizio: None}
     coda = deque([inizio])
     dette_prima, dette_dopo, dette_trama = set(), set(), set()
-    consegne_lette, pota = consegne(m), potatura(m)
+    consegne_lette, pota, contano = consegne(m), potatura(m), fatte_che_contano(m)
     passi = []          # (stato, azione, stato dopo, scena giocata o None)
     voci_viste = {}     # id della scelta -> {voce: stati dopo}
 
@@ -396,7 +407,7 @@ def esplora(m):
         for q in consegne_lette:
             if consegnabile(q, accese):
                 uscite.append((f"consegna {q['id']}", (accese | {q["consegnata"]}, fatte), None, [], []))
-        uscite = [(et, (pota(d[0]), d[1])) + tuple(resto) for et, d, *resto in uscite]
+        uscite = [(et, (pota(d[0]), contano(*d))) + tuple(resto) for et, d, *resto in uscite]
         precedente = None
         for n, (etichetta, dopo, codice, dette, voci) in enumerate(uscite):
             # una scena a schermo intero in fila parte dallo stato della scena prima, non da quello libero; lo
@@ -444,7 +455,7 @@ def esplora_mappa(m, grafo):
     recita_scena, recita_npc = _memo_recita()
     dette_prima, dette_dopo, dette_trama = set(), set(), set()
     passi, voci_viste = [], {}
-    consegne_lette, pota = consegne(m), potatura(m)
+    consegne_lette, pota, contano = consegne(m), potatura(m), fatte_che_contano(m)
     # le scene di ogni area e gli NPC che stanno sempre in un'area, nell'ordine del copione (solo per
     # cercare meno: l'ordine e i risultati sono quelli del giro su tutte le scene e tutti gli NPC)
     scene_di = {}
@@ -468,7 +479,7 @@ def esplora_mappa(m, grafo):
         if s is None:
             s = next((s for s in scene_di.get(SCHERMO_INTERO, ()) if pronta(s, accese, fatte)), None)
         if s is None:
-            return [(etichetta, (pota(accese), frozenset(fatte), area), dette, voci, [])]
+            return [(etichetta, (pota(accese), contano(accese, fatte), area), dette, voci, [])]
         esiti = []
         for fin, d, v in recita_scena(s, set(accese)):
             fin = set(fin) | set(s["imposta"])

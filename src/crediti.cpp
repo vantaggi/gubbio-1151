@@ -45,7 +45,7 @@ namespace
         { TestoId::FIRMA_PRESENTA, 92, menu::CHIARO },
         { TestoId::FIRMA_AUTORE, 110, menu::CHIARO },
         // i crediti
-        { storia::ATTO_III ? TestoId::STORIA_FINE_TRE_ATTI : TestoId::STORIA_FINE, 72, menu::CHIARO },
+        { TestoId::STORIA_FINE, 72, menu::CHIARO },
         { TestoId::CREDITI_GIOCO, 92, menu::ORO },
         { TestoId::CREDITI_AUTORE, 110, menu::CHIARO },
         { TestoId::CREDITI_IDEA, 44, menu::ORO },

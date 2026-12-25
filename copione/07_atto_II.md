@@ -215,6 +215,11 @@ Altrimenti:
 
 - NELLO: Porta Metauro è socchiusa, monsignore. Al ritorno bussate piano, che ho il cuore debole.
 
+Se `BORGO_FUORI`:
+
+- NELLO: Andreuccio vi cerca, monsignore. È a Sant'Agostino, fuori Porta Romana.
+- SISTEMA: Da Andreuccio si va se si vuole, ma solo prima di arrivare in fondo alle grotte.
+
 Poi, per tutti:
 
 - SISTEMA: È scesa la notte. Prima di uscire puoi ancora comprare e salvare.
@@ -731,7 +736,11 @@ Se `BORGO_DENTRO`:
 
 - LAURETTA: Da stasera, console, non da domani. Con settanta bocche in più, il conto è questo.
 
-Se `BORGO_FUORI`:
+Se `BORGO_ACCOLTO`:
+
+- LAURETTA: Da stasera, console, non da domani. Siamo settanta in più: il conto lo tengo io.
+
+Se `BORGO_FUORI` e non `BORGO_ACCOLTO`:
 
 - GUIDO (deciso): Fazio, apri Porta Romana! Quelli del borgo vengono dentro, tutti e subito.
 - ANDREUCCIO: Io entro per ultimo, console. È il mio mestiere.

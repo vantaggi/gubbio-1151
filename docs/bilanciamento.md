@@ -123,7 +123,9 @@ La torre e la porta hanno due misure (una scelta o una quest fatta tolgono un'on
 | lungo | 8-9 | 83% | 85% | 78% | 68%, 93%, 100% | 10 |
 | tutto fatto, sentinelle battute | 9-11 | 95% | 98% | 96% | 98%, 100%, 100% | 11 |
 
-Le percentuali senza nome sono del pilota medio; il forte vince sempre, chi usa solo Attacco mai. Chi perde sceglie «Riprova lo scontro». Le firme sono 1900 (800 in più). Obiettivi in `tests/test_bilanciamento.py`, classe `AttoTerzo`.
+Le percentuali senza nome sono del pilota medio; il forte vince sempre, chi usa solo Attacco mai. Chi perde sceglie «Riprova lo scontro». Le firme sono 2000 (800 in più per l'atto III, 100 per la pattuglia di notte, qui sotto). Obiettivi in `tests/test_bilanciamento.py`, classe `AttoTerzo`.
+
+**La pattuglia di notte** (A2-03b, facoltativa): cinque nemici dell'atto I in due ondate, ai livelli 5-7. Il pilota medio e chi usa solo Attacco vincono sempre (8 e 25 round): è una deviazione, il prezzo si paga in Crescia e in tempo, non in sconfitte. Dà 195 punti e non cambia i livelli d'arrivo.
 
 ## Risultati (200 semi)
 

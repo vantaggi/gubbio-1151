@@ -510,3 +510,20 @@ richiama. «Sempre» va chiesto a chi gioca.
 
 **Dove vive ora.** `SI_VEDE`, `DA_FERMO` e `DOPO_IL_PASSO` in `src/segnavia.cpp`, provati da
 `tests/test_mappa_leggibile.py`.
+
+## L26 · Un flag che nasconde il lavoro nuovo ha una data di fine
+
+**Cosa è successo.** Il 25 dicembre 2026 gli atti nuovi sono cresciuti su `main` dietro due flag (D152, D160), così la
+versione degli amici non cambiava. Quando si è deciso di pubblicare (D174) il gioco vero era quello col flag, mentre
+quasi tutte le prove nel gioco (caccia ai crash, folla, impuntamenti) compilavano ancora la storia corta.
+
+**Quanto è costato.** Una decina di punti del codice da ripulire e un giro completo di prove prima di pubblicare.
+
+**Perché.** Il flag era la strada giusta per non toccare chi giocava, ma nessuno aveva scritto quando sparisce.
+
+**Cosa si doveva decidere prima.** Insieme al flag: chi lo toglie, quando, e quali prove girano già con lui acceso.
+
+**Regola nuova.** La ROM senza flag è quella che si pubblica, e tutte le prove girano su quella. Un flag nuovo dice nella
+sua decisione quando sparisce.
+
+**Dove vive ora.** `tools/partita_intera.py` e `tests/mgba/prove.json` compilano la ROM senza flag di storia.

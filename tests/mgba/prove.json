@@ -42,67 +42,19 @@
     },
     {
       "nome": "storia",
-      "cosa": "La storia intera senza camminare, nei due giri di scelte: ogni scena e cutscene nell'ordine registrato in tests/dati/storia_mgba.txt.",
+      "cosa": "La storia intera senza camminare, nei due giri di scelte (nel secondo, col borgo fuori, anche la scena facoltativa): ogni scena e cutscene nell'ordine registrato in tests/dati/storia_mgba.txt.",
       "modo": 8,
       "copione": [
         "finche Storia: 200000"
       ],
       "attese": [
-        "^Storia: 20 scene visitate su 20, 0 mancanti, titoli di coda raggiunti"
+        "^Storia: 54 scene visitate su 54, 0 mancanti, titoli di coda raggiunti"
       ],
       "registrazione": {
         "file": "tests/dati/storia_mgba.txt",
         "filtro": "."
       },
       "flag": [
-        "-DGUBBIO_LIMITI",
-        "-DGUBBIO_FRAME"
-      ],
-      "impuntamenti": 0,
-      "tetti": {
-        "fondali": 100
-      }
-    },
-    {
-      "nome": "storia_atto2",
-      "cosa": "Con GUBBIO_ATTO_II (l'assaggio): la storia intera senza camminare, nei due giri di scelte: ogni scena e cutscene nell'ordine registrato in tests/dati/storia_atto2_mgba.txt.",
-      "modo": 8,
-      "copione": [
-        "finche Storia: 200000"
-      ],
-      "attese": [
-        "^Storia: 37 scene visitate su 37, 0 mancanti, titoli di coda raggiunti"
-      ],
-      "registrazione": {
-        "file": "tests/dati/storia_atto2_mgba.txt",
-        "filtro": "."
-      },
-      "flag": [
-        "-DGUBBIO_ATTO_II",
-        "-DGUBBIO_LIMITI",
-        "-DGUBBIO_FRAME"
-      ],
-      "impuntamenti": 0,
-      "tetti": {
-        "fondali": 100
-      }
-    },
-    {
-      "nome": "storia_atto3",
-      "cosa": "Con GUBBIO_ATTO_III (il gioco intero): la storia intera senza camminare, nei due giri di scelte: ogni scena e cutscene nell'ordine registrato in tests/dati/storia_atto3_mgba.txt.",
-      "modo": 8,
-      "copione": [
-        "finche Storia: 200000"
-      ],
-      "attese": [
-        "^Storia: 53 scene visitate su 53, 0 mancanti, titoli di coda raggiunti"
-      ],
-      "registrazione": {
-        "file": "tests/dati/storia_atto3_mgba.txt",
-        "filtro": "."
-      },
-      "flag": [
-        "-DGUBBIO_ATTO_III",
         "-DGUBBIO_LIMITI",
         "-DGUBBIO_FRAME"
       ],
@@ -134,13 +86,13 @@
     },
     {
       "nome": "battaglie",
-      "cosa": "I 1900 scontri col seme e il pilota: uguali al mirror Python (tests/dati/battaglia_mgba.txt).",
+      "cosa": "I 2000 scontri col seme e il pilota: uguali al mirror Python (tests/dati/battaglia_mgba.txt).",
       "modo": 3,
       "copione": [
         "finche Battaglie: 50000"
       ],
       "attese": [
-        "^Battaglie: 1900 uguali al mirror, 0 diverse"
+        "^Battaglie: 2000 uguali al mirror, 0 diverse"
       ],
       "registrazione": {
         "file": "tests/dati/battaglia_mgba.txt",
@@ -262,14 +214,14 @@
     },
     {
       "nome": "palette_battaglie",
-      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 19 incontri col pilota, lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
+      "cosa": "Palette (-DGUBBIO_PALETTE: una riga a ogni nuovo picco dei colori usati). I 20 incontri col pilota (un impuntamento all'apertura di ognuno, sotto il nero, e uno per lo scontro finto), lo scontro finto a tre ondate (INCONTRO_DI_PROVA) e le schermate di battaglia (menu, schermata delle mosse, bersaglio, esito): al massimo 224 colori su 256 per gli sprite e per i fondali, cosi' restano sempre due palette libere.",
       "modo": 5,
       "flag": [
         "-DGUBBIO_PALETTE",
         "-DGUBBIO_LIMITI",
         "-DGUBBIO_FRAME"
       ],
-      "impuntamenti": 20,
+      "impuntamenti": 21,
       "copione": [
         "finche Istantanee 200000"
       ],
@@ -381,12 +333,12 @@
     },
     {
       "nome": "frame_folla",
-      "cosa": "Gli impuntamenti (-DGUBBIO_FRAME, docs/prestazioni.md) con la gente, gli animali e la fila in 10 aree per 7 fasi e nel passaggio fra due aree: al massimo tre frame arrivati tardi, tutti il primo dopo il caricamento (la Piazza all'avvio, San Martino all'alba e in festa, con tutta la gente da creare; nel gioco quel frame sta sotto il nero del passaggio: lo dice frame_varchi, che resta a zero). Senza le righe PREST della prova folla, che da sole costano qualche frame.",
+      "cosa": "Gli impuntamenti (-DGUBBIO_FRAME, docs/prestazioni.md) con la gente, gli animali e la fila in 10 aree per 7 fasi e nel passaggio fra due aree: al massimo quattro frame arrivati tardi, tutti il primo dopo il caricamento (la Piazza all'avvio, San Martino all'ultimatum, all'alba e in festa, con tutta la gente da creare; nel gioco quel frame sta sotto il nero del passaggio: lo dice frame_varchi, che resta a zero). Senza le righe PREST della prova folla, che da sole costano qualche frame.",
       "modo": 12,
       "flag": [
         "-DGUBBIO_FRAME"
       ],
-      "impuntamenti": 3,
+      "impuntamenti": 4,
       "copione": [
         "finche Istantanee 200000"
       ],

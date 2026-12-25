@@ -118,9 +118,9 @@ NEMICI = [
 ]
 NEMICI_MAX = 6
 INCONTRO = [[0, 0, 1], [3, 3, 3], [2], [4, 4], [5, 5], [5], [6, 3, 3], [1, 1], [1, 1], [5, 5], [8],
-            [9, 9, 9], [9, 9, 9], [11, 12], [9, 10, 9], [9, 10, 9], [9, 10], [10, 10, 9], [13]]
+            [9, 9, 9], [9, 9, 9], [11, 12], [9, 10, 9], [9, 10, 9], [9, 10], [10, 10, 9], [13], [0, 1, 0]]
 # Gli incontri a ondate: la prima e' quella di INCONTRO, le altre in fila (Incontro::seguono). Nell'Atto I nessuno.
-ONDATE = {8: [[7]], 9: [[8]], 11: [[10, 9], [10, 9]], 12: [[10, 9]], 14: [[10, 10]], 18: [[14]]}
+ONDATE = {8: [[7]], 9: [[8]], 11: [[10, 9], [10, 9]], 12: [[10, 9]], 14: [[10, 10]], 18: [[14]], 19: [[1, 0]]}
 # Ondata::fervore_percento: (incontro, ondata) che rimette il Fervore a una parte del massimo e fa cadere le cariche.
 FERVORE_DELL_ONDATA = {(18, 1): 50}
 # Lo scontro finto a tre ondate di battaglia_dati.h (INCONTRO_DI_PROVA): fuori da INCONTRO, nel gioco non c'e'.
@@ -129,7 +129,8 @@ NOMI_INCONTRI = ["Pattuglia perugina", "Imboscata agli Stradoni", "Duello con Co
                  "Guerrieri della Roccia", "Guardia della fornace", "L'infiltrato delle Logge",
                  "Balestrieri di Cagli", "Valerio di Cagli", "I mangani al passo", "Corrado al passo",
                  "La torre di legno", "La torre di legno (breve)", "I Gemelli", "La porta", "La porta (breve)",
-                 "Sentinelle del campo", "La guardia dei carri", "Il Grifo di Sangue"]
+                 "Sentinelle del campo", "La guardia dei carri", "Il Grifo di Sangue",
+                 "Le lanterne nella vigna"]
 
 (HIT, SHIELD_BREAK, BARRIER_ABSORB, GUARD_REDIRECT, FERVOR_GAIN, BURN_TICK, DEFEAT, BARRIER_UP, GUARD_UP,
  CHARGE, BREAK_SKIP, IMMUNE, FERVOR_SPEND, DEF_UP) = range(14)

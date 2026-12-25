@@ -1066,18 +1066,15 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
         attendi(1);
     }
 
-    // i titoli di coda: alla fine del gioco intero, e senza il terzo atto alla fine del primo (la versione 1)
-    constexpr int CON_I_TITOLI = scena_del_copione(ATTO_III ? "E-03" : "E-02");
-    bool fine_atto_i = k == scena_del_copione("E-02");
     chiudi_scena(g_game_state, k);
 
-    if(ATTO_III && fine_atto_i)
+    if(k == scena_del_copione("E-02"))
     {
         BN_LOG("Fine dell'atto I");
         _invito = esplorazione != nullptr;
     }
 
-    if(k == CON_I_TITOLI)
+    if(k == scena_del_copione("E-03"))
     {
         BN_LOG("Titoli di coda");
 
@@ -1099,7 +1096,7 @@ bool Storia::recita(int k, Esplorazione* esplorazione, const bn::sprite_palette_
     }
 
     // l'atto II finisce qui: lo si dice, e si apre la pagina Salva come dopo i titoli
-    if(ATTO_II && k == scena_del_copione("A2-13"))
+    if(k == scena_del_copione("A2-13"))
     {
         BN_LOG("Fine dell'atto II");
 
@@ -1866,8 +1863,11 @@ void prova_storia(const bn::sprite_palette_ptr& palette_testo)
     {
         avanti = false;
 
-        for(int k = 0; k < SCENE && ! avanti; ++k)
+        // le facoltative per prime: la storia, andando avanti, le chiude
+        for(int i = 0; i < SCENE && ! avanti; ++i)
         {
+            int k = i < SCENE - PRIMA_FACOLTATIVA ? PRIMA_FACOLTATIVA + i : i - (SCENE - PRIMA_FACOLTATIVA);
+
             if(pronta(g_game_state, k, GUBBIO_VOCE(SCENA, k).area) && storia.recita(k, nullptr, palette_testo, true))
             {
                 ++visitate;
@@ -1883,7 +1883,7 @@ void prova_storia(const bn::sprite_palette_ptr& palette_testo)
         }
     }
 
-    for(int k = 0; k < SCENE_APERTE; ++k)
+    for(int k = 0; k < SCENE_DELLA_STORIA; ++k)
     {
         if(! fatta(g_game_state, k))
         {
@@ -1898,7 +1898,7 @@ void prova_storia(const bn::sprite_palette_ptr& palette_testo)
     }
 
     BN_LOG("Istantanee finite");
-    BN_LOG("Storia: ", visitate, " scene visitate su ", SCENE_APERTE, ", ", mancanti, " mancanti, titoli di coda ",
+    BN_LOG("Storia: ", visitate, " scene visitate su ", SCENE, ", ", mancanti, " mancanti, titoli di coda ",
            accesa(g_game_state, FINE_DEL_GIOCO) ? "raggiunti" : "NON raggiunti");
 
     while(true)

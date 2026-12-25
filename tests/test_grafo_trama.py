@@ -70,7 +70,7 @@ class FineDelGioco(unittest.TestCase):
 
     def test_la_stessa_nel_grafo_e_nel_gioco(self):
         with open(os.path.join(GT.RADICE, "include", "storia_logica.h"), encoding="utf-8") as f:
-            self.assertIn(f"FINE_DEL_GIOCO = ATTO_III ? Bandiera::{GT.FINE} :", f.read())
+            self.assertIn(f"FINE_DEL_GIOCO = Bandiera::{GT.FINE};", f.read())
 
 
 class CopioneRotto(unittest.TestCase):
@@ -90,7 +90,7 @@ class CopioneRotto(unittest.TestCase):
 
     def rompi(self, file, vecchio, nuovo):
         dest = self.copia_rotta(file, vecchio, nuovo)
-        for f in ("07_atto_II.md", "08_atto_III.md"):
+        for f in ("07_atto_II.md", "08_atto_III.md", "09_facoltative.md"):
             open(os.path.join(dest, f), "w", encoding="utf-8").write("# Vuoto\n")
         with mock.patch.object(GT, "FINE", "CRONACA_V1_FINITA"):
             return GT.analizza(dest)

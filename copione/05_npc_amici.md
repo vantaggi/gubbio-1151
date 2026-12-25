@@ -186,6 +186,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 - FESTA: ANDREUCCIO: Porta Romana è aperta e io non so dove mettermi. Mi hanno dato una sedia. Sto in mezzo.
 - FAME: ANDREUCCIO: Di notte dormo dentro, monsignore. Di giorno torno qui fuori: la porta va guardata da davanti.
 - ASSEDIO (se BORGO_DENTRO): ANDREUCCIO: Dentro dormono uno sull'altro. Io resto qui fuori: c'è aria, e si vede bene.
+- ASSEDIO (se BORGO_ACCOLTO): ANDREUCCIO: Sono entrato per ultimo e mi sono seduto. Erano giorni che non mi sedevo.
 - ASSEDIO: ANDREUCCIO: Dieci case e una chiesa, tutte ancora in piedi. Le conto prima di dormire.
 - MATTINO: ANDREUCCIO: Il Campanone ha suonato anche per noi del borgo. Da qui si sentiva benissimo.
 - NOTTE (se BORGO_DENTRO): ANDREUCCIO: Dormono tutti dentro. Io resto fuori: la mia porta è questa.
@@ -300,6 +301,7 @@ Regola di rispetto (approvata da Cioti): nessuno di loro è traditore, vigliacco
 - FESTA: LAURETTA: I conti tornano. Non succedeva da sei giorni. Mi viene quasi da rifarli storti.
 - FAME: LAURETTA: Ho diviso duecento fette per mille persone. Il resto della divisione, monsignore, siamo noi.
 - ASSEDIO (se BORGO_DENTRO): LAURETTA: Settanta fette in più al giorno. Le taglio sottili, ma le taglio tutte uguali.
+- ASSEDIO (se BORGO_ACCOLTO): LAURETTA: Siamo dentro tutti e settanta. Stanotte ho chiuso i conti e ho dormito, monsignore.
 - ASSEDIO: LAURETTA: Il grano del borgo ormai lo conto a chicchi. Per Nicoluccio è un buon esercizio.
 - MATTINO: LAURETTA: Ho rifatto i conti stamattina. Il grano è quello di ieri, la gente ha un'altra faccia.
 - NOTTE (se BORGO_FUORI): LAURETTA: Stanotte eravamo nella pieve, con Renzo e le carte. Nicoluccio ha dormito tutta la notte.

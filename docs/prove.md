@@ -46,8 +46,6 @@ Il giro corto e' per lavorare. **Prima di una fusione** si lancia `--tutte` (o l
 
     python3 tools/partita_intera.py                  # tutte le partite (circa 8 min, 3 alla volta)
     python3 tools/partita_intera.py prime tutto      # quelle nominate
-    python3 tools/partita_intera.py --atto2          # la ROM che prosegue nel secondo atto (-DGUBBIO_ATTO_II)
-    python3 tools/partita_intera.py --atto3          # il gioco intero (-DGUBBIO_ATTO_III), anche dai salvataggi dell'assaggio
 
 Un giocatore automatico (`tools/giocatore.cpp`, libmgba) gioca la ROM vera, quella del modo 0, da Nuova
 partita ai titoli di coda **coi soli tasti**: legge la memoria per sapere dove si trova, non la scrive mai.

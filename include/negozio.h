@@ -61,7 +61,8 @@ inline constexpr int PREZZO[MERCI] = { 30, 20 };
 // Le scorte del Venditore fino a questa fase (sommate: nella notte ci sono quelle di prima piu' due Crescia).
 [[nodiscard]] constexpr int scorte(const GameState& p, int merce)
 {
-    int digiuno = merce == 0 ? (storia::accesa(p, storia::Bandiera::BORGO_DENTRO) ? 2 : 3) : 3;
+    bool settanta_in_piu = storia::accesa(p, storia::Bandiera::BORGO_DENTRO) || storia::accesa(p, storia::Bandiera::BORGO_ACCOLTO);
+    int digiuno = merce == 0 && settanta_in_piu ? 2 : 3;
     return digiuno + (storia::accesa(p, storia::Bandiera::RIENTRO_PORTA_METAURO) && merce == 0 ? 2 : 0);
 }
 

@@ -150,6 +150,7 @@ SCENA_A3_11               | DIALOGO | Le porte
 SCENA_A3_12               | DIALOGO | Si aprono le porte
 SCENA_A3_12B              | DIALOGO | Il Campanone
 SCENA_E_03                | DIALOGO | L'ultima vetrata
+SCENA_A2_03B              | DIALOGO | Le dieci case
 C_P_01_00                 | DIALOGO | Sul Monte Ingino c'è una vetrata che racconta una guerra.
 R_P_01_00                 | NARRATORE | Sul Monte Ingino c'è una vetrata che racconta una guerra.
 C_P_01_01                 | DIALOGO | Chi la guarda oggi vede soldati in rotta, stendardi spezzati e un vescovo con le braccia aperte.
@@ -493,8 +494,10 @@ C_A2_03_11                | DIALOGO | Dieci madri stanotte dormono. Domani lo ca
 C_A2_03_12                | DIALOGO | Monsignore, il ragazzo che avete preso conosce la gola. Dice che vi porta lui.
 C_A2_03_13                | DIALOGO | Ve lo affido sulla vostra parola. La mia balestra, però, resta carica.
 C_A2_03_14                | DIALOGO | Porta Metauro è socchiusa, monsignore. Al ritorno bussate piano, che ho il cuore debole.
-C_A2_03_15                | DIALOGO | È scesa la notte. Prima di uscire puoi ancora comprare e salvare.
-C_A2_03_16                | DIALOGO | Esci da Porta Metauro e risali la gola del Bottaccione.
+C_A2_03_15                | DIALOGO | Andreuccio vi cerca, monsignore. È a Sant'Agostino, fuori Porta Romana.
+C_A2_03_16                | DIALOGO | Da Andreuccio si va se si vuole, ma solo prima di arrivare in fondo alle grotte.
+C_A2_03_17                | DIALOGO | È scesa la notte. Prima di uscire puoi ancora comprare e salvare.
+C_A2_03_18                | DIALOGO | Esci da Porta Metauro e risali la gola del Bottaccione.
 C_A2_04_00                | DIALOGO | Di notte la striscia nera si vede meglio.
 C_A2_04_01                | DIALOGO | È tutto il resto che si vede peggio, ragazzo.
 C_A2_04_02                | DIALOGO | Di qua. Dove l'argilla è nera si passa sotto la roccia. Ci giocavo da bambino.
@@ -725,13 +728,14 @@ C_A2_12_05                | DIALOGO | La mia lettera la conoscete. Ora sapete an
 C_A2_12_06                | DIALOGO | La conosciamo, console. Il pane lo prendo. Agli ordini, invece, ci penso.
 C_A2_12_07                | DIALOGO | Gente di Gubbio! Il grano cala: mezza fetta a testa, da domani. La mia per ultima.
 C_A2_12_08                | DIALOGO | Da stasera, console, non da domani. Con settanta bocche in più, il conto è questo.
-C_A2_12_09                | DIALOGO | Fazio, apri Porta Romana! Quelli del borgo vengono dentro, tutti e subito.
-C_A2_12_10                | DIALOGO | Io entro per ultimo, console. È il mio mestiere.
-C_A2_12_11                | DIALOGO | Ascoltate. Oggi è caduto un sasso, e siamo tutti in piedi. È già una risposta.
-C_A2_12_12                | DIALOGO | Stanotte mando due uomini sui monti, a contare i loro fuochi da dietro.
-C_A2_12_13                | DIALOGO | Due soli, padre?
-C_A2_12_14                | DIALOGO | Due che tornano. Per stringere qualcuno bisogna sapere quanto è largo.
-C_A2_12_15                | DIALOGO | Chi è chiuso fuori torna sempre. A volte con un esercito, a volte con una candela.
+C_A2_12_09                | DIALOGO | Da stasera, console, non da domani. Siamo settanta in più: il conto lo tengo io.
+C_A2_12_10                | DIALOGO | Fazio, apri Porta Romana! Quelli del borgo vengono dentro, tutti e subito.
+C_A2_12_11                | DIALOGO | Io entro per ultimo, console. È il mio mestiere.
+C_A2_12_12                | DIALOGO | Ascoltate. Oggi è caduto un sasso, e siamo tutti in piedi. È già una risposta.
+C_A2_12_13                | DIALOGO | Stanotte mando due uomini sui monti, a contare i loro fuochi da dietro.
+C_A2_12_14                | DIALOGO | Due soli, padre?
+C_A2_12_15                | DIALOGO | Due che tornano. Per stringere qualcuno bisogna sapere quanto è largo.
+C_A2_12_16                | DIALOGO | Chi è chiuso fuori torna sempre. A volte con un esercito, a volte con una candela.
 C_A2_13_00                | DIALOGO | Tre notti d'assedio. Il fosso tornò chiaro, e sui monti restò l'odore del legno bruciato.
 R_A2_13_00                | NARRATORE | Tre notti d'assedio. Il fosso tornò chiaro, e sui monti restò l'odore del legno bruciato.
 C_A2_13_01                | DIALOGO | Un altro vetro ha preso il suo colore. Chi tradisce per amore è ancora uno dei nostri?
@@ -1035,6 +1039,29 @@ C_E_03_03                 | DIALOGO | Quattro anni dopo passò un imperatore. Gu
 R_E_03_03                 | NARRATORE | Quattro anni dopo passò un imperatore. Guardò la città, parlò col suo vescovo, e tirò dritto.
 C_E_03_04                 | DIALOGO | Tutti i vetri hanno il loro colore. Gubbio è salva. Anno Domini 1151.
 R_E_03_04                 | NARRATORE | Tutti i vetri hanno il loro colore. Gubbio è salva. Anno Domini 1151.
+C_A2_03B_00               | DIALOGO | Siete venuto davvero, monsignore. Parliamo piano: i bambini dormono già vestiti.
+C_A2_03B_01               | DIALOGO | Di giorno la milizia basta. Di notte no. Non lo chiedo per me, lo chiedo per loro.
+C_A2_03B_02               | DIALOGO | Quella porta la tenni chiusa io, Andreuccio.
+C_A2_03B_03               | DIALOGO | Lo so, monsignore. Per questo lo chiedo a voi.
+C_A2_03B_04               | DIALOGO | Mamma, ci sono delle lanterne nella vigna. Cinque. Le ho contate due volte.
+C_A2_03B_05               | DIALOGO | Cinque anche per me. Vengono dalla strada di Perugia, e non cantano.
+C_A2_03B_06               | DIALOGO | Cercano il grano. Troveranno tre persone di cattivo umore.
+C_A2_03B_07               | DIALOGO | Andreuccio, tutti dietro di noi! Stanotte il borgo non si tocca.
+C_A2_03B_08               | DIALOGO | Scappano verso la piana. Torneranno, padre, e saranno di più.
+C_A2_03B_09               | DIALOGO | Il conto lo sapete già, monsignore. Con noi dentro, il grano dura un giorno in meno.
+C_A2_03B_10               | DIALOGO | Una porta chiusa si può riaprire. Basta che uno dica di avere sbagliato.
+C_A2_03B_11               | DIALOGO | Se apri al borgo, il venditore delle Logge avrà meno da vendere.
+C_A2_03B_12_A             | SCELTA  | Apri Porta Romana
+C_A2_03B_12_B             | SCELTA  | Non stanotte
+C_A2_03B_13               | DIALOGO | Fazio, apri Porta Romana. Ho sbagliato io, e si rimedia stanotte.
+C_A2_03B_14               | DIALOGO | L'argano l'ho unto ieri, monsignore. Non si sa mai.
+C_A2_03B_15               | DIALOGO | Prima Lauretta e il bambino. Poi gli altri. Io per ultimo, che conosco la strada.
+C_A2_03B_16               | DIALOGO | Settanta! Siamo entrati tutti. Ho contato anche il mulo, quindi settantuno.
+C_A2_03B_17               | DIALOGO | Avevo promesso di ricordartelo per sette giorni, vescovo. Mi hai tolto il lavoro.
+C_A2_03B_18               | DIALOGO | Il borgo è dentro le mura, accampato in Sant'Andrea.
+C_A2_03B_19               | DIALOGO | Non stanotte. Il grano è di tutti, e i giorni sono ancora tanti.
+C_A2_03B_20               | DIALOGO | Allora teniamo spente le luci. Al buio sembriamo di meno.
+C_A2_03B_21               | DIALOGO | La guardia la faccio io, monsignore. Voi andate: la gola non aspetta.
 NPC_00_00                 | DIALOGO | Ho lasciato aperto il granaio. Dicono che è un'imprudenza. È la più bella della mia vita.
 NPC_00_01                 | DIALOGO | Sono scalzo anch'io, monsignore. Le pietre della piazza sono fredde: non lo sapevo.
 NPC_00_02                 | DIALOGO | Il granaio adesso rimbomba, monsignore. Ho mandato a casa le guardie: non c'è più niente da rubare.
@@ -1310,12 +1337,13 @@ NPC_30_08                 | DIALOGO | Datemi un'ora e questa trave sta sulle mur
 NPC_31_00                 | DIALOGO | Porta Romana è aperta e io non so dove mettermi. Mi hanno dato una sedia. Sto in mezzo.
 NPC_31_01                 | DIALOGO | Di notte dormo dentro, monsignore. Di giorno torno qui fuori: la porta va guardata da davanti.
 NPC_31_02                 | DIALOGO | Dentro dormono uno sull'altro. Io resto qui fuori: c'è aria, e si vede bene.
-NPC_31_03                 | DIALOGO | Dieci case e una chiesa, tutte ancora in piedi. Le conto prima di dormire.
-NPC_31_04                 | DIALOGO | Il Campanone ha suonato anche per noi del borgo. Da qui si sentiva benissimo.
-NPC_31_05                 | DIALOGO | Dormono tutti dentro. Io resto fuori: la mia porta è questa.
-NPC_31_06                 | DIALOGO | Hanno bruciato tre case. Ne abbiamo salvate dieci. Ho contato.
-NPC_31_07                 | DIALOGO | Porta Romana è mia finché c'è luce. Poi è di Dio, e un po' anche mia.
-NPC_31_08                 | DIALOGO | Le mura qui sono basse. Il borgo è ancora più basso, monsignore.
+NPC_31_03                 | DIALOGO | Sono entrato per ultimo e mi sono seduto. Erano giorni che non mi sedevo.
+NPC_31_04                 | DIALOGO | Dieci case e una chiesa, tutte ancora in piedi. Le conto prima di dormire.
+NPC_31_05                 | DIALOGO | Il Campanone ha suonato anche per noi del borgo. Da qui si sentiva benissimo.
+NPC_31_06                 | DIALOGO | Dormono tutti dentro. Io resto fuori: la mia porta è questa.
+NPC_31_07                 | DIALOGO | Hanno bruciato tre case. Ne abbiamo salvate dieci. Ho contato.
+NPC_31_08                 | DIALOGO | Porta Romana è mia finché c'è luce. Poi è di Dio, e un po' anche mia.
+NPC_31_09                 | DIALOGO | Le mura qui sono basse. Il borgo è ancora più basso, monsignore.
 NPC_32_00                 | DIALOGO | Vi ho dipinti tutti e tre, monsignore. Antonio dice che la barba è troppo pulita. La sporco domani.
 NPC_32_01                 | DIALOGO | I colori sono finiti, restano il bianco e il nero. Ci si fa ancora parecchio, se la mano è buona.
 NPC_32_02                 | DIALOGO | Nel registro non si raschia più. Se un nome cambia, scrivo quello nuovo accanto al vecchio.
@@ -1380,14 +1408,15 @@ NPC_38_07                 | DIALOGO | Se tirate questa leva, la porta scende. Se
 NPC_39_00                 | DIALOGO | I conti tornano. Non succedeva da sei giorni. Mi viene quasi da rifarli storti.
 NPC_39_01                 | DIALOGO | Ho diviso duecento fette per mille persone. Il resto della divisione, monsignore, siamo noi.
 NPC_39_02                 | DIALOGO | Settanta fette in più al giorno. Le taglio sottili, ma le taglio tutte uguali.
-NPC_39_03                 | DIALOGO | Il grano del borgo ormai lo conto a chicchi. Per Nicoluccio è un buon esercizio.
-NPC_39_04                 | DIALOGO | Ho rifatto i conti stamattina. Il grano è quello di ieri, la gente ha un'altra faccia.
-NPC_39_05                 | DIALOGO | Stanotte eravamo nella pieve, con Renzo e le carte. Nicoluccio ha dormito tutta la notte.
-NPC_39_06                 | DIALOGO | Nicoluccio dorme sulle pedine di Ciotto. Prima le ha contate: ne manca una.
-NPC_39_07                 | DIALOGO | Sei giorni di grano, per tutti. Li ho contati tre volte: bastano, se nessuno ruba.
-NPC_39_08                 | DIALOGO | Sette giorni di grano, dentro. Per noi del borgo, quello che c'è nella madia.
-NPC_39_09                 | DIALOGO | Ho rifatto il conto tre volte. Col borgo dentro, sei giorni di grano. Senza, sette.
-NPC_39_10                 | DIALOGO | Nel borgo siamo settanta bocche. Se entriamo tutti, il grano dura un giorno in meno.
+NPC_39_03                 | DIALOGO | Siamo dentro tutti e settanta. Stanotte ho chiuso i conti e ho dormito, monsignore.
+NPC_39_04                 | DIALOGO | Il grano del borgo ormai lo conto a chicchi. Per Nicoluccio è un buon esercizio.
+NPC_39_05                 | DIALOGO | Ho rifatto i conti stamattina. Il grano è quello di ieri, la gente ha un'altra faccia.
+NPC_39_06                 | DIALOGO | Stanotte eravamo nella pieve, con Renzo e le carte. Nicoluccio ha dormito tutta la notte.
+NPC_39_07                 | DIALOGO | Nicoluccio dorme sulle pedine di Ciotto. Prima le ha contate: ne manca una.
+NPC_39_08                 | DIALOGO | Sei giorni di grano, per tutti. Li ho contati tre volte: bastano, se nessuno ruba.
+NPC_39_09                 | DIALOGO | Sette giorni di grano, dentro. Per noi del borgo, quello che c'è nella madia.
+NPC_39_10                 | DIALOGO | Ho rifatto il conto tre volte. Col borgo dentro, sei giorni di grano. Senza, sette.
+NPC_39_11                 | DIALOGO | Nel borgo siamo settanta bocche. Se entriamo tutti, il grano dura un giorno in meno.
 NPC_40_00                 | DIALOGO | Ho contato i fuochi sui monti, ieri notte. Mille! Poi mi sono addormentato, ma erano di più.
 NPC_40_01                 | DIALOGO | Ho contato le mie costole! Sono di più di quelle di papà. Lui dice che le sue sono nascoste.
 NPC_40_02                 | DIALOGO | So contare fino a cento. Le tende sono di più, allora ricomincio da capo.
